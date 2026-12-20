@@ -1,0 +1,1961 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Amdavad Metro + BRTS</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root{
+  --bg:#f4f6f5; --card:#fff; --ink:#14201c; --mut:#5c6b66; --line:#dde5e1;
+  --teal:#0b7a5c; --teal-soft:#e2f2ec; --blue:#2563eb; --red:#d92d20; --yel:#b54708; --vio:#7c3aed;
+  --green:#15803d; --amber:#b54708; --amber-soft:#fdf0e0;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0e1512;--card:#18211d;--ink:#e8f0ec;--mut:#9db3aa;--line:#27352f;
+  --teal:#2fbf94;--teal-soft:#14332a;--amber-soft:#33240f;}
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button,input,select{font:inherit;color:inherit}
+button{min-height:2.25rem;cursor:pointer}
+.wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
+h1{font-size:1.7rem;margin:0;letter-spacing:-.02em}
+h1 .plus{color:var(--teal)}
+.sub{color:var(--mut);margin:4px 0 0}
+.live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--teal-soft);color:var(--teal);
+  font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:999px;margin-top:10px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin:16px 0}
+.tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 4px;font-weight:600;color:var(--mut)}
+.tabs button[aria-selected="true"]{background:var(--teal);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
+.field{position:relative;margin-bottom:10px}
+.field label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
+.field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:3rem}
+.suggest{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;margin-top:4px;max-height:280px;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.suggest button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;
+  padding:12px 14px;border-bottom:1px solid var(--line)}
+.suggest button:last-child{border-bottom:0}
+.tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.tag.metro{background:#e3ebfd;color:var(--blue)} .tag.brts{background:var(--teal-soft);color:var(--teal)}
+.tag.ebus{background:#e4f5e9;color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;font-weight:600}
+.btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;flex:1;width:100%;padding:14px;font-size:1.02rem}
+.btn:disabled{opacity:.55}
+.note{color:var(--mut);font-size:.88rem}
+.plan-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.plan-head h3{margin:0;font-size:1.05rem}
+.eta{font-size:1.25rem;font-weight:800}
+.leg{display:flex;gap:12px;padding:10px 0;border-top:1px dashed var(--line)}
+.leg:first-of-type{border-top:0}
+.pill{font-weight:800;font-size:.85rem;padding:3px 10px;border-radius:8px;height:fit-content;white-space:nowrap;color:#fff}
+.pill.brts{background:var(--teal)} .pill.walk{background:var(--mut)}
+.pill.blue{background:var(--blue)} .pill.red{background:var(--red)} .pill.yellow{background:#d99a06} .pill.violet{background:var(--vio)}
+.pill.ebus{background:var(--green)} .pill.amts{background:#8a5a12}
+.btn[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
+.btn[data-filter][aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
+.legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:.92rem}
+.legend-swatch{display:inline-block;width:26px;height:16px;border-radius:999px;border:2px solid #fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.3);background:#15803d}
+.legend-swatch.faded{background:rgba(21,128,61,.35)}
+.bus-marker{display:flex;align-items:center;justify-content:center;min-width:26px;height:26px;
+  padding:0 7px;border-radius:999px;border:2px solid #fff;color:#fff;white-space:nowrap;
+  font:700 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%)}
+.point-note{color:var(--teal);font-size:.87rem;font-weight:600;margin:5px 0 0}
+.suggest .sub2{display:block;color:var(--mut);font-size:.8rem;font-weight:400}
+.suggest-head{padding:9px 14px 5px;font-size:.72rem;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--mut);background:var(--bg)}
+.suggest-note{padding:11px 14px;color:var(--mut);font-size:.88rem;border-bottom:1px solid var(--line)}
+.suggest-note.warn-note{color:var(--mut);font-weight:400;font-size:.84rem}
+.suggest-note code,.gmaps-status code{font-size:.92em;word-break:break-all;-webkit-user-select:all;user-select:all}
+.tag.place{background:#e3ebfd;color:var(--blue)} .tag.stop{background:var(--amber-soft);color:var(--amber)}
+.tag.google{background:#e8f0fe;color:#1a56db}
+.gmaps-status{font-size:.87rem;font-weight:600;color:var(--teal);margin:10px 0 0}
+.gmaps-status.fallback{color:var(--mut);font-weight:400;font-size:.84rem;line-height:1.5}
+.leg p{margin:0} .leg .small{color:var(--mut);font-size:.87rem}
+.leg>div{flex:1;min-width:0}
+.clock{font-weight:700;font-size:.8rem;min-width:4.1em;color:var(--mut);padding-top:3px;white-space:nowrap}
+.live-on{color:var(--teal);font-weight:700;font-size:.88rem}
+.warn{background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:12px 14px;font-size:.92rem;margin:0 0 14px}
+.card.highlight{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.tradeoff{background:var(--teal-soft);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:.92rem;margin:0 0 14px}
+.tradeoff b{color:var(--teal)}
+.leg .data-note{color:var(--amber);font-size:.87rem;font-weight:600;margin-top:4px}
+h2{font-size:1.15rem;margin:22px 0 10px}
+.line-head{display:flex;align-items:center;gap:9px;font-weight:700;margin:14px 0 8px}
+.line-bar{width:26px;height:6px;border-radius:3px}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chips button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 13px;font-size:.92rem}
+.route-row{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.route-row:first-child{border-top:0}
+.route-row b{flex:0 1 auto;min-width:2ch}
+.route-row span{flex:1;min-width:0}
+.map{height:380px;border-radius:14px;overflow:hidden;border:1px solid var(--line);z-index:1}
+.map.small{height:260px}
+.stats{display:flex;gap:10px;margin-bottom:14px}
+.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:1.5rem} .stat span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.bus-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;
+  border:0;border-top:1px solid var(--line);background:none;padding:12px 2px}
+.bus-row:first-child{border-top:0}
+.bus-num{font-weight:800;font-size:1.05rem}
+a{color:var(--teal);font-weight:600}
+footer{color:var(--mut);font-size:.85rem;margin-top:26px}
+.leaflet-popup-content{font:14px/1.4 -apple-system,sans-serif}
+.hidden{display:none!important}
+.mini-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;
+  padding:6px 12px;font-weight:600;font-size:.85rem;margin-top:6px;color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Amdavad <span class="plus">Metro + BRTS</span></h1>
+  <p class="sub">Metro · Janmarg BRTS · Gandhinagar eBus — Ahmedabad &amp; Gandhinagar only, the reliable services.</p>
+  <span class="live-pill"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-plan" aria-selected="true">Plan</button>
+    <button role="tab" id="tab-stations" aria-selected="false">Stations</button>
+    <button role="tab" id="tab-live" aria-selected="false">Live buses</button>
+  </nav>
+
+  <!-- PLAN -->
+  <section id="panel-plan">
+    <div class="card">
+      <div class="field">
+        <label for="fromInput">From</label>
+        <input id="fromInput" placeholder="Where from? Search a place or station" autocomplete="off">
+        <div class="suggest hidden" id="fromSuggest"></div>
+        <p class="point-note hidden" id="fromPoint"></p>
+      </div>
+      <div class="row" style="margin:2px 0 10px">
+        <button class="btn" id="locBtn">◎ Use my location</button>
+        <button class="btn" id="swapBtn" aria-label="Swap from and to">⇅ Swap</button>
+      </div>
+      <p class="note hidden" id="locNote"></p>
+      <div class="field">
+        <label for="toInput">To</label>
+        <input id="toInput" placeholder="Where to? Search a place or station" autocomplete="off">
+        <div class="suggest hidden" id="toSuggest"></div>
+        <p class="point-note hidden" id="toPoint"></p>
+      </div>
+      <div class="row" style="margin:2px 0 10px">
+        <button class="btn" id="amtsToggle" aria-pressed="false">Include AMTS (unreliable)</button>
+      </div>
+      <button class="btn primary" id="planBtn">Show travel plan</button>
+      <p class="gmaps-status" id="gmapsStatus">Place search: Google Maps places first — type any apartment, mall, landmark or address; stations and OpenStreetMap places follow below.</p>
+      <p class="note" style="margin:8px 0 0">Start typing a place, apartment, mall,
+      landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
+      Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
+      Routes use Metro + Janmarg BRTS + Gandhinagar eBus + walking;
+      AMTS is off unless you switch it on.</p>
+    </div>
+    <div id="planResults"></div>
+  </section>
+
+  <!-- STATIONS -->
+  <section id="panel-stations" class="hidden">
+    <div id="stationDetail"></div>
+    <h2>Metro lines</h2>
+    <div id="metroLines"></div>
+    <h2>Janmarg BRTS routes</h2>
+    <div class="card" id="brtsRoutes"></div>
+    <h2>BRTS stations</h2>
+    <div class="chips" id="brtsChips"></div>
+    <h2>Gandhinagar PM eBus Sewa</h2>
+    <div class="card">
+      <p style="margin-top:0">40 AC electric buses (100 sanctioned) run by GGTSL on 18 routes connecting
+      Sargasan, Pathikashram, Secretariat, Gandhinagar Railway Station, Mahatma Mandir, GIFT City, Chiloda,
+      Dahegam, Kadi, Kalol, Chandkheda, IIT Gandhinagar, Mansa and nearby towns.</p>
+      <p style="margin-bottom:6px"><b>eBus corridors in the planner</b> (from the open timetable
+      feed; both directions run, and every plan type — station or place — can use them):</p>
+      <div id="ebusRoutes"></div>
+      <p class="note">GGTSL runs more routes than the open feed carries yet (18 routes, 5 corridors
+      in the open timetable used here); corridors not listed here won't appear in plans.
+      That is why there is no eBus stop at Infocity metro in this data — the nearest eBus stop
+      is Infocity (Gh-0), ~1.1 km west; from Sector-1 metro the nearest is Gh-2, ~825 m.
+      A closer stop on another GGTSL route, if one runs, won't show here. Live eBus positions are on the Live tab when the
+      feed can be read here (it sometimes blocks other sites; the Live tab says so
+      and links to the full live map then).</p>
+      <p><b>Fares by distance:</b> ₹5 under 3 km · ₹10 (3–5 km) · ₹15 (5–8 km) · ₹20 (8–14 km) ·
+      ₹25 (14–20 km) · ₹30 over 20 km. UPI/QR accepted; under-5s free.</p>
+      <p class="note">Live e-bus positions (no route labels in the open feed) are on the Live tab
+      when the feed is readable here; otherwise that tab links to the full live eBus map.
+      For route-level live tracking use the official app:
+      <a href="https://apps.apple.com/in/app/gandhinagar-city-bus/id6772067717" target="_blank" rel="noopener">Gandhinagar City Bus (iOS)</a>
+      · search “GGTSL” on Play Store for Android.
+      Official timetable: <a href="https://gandhinagarmunicipal.com/wp-content/uploads/2020/01/GTS_Greenline_Combined_Oct.html" target="_blank" rel="noopener">GMC eBus timetable</a>.</p>
+      <p class="note" style="margin-bottom:0">Interchange: Chandkheda connects towards the metro's north end
+      (Vishwakarma College / Tapovan Circle) and BRTS; Mahatma Mandir and GIFT City meet the metro directly.</p>
+    </div>
+  </section>
+
+  <!-- LIVE -->
+  <section id="panel-live" class="hidden">
+    <div class="stats">
+      <div class="stat"><b id="statBrts">–</b><span>BRTS live</span></div>
+      <div class="stat"><b id="statEbus">–</b><span>eBus live</span></div>
+      <div class="stat"><b id="statMoving">–</b><span>Moving</span></div>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <button class="btn" data-filter="all" aria-pressed="true">All</button>
+      <button class="btn" data-filter="brts" aria-pressed="false">BRTS only</button>
+      <button class="btn" data-filter="ebus" aria-pressed="false">eBus only</button>
+      <button class="btn" id="liveLocBtn">◎ My location</button>
+    </div>
+    <div class="map" id="liveMap"></div>
+    <p class="legend"><span class="legend-swatch solid" aria-hidden="true"></span><b>Solid = moving</b><span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)</p>
+    <p class="note" style="margin-top:2px">Teal = Janmarg BRTS with route number and next stop. Green = Gandhinagar eBus
+    (bus number; no route label in the feed) when that feed can be read here.
+    A faded bus is standing still — the list below says how long it has been stopped
+    (a minimum: counted from when the feed first showed it at speed 0, so it may have stopped earlier).
+    Tap any bus below to zoom to it. Refreshes every 15 seconds.</p>
+    <p class="note" id="liveMapNote"></p>
+    <p class="note hidden" id="liveFeedNote"></p>
+    <div class="card" id="busList"><p class="note">Loading live buses…</p></div>
+  </section>
+
+  <footer>
+    Live positions, BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
+    Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.
+    Metro times and fares are estimates (no live trains are published); BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h.
+    Sunday services may run thinner.
+  </footer>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function norm(s){return String(s||"").toLowerCase().replace(/[^a-z0-9]/g,"")}
+function hav(a,b,c,d){var R=6371000,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p;
+  var h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*p)*Math.cos(c*p)*Math.sin(y/2)*Math.sin(y/2);
+  return 2*R*Math.asin(Math.sqrt(h))}
+function gmaps(name,lat,lon){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name+" Ahmedabad")+"&center="+lat+","+lon}
+
+/* ---------- data: metro — GMRC lines (53 operating stations); station
+   coordinates from OpenStreetMap (GMRC-operated station nodes), checked
+   20 Dec 2026. Narmada Canal 23.12515,72.62210 sits NE of Tapovan Circle
+   23.12013,72.61580 — the old hand-placed pins had both ~1.5–2 km off. ---------- */
+var METRO_LINES=[
+ {name:"Blue Line",route:"Thaltej Gam ↔ Vastral Gam",color:"#2563eb",cls:"blue",stations:[
+  ["Thaltej Gam",23.05021,72.50701],["Thaltej",23.04975,72.51602],["Doordarshan Kendra",23.04818,72.52442],
+  ["Gurukul Road",23.04588,72.53487],["Gujarat University",23.04485,72.54353],["Commerce Six Road",23.04070,72.55297],
+  ["S P Stadium",23.03984,72.56168],["Old High Court",23.03729,72.56721],["Shahpur",23.03921,72.58103],
+  ["Gheekanta",23.02879,72.58678],["Kalupur",23.02469,72.60314],["Kankaria East",23.01546,72.60700],
+  ["Apparel Park",23.01067,72.61801],["Amraiwadi",23.00767,72.62873],["Rabari Colony",23.00547,72.63541],
+  ["Vastral",23.00360,72.64759],["Nirant Cross Road",22.99972,72.65889],["Vastral Gam",22.99714,72.66739]]},
+ {name:"Red Line",route:"APMC ↔ Koteshwar Road",color:"#d92d20",cls:"red",stations:[
+  ["APMC",22.99774,72.53712],["Jivraj Park",23.00550,72.53349],["Rajiv Nagar",23.00972,72.53675],
+  ["Shreyas",23.01360,72.54922],["Paldi",23.01851,72.56241],["Gandhigram",23.02710,72.56902],
+  ["Old High Court",23.03729,72.56721],["Usmanpura",23.04584,72.56498],["Vijay Nagar",23.05619,72.56234],
+  ["Vadaj",23.06767,72.56576],["Ranip",23.06767,72.57408],["AEC",23.07511,72.59329],
+  ["Sabarmati",23.08563,72.59221],["Motera Stadium",23.09677,72.59669],["Koteshwar Road",23.10311,72.60213]]},
+ {name:"Yellow Line",route:"Koteshwar Road ↔ Mahatma Mandir (Gandhinagar)",color:"#d99a06",cls:"yellow",stations:[
+  ["Koteshwar Road",23.10311,72.60213],["Vishwakarma College",23.11420,72.60839],
+  ["Tapovan Circle",23.12013,72.61580],["Narmada Canal",23.12515,72.62210],["Koba Circle",23.13225,72.63104],
+  ["Juna Koba",23.14197,72.63861],["Koba Gam",23.14761,72.64391],["GNLU",23.15447,72.64747],
+  ["Raysan",23.16640,72.64833],["Randesan",23.17908,72.64729],["Dholakuva Circle",23.18594,72.64332],
+  ["Infocity",23.19226,72.63971],["Sector-1",23.20491,72.64315],["Sector-10A",23.21148,72.65019],
+  ["Sachivalaya",23.21507,72.65875],["Akshardham",23.22368,72.66418],["Juna Sachivalaya",23.22893,72.65942],
+  ["Sector-16",23.23388,72.65017],["Sector-24",23.23851,72.64148],["Mahatma Mandir",23.23394,72.63387]]},
+ {name:"Violet Line",route:"GNLU ↔ GIFT City",color:"#7c3aed",cls:"violet",stations:[
+  ["GNLU",23.15447,72.64747],["PDEU",23.15486,72.66121],["GIFT City",23.15336,72.68555]]}
+];
+/* ---------- data: BRTS stations (coords from reclaim.city stops data) ---------- */
+var BRTS_STATIONS=[
+ ["RTO Circle",23.06835,72.58108],["Ranip Cross Road",23.06766,72.57572],["Bhavsar Hostel",23.06761,72.56877],
+ ["Akhbarnagar",23.06755,72.56379],["Pragatinagar",23.06469,72.55566],["Shastrinagar",23.0641,72.55169],
+ ["Jaimangal",23.0576,72.54932],["Sola Cross Road",23.05273,72.54684],["Valinath Chowk",23.04849,72.54445],
+ ["Memnagar",23.04559,72.54246],["University",23.03969,72.53854],["LD Engg. College",23.03497,72.5489],
+ ["Shivranjani",23.02431,72.53127],["Nehrunagar",23.02254,72.54168],["Anjali Cross Road",23.0085,72.5525],
+ ["Vasna",23.00202,72.54778],["Danilimda Cross Road",22.9980,72.5700],["Geeta Mandir",23.01306,72.59144],
+ ["Maninagar",22.99801,72.61136],["Kalupur",23.02972,72.59935],
+ ["Delhi Darwaja",23.03766,72.58989],["Saraspur",23.03088,72.60979],
+ ["Bapunagar",23.03401,72.634],["Amraiwadi",23.00682,72.62433],["Rabari Colony",23.00458,72.63729],
+ ["CTM Cross Road",22.99248,72.63219],["Hatkeshwar",22.99712,72.62672],["Kankaria",23.01064,72.6014],
+ ["Naroda Patiya",23.0720,72.6500],["Naroda Gam",23.07561,72.65588],["Odhav Ring Road",23.02493,72.67233],
+ ["ISKCON Cross Road",23.02715,72.5085],["Ghuma Gam",23.03085,72.44932],["Bopal",23.03539,72.46412],
+ ["South Bopal",23.01613,72.46554],["Ambli",23.02716,72.48371],["Sarkhej",22.98094,72.50118],
+ ["Juhapura",22.99476,72.52983],["Narol",22.97297,72.58954],["Chandola",22.98646,72.58261],
+ ["Isanpur",22.97796,72.60096],["Ghodasar",22.97852,72.61018],["Vatva",22.95358,72.61291],
+ ["Chandkheda",23.11601,72.58278],["Vadaj",23.05483,72.57167],["Usmanpura",23.04684,72.5704],
+ ["Paldi",23.01403,72.56491],["Thaltej",23.05023,72.50973],["Gota",23.09459,72.53637],
+ ["Science City",23.08052,72.49953],["Vastral",22.99558,72.67103]
+];
+var BRTS_ROUTES=[
+ ["1","Ghuma Gam ↔ Maninagar (via Anjali)"],["2","Bhadaj Circle ↔ Odhav Ring Road (via Delhi Darwaja)"],
+ ["3","RTO ↔ Maninagar (via Anjali)"],["4","LD Engg. College ↔ Amba Township, Trimandir"],
+ ["5","Vasna ↔ Dahegam Circle (via Narol, Naroda)"],["6","Narol ↔ Naroda Gam"],
+ ["7","DCIS Circle ↔ Narol (via Kalupur)"],["8","Naroda Gam ↔ Bhadaj Circle"],
+ ["9","Vasantnagar Township, Gota ↔ Maninagar (via LD, Geeta Mandir)"],
+ ["11","LD Engg. College ↔ Odhav Ring Road"],["12","RTO ↔ CTM Cross Roads"],
+ ["14","Sarkhej Sanand Cross Road ↔ Naroda (via Anjali, Kalupur)"],
+ ["15","ISKCON ↔ Airport (via Sola, RTO)"],["16","Nehrunagar ↔ Sarkhej Sanand Cross Road"],
+ ["17","Nehrunagar ↔ South Bopal"],["18","Maninagar ↔ Airport (via Geeta Mandir, Kalupur)"],
+ ["101","RTO circular, clockwise"],["201","RTO circular, anticlockwise"]
+];
+/* Janmarg BRTS route stop sequences (reclaim.city timetable, fetched
+   20 Dec 2026): id, towards, trips/day, stops [name,lat,lon,min]. */
+var BRTS_SEQ=[{"id":"1U","towards":"Maninagar","trips":128,"stops":[["Ghuma Gam",23.03102,72.44842,0],["Little Wings",23.03212,72.45958,3],["Bopal Gam",23.03407,72.46415,4],["Sterling City",23.03238,72.46913,6],["Bhavya Park",23.03102,72.47249,7],["Samarpan Bungalows",23.02907,72.47629,8],["Bopal Approach",23.02588,72.47789,9],["Ambli Gam",23.02649,72.48219,10],["Swagat Bungalow",23.02791,72.48587,11],["Jayantilal Park",23.02844,72.49103,13],["Ashok Vatika",23.02797,72.4957,14],["Antariksh Colony",23.02778,72.501,15],["ISKCON Mandir",23.02749,72.5051,16],["ISKCON Cross Road",23.02717,72.50854,17],["Ramdevnagar",23.02753,72.51285,18],["ISRO",23.02774,72.51772,20],["Star Bazaar",23.02619,72.52417,22],["Jodhpur Char Rasta",23.02519,72.52742,22],["Shivranjani",23.02433,72.53131,23],["Jhansi Ki Rani",23.02305,72.53635,25],["Nehrunagar",23.02256,72.54172,26],["Manekbaug",23.01827,72.54406,28],["Dharnidhar Derasar",23.00821,72.5493,31],["Anjali",23.00369,72.55392,33],["Chandranagar",22.99976,72.55813,34],["Khodiyarnagar",22.99563,72.57044,38],["Danilimda Char Rasta",22.99668,72.57766,40],["Vaikunth Dham Mandir",22.99985,72.58291,41],["Swaminarayan College",23.00142,72.5871,43],["Kankariya Telephone Exchange",23.00242,72.59292,44],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,46],["Rambaug",22.99992,72.60069,47],["Maninagar Char Rasta",22.9972,72.60645,49],["Maninagar",22.99782,72.61148,50]]},{"id":"1D","towards":"Ghuma Gam","trips":128,"stops":[["Maninagar",22.99784,72.61146,0],["Swaminarayan Mandir",22.9949,72.61173,1],["Jawahar Chowk",22.99516,72.605,3],["Bhairavnath Road",22.99549,72.59903,4],["Mira Cinema Char Rasta",22.99914,72.59325,6],["Kankariya Telephone Exchange",23.00238,72.59284,7],["Swaminarayan College",23.00137,72.58707,9],["Vaikunth Dham Mandir",22.99979,72.58291,10],["Danilimda Char Rasta",22.99645,72.57739,12],["Khodiyarnagar",22.99548,72.57042,13],["Chandranagar",22.99976,72.55808,17],["Anjali",23.00372,72.55389,18],["Dharnidhar Derasar",23.00822,72.54927,20],["Manekbaug",23.01832,72.54399,23],["Nehrunagar",23.02251,72.54163,25],["Jhansi Ki Rani",23.02301,72.53627,26],["Shivranjani",23.02428,72.53123,27],["Jodhpur Char Rasta",23.02519,72.52732,28],["Star Bazaar",23.02617,72.52406,29],["ISRO",23.02766,72.51763,31],["Ramdevnagar",23.02747,72.51276,32],["ISKCON Cross Road",23.02712,72.50846,33],["ISKCON Mandir",23.02744,72.505,34],["Antariksh Colony",23.02773,72.50089,35],["Ashok Vatika",23.02791,72.49558,36],["Jayantilal Park",23.02841,72.49089,37],["Swagat Bungalow",23.02784,72.48581,39],["Ambli Gam",23.02641,72.48213,40],["Bopal Approach",23.02581,72.47782,41],["Samarpan Bungalows",23.02905,72.47618,42],["Bhavya Park",23.031,72.47238,43],["Sterling City",23.03238,72.46901,44],["Bopal Gam",23.03404,72.4642,46],["Little Wings",23.03204,72.45956,47],["Ghuma Gam",23.03107,72.44836,50]]},{"id":"2U-IO","towards":"SP Ring Road Approach","trips":105,"stops":[["ISKCON Cross Road",23.02717,72.50854,0],["Ramdevnagar",23.02753,72.51285,1],["ISRO",23.02774,72.51772,3],["Star Bazaar",23.02619,72.52417,5],["Jodhpur Char Rasta",23.02519,72.52742,6],["Shivranjani",23.02433,72.53131,7],["Jhansi Ki Rani",23.02305,72.53635,8],["Nehrunagar",23.02256,72.54172,10],["L Colony",23.02357,72.5429,11],["Panjrapole Char Rasta",23.0264,72.5442,12],["Gulbai Tekra Approach",23.02938,72.54712,13],["LD Engg. College",23.03495,72.54891,15],["Vasundhara Society",23.02781,72.55209,17],["Law Garden",23.02396,72.55902,20],["M J Library",23.02373,72.57029,24],["Lokamanya Tilak Baug",23.02201,72.5804,27],["Raikhad Char Rasta",23.02162,72.58272,27],["Municipal Corporation Office",23.01973,72.58622,29],["Astodiya Chakala",23.01865,72.58864,29],["Astodiya Darwaja",23.01685,72.59219,31],["Raipur Darwaja",23.01745,72.59605,32],["Narayana Hospital",23.02151,72.62329,46],["Soma Textiles",23.02015,72.62902,48],["Ajit Mill Char Rasta",23.02009,72.63337,49],["Soni ni Chali B",23.02053,72.6384,50],["Grid Station",23.02134,72.64363,52],["Odhav Fire Station",23.02241,72.65083,54],["Vallabh Nagar",23.02299,72.65488,55],["Chhotalal ni Chali",23.02355,72.65882,56],["Morlidhar Society",23.02407,72.66241,57],["Odhav Talav",23.02453,72.66545,58],["SP Ring Road Approach",23.02492,72.6715,60]]},{"id":"2D-OI","towards":"ISKCON Cross Road","trips":105,"stops":[["SP Ring Road Approach",23.0249,72.67148,0],["Odhav Talav",23.02446,72.66531,2],["Morlidhar Society",23.024,72.66234,3],["Chhotalal ni Chali",23.02349,72.65873,4],["Vallabh Nagar",23.02292,72.65481,5],["Odhav Fire Station",23.02234,72.65075,6],["Grid Station",23.02128,72.64358,9],["Soni ni Chali B",23.0205,72.63835,10],["Ajit Mill Char Rasta",23.02004,72.63329,12],["Soma Textiles",23.02011,72.62894,13],["Narayana Hospital",23.02152,72.62322,15],["Raipur Darwaja",23.01738,72.59599,30],["Astodiya Darwaja",23.01682,72.59222,32],["Astodiya Chakala",23.01864,72.58863,33],["Municipal Corporation Office",23.01971,72.5862,34],["Raikhad Char Rasta",23.02158,72.5827,35],["Lokamanya Tilak Baug",23.02194,72.58031,36],["M J Library",23.0237,72.57026,39],["Law Garden",23.02394,72.55903,43],["Vasundhara Society",23.02782,72.55212,46],["LD Engg. College",23.03495,72.54891,49],["Gulbai Tekra Approach",23.02938,72.54709,51],["Panjrapole Char Rasta",23.02635,72.54413,53],["L Colony",23.02352,72.54288,54],["Nehrunagar",23.02251,72.54163,55],["Jhansi Ki Rani",23.02301,72.53627,56],["Shivranjani",23.02428,72.53123,58],["Jodhpur Char Rasta",23.02519,72.52732,59],["Star Bazaar",23.02617,72.52406,60],["ISRO",23.02766,72.51763,62],["Ramdevnagar",23.02747,72.51276,64],["ISKCON Cross Road",23.02712,72.50846,65]]},{"id":"3U","towards":"Maninagar","trips":90,"stops":[["R.T.O. Circle",23.06822,72.58144,0],["Ranip Cross Road",23.06757,72.57572,1],["Bhavsar Hostel",23.06758,72.5686,3],["Akhbarnagar",23.06752,72.56376,4],["Pragatinagar",23.06458,72.55604,6],["Shastrinagar",23.06217,72.55297,7],["Jaimangal",23.05756,72.54933,9],["Sola Cross Road",23.05272,72.54691,10],["Shree Valinath Chowk",23.0491,72.54496,12],["Memnagar",23.04557,72.54249,13],["University",23.03965,72.53854,15],["Andhjan Mandal",23.03467,72.53599,16],["Himmatlal Park",23.02979,72.53246,18],["Shivranjani",23.02433,72.53131,19],["Jhansi Ki Rani",23.02305,72.53635,21],["Nehrunagar",23.02256,72.54172,22],["Manekbaug",23.01827,72.54406,24],["Dharnidhar Derasar",23.00821,72.5493,27],["Anjali",23.00369,72.55392,28],["Chandranagar",22.99976,72.55813,30],["Khodiyarnagar",22.99563,72.57044,33],["Danilimda Char Rasta",22.99668,72.57766,35],["Vaikunth Dham Mandir",22.99985,72.58291,37],["Swaminarayan College",23.00142,72.5871,38],["Kankariya Telephone Exchange",23.00242,72.59292,39],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,41],["Rambaug",22.99992,72.60069,42],["Maninagar Char Rasta",22.9972,72.60645,44],["Maninagar",22.99782,72.61148,45]]},{"id":"3D","towards":"R.T.O. Circle","trips":90,"stops":[["Maninagar",22.99784,72.61146,0],["Swaminarayan Mandir",22.9949,72.61173,1],["Jawahar Chowk",22.99516,72.605,3],["Bhairavnath Road",22.99549,72.59903,5],["Mira Cinema Char Rasta",22.99914,72.59325,7],["Kankariya Telephone Exchange",23.00238,72.59284,8],["Swaminarayan College",23.00137,72.58707,9],["Vaikunth Dham Mandir",22.99979,72.58291,10],["Danilimda Char Rasta",22.99645,72.57739,12],["Khodiyarnagar",22.99548,72.57042,14],["Chandranagar",22.99976,72.55808,18],["Anjali",23.00372,72.55389,19],["Dharnidhar Derasar",23.00822,72.54927,21],["Manekbaug",23.01832,72.54399,24],["Nehrunagar",23.02251,72.54163,26],["Jhansi Ki Rani",23.02301,72.53627,27],["Shivranjani",23.02428,72.53123,29],["Himmatlal Park",23.02981,72.5324,31],["Andhjan Mandal",23.03468,72.53598,32],["University",23.03976,72.53854,34],["Memnagar",23.04561,72.54243,36],["Shree Valinath Chowk",23.04921,72.545,37],["Sola Cross Road",23.05273,72.54678,38],["Jaimangal",23.05764,72.54931,40],["Shastrinagar",23.06224,72.55298,42],["Pragatinagar",23.06466,72.55606,43],["Akhbarnagar",23.06757,72.56382,45],["Bhavsar Hostel",23.06763,72.56866,46],["Ranip Cross Road",23.06775,72.57571,48],["R.T.O. Circle",23.06822,72.58144,50]]},{"id":"4U-AL","towards":"LD Engg. College","trips":54,"stops":[["Amba Township",23.18993,72.57656,0],["Prabha Hanuman",23.18193,72.56603,4],["Trimandir",23.17708,72.57313,6],["Adalaj S.T. Stand",23.17552,72.57531,7],["Adalaj Circle",23.16703,72.58711,11],["Swagat City",23.16035,72.58791,12],["Kalpataru Park",23.13639,72.58653,19],["DCIS Circle",23.1292,72.58447,21],["Sarthi Bungalows",23.12292,72.58276,23],["Chandkheda Gam",23.11648,72.58267,25],["Shiv Shaktinagar",23.11213,72.58397,26],["Jantanagar",23.10824,72.58519,27],["ONGC Avani Bhavan",23.10351,72.58667,29],["Visat -Gandhinagar Junction",23.09736,72.5886,30],["Motera Cross Road",23.09193,72.59015,32],["Sabarmati Police Station",23.08604,72.5919,34],["Sabarmati Municipal Swimming pool",23.08148,72.59338,35],["Rathi Apartment",23.07855,72.59504,36],["Sabarmati Power House",23.07394,72.59258,37],["R.T.O. Circle",23.06822,72.58144,41],["Ranip Cross Road",23.06757,72.57572,42],["Bhavsar Hostel",23.06758,72.5686,44],["Akhbarnagar",23.06752,72.56376,45],["Pragatinagar",23.06458,72.55604,48],["Shastrinagar",23.06217,72.55297,49],["Jaimangal",23.05756,72.54933,50],["Sola Cross Road",23.05272,72.54691,52],["Shree Valinath Chowk",23.0491,72.54496,53],["Memnagar",23.04557,72.54249,54],["University",23.03965,72.53854,56],["Andhjan Mandal",23.03467,72.53599,57],["Himmatlal Park",23.02979,72.53246,59],["Shivranjani",23.02433,72.53131,61],["Jhansi Ki Rani",23.02305,72.53635,62],["Nehrunagar",23.02256,72.54172,64],["L Colony",23.02357,72.5429,64],["Panjrapole Char Rasta",23.0264,72.5442,65],["Gulbai Tekra Approach",23.02938,72.54712,66],["LD Engg. College",23.03498,72.54888,68]]},{"id":"4D-LA","towards":"Amba Township","trips":48,"stops":[["LD Engg. College",23.03495,72.54891,0],["Gulbai Tekra Approach",23.02938,72.54709,2],["Panjrapole Char Rasta",23.02635,72.54413,3],["L Colony",23.02352,72.54288,4],["Nehrunagar",23.02251,72.54163,5],["Jhansi Ki Rani",23.02301,72.53627,6],["Shivranjani",23.02428,72.53123,7],["Himmatlal Park",23.02981,72.5324,9],["Andhjan Mandal",23.03468,72.53598,11],["University",23.03976,72.53854,12],["Memnagar",23.04561,72.54243,14],["Shree Valinath Chowk",23.04921,72.545,15],["Sola Cross Road",23.05273,72.54678,17],["Jaimangal",23.05764,72.54931,18],["Shastrinagar",23.06224,72.55298,20],["Pragatinagar",23.06466,72.55606,21],["Akhbarnagar",23.06757,72.56382,23],["Bhavsar Hostel",23.06763,72.56866,24],["Ranip Cross Road",23.06775,72.57571,26],["R.T.O. Extension",23.06891,72.58143,27],["Sabarmati Power House",23.07399,72.59252,31],["Rathi Apartment",23.07859,72.59495,32],["Sabarmati Municipal Swimming pool",23.08153,72.5933,33],["Sabarmati Police Station",23.08608,72.59183,35],["Motera Cross Road",23.09198,72.59007,36],["Visat -Gandhinagar Junction",23.09742,72.58852,38],["ONGC Avani Bhavan",23.10355,72.58668,40],["Jantanagar",23.10828,72.58511,41],["Shiv Shaktinagar",23.11217,72.5839,42],["Chandkheda Gam",23.11651,72.58261,43],["Sarthi Bungalows",23.12298,72.58272,45],["DCIS Circle",23.12942,72.58443,47],["Kalpataru Park",23.13667,72.58628,49],["Swagat City",23.16015,72.58783,56],["Adalaj Circle",23.16694,72.58692,57],["Adalaj S.T. Stand",23.1752,72.57604,61],["Trimandir",23.17708,72.57313,62],["Prabha Hanuman",23.18193,72.56603,64],["Amba Township",23.18993,72.57656,68]]},{"id":"5U-VN","towards":"Hanspura Ring Road","trips":123,"stops":[["Vasna",23.00219,72.54793,0],["Anjali",23.00369,72.55392,2],["Chandranagar",22.99976,72.55813,3],["Khodiyarnagar",22.99563,72.57044,7],["Danilimda Char Rasta",22.99668,72.57766,8],["Danilimda Road",22.99606,72.57916,9],["Chhipa Society",22.99154,72.58167,10],["Chandola Lake",22.98643,72.58262,12],["BRTS Workshop",22.98212,72.58572,13],["Kashiram Textiles",22.97679,72.58681,15],["Narol",22.973,72.58956,16],["Mukesh Industries",22.97402,72.59528,17],["Isanpur",22.97623,72.60239,19],["Ghodasar",22.97853,72.61017,21],["Jashodanagar Char Rasta",22.98383,72.62399,25],["Express Highway Junction",22.98727,72.62767,26],["CTM Cross Road",22.99129,72.63176,27],["Purvdeep Society",22.99618,72.63419,29],["Jogeshwari Society",23.00047,72.63566,30],["Rabari Colony",23.00439,72.63691,31],["Ram Rajya Nagar",23.00801,72.63815,32],["Rameshwar Park",23.01367,72.63841,34],["Geeta Gauri Cinema",23.01741,72.63839,35],["Soni ni Chali",23.02063,72.63837,35],["Viratnagar",23.02758,72.63876,37],["Bapu Nagar Approach",23.03258,72.63928,38],["Lilanagar",23.03699,72.64,40],["Thakkar Nagar Approach",23.04119,72.64058,41],["Hirawadi",23.04562,72.64101,42],["Vijay Park",23.0514,72.64181,43],["Krishna nagar",23.05494,72.64242,44],["Dhanush Dhari Mandir",23.0598,72.64293,46],["Naroda S. T. Workshop",23.06459,72.64295,47],["Bethak",23.0719,72.64934,49],["Naroda Gam",23.07707,72.65562,52],["Naroda Bazaar",23.07467,72.65618,53],["Muktidham Naroda",23.07669,72.6641,55],["Haridarshan Char Rasta",23.06995,72.67267,57],["Swaminarayan Park",23.07311,72.67492,59],["G.E.B (Naroda)",23.0805,72.67227,61],["Sthapatya Eligance",23.08278,72.67522,62],["Hanspura Gam",23.08536,72.68045,64],["Hanspura Ring Road",23.08823,72.6859,66]]},{"id":"5D-NV","towards":"Vasna","trips":115,"stops":[["Hanspura Ring Road",23.08823,72.6859,0],["Hanspura Gam",23.08536,72.68045,2],["Sthapatya Eligance",23.08278,72.67522,3],["G.E.B (Naroda)",23.0805,72.67227,4],["Swaminarayan Park",23.07311,72.67492,6],["Haridarshan Char Rasta",23.06995,72.67267,8],["Muktidham Naroda",23.07669,72.6641,11],["Naroda Bazaar",23.07467,72.65618,13],["Naroda Gam",23.07707,72.65562,14],["Bethak",23.0719,72.64934,17],["Naroda S. T. Workshop",23.06459,72.64295,20],["Dhanush Dhari Mandir",23.05978,72.64299,21],["Krishna nagar",23.05494,72.64251,22],["Vijay Park",23.05132,72.64185,23],["Hirawadi",23.04558,72.641,25],["Thakkar Nagar Approach",23.04114,72.64056,26],["Lilanagar",23.03694,72.64005,27],["Bapu Nagar Approach",23.03255,72.63927,29],["Viratnagar",23.02754,72.63884,30],["Soni ni Chali",23.02057,72.63843,32],["Geeta Gauri Cinema",23.01735,72.63845,33],["Rameshwar Park",23.01353,72.63851,34],["Ram Rajya Nagar",23.00799,72.63812,35],["Rabari Colony",23.00433,72.63692,36],["Jogeshwari Society",23.00044,72.63561,38],["Purvdeep Society",22.99612,72.63419,39],["CTM Cross Road",22.99126,72.63174,40],["Express Highway Junction",22.98724,72.62762,42],["Jashodanagar Char Rasta",22.98383,72.62398,43],["Ghodasar",22.9785,72.61018,47],["Isanpur",22.9762,72.6024,49],["Mukesh Industries",22.97396,72.59525,51],["Narol",22.97293,72.58951,53],["Kashiram Textiles",22.97683,72.58674,54],["BRTS Workshop",22.98217,72.5857,56],["Chandola Lake",22.98649,72.58259,57],["Chhipa Society",22.99157,72.58164,59],["Danilimda Road",22.9961,72.57909,60],["Danilimda Char Rasta",22.99645,72.57739,61],["Khodiyarnagar",22.99548,72.57042,63],["Chandranagar",22.99976,72.55808,66],["Anjali",23.00372,72.55389,68],["Vasna",23.00219,72.54793,70]]},{"id":"6U","towards":"Naroda S. T. Workshop","trips":47,"stops":[["Narol",22.973,72.58956,0],["Mukesh Industries",22.97402,72.59528,1],["Isanpur",22.97623,72.60239,3],["Ghodasar",22.97853,72.61017,5],["Jashodanagar Char Rasta",22.98383,72.62399,9],["Express Highway Junction",22.98727,72.62767,10],["CTM Cross Road",22.99129,72.63176,11],["Purvdeep Society",22.99618,72.63419,13],["Jogeshwari Society",23.00047,72.63566,14],["Rabari Colony",23.00439,72.63691,15],["Ram Rajya Nagar",23.00801,72.63815,16],["Rameshwar Park",23.01367,72.63841,17],["Geeta Gauri Cinema",23.01741,72.63839,18],["Soni ni Chali",23.02063,72.63837,19],["Viratnagar",23.02758,72.63876,21],["Bapu Nagar Approach",23.03258,72.63928,22],["Lilanagar",23.03699,72.64,23],["Thakkar Nagar Approach",23.04119,72.64058,24],["Hirawadi",23.04562,72.64101,25],["Vijay Park",23.0514,72.64181,27],["Krishna nagar",23.05494,72.64242,28],["Dhanush Dhari Mandir",23.0598,72.64293,29],["Naroda S. T. Workshop",23.06459,72.64295,30]]},{"id":"6D","towards":"Narol","trips":48,"stops":[["Naroda S. T. Workshop",23.06459,72.64295,0],["Dhanush Dhari Mandir",23.05978,72.64299,1],["Krishna nagar",23.05494,72.64251,2],["Vijay Park",23.05132,72.64185,3],["Hirawadi",23.04558,72.641,5],["Thakkar Nagar Approach",23.04114,72.64056,6],["Lilanagar",23.03694,72.64005,7],["Bapu Nagar Approach",23.03255,72.63927,8],["Viratnagar",23.02754,72.63884,9],["Soni ni Chali",23.02057,72.63843,11],["Geeta Gauri Cinema",23.01735,72.63845,12],["Rameshwar Park",23.01353,72.63851,13],["Ram Rajya Nagar",23.00799,72.63812,14],["Rabari Colony",23.00433,72.63692,15],["Jogeshwari Society",23.00044,72.63561,16],["Purvdeep Society",22.99612,72.63419,17],["CTM Cross Road",22.99126,72.63174,19],["Express Highway Junction",22.98724,72.62762,20],["Jashodanagar Char Rasta",22.98383,72.62398,21],["Ghodasar",22.9785,72.61018,25],["Isanpur",22.9762,72.6024,27],["Mukesh Industries",22.97396,72.59525,29],["Narol",22.97293,72.58951,30]]},{"id":"7U-SN","towards":"Narol","trips":75,"stops":[["Sarangpur Darwaja",23.02172,72.59912,0],["Raipur Darwaja",23.01745,72.59605,3],["Astodiya Darwaja",23.01705,72.59327,4],["Geeta Mandir",23.01305,72.59147,7],["Bhulabhai Park",23.0067,72.59118,10],["Mangal Park",23.00369,72.58983,11],["Swaminarayan College",23.00142,72.5871,13],["Vaikunth Dham Mandir",22.99985,72.58291,15],["Dani Limda Road",22.99645,72.57917,18],["Chhipa Society",22.99157,72.58164,20],["Chandola Lake",22.98649,72.58259,23],["BRTS Workshop",22.98217,72.5857,25],["Kashiram Textiles",22.97683,72.58674,28],["Narol",22.973,72.58956,30]]},{"id":"7D-NS","towards":"Sarangpur Darwaja","trips":76,"stops":[["Narol",22.973,72.58956,0],["Kashiram Textiles",22.97679,72.58681,3],["BRTS Workshop",22.98212,72.58572,5],["Chandola Lake",22.98643,72.58262,8],["Chhipa Society",22.99154,72.58167,10],["Danilimda Road",22.99606,72.57916,13],["Vaikunth Dham Mandir",22.99979,72.58291,15],["Swaminarayan College",23.00137,72.58707,17],["Mangal Park",23.00346,72.58994,19],["Bhulabhai Park",23.00587,72.59074,21],["Geeta Mandir",23.01305,72.59147,24],["Raipur Darwaja",23.01697,72.59396,27],["Sarangpur Darwaja",23.02174,72.59903,30]]},{"id":"8U-BN","towards":"Naroda Gam","trips":94,"stops":[["Bhadaj Circle",23.08291,72.49532,0],["Science City",23.08054,72.4996,2],["Galaxy Signature",23.07704,72.50646,4],["RK Royal",23.07469,72.51129,5],["Shukan Mall",23.07233,72.51619,7],["Science City Approach",23.07002,72.52302,10],["Sola Bridge",23.0649,72.52972,12],["Sattadhar Char Rasta",23.06288,72.53274,14],["Bhuyangdev",23.06055,72.53555,15],["Parshwanath Jain Mandir",23.05764,72.53926,16],["Parasnagar",23.05548,72.54321,17],["Jaimangal",23.05764,72.54931,20],["Shastrinagar",23.06224,72.55298,22],["Pragatinagar",23.06466,72.55606,23],["Akhbarnagar",23.06757,72.56382,26],["Bhavsar Hostel",23.06763,72.56866,27],["N R Patel Park",23.06629,72.57173,29],["Ramapir No Tekaro",23.06164,72.57174,30],["Juna Vadaj",23.05676,72.57171,32],["Gurudwara",23.04852,72.58241,36],["Hanumanpura",23.04491,72.58377,37],["Sarkari Litho Press",23.0417,72.58522,39],["Sarkari Litho Press Cabin",23.03944,72.58635,39],["Delhi Darwaja",23.03766,72.5899,41],["Prem Darwaja",23.03727,72.59486,42],["G.C.S. Hospital",23.03934,72.60909,49],["Arvind Mill",23.04188,72.61257,50],["Jeening Press",23.04439,72.61602,51],["Ashok Mill",23.04665,72.61918,53],["Naroda Fruit Market",23.05083,72.62561,55],["Memco Cross Road",23.05344,72.62963,56],["Municipal North Zone Office",23.05573,72.63316,58],["Saijpur Towers",23.06142,72.63985,60],["Naroda S. T. Workshop",23.06459,72.64295,62],["Bethak",23.0719,72.64934,65],["Naroda Gam",23.07707,72.65562,68]]},{"id":"8D-NB","towards":"Bhadaj Circle","trips":98,"stops":[["Naroda Gam",23.07707,72.65562,0],["Bethak",23.0719,72.64934,3],["Naroda S. T. Workshop",23.06459,72.64295,6],["Saijpur Towers",23.06135,72.63989,7],["Municipal North Zone Office",23.05564,72.63312,10],["Memco Cross Road",23.05335,72.62961,11],["Naroda Fruit Market",23.05075,72.62558,12],["Ashok Mill",23.04656,72.61915,14],["Jeening Press",23.04434,72.61605,15],["Arvind Mill",23.0418,72.61255,17],["G.C.S. Hospital",23.03924,72.60907,18],["Prem Darwaja",23.03724,72.59476,24],["Delhi Darwaja",23.03765,72.58987,26],["Sarkari Litho Press Cabin",23.03944,72.58635,27],["Sarkari Litho Press",23.04174,72.58514,28],["Hanumanpura",23.04497,72.58369,29],["Gurudwara",23.0486,72.58234,30],["Ramapir No Tekaro",23.06172,72.57172,39],["N R Patel Park",23.06637,72.57166,40],["Bhavsar Hostel",23.06758,72.5686,41],["Akhbarnagar",23.06752,72.56376,43],["Pragatinagar",23.06458,72.55604,45],["Shastrinagar",23.06217,72.55297,46],["Jaimangal",23.05756,72.54933,48],["Parasnagar",23.05553,72.54326,51],["Parshwanath Jain Mandir",23.05761,72.53915,52],["Bhuyangdev",23.06054,72.53552,53],["Sattadhar Char Rasta",23.06289,72.53272,54],["Sola Bridge",23.06489,72.52963,55],["Science City Approach",23.06982,72.5225,58],["Shukan Mall",23.07228,72.51612,60],["RK Royal",23.07464,72.51123,61],["Galaxy Signature",23.07698,72.50641,63],["Science City",23.08054,72.4996,65],["Bhadaj Circle",23.08298,72.49521,68]]},{"id":"9U-VM","towards":"Maninagar","trips":146,"stops":[["Gota Vasant Nagar Township",23.10682,72.5251,0],["Gota Cross Road",23.09896,72.53169,3],["Sola Bhagwat",23.08603,72.52827,6],["Gujarat High Court",23.07966,72.52646,8],["Sola Bridge",23.0649,72.52972,13],["Sattadhar Char Rasta",23.06288,72.53274,14],["Bhuyangdev",23.06055,72.53555,15],["Parshwanath Jain Mandir",23.05764,72.53926,16],["Parasnagar",23.05553,72.54326,17],["Sola Cross Road",23.05272,72.54691,19],["Shree Valinath Chowk",23.0491,72.54496,20],["Memnagar",23.04557,72.54249,21],["University",23.03965,72.53854,23],["Andhjan Mandal",23.03467,72.53599,24],["Himmatlal Park",23.02979,72.53246,26],["Shivranjani",23.02433,72.53131,28],["Jhansi Ki Rani",23.02301,72.53627,29],["Nehrunagar",23.02256,72.54172,31],["L Colony",23.02357,72.5429,31],["Panjrapole Char Rasta",23.0264,72.5442,32],["Gulbai Tekra Approach",23.02938,72.54712,33],["LD Engg. College",23.03495,72.54891,35],["Vasundhara Society",23.02781,72.55209,38],["Law Garden",23.02396,72.55902,40],["M J Library",23.02373,72.57029,43],["Lokamanya Tilak Baug",23.02201,72.5804,46],["Raikhad Char Rasta",23.02162,72.58272,47],["Municipal Corporation Office",23.01973,72.58622,48],["Astodiya Chakala",23.01865,72.58864,48],["Geeta Mandir",23.01305,72.59147,50],["Bhulabhai Park",23.0067,72.59118,52],["Mangal Park",23.00346,72.58994,53],["Kankariya Telephone Exchange",23.00242,72.59292,54],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,56],["Rambaug",22.99992,72.60069,57],["Maninagar Char Rasta",22.9972,72.60645,59],["Maninagar",22.99782,72.61148,60]]},{"id":"9D-MV","towards":"Gota Vasant Nagar Township","trips":146,"stops":[["Maninagar",22.99784,72.61146,0],["Swaminarayan Mandir",22.9949,72.61173,1],["Jawahar Chowk",22.99516,72.605,4],["Bhairavnath Road",22.99549,72.59903,5],["Mira Cinema Char Rasta",22.99914,72.59325,7],["Kankariya Telephone Exchange",23.00238,72.59284,9],["Mangal Park",23.00357,72.58986,10],["Bhulabhai Park",23.0067,72.59118,11],["Geeta Mandir",23.01307,72.59141,13],["Astodiya Darwaja",23.01682,72.59222,15],["Astodiya Chakala",23.01864,72.58863,17],["Municipal Corporation Office",23.01971,72.5862,17],["Raikhad Char Rasta",23.02158,72.5827,19],["Lokamanya Tilak Baug",23.02194,72.58031,19],["M J Library",23.0237,72.57026,23],["Law Garden",23.02394,72.55903,26],["Vasundhara Society",23.02782,72.55212,29],["LD Engg. College",23.03495,72.54891,33],["Gulbai Tekra Approach",23.02938,72.54709,35],["Panjrapole Char Rasta",23.02635,72.54413,36],["L Colony",23.02352,72.54288,37],["Nehrunagar",23.02251,72.54163,38],["Jhansi Ki Rani",23.02301,72.53627,40],["Shivranjani",23.02428,72.53123,42],["Himmatlal Park",23.02981,72.5324,44],["Andhjan Mandal",23.03468,72.53598,46],["University",23.03976,72.53854,48],["Memnagar",23.04561,72.54243,50],["Shree Valinath Chowk",23.04921,72.545,51],["Sola Cross Road",23.05273,72.54678,53],["Parasnagar",23.05548,72.54321,54],["Parshwanath Jain Mandir",23.05761,72.53915,56],["Bhuyangdev",23.06054,72.53552,57],["Sattadhar Char Rasta",23.06289,72.53272,58],["Sola Bridge",23.06489,72.52963,60],["Science City Approach",23.06982,72.5225,62],["Gujarat High Court",23.07966,72.52646,67],["Sola Bhagwat",23.08603,72.52827,70],["Gota Cross Road",23.09896,72.53169,74],["Gota Vasant Nagar Township",23.10682,72.5251,75]]},{"id":"11U-LO","towards":"SP Ring Road Approach","trips":66,"stops":[["LD Engg. College",23.03495,72.54891,0],["Vasundhara Society",23.02781,72.55209,3],["Law Garden",23.02396,72.55902,6],["M J Library",23.02373,72.57029,10],["Lokamanya Tilak Baug",23.02201,72.5804,13],["Raikhad Char Rasta",23.02162,72.58272,14],["Municipal Corporation Office",23.01973,72.58622,15],["Astodiya Chakala",23.01865,72.58864,16],["Astodiya Darwaja",23.01685,72.59219,18],["Raipur Darwaja",23.01745,72.59605,19],["Narayana Hospital",23.02151,72.62329,34],["Soma Textiles",23.02015,72.62902,36],["Ajit Mill Char Rasta",23.02009,72.63337,38],["Soni ni Chali B",23.02053,72.6384,39],["Grid Station",23.02134,72.64363,41],["Odhav Fire Station",23.02241,72.65083,43],["Vallabh Nagar",23.02299,72.65488,45],["Chhotalal ni Chali",23.02355,72.65882,46],["Morlidhar Society",23.02407,72.66241,47],["Odhav Talav",23.02453,72.66545,48],["SP Ring Road Approach",23.02492,72.6715,50]]},{"id":"11D-OL","towards":"LD Engg. College","trips":66,"stops":[["SP Ring Road Approach",23.0249,72.67148,0],["Odhav Talav",23.02446,72.66531,2],["Morlidhar Society",23.024,72.66234,3],["Chhotalal ni Chali",23.02349,72.65873,4],["Vallabh Nagar",23.02292,72.65481,5],["Odhav Fire Station",23.02234,72.65075,6],["Grid Station",23.02128,72.64358,8],["Soni ni Chali B",23.0205,72.63835,9],["Ajit Mill Char Rasta",23.02004,72.63329,11],["Soma Textiles",23.02011,72.62894,12],["Narayana Hospital",23.02152,72.62322,14],["Raipur Darwaja",23.01738,72.59599,28],["Astodiya Darwaja",23.01682,72.59222,29],["Astodiya Chakala",23.01864,72.58863,31],["Municipal Corporation Office",23.01971,72.5862,31],["Raikhad Char Rasta",23.02158,72.5827,33],["Lokamanya Tilak Baug",23.02194,72.58031,33],["M J Library",23.0237,72.57026,36],["Law Garden",23.02394,72.55903,40],["Vasundhara Society",23.02782,72.55212,43],["LD Engg. College",23.03498,72.54888,45]]},{"id":"12U-RP","towards":"Rabari Colony","trips":40,"stops":[["R.T.O. Circle",23.06822,72.58144,0],["Ranip Cross Road",23.06757,72.57572,2],["Bhavsar Hostel",23.06758,72.5686,4],["Akhbarnagar",23.06752,72.56376,5],["Pragatinagar",23.06458,72.55604,8],["Shastrinagar",23.06217,72.55297,9],["Jaimangal",23.05756,72.54933,11],["Sola Cross Road",23.05272,72.54691,12],["Shree Valinath Chowk",23.0491,72.54496,14],["Memnagar",23.04557,72.54249,15],["University",23.03965,72.53854,17],["Andhjan Mandal",23.03467,72.53599,19],["Himmatlal Park",23.02979,72.53246,21],["Shivranjani",23.02433,72.53131,23],["Jhansi Ki Rani",23.02305,72.53635,25],["Nehrunagar",23.02256,72.54172,26],["Manekbaug",23.01827,72.54406,28],["Dharnidhar Derasar",23.00821,72.5493,32],["Anjali",23.00369,72.55392,34],["Chandranagar",22.99976,72.55813,36],["Khodiyarnagar",22.99563,72.57044,40],["Danilimda Char Rasta",22.99668,72.57766,42],["Danilimda Road",22.99606,72.57916,43],["Chhipa Society",22.99154,72.58167,44],["Chandola Lake",22.98643,72.58262,46],["BRTS Workshop",22.98212,72.58572,48],["Kashiram Textiles",22.97679,72.58681,50],["Narol",22.973,72.58956,51],["Mukesh Industries",22.97402,72.59528,53],["Isanpur",22.97623,72.60239,55],["Ghodasar",22.97853,72.61017,58],["Jashodanagar Char Rasta",22.98383,72.62399,62],["Express Highway Junction",22.98727,72.62767,64],["CTM Cross Road",22.99129,72.63176,65],["Purvdeep Society",22.99618,72.63419,67],["Jogeshwari Society",23.00047,72.63566,69],["Rabari Colony",23.00439,72.63691,70]]},{"id":"12D-PR","towards":"R.T.O. Circle","trips":40,"stops":[["Rabari Colony",23.00433,72.63692,0],["Jogeshwari Society",23.00044,72.63561,1],["Purvdeep Society",22.99612,72.63419,2],["CTM Cross Road",22.99129,72.63176,4],["Express Highway Junction",22.98724,72.62762,5],["Jashodanagar Char Rasta",22.98383,72.62398,6],["Ghodasar",22.9785,72.61018,9],["Isanpur",22.9762,72.6024,11],["Mukesh Industries",22.97396,72.59525,13],["Narol",22.97293,72.58951,14],["Kashiram Textiles",22.97683,72.58674,16],["BRTS Workshop",22.98217,72.5857,17],["Chandola Lake",22.98649,72.58259,18],["Chhipa Society",22.99157,72.58164,20],["Danilimda Road",22.9961,72.57909,21],["Danilimda Char Rasta",22.99645,72.57739,21],["Khodiyarnagar",22.99548,72.57042,23],["Chandranagar",22.99976,72.55808,26],["Anjali",23.00372,72.55389,27],["Dharnidhar Derasar",23.00822,72.54927,29],["Manekbaug",23.01832,72.54399,32],["Nehrunagar",23.02251,72.54163,33],["Jhansi Ki Rani",23.02301,72.53627,34],["Shivranjani",23.02428,72.53123,35],["Himmatlal Park",23.02981,72.5324,37],["Andhjan Mandal",23.03468,72.53598,38],["University",23.03976,72.53854,40],["Memnagar",23.04561,72.54243,41],["Shree Valinath Chowk",23.04921,72.545,42],["Sola Cross Road",23.05273,72.54678,43],["Jaimangal",23.05764,72.54931,45],["Shastrinagar",23.06224,72.55298,46],["Pragatinagar",23.06466,72.55606,47],["Akhbarnagar",23.06757,72.56382,49],["Bhavsar Hostel",23.06763,72.56866,50],["Ranip Cross Road",23.06775,72.57571,51],["R.T.O. Circle",23.06822,72.58144,53]]},{"id":"14U-SS","towards":"Sarangpur Darwaja","trips":58,"stops":[["Sanand Circle",22.98786,72.49493,0],["Ujala Circle",22.97988,72.49233,3],["Sarkhej Circle",22.98721,72.50151,7],["Ambar Tower",22.98929,72.51236,10],["Khurshid Park",22.99116,72.51773,12],["Juhapura Road",22.99492,72.52985,16],["Maktampura Ward Office",22.99608,72.53477,17],["Pravinnagar",22.99806,72.54243,20],["Vasna",23.00219,72.54793,22],["Anjali",23.00369,72.55392,24],["Chandranagar",22.99976,72.55813,26],["Khodiyarnagar",22.99563,72.57044,30],["Danilimda Char Rasta",22.99668,72.57766,33],["Vaikunth Dham Mandir",22.99985,72.58291,35],["Swaminarayan College",23.00142,72.5871,36],["Mangal Park",23.00357,72.58986,37],["Bhulabhai Park",23.0067,72.59118,38],["Geeta Mandir",23.01307,72.59141,41],["Raipur Darwaja",23.01745,72.59605,43],["Sarangpur Darwaja",23.02174,72.59903,45]]},{"id":"14D-SS","towards":"Sanand Circle","trips":58,"stops":[["Sarangpur Darwaja",23.02172,72.59912,0],["Raipur Darwaja",23.01738,72.59599,2],["Astodiya Darwaja",23.01682,72.59222,3],["Geeta Mandir",23.01305,72.59147,5],["Bhulabhai Park",23.00663,72.59111,7],["Mangal Park",23.00346,72.58994,8],["Swaminarayan College",23.00137,72.58707,9],["Vaikunth Dham Mandir",22.99979,72.58291,11],["Danilimda Char Rasta",22.99645,72.57739,13],["Khodiyarnagar",22.99548,72.57042,15],["Chandranagar",22.99976,72.55808,19],["Anjali",23.00372,72.55389,21],["Vasna",23.00219,72.54793,23],["Pravinnagar",22.99806,72.54243,25],["Maktampura Ward Office",22.99608,72.53477,28],["Juhapura Road",22.99492,72.52985,29],["Khurshid Park",22.99116,72.51773,33],["Ambar Tower",22.98929,72.51236,35],["Sarkhej Circle",22.98721,72.50151,38],["Ujala Circle",22.98047,72.49251,42],["Sanand Circle",22.98786,72.49493,45]]},{"id":"15U","towards":"ISKCON Cross Road","trips":70,"stops":[["R.T.O. Circle",23.06822,72.58144,0],["Ranip Cross Road",23.06757,72.57572,2],["Bhavsar Hostel",23.06758,72.5686,4],["Akhbarnagar",23.06752,72.56376,6],["Pragatinagar",23.06458,72.55604,9],["Shastrinagar",23.06217,72.55297,11],["Jaimangal",23.05756,72.54933,13],["Sola Cross Road",23.05272,72.54691,15],["Shree Valinath Chowk",23.0491,72.54496,16],["Memnagar",23.04557,72.54249,18],["University",23.03965,72.53854,21],["Andhjan Mandal",23.03467,72.53599,23],["Himmatlal Park",23.02979,72.53246,25],["Jodhpur Char Rasta",23.02519,72.52732,28],["Star Bazaar",23.02617,72.52406,29],["ISRO",23.02766,72.51763,32],["Ramdevnagar",23.02747,72.51276,33],["ISKCON Cross Road",23.02712,72.50846,35]]},{"id":"15D","towards":"R.T.O. Circle","trips":71,"stops":[["ISKCON Cross Road",23.02717,72.50854,0],["Ramdevnagar",23.02753,72.51285,1],["ISRO",23.02774,72.51772,3],["Star Bazaar",23.02619,72.52417,6],["Jodhpur Char Rasta",23.02519,72.52742,7],["Himmatlal Park",23.02981,72.5324,10],["Andhjan Mandal",23.03468,72.53598,12],["University",23.03976,72.53854,14],["Memnagar",23.04561,72.54243,17],["Shree Valinath Chowk",23.04921,72.545,18],["Sola Cross Road",23.05273,72.54678,20],["Jaimangal",23.05764,72.54931,22],["Shastrinagar",23.06224,72.55298,24],["Pragatinagar",23.06466,72.55606,25],["Akhbarnagar",23.06757,72.56382,28],["Bhavsar Hostel",23.06763,72.56866,30],["Ranip Cross Road",23.06775,72.57571,32],["R.T.O. Circle",23.06822,72.58144,35]]},{"id":"16U-SN","towards":"Nehrunagar","trips":94,"stops":[["Sanand Circle",22.98786,72.49493,0],["Makarba Road",22.9999,72.49857,3],["Karnavati Club",23.01982,72.50475,12],["ISKCON Cross Road",23.02717,72.50854,14],["Ramdevnagar",23.02753,72.51285,15],["ISRO",23.02774,72.51772,16],["Star Bazaar",23.02619,72.52417,18],["Jodhpur Char Rasta",23.02519,72.52742,19],["Shivranjani",23.02433,72.53131,20],["Jhansi Ki Rani",23.02305,72.53635,21],["Nehrunagar",23.02256,72.54172,22]]},{"id":"16D-NS","towards":"Sanand Circle","trips":114,"stops":[["Nehrunagar",23.02251,72.54163,0],["Jhansi Ki Rani",23.02301,72.53627,2],["Shivranjani",23.02428,72.53123,4],["Jodhpur Char Rasta",23.02519,72.52732,6],["Star Bazaar",23.02617,72.52406,7],["ISRO",23.02766,72.51763,9],["Ramdevnagar",23.02747,72.51276,11],["ISKCON Cross Road",23.02712,72.50846,13],["Karnavati Club",23.01982,72.50475,16],["Prahalad Nagar Cross Road",23.01162,72.50222,20],["Makarba Road",22.9999,72.49857,25],["Sanand Circle",22.98786,72.49493,30]]},{"id":"17U","towards":"Nehrunagar","trips":72,"stops":[["South Bopal BRTS Terminus",23.01613,72.46554,0],["Sukhasan Char Rasta",23.01609,72.46883,1],["SOBO Center",23.0177,72.47448,3],["Chittavan",23.02447,72.47019,6],["Basant Bahar",23.02872,72.46691,8],["Bopal Gam",23.03407,72.46415,11],["Sterling City",23.03238,72.46913,13],["Bhavya Park",23.03102,72.47249,14],["Samarpan Bungalows",23.02907,72.47629,16],["Bopal Approach",23.02588,72.47789,18],["Ambli Gam",23.02649,72.48219,19],["Swagat Bungalow",23.02791,72.48587,20],["Jayantilal Park",23.02844,72.49103,22],["Ashok Vatika",23.02797,72.4957,24],["Antariksh Colony",23.02778,72.501,26],["ISKCON Mandir",23.02749,72.5051,27],["ISKCON Cross Road",23.02717,72.50854,28],["Ramdevnagar",23.02753,72.51285,30],["ISRO",23.02774,72.51772,31],["Star Bazaar",23.02619,72.52417,34],["Jodhpur Char Rasta",23.02519,72.52742,35],["Shivranjani",23.02433,72.53131,36],["Jhansi Ki Rani",23.02305,72.53635,38],["Nehrunagar",23.02256,72.54172,40]]},{"id":"17D","towards":"South Bopal BRTS Terminus","trips":82,"stops":[["Nehrunagar",23.02251,72.54163,0],["Jhansi Ki Rani",23.02301,72.53627,2],["Shivranjani",23.02428,72.53123,3],["Jodhpur Char Rasta",23.02519,72.52732,4],["Star Bazaar",23.02617,72.52406,5],["ISRO",23.02766,72.51763,8],["Ramdevnagar",23.02747,72.51276,9],["ISKCON Cross Road",23.02712,72.50846,10],["ISKCON Mandir",23.02744,72.505,11],["Antariksh Colony",23.02773,72.50089,13],["Ashok Vatika",23.02791,72.49558,14],["Jayantilal Park",23.02841,72.49089,16],["Swagat Bungalow",23.02784,72.48581,17],["Ambli Gam",23.02641,72.48213,18],["Bopal Approach",23.02581,72.47782,20],["Samarpan Bungalows",23.02905,72.47618,21],["Bhavya Park",23.031,72.47238,23],["Sterling City",23.03238,72.46901,24],["Bopal Gam",23.03404,72.4642,25],["Basant Bahar",23.02872,72.46691,28],["Chittavan",23.02447,72.47019,29],["SOBO Center",23.0177,72.47448,32],["Sukhasan Char Rasta",23.01609,72.46883,34],["South Bopal BRTS Terminus",23.01613,72.46554,35]]},{"id":"101-C","towards":"RTO Circle","trips":120,"stops":[["RTO Circle",23.0687,72.58123,0],["Ranip Cross Road",23.06775,72.57571,1],["N.R. Patel Park",23.06645,72.57188,6],["Ramapir No Tekaro",23.06172,72.57172,9],["Juna Vadaj",23.05676,72.57171,9],["Gurudwara",23.0486,72.58234,14],["Hanumanpura",23.04497,72.58369,18],["Sarkari Litho Press",23.04174,72.58514,22],["Sarkari Litho Press Cabin",23.03944,72.58635,24],["Delhi Darwaja",23.03765,72.58987,26],["Prem Darwaja",23.03724,72.59476,26],["Kalupur",23.03142,72.59795,31],["Sarangpur Darwaja",23.02174,72.59903,33],["Raipur Darwaja",23.01745,72.59605,35],["Astodiya Darwaja",23.01705,72.59327,36],["Geeta Mandir",23.01305,72.59147,40],["Bhulabhai Park",23.0067,72.59118,44],["Mangal Park",23.00369,72.58983,47],["Swaminarayan College",23.00142,72.5871,49],["Vaikunth Dham Mandir",22.99985,72.58291,50],["Danilimda Char Rasta",22.99668,72.57766,52],["Khodiyarnagar",22.99563,72.57044,54],["Chandranagar",22.99976,72.55813,56],["Anjali",23.00369,72.55392,58],["Dharnidhar Derasar",23.00821,72.5493,60],["Manekbaug",23.01827,72.54406,62],["Nehrunagar",23.02251,72.54163,64],["Jhansi Ki Rani",23.02305,72.53635,65],["Shivranjani",23.02433,72.53131,66],["Himmatlal Park",23.02857,72.53276,69],["Andhjan Mandal",23.03467,72.53599,71],["University",23.03965,72.53854,72],["Memnagar",23.04557,72.54249,73],["Shree Valinath Chowk",23.0491,72.54496,74],["Sola Cross Road",23.05273,72.54678,75],["Jaimangal",23.05756,72.54933,76],["Shastrinagar",23.06217,72.55297,77],["Pragatinagar",23.06462,72.55539,77],["Akhbarnagar",23.06752,72.56376,79],["Bhavsar Hostel",23.06758,72.5686,81],["Ranip Cross Road",23.06775,72.57571,83],["RTO Circle",23.06825,72.5802,85]]}];
+/* Gandhinagar eBus (GGTSL/GTSL) route stop sequences — every GTSL corridor
+   in the reclaim.city timetable feed (fetched 20 Dec 2026 via its route
+   endpoint): id, towards, trips/day in the feed, stops [name,lat,lon,min].
+   All five corridors run through Pathikashram. Embedding them in the graph
+   is what lets walk/metro/BRTS plans chain onto an eBus — the plan API
+   alone only walks ~400 m to a stop, so e.g. Infocity metro (1.05 km from
+   the Infocity (Gh-0) eBus stop) got no eBus option and the mixed
+   AMTS+eBus timetable option was dropped when AMTS was off. */
+var EBUS_SEQ=[{"id":"Chandkheda To Pathikashram","towards":"Pathikashram","trips":38,"stops":[["Chandkheda",23.11601,72.58278,0],["Shupat",23.12248,72.58265,2],["Ring Road (Chandkheda)",23.12957,72.58458,3],["Jundal",23.1335,72.58577,4],["Kalpataru",23.13625,72.58642,5],["Canal",23.14466,72.58733,6],["Central Warehouse",23.15269,72.5876,8],["Shreenath Swagat",23.16128,72.58779,9],["Adalaj (Balapir)",23.16689,72.58701,11],["Manekbag",23.16916,72.58548,14],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,16],["Uvarsad Chokdi",23.17709,72.58576,19],["Tarapur",23.18373,72.59829,22],["Sargasan Chokdi",23.19268,72.61505,26],["R T O",23.19654,72.62396,27],["Infocity (Gh-0)",23.19726,72.63099,30],["Gh-1",23.20186,72.63221,32],["Gh Dedh (1.5)",23.20447,72.63354,34],["Gh-2",23.20886,72.63632,36],["Sector-6/7",23.2122,72.63835,37],["Pathikashram",23.21606,72.63977,40]]},{"id":"Chiloda To Pathikashram","towards":"Pathikashram","trips":29,"stops":[["Chiloda",23.22672,72.73047,0],["Army",23.23294,72.72008,3],["Alampur",23.2401,72.70827,5],["Bsf",23.24623,72.69802,8],["Crpf",23.2472,72.69461,11],["Lekwada",23.2466,72.69039,13],["30 Circle",23.24234,72.67583,15],["Borij",23.23512,72.67584,19],["Akshardham",23.23342,72.67579,22],["Akshardham Parking",23.23339,72.67256,24],["21/30",23.2352,72.66814,27],["Ch-6",23.23727,72.66427,30],["Panchdev Temple",23.23412,72.66148,32],["Ch-5",23.22999,72.65887,33],["Jilla Panchayat",23.22613,72.65646,35],["Vidhan Sabha",23.22045,72.6529,36],["Suman Tower",23.21635,72.65035,37],["Ch-3",23.21467,72.64417,38],["Pathikashram",23.21606,72.63977,40]]},{"id":"Kalol To Pathikashram Via Dhamasana","towards":"Pathikashram","trips":12,"stops":[["Kalol",23.24421,72.4978,0],["Sherth Nu Paru",23.27331,72.52087,12],["Dhamasana",23.28046,72.52758,16],["Jalund",23.26913,72.5511,21],["Adraj Moti",23.26265,72.56746,24],["Kolavada",23.26156,72.60974,28],["Kolavada Three Rasta",23.26006,72.6117,35],["Tata Chokdi (K-6)",23.25269,72.63656,40],["Polytechnic",23.25156,72.63757,41],["Jay Prakash",23.24962,72.64118,42],["Sector-24-25 Chokadi (Kh-6)",23.2481,72.64394,43],["Sai Baba",23.24684,72.64633,44],["24 Chokdi (G-6)",23.24531,72.64914,46],["Gh-6",23.24086,72.65631,47],["Gh-5/5",23.23752,72.65417,49],["Gh-5",23.23369,72.65181,51],["Gh-4/5",23.22836,72.64849,53],["Gh-4 Udhyog Bhavan",23.22586,72.64689,53],["Pathikashram",23.21606,72.63977,55]]},{"id":"Pathikashram To Chandkheda","towards":"Chandkheda","trips":33,"stops":[["Pathikashram",23.21606,72.63977,0],["Sector-6/7",23.2122,72.63835,3],["Gh-2",23.20886,72.63632,4],["Gh Dedh (1.5)",23.20447,72.63354,6],["Gh-1",23.20186,72.63221,8],["Infocity (Gh-0)",23.19726,72.63099,10],["R T O",23.19654,72.62396,13],["Sargasan Chokdi",23.19268,72.61505,14],["Tarapur",23.18373,72.59829,18],["Uvarsad Chokdi",23.17709,72.58576,21],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,24],["Manekbag",23.16916,72.58548,26],["Adalaj (Balapir)",23.16689,72.58701,29],["Shreenath Swagat",23.16128,72.58779,31],["Central Warehouse",23.15269,72.5876,32],["Canal",23.14466,72.58733,34],["Kalpataru",23.13625,72.58642,35],["Jundal",23.1335,72.58577,36],["Ring Road (Chandkheda)",23.12957,72.58458,37],["Shupat",23.12248,72.58265,38],["Chandkheda",23.11601,72.58278,40]]},{"id":"Pathikashram To Chiloda","towards":"Chiloda","trips":26,"stops":[["Pathikashram",23.21606,72.63977,0],["Ch-3",23.21467,72.64417,2],["Suman Tower",23.21635,72.65035,3],["Vidhan Sabha",23.22045,72.6529,4],["Jilla Panchayat",23.22613,72.65646,5],["Ch-5",23.22999,72.65887,7],["Panchdev Temple",23.23412,72.66148,8],["Ch-6",23.23727,72.66427,10],["21/30",23.2352,72.66814,13],["Akshardham Parking",23.23339,72.67256,16],["Akshardham",23.23342,72.67579,18],["Borij",23.23512,72.67584,21],["30 Circle",23.24234,72.67583,25],["Lekwada",23.2466,72.69039,27],["Crpf",23.2472,72.69461,29],["Bsf",23.24623,72.69802,32],["Alampur",23.2401,72.70827,35],["Army",23.23294,72.72008,37],["Chiloda",23.22672,72.73047,40]]},{"id":"Pathikashram To Kalol Via Dhamasana","towards":"Kalol","trips":10,"stops":[["Pathikashram",23.21606,72.63977,0],["Gh-4 Udhyog Bhavan",23.22586,72.64689,6],["Gh-4/5",23.22836,72.64849,6],["Gh-5",23.23369,72.65181,8],["Gh-5/5",23.23752,72.65417,10],["Gh-6",23.24086,72.65631,12],["24 Chokdi (G-6)",23.24531,72.64914,13],["Sai Baba",23.24684,72.64633,15],["Sector-24-25 Chokadi (Kh-6)",23.2481,72.64394,16],["Jay Prakash",23.24962,72.64118,16],["Polytechnic",23.25156,72.63757,18],["Tata Chokdi (K-6)",23.25269,72.63656,19],["Kolavada Three Rasta",23.26006,72.6117,24],["Kolavada",23.26156,72.60974,31],["Adraj Moti",23.26265,72.56746,35],["Jalund",23.26913,72.5511,38],["Dhamasana",23.28046,72.52758,43],["Sherth Nu Paru",23.27331,72.52087,47],["Kalol",23.24421,72.4978,55]]},{"id":"Pathikashram To Pethapur","towards":"Pethapur","trips":13,"stops":[["Pathikashram",23.21606,72.63977,0],["Civil Hospital",23.21944,72.64282,2],["Collector Office",23.22134,72.64406,3],["Gh-4 Udhyog Bhavan",23.22586,72.64689,4],["Gh-4/5",23.22836,72.64849,7],["Gh-5",23.23369,72.65181,9],["Gh-5/5",23.23752,72.65417,11],["Gh-6",23.24086,72.65631,14],["Gh-6/5",23.24564,72.65929,16],["Press Circle (Gh-7)",23.24941,72.66218,16],["Geb Chokdi",23.25678,72.66328,21],["Pethapur Chokdi",23.2668,72.66757,23],["Pethapur",23.26432,72.67209,25]]},{"id":"Pathikashram To Unava","towards":"Unava","trips":19,"stops":[["Pathikashram",23.21606,72.63977,0],["Gh-4 Udhyog Bhavan",23.22586,72.64689,3],["Gh-4/5",23.22836,72.64849,5],["Gh-5",23.23369,72.65181,8],["Gh-5/5",23.23752,72.65417,10],["Gh-6",23.24086,72.65631,13],["24 Chokdi (G-6)",23.24531,72.64914,17],["Sai Baba",23.24684,72.64633,18],["Sector-24-25 Chokadi (Kh-6)",23.2481,72.64394,20],["Jay Prakash",23.24962,72.64118,21],["Polytechnic",23.25156,72.63757,22],["Tata Chokdi (K-6)",23.25269,72.63656,23],["D Mart",23.2546,72.63773,25],["Videocon",23.25785,72.63976,28],["K-7",23.26082,72.6415,31],["Hotel Ghunghat",23.26987,72.64305,35],["Raandhej Chokdi",23.28316,72.64538,38],["Raandhej Patiya",23.29478,72.64519,41],["Raandhej Gam",23.29196,72.6406,45],["Bapu College",23.31441,72.63949,50],["Vaasniya Hanuman",23.32594,72.64126,52],["Unava",23.33343,72.65786,55]]},{"id":"Pethapur To Pathikashram","towards":"Pathikashram","trips":14,"stops":[["Pethapur",23.26432,72.67209,0],["Pethapur Chokdi",23.2668,72.66757,3],["Geb Chokdi",23.25678,72.66328,5],["Press Circle (Gh-7)",23.24941,72.66218,9],["Gh-6/5",23.24564,72.65929,10],["Gh-6",23.24086,72.65631,12],["Gh-5/5",23.23752,72.65417,15],["Gh-5",23.23369,72.65181,16],["Gh-4/5",23.22836,72.64849,19],["Gh-4 Udhyog Bhavan",23.22586,72.64689,22],["Collector Office",23.22134,72.64406,23],["Civil Hospital",23.21944,72.64282,24],["Pathikashram",23.21606,72.63977,25]]},{"id":"Unava To Pathikashram","towards":"Pathikashram","trips":22,"stops":[["Unava",23.33343,72.65786,0],["Vaasniya Hanuman",23.32594,72.64126,3],["Bapu College",23.31441,72.63949,5],["Raandhej Gam",23.29196,72.6406,10],["Raandhej Patiya",23.29478,72.64519,14],["Raandhej Chokdi",23.28316,72.64538,17],["Hotel Ghunghat",23.26987,72.64305,20],["K-7",23.26082,72.6415,24],["Videocon",23.25785,72.63976,27],["D Mart",23.2546,72.63773,30],["Tata Chokdi (K-6)",23.25269,72.63656,32],["Polytechnic",23.25156,72.63757,33],["Jay Prakash",23.24962,72.64118,34],["Sector-24-25 Chokadi (Kh-6)",23.2481,72.64394,35],["Sai Baba",23.24684,72.64633,37],["24 Chokdi (G-6)",23.24531,72.64914,38],["Gh-6",23.24086,72.65631,42],["Gh-5/5",23.23752,72.65417,45],["Gh-5",23.23369,72.65181,47],["Gh-4/5",23.22836,72.64849,50],["Gh-4 Udhyog Bhavan",23.22586,72.64689,52],["Pathikashram",23.21606,72.63977,55]]}];
+/* unified station index. A same-name metro and BRTS station are often
+   hundreds of metres apart (Kalupur ~730 m, Vadaj ~1.5 km), so each keeps
+   its own pin: lat/lon = metro pin if any, brtsLat/brtsLon = BRTS pin.
+   Never let the BRTS pin overwrite the metro one. */
+var STATIONS={};
+METRO_LINES.forEach(function(L){L.stations.forEach(function(s){
+  var k=norm(s[0]);
+  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null};
+  STATIONS[k].metro.push(L.name);})});
+BRTS_STATIONS.forEach(function(s){var k=norm(s[0]);
+  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null};
+  STATIONS[k].brts=true; STATIONS[k].brtsLat=s[1]; STATIONS[k].brtsLon=s[2];
+  if(!STATIONS[k].metro.length){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});
+BRTS_SEQ.forEach(function(r){r.stops.forEach(function(s){var k=norm(s[0]);
+  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null};
+  STATIONS[k].brts=true;STATIONS[k].brtsLat=s[1];STATIONS[k].brtsLon=s[2];
+  if(!STATIONS[k].metro.length){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});});
+EBUS_SEQ.forEach(function(r){r.stops.forEach(function(s){var k=norm(s[0]);
+  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null};
+  STATIONS[k].ebus=true;STATIONS[k].ebusLat=s[1];STATIONS[k].ebusLon=s[2];
+  if(!STATIONS[k].metro.length&&!STATIONS[k].brts){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});});
+/* eBus stop lookup by normalised name, for live-nearest and salvage legs */
+var EBUS_STOPS={};
+EBUS_SEQ.forEach(function(r){r.stops.forEach(function(s){
+  EBUS_STOPS[norm(s[0])]={name:s[0],lat:s[1],lon:s[2]};});});
+var STATION_LIST=Object.keys(STATIONS).map(function(k){return STATIONS[k]})
+  .sort(function(a,b){return a.name.localeCompare(b.name)});
+function findStation(text){
+  var k=norm(text); if(STATIONS[k])return STATIONS[k];
+  var hit=STATION_LIST.filter(function(s){return norm(s.name).indexOf(k)>-1||k.indexOf(norm(s.name))>-1});
+  return hit.length===1?hit[0]:null;
+}
+/* Janmarg route ids: digit(s)+letter (3U, 1D, 9D-ML, 101-C). AMTS uses hyphens (75-D) — excluded. */
+function isBRTS(route){return /^\d{1,3}[UDES](-[A-Z]{1,3})?$/.test(route||"")||/^(101|201)-C$/.test(route||"")}
+
+/* ---------- tabs ---------- */
+var tabs=["plan","stations","live"];
+tabs.forEach(function(t){$("tab-"+t).addEventListener("click",function(){activate(t)})});
+function activate(t){
+  tabs.forEach(function(x){$("tab-"+x).setAttribute("aria-selected",x===t?"true":"false");
+    $("panel-"+x).classList.toggle("hidden",x!==t)});
+  if(t==="live"){initLiveMap();refreshLive();}
+  if(t==="stations"&&stationMap)setTimeout(function(){
+    if(stationBackend==="osm"&&stationMap.invalidateSize)stationMap.invalidateSize();
+    else if(stationBackend==="google"&&window.google)
+      google.maps.event.trigger(stationMap,"resize");
+  },60);
+}
+
+/* ---------- pickers: Google Places first, stations below ----------
+   From/To suggestions are real Google Maps places (Places API New,
+   biased to Ahmedabad+Gandhinagar) shown first with their address;
+   local metro/BRTS/eBus stations follow in their own labelled group.
+   OpenStreetMap is only a fallback when Google returns nothing or is
+   blocked. Pasted Google Maps links / raw coordinates also set an
+   exact point for routing. No saved/hardcoded places. */
+var selectedPoint={from:null,to:null}; /* {name,lat,lon,label,source} */
+var includeAmts=false;
+function inArea(lat,lon){return lat>22.7&&lat<23.5&&lon>72.2&&lon<72.95}
+function setPoint(which,pt){
+  selectedPoint[which]=pt;
+  var input=$(which+"Input"),note=$(which+"Point");
+  if(pt){input.value=pt.label||pt.name;
+    var n=nearestStations(pt.lat,pt.lon)[0];
+    note.textContent="📍 "+pt.name+(pt.sub?" · "+pt.sub:"")+" ("+pt.lat.toFixed(5)+", "+pt.lon.toFixed(5)+")"+
+      (n?" · nearest station "+n.station.name+" ("+n.mode+") "+fmtDist(n.dist):"");
+    note.classList.remove("hidden");
+  }else note.classList.add("hidden");
+}
+/* Parse a pasted Google Maps URL or "lat, lon". Returns
+   {name,lat,lon} | {shortLink:true} | {gname:"..."} | null */
+function parsePointText(text){
+  var t=String(text||"").trim();if(!t)return null;
+  var m,lat,lon,name=null;
+  var pm=t.match(/\/place\/([^\/@?]+)/);
+  if(pm)name=decodeURIComponent(pm[1].replace(/\+/g," "));
+  var qm=t.match(/[?&](?:q|query|destination)=([^&]+)/);
+  if(qm){var q=decodeURIComponent(qm[1].replace(/\+/g," "));
+    if(!/^-?\d+\.\d+\s*,\s*-?\d+\.\d+$/.test(q)&&!name)name=q;}
+  m=t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/);            /* exact place pin */
+  if(!m)m=t.match(/[?&](?:q|query|ll|center|destination)=(-?\d+\.\d+)(?:%2C|,)\s*(-?\d+\.\d+)/i);
+  if(!m)m=t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/);          /* map centre */
+  if(!m&&/^-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+$/.test(t))
+    m=t.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/);       /* raw coordinates */
+  if(m){lat=parseFloat(m[1]);lon=parseFloat(m[2]);
+    if(inArea(lat,lon))return {name:name||"Pinned point",lat:lat,lon:lon,source:"link"};
+    return {outside:true};}
+  if(/maps\.app\.goo\.gl|goo\.gl\/maps/.test(t))return {shortLink:true};
+  if(/google\.[a-z.]+\/maps|maps\.google\./.test(t)&&name)return {gname:name};
+  return null;
+}
+function nominatimSearch(q){
+  var url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6"+
+    "&viewbox=72.35,23.38,72.88,22.82&bounded=1&q="+encodeURIComponent(q);
+  return fetch(url,{headers:{"Accept":"application/json"}})
+    .then(function(r){return r.json()}).catch(function(){return []});
+}
+/* ---------- Google Places (New) via REST, simple requests ----------
+   Direct Places API (New) REST calls from the browser — NOT the Maps
+   JavaScript library, which this key refuses (Maps JS API is not one
+   of the APIs enabled for it; "error 2"), even though the same key
+   works over REST from this site's domain.
+   Every call is a CORS *simple* request — no custom headers, so the
+   browser sends no preflight (the earlier X-Goog-Api-Key /
+   application/json version died in the public page with a fetch-level
+   "Load failed" before Google ever answered, while the identical
+   request succeeded outside the page): the key and field mask ride
+   in the query string (?key=…&fields=…) and POST bodies are JSON
+   sent as text/plain, which Places accepts. Verified against the
+   live API with this site's public origin: autocomplete, text
+   search and place details all return 200 this way, and Google
+   checks the Origin header against the key's website restrictions
+   (a wrong origin returns a readable HTTP 403, not a fetch error).
+   The key is restricted in Google Cloud to this site's domain and
+   to Places API (New). Maps are Leaflet/OpenStreetMap.
+   If a call still fails, everything falls back to OpenStreetMap
+   search + station search and the status line shows the exact
+   error (HTTP status + Google's reason, or the fetch error's
+   name + message) and the site origin. */
+var GOOGLE_KEY_PLACEHOLDER="AIzaSyCf6MFI_C0XMO-vl_yR4f7RhGfhXn2H5a0";
+var googleConfigured=!!GOOGLE_KEY_PLACEHOLDER&&
+  GOOGLE_KEY_PLACEHOLDER!=="GOOGLE_KEY_PLACEHOLDER";
+var placesError="",placesOk=false;
+var placesSessions={from:null,to:null}; /* one session token per field */
+/* Maps are always Leaflet/OSM now; kept as a single switch so the
+   station/live map code has one place that decides the backend. */
+function googleUsable(){return false}
+function newSessionToken(){
+  try{if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();}catch(e){}
+  return "s-"+Date.now()+"-"+Math.random().toString(36).slice(2,12);
+}
+/* Blocked-key diagnostic: small line in the blocked message showing
+   the exact origin/hostname Google sees, so the site owner can add
+   it to the API key's website restrictions in Google Cloud. */
+function blockedDiagHtml(){
+  var origin="",host="";
+  try{origin=window.location.origin||"";host=window.location.hostname||"";}catch(e){}
+  try{console.warn("Google Places unavailable on origin",origin||host||"unknown",
+    "— check the API key's website restrictions and that Places API (New) is enabled.");}catch(e){}
+  if(!host||origin==="null")
+    return '<br><span>Site origin: <code>'+esc(origin||"unknown")+
+      '</code> (no hostname — sandboxed/opaque origin)</span>';
+  return '<br><span>Site origin: <code>'+esc(origin)+'</code>'+
+    ' · whitelist <code>'+esc(host)+'/*</code> in Google Cloud</span>';
+}
+function updateGmapsStatus(){
+  var el=$("gmapsStatus");if(!el)return;
+  el.classList.remove("fallback");
+  if(placesError){
+    el.classList.add("fallback");
+    el.innerHTML="Google place search isn't available here yet (error "+esc(placesError)+") — "+
+      "station and OpenStreetMap search below still work."+blockedDiagHtml();
+  }else if(placesOk){
+    el.textContent="✓ Google Maps place search on — type any apartment, mall, landmark or address and pick it from the top of the list.";
+  }else if(!googleConfigured){
+    el.classList.add("fallback");
+    el.textContent="Place search: OpenStreetMap places and stations — type a place or station and pick it from the list.";
+  }else{
+    el.textContent="Place search: Google Maps places first — type any apartment, mall, landmark or address; stations and OpenStreetMap places follow below.";
+  }
+  var ln=$("liveMapNote");
+  if(ln)ln.textContent="Map: OpenStreetMap.";
+}
+var GOOGLE_BIAS={circle:{center:{latitude:23.07,longitude:72.60},radius:45000}};
+/* One Places REST call as a CORS simple request (see above): key and
+   optional field mask in the query string, JSON body as text/plain,
+   no custom headers — so no preflight. Resolves with parsed JSON;
+   rejects with an Error whose message carries the HTTP status and
+   Google's reason, or the fetch error's name + message when the
+   request never reached Google, so the status line can show it. */
+function placesFetch(path,opts){
+  opts=opts||{};
+  var url="https://places.googleapis.com/v1/"+path+
+    (path.indexOf("?")>-1?"&":"?")+"key="+encodeURIComponent(GOOGLE_KEY_PLACEHOLDER)+
+    (opts.fields?"&fields="+encodeURIComponent(opts.fields):"");
+  var options={method:opts.body?"POST":"GET",referrerPolicy:"origin"};
+  if(opts.body){
+    options.headers={"Content-Type":"text/plain;charset=UTF-8"};
+    options.body=JSON.stringify(opts.body);
+  }
+  return fetch(url,options).then(function(r){
+    return r.json().catch(function(){return {}}).then(function(data){
+      if(r.ok)return data;
+      var err=(data&&data.error)||{};
+      var reason="";
+      (err.details||[]).forEach(function(d){if(d&&d.reason)reason=d.reason;});
+      var msg="HTTP "+r.status+(reason?" · "+reason:
+        (err.status?" · "+err.status:""));
+      throw new Error(msg);
+    });
+  }).catch(function(e){
+    if(e&&/^HTTP /.test(e.message||""))throw e;
+    throw new Error(((e&&e.name)||"Error")+": "+
+      ((e&&e.message)||"fetch failed"));
+  });
+}
+function placesFailed(e){
+  placesError=(e&&e.message)||
+    (((e&&e.name)||"Error")+": request failed");
+  placesOk=false;
+  updateGmapsStatus();
+}
+function placesSucceeded(){
+  if(placesError||!placesOk){placesError="";placesOk=true;updateGmapsStatus();}
+}
+/* Returns {items:[...], state:"ok"|"empty"|"blocked"}.
+   Never latches off after one failure: the next keystroke retries,
+   and a success clears the error shown in the status line. */
+function googleSuggestions(raw,which){
+  if(!googleConfigured)
+    return Promise.resolve({items:[],state:"blocked"});
+  if(!placesSessions[which])placesSessions[which]=newSessionToken();
+  return placesFetch("places:autocomplete",{body:{
+      input:raw,
+      includedRegionCodes:["in"],
+      locationBias:GOOGLE_BIAS,
+      sessionToken:placesSessions[which]
+    }}).then(function(data){
+    placesSucceeded();
+    var items=(data.suggestions||[]).filter(function(x){return x.placePrediction})
+      .slice(0,6).map(function(x){
+        var pred=x.placePrediction;
+        var sf=pred.structuredFormat||{};
+        var main=(sf.mainText&&sf.mainText.text)||
+                 (pred.text&&pred.text.text)||raw;
+        var sub=(sf.secondaryText&&sf.secondaryText.text)||"";
+        return {name:main,sub:sub,source:"google",googlePlaceId:pred.placeId,
+          tags:'<span class="tag google">Google Maps</span>'};
+      });
+    return {items:items,state:items.length?"ok":"empty"};
+  }).catch(function(e){
+    placesFailed(e);
+    return {items:[],state:"blocked"};
+  });
+}
+/* Resolve a picked Google suggestion to an exact point. */
+function resolveGoogleItem(it,which){
+  var path="places/"+encodeURIComponent(it.googlePlaceId)+
+    (placesSessions[which]?"?sessionToken="+
+      encodeURIComponent(placesSessions[which]):"");
+  return placesFetch(path,{
+    fields:"id,displayName,formattedAddress,location"}).then(function(place){
+    placesSessions[which]=null; /* session ends on selection */
+    placesSucceeded();
+    if(!place.location)throw new Error("no location");
+    return {name:(place.displayName&&place.displayName.text)||it.name,
+      lat:place.location.latitude,lon:place.location.longitude,
+      sub:place.formattedAddress||it.sub||""};
+  }).catch(function(e){
+    placesSessions[which]=null;
+    placesFailed(e);
+    throw e;
+  });
+}
+/* Typed-but-not-picked place: best Google match, for resolveEndpoint. */
+function googlePlaceByText(query){
+  if(!googleConfigured)return Promise.resolve(null);
+  return placesFetch("places:searchText",{
+    fields:"places.id,places.displayName,places.formattedAddress,places.location",
+    body:{
+      textQuery:query+" Ahmedabad Gandhinagar",
+      locationBias:GOOGLE_BIAS,
+      regionCode:"in",
+      maxResultCount:1
+    }}).then(function(data){
+    placesSucceeded();
+    var pl=(data.places||[])[0];
+    if(!pl||!pl.location)return null;
+    return {name:(pl.displayName&&pl.displayName.text)||query,
+      lat:pl.location.latitude,lon:pl.location.longitude,
+      sub:pl.formattedAddress||""};
+  }).catch(function(e){placesFailed(e);return null});
+}
+updateGmapsStatus();
+function makeGoogleMap(elId,lat,lon,zoom){
+  return new google.maps.Map($(elId),{
+    center:{lat:lat,lng:lon},zoom:zoom,
+    mapTypeControl:false,streetViewControl:false,fullscreenControl:false,
+    clickableIcons:false,gestureHandling:"greedy"});
+}
+function wirePicker(which){
+  var input=$(which+"Input"),box=$(which+"Suggest"),timer=null,seq=0;
+  /* Grouped dropdown: Google Maps places first (with address), then
+     stations, then any OpenStreetMap/bus-stop fallback. */
+  function render(state){
+    var html="",items=[];
+    function group(title,list){
+      if(!list.length)return;
+      html+='<div class="suggest-head">'+esc(title)+"</div>";
+      list.forEach(function(it){
+        var i=items.length;items.push(it);
+        html+='<button type="button" data-i="'+i+'"><span>'+esc(it.name)+
+          (it.sub?'<span class="sub2">'+esc(it.sub)+"</span>":"")+
+          '</span><span>'+it.tags+"</span></button>";
+      });
+    }
+    if(state.googleState==="loading"&&googleConfigured)
+      html+='<div class="suggest-head">Google Maps places</div>'+
+        '<div class="suggest-note">Searching Google Maps…</div>';
+    else if(state.googleState==="blocked"&&googleConfigured)
+      html+='<div class="suggest-head">Google Maps places</div>'+
+        '<div class="suggest-note warn-note">Google place search isn\'t available here yet — '+
+        'showing stations and OpenStreetMap places instead.'+blockedDiagHtml()+'</div>';
+    else if(state.googleState==="empty")
+      html+='<div class="suggest-head">Google Maps places</div>'+
+        '<div class="suggest-note">No Google Maps match for that — try a fuller name or address.</div>';
+    group("Google Maps places",state.google||[]);
+    group("Stations",state.stations||[]);
+    group(googleConfigured?"Other places (OpenStreetMap)":"Places (OpenStreetMap)",state.other||[]);
+    if(!html){box.classList.add("hidden");box.innerHTML="";return}
+    box.innerHTML=html;
+    box.classList.remove("hidden");
+    Array.prototype.forEach.call(box.querySelectorAll("button[data-i]"),function(b){
+      b.addEventListener("click",function(){
+        var it=items[Number(b.getAttribute("data-i"))];
+        box.classList.add("hidden");
+        if(it.googlePlaceId){
+          input.value=it.name;
+          resolveGoogleItem(it,which).then(function(pt){
+            setPoint(which,{name:pt.name,lat:pt.lat,lon:pt.lon,
+              label:pt.name,source:"google",sub:pt.sub});
+          }).catch(function(){
+            box.innerHTML='<div class="suggest-note warn-note">Couldn\'t load that Google place. '+
+              'Try again, or paste a Google Maps link instead.</div>';
+            box.classList.remove("hidden");
+          });
+        }
+        else if(it.lat!=null)setPoint(which,{name:it.name,lat:it.lat,lon:it.lon,
+          label:it.name,source:it.source||"search",sub:it.sub||""});
+        else{selectedPoint[which]=null;setPoint(which,null);input.value=it.name;}
+      })});
+  }
+  function stationMatches(q){
+    return STATION_LIST.filter(function(st){return norm(st.name).indexOf(q)>-1})
+      .slice(0,5).map(function(st){
+        var modes=[];
+        if(st.metro.length)modes.push("Metro");
+        if(st.brts)modes.push("BRTS");
+        if(st.ebus)modes.push("eBus");
+        return {name:st.name,lat:st.lat,lon:st.lon,source:"station",
+          sub:modes.join(" · ")+" station",
+          tags:(st.metro.length?'<span class="tag metro">Metro</span>':"")+
+               (st.brts?' <span class="tag brts">BRTS</span>':"")+
+               (st.ebus?' <span class="tag ebus">eBus</span>':"")}});
+  }
+  /* OpenStreetMap + bus stops, only when Google gave nothing. */
+  function fallbackPlaces(raw,stations,mySeq,googleState){
+    Promise.all([nominatimSearch(raw),
+      api("stops",{system:"amts",q:raw}).catch(function(){return null})])
+    .then(function(res){
+      if(mySeq!==seq||document.activeElement!==input)return;
+      var seen={},other=[];
+      stations.forEach(function(it){seen[norm(it.name)]=true});
+      (res[0]||[]).forEach(function(pl){
+        var la=parseFloat(pl.lat),lo=parseFloat(pl.lon);
+        var nm=pl.name||pl.display_name.split(",")[0];
+        if(!inArea(la,lo)||seen[norm(nm)])return;
+        seen[norm(nm)]=true;
+        other.push({name:nm,lat:la,lon:lo,source:"osm",
+          sub:pl.display_name.split(",").slice(1,4).join(","),
+          tags:'<span class="tag place">Place</span>'});
+      });
+      ((res[1]||{}).places||[]).slice(0,4).forEach(function(pl){
+        if(!inArea(pl.lat,pl.lon)||seen[norm(pl.name)])return;
+        seen[norm(pl.name)]=true;
+        var gtsl=(pl.stop_ids||[]).some(function(id){return /^GTSL_/.test(id)});
+        other.push({name:pl.name,lat:pl.lat,lon:pl.lon,source:"stop",
+          sub:(pl.trips_a_day?pl.trips_a_day+" buses/day":""),
+          tags:gtsl?'<span class="tag ebus">eBus stop</span>'
+                    :'<span class="tag stop">Bus stop</span>'});
+      });
+      /* Keep the real Google state: a blocked search must not turn
+         into a misleading "no Google Maps match" once OSM returns. */
+      render({google:[],googleState:googleState||"empty",
+        stations:stations,other:other.slice(0,6)});
+    });
+  }
+  input.addEventListener("input",function(){
+    var raw=input.value.trim(),q=norm(raw);
+    if(selectedPoint[which]&&raw!==selectedPoint[which].label)setPoint(which,null);
+    var parsed=parsePointText(raw);
+    if(parsed&&parsed.lat!=null){setPoint(which,{name:parsed.name,lat:parsed.lat,
+      lon:parsed.lon,label:parsed.name,source:"link"});box.classList.add("hidden");return}
+    if(parsed&&parsed.shortLink){
+      box.innerHTML='<div class="suggest-note warn-note">Short Google Maps links can\'t be opened here. '+
+        'Open the link in Google Maps → long-press the place → copy the '+
+        'coordinates shown at the top, and paste those here.</div>';
+      box.classList.remove("hidden");return}
+    clearTimeout(timer);seq++;
+    if(raw.length<2){box.classList.add("hidden");return}
+    var stations=stationMatches(q);
+    /* Show stations instantly with a Google "searching" row on top,
+       then swap in the real Google places the moment they arrive —
+       they never wait on the slower fallback searches. */
+    render({google:[],googleState:"loading",stations:stations,other:[]});
+    var mySeq=seq,retries=0;
+    function askGoogle(){
+      googleSuggestions(raw,which).then(function(res){
+        if(mySeq!==seq||document.activeElement!==input||
+           input.value.trim()!==raw)return;
+        if(res.state==="loading"&&retries<6){
+          retries++;timer=setTimeout(askGoogle,700);return;
+        }
+        if(res.items.length){
+          render({google:res.items,googleState:"ok",stations:stations,other:[]});
+        }else{
+          render({google:[],googleState:res.state,stations:stations,other:[]});
+          fallbackPlaces(raw,stations,mySeq,res.state);
+        }
+      });
+    }
+    timer=setTimeout(askGoogle,250); /* debounce */
+  });
+  input.addEventListener("focus",function(){
+    if(input.value.trim().length>=2&&!selectedPoint[which])
+      input.dispatchEvent(new Event("input"));
+  });
+  input.addEventListener("blur",function(){setTimeout(function(){box.classList.add("hidden")},200)});
+}
+wirePicker("from"); wirePicker("to");
+$("swapBtn").addEventListener("click",function(){
+  var a=$("fromInput").value,b=$("toInput").value;
+  var pa=selectedPoint.from,pb=selectedPoint.to;
+  selectedPoint.from=null;selectedPoint.to=null;
+  $("fromInput").value=b;$("toInput").value=a;
+  if(pb)setPoint("from",pb);else $("fromPoint").classList.add("hidden");
+  if(pa)setPoint("to",pa);else $("toPoint").classList.add("hidden");
+});
+$("amtsToggle").addEventListener("click",function(){
+  includeAmts=!includeAmts;
+  this.setAttribute("aria-pressed",includeAmts?"true":"false");
+  this.textContent=includeAmts?"AMTS included (unreliable) ✓":"Include AMTS (unreliable)";
+});
+function fmtDist(d){return d<1000?Math.round(d)+" m":(d/1000).toFixed(1)+" km"}
+/* Rank every station by its closest pin (metro pin and BRTS pin scored
+   separately), so standing at Narmada Canal metro resolves to Narmada
+   Canal, not to the next station down the line. */
+function nearestStations(lat,lon){
+  var out=[];
+  STATION_LIST.forEach(function(s){
+    var best=null;
+    if(s.metro.length)best={station:s,mode:"Metro",dist:hav(lat,lon,s.lat,s.lon)};
+    if(s.brts){var d=hav(lat,lon,s.brtsLat,s.brtsLon);
+      if(!best||d<best.dist)best={station:s,mode:"BRTS",dist:d};}
+    if(s.ebus){var de=hav(lat,lon,s.ebusLat,s.ebusLon);
+      if(!best||de<best.dist)best={station:s,mode:"eBus",dist:de};}
+    if(best)out.push(best);
+  });
+  return out.sort(function(a,b){return a.dist-b.dist});
+}
+$("locBtn").addEventListener("click",function(){
+  var note=$("locNote");note.classList.remove("hidden");note.textContent="Locating…";
+  if(!navigator.geolocation){note.textContent="Location isn't available in this browser.";return}
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var ranked=nearestStations(pos.coords.latitude,pos.coords.longitude);
+    var n=ranked[0],next=ranked[1];
+    setPoint("from",{name:"Your location",lat:pos.coords.latitude,
+      lon:pos.coords.longitude,label:"Your location",source:"gps"});
+    note.textContent="Nearest: "+n.station.name+" ("+n.mode+") — "+fmtDist(n.dist)+" away"+
+      (next?". Next nearest: "+next.station.name+" ("+next.mode+") — "+fmtDist(next.dist)+".":".")+
+      (pos.coords.accuracy?" GPS accuracy ±"+Math.round(pos.coords.accuracy)+" m.":"");
+  },function(){note.textContent="Couldn't get your location — check permission and try again."},
+  {timeout:10000,enableHighAccuracy:true,maximumAge:30000});
+});
+
+/* ---------- live data ----------
+   BRTS/AMTS come from reclaim.city's GTFS-Realtime JSON
+   (amts/rt/vehicle_positions.json + vehicles_info.json), which sends
+   Access-Control-Allow-Origin: *. The older amts/live/vehicles.json
+   sends no CORS header, so a browser on this page's origin is blocked
+   from reading it — that was the "live feed unreachable" bug, even
+   though the feed itself was up. The Gandhinagar eBus fleet only
+   exists in gsrtc/live/vehicles.json (no CORS, no GTFS-RT mirror), so
+   it is still attempted and reported honestly when blocked. */
+var liveBrts=[],liveEbus=[],liveAmts=[],liveAt=0;
+/* How long has a stopped bus been standing there? The feed only gives
+   current speed + fix time, and fix age alone is NOT stopped time.
+   So track each bus across the 15 s refreshes: when a bus is first
+   seen at speed 0, its stop clock starts at that fix's timestamp (it
+   was already stopped then); while it stays at speed 0 within ~75 m
+   of that spot the clock keeps running. Moving, or turning up >75 m
+   away, resets it. The result is a minimum ("hasn't moved in ~9 min")
+   — it may have stopped before we first saw it. Persisted in
+   localStorage so reopening the page keeps the clock, unless the bus
+   was unseen for >15 min (then continuity can't be claimed). */
+var stoppedTrack={},movedAgain={};
+try{stoppedTrack=JSON.parse(localStorage.getItem("stoppedTrack")||"{}")||{}}catch(e){stoppedTrack={}}
+function trackStopped(buses,kind){
+  var now=Date.now();
+  buses.forEach(function(b){
+    var key=kind+":"+b.veh,rec=stoppedTrack[key];
+    if(Number(b.spd)>0){
+      if(rec){ /* just set off again: say so briefly (90 s) */
+        movedAgain[key]={mins:Math.floor((now-rec.since)/60000),until:now+90000};
+        delete stoppedTrack[key];
+      }
+      return;
+    }
+    var fixMs=Number(b.t||0)*1000;
+    var stale=!rec||now-rec.seen>15*60000;
+    var moved=rec&&hav(rec.lat,rec.lon,b.lat,b.lon)>75;
+    if(stale||moved){
+      stoppedTrack[key]={since:fixMs&&fixMs<now?fixMs:now,lat:b.lat,lon:b.lon,seen:now};
+    }else rec.seen=now;
+  });
+  Object.keys(stoppedTrack).forEach(function(k){
+    if(now-stoppedTrack[k].seen>2*3600000)delete stoppedTrack[k];});
+  try{localStorage.setItem("stoppedTrack",JSON.stringify(stoppedTrack))}catch(e){}
+}
+function stoppedText(b,kind){
+  var rec=stoppedTrack[kind+":"+b.veh];
+  var since=rec?rec.since:(Number(b.t||0)*1000||Date.now());
+  var mins=Math.floor((Date.now()-since)/60000);
+  return mins<1?"Stopped — hasn't moved in <1 min"
+    :"Stopped — hasn't moved in ~"+mins+" min";
+}
+function busStatusText(b,kind){
+  if(Number(b.spd)<=0)return stoppedText(b,kind);
+  var m=movedAgain[kind+":"+b.veh];
+  var speed=Math.round(b.spd)+" km/h";
+  if(m&&Date.now()<m.until)
+    return "Moved again after "+(m.mins<1?"<1 min":"~"+m.mins+" min")+" stopped · "+speed;
+  return speed;
+}
+var liveOk={brts:false,ebus:false};
+var LIVE_MAX_AGE_S=1200; /* drop fixes older than 20 min: not "live" */
+function parseFeed(d){
+  var cols=d.cols||[];
+  return (d.buses||[]).map(function(r){var o={};cols.forEach(function(c,i){o[c]=r[i]});return o});
+}
+function fetchJson(url){
+  return fetch(url).then(function(r){
+    if(!r.ok)throw new Error(r.status);
+    return r.json();
+  }).catch(function(){return null});
+}
+function freshBus(b){
+  return b.lat!=null&&b.lon!=null&&!isNaN(b.lat)&&!isNaN(b.lon)&&
+    (!b.t||Date.now()/1000-Number(b.t)<=LIVE_MAX_AGE_S);
+}
+/* eBus feed has no CORS-open mirror; direct fetch first (works if the
+   feed ever opens up), then a CORS reader proxy, throttled so its
+   per-IP rate limit isn't hit by the 15 s refresh. Only the public
+   feed URL goes to the proxy — no user data. */
+var ebusProxyAt=0;
+function fetchEbusFeed(){
+  return fetchJson("https://maps.reclaim.city/gsrtc/live/vehicles.json")
+  .then(function(d){
+    if(d&&d.buses)return d;
+    if(Date.now()-ebusProxyAt<45000)return liveOk.ebus?{buses:null,keep:true}:null;
+    ebusProxyAt=Date.now();
+    return fetch("https://r.jina.ai/https://maps.reclaim.city/gsrtc/live/vehicles.json")
+      .then(function(r){return r.ok?r.text():""})
+      .then(function(txt){
+        var i=txt.indexOf("{");
+        if(i<0)return null;
+        try{var j=JSON.parse(txt.slice(i));return j&&j.buses?j:null}
+        catch(e){return null}
+      }).catch(function(){return null});
+  });
+}
+function fetchLive(){
+  return Promise.all([
+    fetchJson("https://maps.reclaim.city/amts/rt/vehicle_positions.json"),
+    fetchJson("https://maps.reclaim.city/amts/rt/vehicles_info.json"),
+    fetchEbusFeed()
+  ]).then(function(res){
+    var pos=res[0],info=res[1];
+    if(pos&&pos.entity&&info&&info.v){
+      var all=pos.entity.map(function(e){
+        var v=e.vehicle||{},p=v.position||{},meta=info.v[e.id]||{};
+        return {veh:(v.vehicle&&(v.vehicle.label||v.vehicle.id))||e.id,
+          lat:p.latitude,lon:p.longitude,
+          spd:p.speed!=null?Math.round(p.speed*3.6*10)/10:0, /* m/s → km/h */
+          t:Number(v.timestamp||0),type:meta.service||"",
+          oprs:meta.route||"",next:meta.next_stop||""};
+      }).filter(freshBus);
+      liveBrts=all.filter(function(b){return b.type==="Janmarg BRTS"});
+      liveAmts=all.filter(function(b){return b.type!=="Janmarg BRTS"});
+      liveOk.brts=true;
+    }else liveOk.brts=false;
+    if(res[2]&&res[2].keep){
+      /* throttled proxy window: keep last good eBus list */
+    }else if(res[2]&&res[2].buses){
+      liveEbus=parseFeed(res[2])
+        .filter(function(b){return b.depot==="Gandhinagar"})
+        .filter(freshBus);
+      liveOk.ebus=true;
+    }else liveOk.ebus=false;
+    liveAt=Date.now();
+    if(liveOk.brts)trackStopped(liveBrts,"brts");
+    if(liveOk.ebus)trackStopped(liveEbus,"ebus");
+    $("livePill").textContent=
+      liveOk.brts&&liveOk.ebus
+        ?liveBrts.length+" BRTS · "+liveEbus.length+" eBus live now"
+      :liveOk.brts?liveBrts.length+" BRTS live now · eBus feed blocked here"
+      :liveOk.ebus?liveEbus.length+" eBus live now · BRTS feed unreachable — retrying"
+      :"live feed unreachable — retrying";
+    return {brts:liveBrts,ebus:liveEbus,ok:liveOk};
+  });
+}
+fetchLive();
+setInterval(function(){if(!$("panel-live").classList.contains("hidden"))refreshLive();else fetchLive()},15000);
+
+/* ---------- plan ---------- */
+function api(path,params){
+  var qs=Object.keys(params).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(params[k])}).join("&");
+  return fetch("https://api.reclaim.city/transit/v1/"+path+"?"+qs).then(function(r){return r.json()});
+}
+/* ---------- multimodal graph routing ----------
+   Nodes: every metro station + every Janmarg BRTS stop + every Gandhinagar
+   eBus stop on the embedded route sequences (reclaim.city timetable,
+   fetched 20 Dec 2026) + the
+   origin/destination points. Edges: metro between adjacent stations,
+   BRTS between adjacent stops on each route direction, walk transfers
+   (metro<->BRTS up to 1.2 km, same-mode up to 500 m), and walk access
+   from the origin/destination point to nearby stations. Dijkstra over
+   (node, current service) so boarding waits and changes are priced. */
+var GNODES={},GADJ={};
+function gNode(id,name,lat,lon,kind){
+  if(!GNODES[id]){GNODES[id]={id:id,name:name,lat:lat,lon:lon,kind:kind};GADJ[id]=[]}
+  return GNODES[id];
+}
+function gEdge(from,to,e){e.to=to;GADJ[from].push(e)}
+METRO_LINES.forEach(function(L){
+  L.stations.forEach(function(s){gNode("M:"+norm(s[0]),s[0],s[1],s[2],"metro")});
+  for(var i=0;i<L.stations.length-1;i++){
+    var a=L.stations[i],b=L.stations[i+1];
+    var d=hav(a[1],a[2],b[1],b[2]);
+    var mins=Math.max(1.6,d/550+0.45); /* ~33 km/h + dwell */
+    gEdge("M:"+norm(a[0]),"M:"+norm(b[0]),{mode:"metro",service:"metro:"+L.cls,line:L,
+      towards:L.stations[L.stations.length-1][0],mins:mins,dist:d});
+    gEdge("M:"+norm(b[0]),"M:"+norm(a[0]),{mode:"metro",service:"metro:"+L.cls,line:L,
+      towards:L.stations[0][0],mins:mins,dist:d});
+  }
+});
+BRTS_SEQ.forEach(function(r){
+  r.base=(r.id.match(/^\d+/)||[r.id])[0];
+  r.wait=Math.min(12,Math.max(3,(1020/r.trips)/2));
+  r.every=Math.max(3,Math.round(1020/r.trips));
+  r.stops.forEach(function(s){gNode("B:"+norm(s[0]),s[0],s[1],s[2],"brts")});
+  for(var i=0;i<r.stops.length-1;i++){
+    var a=r.stops[i],b=r.stops[i+1];
+    var d=hav(a[1],a[2],b[1],b[2]);
+    var mins=Math.max(1,b[3]-a[3],d/320); /* timetable minutes, ~19 km/h floor */
+    gEdge("B:"+norm(a[0]),"B:"+norm(b[0]),{mode:"brts",service:"brts:"+r.id,route:r,
+      towards:r.towards,mins:mins,dist:d});
+  }
+});
+EBUS_SEQ.forEach(function(r){
+  /* feed trips run in a ~7.5 h window, so frequency is trips over that
+     span (Pathikashram–Chandkheda: ~every 12–14 min, as the API reports) */
+  r.every=Math.min(45,Math.max(8,Math.round(450/r.trips)));
+  r.wait=r.every/2;
+  r.stops.forEach(function(s){gNode("E:"+norm(s[0]),s[0],s[1],s[2],"ebus")});
+  for(var i=0;i<r.stops.length-1;i++){
+    var a=r.stops[i],b=r.stops[i+1];
+    var d=hav(a[1],a[2],b[1],b[2]);
+    /* timetable minutes are the truth; distance floor only guards
+       zero-minute hops (eBus highway stretches run ~40 km/h) */
+    var mins=Math.max(0.7,b[3]-a[3],d/650);
+    gEdge("E:"+norm(a[0]),"E:"+norm(b[0]),{mode:"ebus",
+      service:"ebus:"+r.id+"|"+r.towards,route:r,towards:r.towards,mins:mins,dist:d});
+  }
+});
+(function walkTransfers(){
+  var ids=Object.keys(GNODES);
+  for(var i=0;i<ids.length;i++)for(var j=i+1;j<ids.length;j++){
+    var A=GNODES[ids[i]],B=GNODES[ids[j]];
+    var limit=A.kind===B.kind?500
+      :((A.kind==="ebus"||B.kind==="ebus")&&(A.kind==="metro"||B.kind==="metro"))?1600:1200;
+    var d=hav(A.lat,A.lon,B.lat,B.lon);
+    if(d>limit)continue;
+    var mins=Math.max(1,d/83); /* 5 km/h */
+    gEdge(A.id,B.id,{mode:"walk",service:"walk",mins:mins,dist:d});
+    gEdge(B.id,A.id,{mode:"walk",service:"walk",mins:mins,dist:d});
+  }
+})();
+function accessEdges(point,isOrigin){
+  /* walk from an arbitrary point to stations within 2 km; if none, the
+     nearest few up to 6 km so a plan still exists — the long first/last
+     leg is labelled, with an auto/rickshaw suggestion in the results. */
+  var cands=Object.keys(GNODES).map(function(id){
+      var n=GNODES[id];return {n:n,d:hav(point.lat,point.lon,n.lat,n.lon)}})
+    .sort(function(a,b){return a.d-b.d});
+  var near=cands.filter(function(c){return c.d<=2000});
+  /* plus the nearest stop of each mode within 3.5 km, so an eBus/BRTS
+     option is considered even when a metro station is closer — eBus legs
+     must be reachable from station, place and pin endpoints alike */
+  ["metro","brts","ebus"].forEach(function(kind){
+    var best=cands.filter(function(c){return c.n.kind===kind})[0];
+    if(best&&best.d<=3500&&near.indexOf(best)===-1)near.push(best);
+  });
+  if(!near.length)near=cands.slice(0,5).filter(function(c){return c.d<=6000});
+  return near.map(function(c){
+    var e={mode:"walk",service:"walk",mins:Math.max(0.5,c.d/83),dist:c.d,access:true};
+    if(isOrigin){e.to=c.n.id;return {from:"ORIGIN",edge:e}}
+    e.to="DEST";return {from:c.n.id,edge:e};
+  });
+}
+function isThrough(prevService,service,nodeId){
+  return nodeId==="M:"+norm("Koteshwar Road")&&
+    ((prevService==="metro:red"&&service==="metro:yellow")||
+     (prevService==="metro:yellow"&&service==="metro:red"));
+}
+function dijkstra(fromPoint,toPoint,profile){
+  var extra={};
+  accessEdges(fromPoint,true).concat(accessEdges(toPoint,false)).forEach(function(x){
+    (extra[x.from]=extra[x.from]||[]).push(x.edge)});
+  var direct=hav(fromPoint.lat,fromPoint.lon,toPoint.lat,toPoint.lon);
+  if(direct<=2500)(extra.ORIGIN=extra.ORIGIN||[]).push(
+    {to:"DEST",mode:"walk",service:"walk",mins:Math.max(1,direct/83),dist:direct,access:true});
+  var start={node:"ORIGIN",service:"",cost:0,elapsed:0,changes:0,prev:null,edge:null,wait:0};
+  var best={},queue=[start],goal=null;
+  best["ORIGIN|"]=0;
+  while(queue.length){
+    var bi=0;for(var i=1;i<queue.length;i++)if(queue[i].cost<queue[bi].cost)bi=i;
+    var cur=queue.splice(bi,1)[0];
+    if(cur.cost>(best[cur.node+"|"+cur.service]||Infinity)+1e-9)continue;
+    if(cur.node==="DEST"){goal=cur;break}
+    var edges=(GADJ[cur.node]||[]).concat(extra[cur.node]||[]);
+    edges.forEach(function(e){
+      var wait=0,changes=cur.changes,cost=cur.cost;
+      if(e.mode==="walk"){
+        cost+=e.mins*profile.walkW;
+        /* Long walk stretches cost more than their minutes alone (heat,
+           luggage, a 1.1 km transfer is not just 13 min): penalise the
+           part beyond 600 m, access walks included, so e.g. walking
+           2.9 km from Infocity metro never beats the eBus on a
+           1-minute estimate, and a shorter transfer (Sector-1 → Gh-2,
+           825 m) can beat a longer one (Infocity → Gh-0, 1.05 km) in
+           the less-walking profiles. Elapsed time stays honest. */
+        if(profile.longWalkW&&e.dist>600)
+          cost+=((e.dist-600)/83)*profile.longWalkW;
+      }else{
+        if(e.service!==cur.service){
+          if(isThrough(cur.service,e.service,cur.node)){wait=1}
+          else{
+            wait=e.mode==="metro"?5:e.route.wait; /* BRTS and eBus routes carry wait */
+            if(cur.service&&cur.service!=="walk"){changes++;cost+=profile.change}
+          }
+        }
+        cost+=wait+e.mins*(e.mode==="metro"?1:profile.brtsW); /* brtsW = bus weight */
+      }
+      var ns={node:e.to,service:e.mode==="walk"?cur.service:e.service,cost:cost,
+        elapsed:cur.elapsed+wait+e.mins,changes:changes,prev:cur,edge:e,wait:wait,
+        fromNode:cur.node};
+      var key=e.to+"|"+ns.service;
+      if(cost<(best[key]||Infinity)-1e-9){best[key]=cost;queue.push(ns)}
+    });
+  }
+  if(!goal)return null;
+  var steps=[],n=goal;
+  while(n&&n.edge){steps.unshift(n);n=n.prev}
+  return {steps:steps,elapsed:goal.elapsed,changes:goal.changes};
+}
+function nodeName(id,fromPoint,toPoint){
+  if(id==="ORIGIN")return fromPoint.name;
+  if(id==="DEST")return toPoint.name;
+  return GNODES[id].name;
+}
+function nodeCoord(id,fromPoint,toPoint){
+  if(id==="ORIGIN")return fromPoint;
+  if(id==="DEST")return toPoint;
+  return GNODES[id];
+}
+function groupLegs(plan,fromPoint,toPoint){
+  var legs=[];
+  plan.steps.forEach(function(st){
+    var e=st.edge;
+    var from=nodeName(st.fromNode,fromPoint,toPoint),to=nodeName(st.node,fromPoint,toPoint);
+    var fromC=nodeCoord(st.fromNode,fromPoint,toPoint),toC=nodeCoord(st.node,fromPoint,toPoint);
+    var last=legs[legs.length-1];
+    var through=e.mode==="metro"&&last&&last.mode==="metro"&&
+      st.fromNode==="M:"+norm("Koteshwar Road")&&last.service!==e.service&&
+      (last.service==="metro:red"||last.service==="metro:yellow")&&
+      (e.service==="metro:red"||e.service==="metro:yellow");
+    if(last&&e.mode!=="walk"&&(last.service===e.service||through)){
+      last.alight=to;last.alightLat=toC.lat;last.alightLon=toC.lon;
+      last.stops++;last.mins+=e.mins;last.dist+=e.dist;
+      if(through){last.through=true;last.towards=e.towards;last.service=e.service}
+    }else if(last&&e.mode==="walk"&&last.mode==="walk"){
+      last.alight=to;last.alightLat=toC.lat;last.alightLon=toC.lon;
+      last.mins+=e.mins;last.dist+=e.dist;
+    }else{
+      legs.push({mode:e.mode,service:e.service,line:e.line,route:e.route,towards:e.towards,
+        board:from,alight:to,boardLat:fromC.lat,boardLon:fromC.lon,
+        alightLat:toC.lat,alightLon:toC.lon,
+        stops:e.mode==="walk"?0:1,mins:e.mins,dist:e.dist,wait:st.wait});
+    }
+  });
+  return legs.filter(function(l){return !(l.mode==="walk"&&l.dist<40)});
+}
+function metroFare(km){return km<=2.5?5:km<=7.5?10:km<=12.5?15:km<=17.5?20:km<=22.5?25:km<=27.5?30:km<=32.5?35:40}
+function fmtClock(minsFromNow){
+  return new Date(Date.now()+minsFromNow*60000)
+    .toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit",hour12:true});
+}
+function ebusFare(km){return km<=3?5:km<=5?10:km<=8?15:km<=14?20:km<=20?25:30}
+function nearestLiveEbus(lat,lon){
+  if(lat==null||!liveEbus.length)return null;
+  var best=null;
+  liveEbus.forEach(function(b){
+    var d=hav(lat,lon,b.lat,b.lon);
+    if(!best||d<best.dist)best={bus:b,dist:d};
+  });
+  return best;
+}
+/* Live eBus line for a plan leg: count in Gandhinagar, nearest bus to the
+   boarding stop (gsrtc feed, depot=Gandhinagar; no route labels in the
+   feed), and a tap target that zooms the Live map to that bus. */
+function ebusLiveHtml(lat,lon,boardName){
+  if(!liveOk.ebus)
+    return '<p class="small">Live eBus positions can\'t be read in this page '+
+      '(the feed blocks other sites) — see them on the '+
+      '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a></p>';
+  if(!liveEbus.length)
+    return '<p class="small">No live e-buses in the feed right now</p>';
+  var n=nearestLiveEbus(lat,lon);
+  var b=n?n.bus:null;
+  return '<p class="live-on">● '+liveEbus.length+' e-bus'+(liveEbus.length>1?"es":"")+
+    ' live in Gandhinagar now'+
+    (b?' · nearest '+esc(b.veh)+' · '+fmtDist(n.dist)+' from '+esc(boardName)+' · '+
+      busStatusText(b,"ebus")+' · fix '+fixAge(b):"")+'</p>'+
+    (b?'<button type="button" class="mini-btn" data-live-ebus="'+esc(b.veh)+
+      '" data-lat="'+b.lat+'" data-lon="'+b.lon+'">Show nearest live eBus on map</button>':"");
+}
+function nearestEbusStop(lat,lon){
+  var best=null;
+  Object.keys(EBUS_STOPS).forEach(function(k){
+    var st=EBUS_STOPS[k],d=hav(lat,lon,st.lat,st.lon);
+    if(!best||d<best.dist)best={name:st.name,dist:d};
+  });
+  return best;
+}
+/* Honest data-limit label for a long walk to/from an eBus stop: only when
+   that stop really is the nearest eBus stop in the embedded open
+   timetable (5 of GGTSL's 18 routes) to the other end of the walk. */
+function ebusDataNote(l,alreadyShown){
+  if(l.dist<800)return "";
+  var near=null,other=null,stop=null;
+  if(EBUS_STOPS[norm(l.alight)]){
+    near=nearestEbusStop(l.boardLat,l.boardLon);
+    if(near&&norm(near.name)===norm(l.alight)){stop=l.alight;other=l.board}
+  }
+  if(!stop&&EBUS_STOPS[norm(l.board)]){
+    near=nearestEbusStop(l.alightLat,l.alightLon);
+    if(near&&norm(near.name)===norm(l.board)){stop=l.board;other=l.alight}
+  }
+  if(!stop)return "";
+  if(alreadyShown)
+    return '<p class="data-note">'+esc(stop)+' is also the nearest eBus stop '+
+      'in the available data to '+esc(other)+'.</p>';
+  return '<p class="data-note">'+esc(stop)+' is the nearest eBus stop in the '+
+    'available data to '+esc(other)+' — the open timetable here has 5 of '+
+    "GGTSL's 18 routes, so a nearer stop on another route isn't shown.</p>";
+}
+function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
+  opts=opts||{};
+  var legs=groupLegs(plan,fromPoint,toPoint);
+  var walkM=0,fare=0,t=0,dataNotes=0;
+  var html=legs.map(function(l){
+    var start=t;t+=l.wait;
+    var boardAt=fmtClock(t);t+=l.mins;
+    var arriveAt=fmtClock(t);
+    if(l.mode==="walk"){
+      walkM+=l.dist;
+      var dataNote=ebusDataNote(l,dataNotes);
+      if(dataNote)dataNotes++;
+      return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
+        '<span class="pill walk">Walk</span><div>'+
+        '<p>Walk <b>'+fmtDist(l.dist)+'</b> to <b>'+esc(l.alight)+'</b></p>'+
+        '<p class="small">~'+Math.max(1,Math.round(l.mins))+' min · arrive ~'+arriveAt+
+        (l.dist>2000?' · long walk — consider an auto/rickshaw for this stretch':
+         l.dist>=800?' · long walk stretch':'')+'</p>'+dataNote+'</div></div>';
+    }
+    if(l.mode==="metro"){
+      fare+=metroFare(l.dist/1000);
+      return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
+        '<span class="pill '+l.line.cls+'">'+esc(l.line.name.replace(" Line",""))+'</span><div>'+
+        '<p>Board <b>'+esc(l.line.name)+' metro</b> at <b>'+esc(l.board)+'</b> towards '+
+        esc(l.towards)+' ~'+boardAt+'</p>'+
+        '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
+        '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+' min ride · allow ~'+
+        Math.round(l.wait)+' min wait for the train'+
+        (l.through?' · Red/Yellow through corridor at Koteshwar Road — stay on the '+
+          esc(l.towards)+'-bound train':'')+'</p></div></div>';
+    }
+    if(l.mode==="ebus"){
+      fare+=ebusFare(l.dist/1000);
+      return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
+        '<span class="pill ebus">eBus</span><div>'+
+        '<p>Board <b>Gandhinagar eBus · '+esc(l.route.id)+'</b> at <b>'+esc(l.board)+
+        '</b> towards '+esc(l.towards)+' ~'+boardAt+'</p>'+
+        '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
+        '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+
+        ' min ride · buses every ~'+l.route.every+' min · allow ~'+Math.round(l.wait)+
+        ' min wait</p>'+ebusLiveHtml(l.boardLat,l.boardLon,l.board)+'</div></div>';
+    }
+    fare+=l.dist<=3000?10:l.dist<=7000?15:l.dist<=12000?20:25;
+    var onRoute=live.filter(function(b){
+      return new RegExp("^"+l.route.base+"[UDES]").test(b.oprs||"")}).length;
+    return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
+      '<span class="pill brts">BRTS '+esc(l.route.base)+'</span><div>'+
+      '<p>Board <b>BRTS '+esc(l.route.base)+'</b> at <b>'+esc(l.board)+'</b> towards '+
+      esc(l.towards)+' ~'+boardAt+'</p>'+
+      '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
+      '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+' min ride · buses every ~'+
+      l.route.every+' min · allow ~'+Math.round(l.wait)+' min wait</p>'+
+      (onRoute?'<p class="live-on">● '+onRoute+' bus'+(onRoute>1?'es':'')+
+        ' live on route '+esc(l.route.base)+' now</p>'
+       :'<p class="small">No live bus on route '+esc(l.route.base)+' in the feed right now</p>')+
+      '</div></div>';
+  }).join("");
+  return '<div class="card'+(opts.highlight?" highlight":"")+'"><div class="plan-head"><h3>'+esc(label)+'</h3>'+
+    '<span class="eta">arrive ~'+fmtClock(plan.elapsed)+'</span></div>'+
+    (opts.tradeoff?'<p class="live-on" style="margin:4px 0 0">'+esc(opts.tradeoff)+'</p>':"")+
+    '<p class="note" style="margin:4px 0 8px">'+esc(fromPoint.name)+' → '+esc(toPoint.name)+
+    ' · ~'+Math.round(plan.elapsed)+' min total · '+
+    (plan.changes?plan.changes+' change'+(plan.changes>1?'s':''):'no changes')+
+    (walkM>=40?' · walk '+fmtDist(walkM):'')+' · fare ≈ ₹'+fare+
+    ' · times are estimates from now</p>'+html+'</div>';
+}
+function resolveEndpoint(text,which){
+  var sel=selectedPoint[which];
+  if(sel&&text===(sel.label||sel.name))
+    return Promise.resolve({name:sel.name,lat:sel.lat,lon:sel.lon});
+  var parsed=parsePointText(text);
+  if(parsed&&parsed.lat!=null)
+    return Promise.resolve({name:parsed.name,lat:parsed.lat,lon:parsed.lon});
+  if(parsed&&parsed.shortLink)return Promise.resolve({shortLink:true});
+  if(parsed&&parsed.outside)return Promise.resolve({outside:true});
+  var query=(parsed&&parsed.gname)?parsed.gname:text;
+  var k=norm(query);
+  var st=STATIONS[k];
+  if(st)return Promise.resolve({name:st.name,lat:st.lat,lon:st.lon});
+  /* Typed but not picked: best real Google Maps match first, then a
+     fuzzy station name, then OpenStreetMap, then reclaim stop lookup. */
+  return googlePlaceByText(query).then(function(g){
+    if(g&&inArea(g.lat,g.lon))return g;
+    var fuzzy=findStation(query);
+    if(fuzzy)return {name:fuzzy.name,lat:fuzzy.lat,lon:fuzzy.lon};
+    return nominatimSearch(query).then(function(res){
+    var p=(res||[])[0];
+    if(p){var la=parseFloat(p.lat),lo=parseFloat(p.lon);
+      if(inArea(la,lo))return {name:p.name||p.display_name.split(",")[0],lat:la,lon:lo};}
+    return api("stops",{system:"amts",q:query}).then(function(d){
+      var sp=(d.places||[])[0];
+      if(sp&&inArea(sp.lat,sp.lon))return {name:sp.name,lat:sp.lat,lon:sp.lon};
+      return null;
+    });
+    });
+  }).catch(function(){return null});
+}
+/* Bus-only plans from reclaim.city (weekday timetable). Legs classify as
+   Gandhinagar eBus (GTSL stops), Janmarg BRTS, or AMTS. By default only
+   eBus/BRTS combinations are shown (that is how eBus enters the plan);
+   AMTS combinations appear only with the toggle on, labelled unreliable. */
+function legKind(leg){
+  if(/^GTSL_/.test(leg.board_stop_id||"")||/^GTSL_/.test(leg.alight_stop_id||""))return "ebus";
+  if(isBRTS(leg.bus))return "brts";
+  return "amts";
+}
+function busPlanCard(opt,label,from,to){
+  var fare=0;
+  var html=(opt.legs||[]).map(function(leg){
+    if(leg.walk_m!=null&&!leg.bus){
+      if(leg.walk_m<40)return "";
+      return '<div class="leg"><span class="clock"></span><span class="pill walk">Walk</span><div>'+
+        '<p>Walk <b>'+fmtDist(leg.walk_m)+'</b>'+(leg.role==="egress"?' to <b>'+esc(to.name)+"</b>":"")+'</p>'+
+        '<p class="small">~'+leg.walk_min+' min</p></div></div>';
+    }
+    var kind=legKind(leg);
+    var pill=kind==="ebus"?'<span class="pill ebus">eBus</span>'
+      :kind==="brts"?'<span class="pill brts">BRTS '+esc((leg.bus.match(/^\d+/)||[""])[0])+"</span>"
+      :'<span class="pill amts">AMTS '+esc(leg.bus)+"</span>";
+    var title=kind==="ebus"?"Gandhinagar eBus · "+esc(leg.bus)
+      :kind==="brts"?"BRTS "+esc((leg.bus.match(/^\d+/)||[""])[0])
+      :"AMTS "+esc(leg.bus);
+    if(kind==="ebus"){
+      var bs=EBUS_STOPS[norm(leg.board)],as=EBUS_STOPS[norm(leg.alight)];
+      fare+=(bs&&as)?ebusFare(hav(bs.lat,bs.lon,as.lat,as.lon)/1000):20;
+    }else if(kind==="brts")fare+=15; else fare+=15;
+    var warn="";
+    if(leg.every_min&&leg.every_min>=45)
+      warn='<p class="small" style="color:var(--amber);font-weight:700">⚠ Only every ~'+
+        leg.every_min+' min on the timetable — it may not run, especially Sundays.</p>';
+    var liveNote="";
+    if(kind==="amts"){
+      var base=leg.bus.replace(/-.*$/,"");
+      var on=liveAmts.filter(function(b){
+        return (b.oprs||"").indexOf(base)===0}).length;
+      liveNote=on?'<p class="live-on">● '+on+' bus'+(on>1?"es":"")+' live on '+esc(base)+' now</p>'
+        :'<p class="small">No live bus on '+esc(base)+' in the feed right now</p>';
+    }
+    if(kind==="ebus"){
+      var stop=EBUS_STOPS[norm(leg.board)];
+      liveNote=ebusLiveHtml(stop?stop.lat:null,stop?stop.lon:null,leg.board);
+    }
+    return '<div class="leg"><span class="clock">'+esc(leg.board_at||"")+'</span>'+pill+'<div>'+
+      '<p>Board <b>'+title+'</b> at <b>'+esc(leg.board)+'</b> towards '+esc(leg.towards)+
+      ' at '+esc(leg.board_at)+'</p>'+
+      '<p>Get down at <b>'+esc(leg.alight)+'</b> ~'+esc(leg.arrive_at)+'</p>'+
+      '<p class="small">'+leg.stops+' stops'+(leg.every_min?' · every ~'+leg.every_min+" min":"")+"</p>"+
+      warn+liveNote+"</div></div>";
+  }).join("");
+  return '<div class="card"><div class="plan-head"><h3>'+esc(label)+'</h3>'+
+    '<span class="eta">arrive ~'+esc(opt.arrive)+'</span></div>'+
+    '<p class="note" style="margin:4px 0 8px">'+esc(from.name)+' → '+esc(to.name)+
+    ' · ~'+opt.total_min+' min total · '+
+    (opt.changes?opt.changes+' change'+(opt.changes>1?'s':''):'no changes')+
+    (opt.walk_m?' · walk '+fmtDist(opt.walk_m):'')+' · fare ≈ ₹'+fare+
+    ' · weekday timetable times</p>'+html+"</div>";
+}
+/* Merge reclaim.city plan results queried BOTH by coordinates and by
+   name (station→station, place→place and pin trips alike), then classify
+   each leg: GTSL eBus and Janmarg BRTS legs are always shown; AMTS legs
+   only with the toggle on. Name queries can mis-resolve badly ("Sector-1"
+   → CH-3 Circle, "Narmada Canal" → a stop 20 km south, "Mahatma Mandir" →
+   Mandir), so a response is kept only when both resolved endpoints sit
+   within 1.5 km of the real endpoints and carry no not-found warning. */
+function usablePlanName(name){
+  return !!name&&/^[A-Za-z][A-Za-z .()'-]*$/.test(name)&&
+    !/^(Your location|Pinned point)/.test(name);
+}
+function fetchBusPlans(from,to){
+  var queries=[[from.lat+","+from.lon,to.lat+","+to.lon]];
+  if(usablePlanName(from.name))queries.push([from.name,to.lat+","+to.lon]);
+  if(usablePlanName(to.name))queries.push([from.lat+","+from.lon,to.name]);
+  if(usablePlanName(from.name)&&usablePlanName(to.name))
+    queries.push([from.name,to.name]);
+  return Promise.all(queries.map(function(q){
+    return api("plan",{system:"amts",from:q[0],to:q[1],max:5})
+      .then(function(d){
+        if(!d||!d.from||!d.to||d.from.warning||d.to.warning)return [];
+        if(hav(from.lat,from.lon,d.from.lat,d.from.lon)>1500)return [];
+        if(hav(to.lat,to.lon,d.to.lat,d.to.lon)>1500)return [];
+        return d.options||[];
+      }).catch(function(){return []});
+  })).then(function(lists){
+    var seen={},out=[];
+    lists.forEach(function(opts){opts.forEach(function(o){
+      var sig=(o.legs||[]).map(function(l){
+        return l.bus?l.bus+"|"+l.board+"|"+l.alight+"|"+l.board_at
+                    :"walk|"+l.role+"|"+l.walk_m}).join(";");
+      if(seen[sig])return;seen[sig]=true;out.push(o);
+    })});
+    return out.sort(function(a,b){return (a.total_min||999)-(b.total_min||999)});
+  });
+}
+/* Salvage a mixed timetable option when AMTS is off: keep its eBus/BRTS
+   legs, replace each AMTS leg with walking (or an auto note) between the
+   known points. This guarantees an eBus/BRTS option returned by the API
+   is never silently dropped just because its connector leg was AMTS. */
+function busStopCoord(name){
+  var e=EBUS_STOPS[norm(name)];if(e)return e;
+  var st=STATIONS[norm(name)];
+  if(st)return {name:st.name,lat:st.brtsLat!=null?st.brtsLat:st.lat,
+    lon:st.brtsLon!=null?st.brtsLon:st.lon};
+  return null;
+}
+function clockDiffMin(a,b){
+  function mins(t){var m=/^(\d+):(\d+)/.exec(t||"");
+    return m?Number(m[1])*60+Number(m[2]):null}
+  var x=mins(a),y=mins(b);
+  return (x==null||y==null)?0:Math.max(0,y-x);
+}
+function salvageBusCard(opt,from,to){
+  var kept=(opt.legs||[]).filter(function(l){
+    return l.bus&&legKind(l)!=="amts"});
+  if(!kept.length)return "";
+  var fare=0,total=0,html="";
+  var cursor={name:from.name,lat:from.lat,lon:from.lon};
+  function walkTo(name,lat,lon){
+    if(lat==null)return;
+    var d=hav(cursor.lat,cursor.lon,lat,lon);
+    if(d<40){cursor={name:name,lat:lat,lon:lon};return}
+    var mins=Math.max(1,Math.round(d/83));total+=mins;
+    html+='<div class="leg"><span class="clock"></span><span class="pill walk">Walk</span><div>'+
+      '<p>Walk <b>'+fmtDist(d)+'</b> to <b>'+esc(name)+'</b></p>'+
+      '<p class="small">~'+mins+' min'+
+      (d>2000?' · long walk — consider an auto/rickshaw for this stretch':'')+
+      '</p></div></div>';
+    cursor={name:name,lat:lat,lon:lon};
+  }
+  kept.forEach(function(leg){
+    var kind=legKind(leg),bc=busStopCoord(leg.board),ac=busStopCoord(leg.alight);
+    if(bc)walkTo(leg.board,bc.lat,bc.lon);
+    var ride=clockDiffMin(leg.board_at,leg.arrive_at);
+    total+=ride+(leg.every_min?Math.round(leg.every_min/2):5);
+    if(kind==="ebus")fare+=(bc&&ac)?ebusFare(hav(bc.lat,bc.lon,ac.lat,ac.lon)/1000):20;
+    else fare+=15;
+    var pill=kind==="ebus"?'<span class="pill ebus">eBus</span>'
+      :'<span class="pill brts">BRTS '+esc((leg.bus.match(/^\d+/)||[""])[0])+"</span>";
+    var title=kind==="ebus"?"Gandhinagar eBus · "+esc(leg.bus)
+      :"BRTS "+esc((leg.bus.match(/^\d+/)||[""])[0]);
+    html+='<div class="leg"><span class="clock"></span>'+pill+'<div>'+
+      '<p>Board <b>'+title+'</b> at <b>'+esc(leg.board)+'</b> towards '+esc(leg.towards)+'</p>'+
+      '<p>Get down at <b>'+esc(leg.alight)+'</b></p>'+
+      '<p class="small">'+leg.stops+' stops'+(ride?' · ~'+ride+" min ride":"")+
+      (leg.every_min?' · buses every ~'+leg.every_min+" min":"")+"</p>"+
+      (kind==="ebus"?ebusLiveHtml(bc?bc.lat:null,bc?bc.lon:null,leg.board):"")+
+      "</div></div>";
+    if(ac)cursor={name:leg.alight,lat:ac.lat,lon:ac.lon};
+  });
+  walkTo(to.name,to.lat,to.lon);
+  var hasEbus=kept.some(function(l){return legKind(l)==="ebus"});
+  var every=kept[0].every_min;
+  return '<div class="card"><div class="plan-head"><h3>'+
+    (hasEbus?"With Gandhinagar eBus":"With BRTS")+'</h3>'+
+    '<span class="eta">'+(every?"buses every ~"+every+" min":"timetable")+'</span></div>'+
+    '<p class="note" style="margin:4px 0 8px">'+esc(from.name)+' → '+esc(to.name)+
+    ' · ~'+Math.round(total)+' min total · fare ≈ ₹'+fare+
+    ' · the timetable option connects via AMTS, hidden while AMTS is off — '+
+    'this is its reliable eBus/BRTS part with walking instead</p>'+html+"</div>";
+}
+/* Self-check (run after any planner change; AMTS toggle OFF unless noted):
+   1. Narmada Canal → Sargasan: Fastest = metro to
+      Infocity, walk ~1.1 km to Infocity (Gh-0) labelled nearest eBus stop
+      in the available data (5 of 18 GGTSL routes), eBus towards
+      Chandkheda to Sargasan Chokdi; banner flags the long walk;
+      Least walking (highlighted, trade-off line) via Juna Sachivalaya →
+      Ch-5 (~131 m transfer, 2 eBus legs via Pathikashram); Less walking
+      via Sector-1 → Gh-2 (825 m). Dholakuva is worse (~1.8 km to Gh-0)
+      and must not be chosen. Fastest must not walk ~2.9 km from
+      Infocity metro to Sargasan instead of taking the eBus.
+      (API alone returns AMTS 102 + eBus — must not read as "no buses".)
+   2. Pathikashram → Chandkheda: direct eBus, no changes.
+   3. Pathikashram → GIFT City: walk to metro, Yellow→Violet to GIFT City.
+   4. Sector-1 → Chandkheda: walk to Gh-2/Gh Dedh, direct eBus.
+   5. GIFT City → Sector-1: Violet→Yellow metro, no bus needed.
+   6. Narmada Canal → Lal Darwaja: Yellow/Red metro + walk/BRTS into
+      Lal Darwaja (name query mis-resolves — must be discarded).
+   7. Infocity → a Sargasan place picked from place search:
+      walk ~1.1 km to Infocity (Gh-0), eBus towards Chandkheda to
+      Sargasan Chokdi, walk to the door — eBus leg + live count.
+      Google suggestions appear first in From/To, stations below;
+      no saved-place chips.
+   8. Live tab: BRTS + eBus counts/markers; tap an eBus leg's
+      "Show nearest live eBus on map" → Live map zooms to that bus. */
+$("planBtn").addEventListener("click",function(){
+  var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
+  var box=$("planResults");
+  if(!fromText||!toText){box.innerHTML='<div class="warn">Pick both ends first.</div>';return}
+  var btn=$("planBtn");btn.disabled=true;btn.textContent="Planning…";
+  Promise.all([resolveEndpoint(fromText,"from"),resolveEndpoint(toText,"to"),fetchLive()])
+  .then(function(res){
+    var from=res[0],to=res[1],live=res[2].brts;
+    var bad=!from||from.shortLink||from.outside?{p:from,t:fromText,which:"from"}
+           :!to||to.shortLink||to.outside?{p:to,t:toText,which:"to"}:null;
+    if(bad){
+      if(bad.p&&bad.p.shortLink){
+        box.innerHTML='<div class="warn">That\'s a short Google Maps link, which can\'t be opened '+
+          'from here. Open it in Google Maps, long-press the place, copy the coordinates shown at '+
+          'the top and paste those here instead.</div>';
+      }else if(bad.p&&bad.p.outside){
+        box.innerHTML='<div class="warn">Those coordinates are outside Ahmedabad/Gandhinagar.</div>';
+      }else{
+        box.innerHTML='<div class="warn">Couldn\'t find “'+esc(bad.t)+'”. Try picking it from the '+
+          'Google Places suggestions as you type, or '+
+          '<a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+
+          encodeURIComponent(bad.t+" Ahmedabad")+'">open it in Google Maps</a>, tap Share → copy the '+
+          'full link and paste it here.</div>';
+      }
+      return null;
+    }
+    if(hav(from.lat,from.lon,to.lat,to.lon)<60){
+      box.innerHTML='<div class="warn">From and To are basically the same spot.</div>';return null;
+    }
+    return fetchBusPlans(from,to).then(function(busOpts){
+      var notes="";
+      [["From",from],["To",to]].forEach(function(pair){
+        var n=nearestStations(pair[1].lat,pair[1].lon)[0];
+        if(n&&n.dist>2000)notes+='<div class="warn">'+pair[0]+' ('+esc(pair[1].name)+
+          ') is '+fmtDist(n.dist)+' from the nearest station, '+esc(n.station.name)+' ('+n.mode+
+          '). The plan walks it — an auto/rickshaw to '+esc(n.station.name)+
+          ' would be ~'+Math.max(3,Math.round(n.dist/420))+' min instead.</div>';
+      });
+      /* longWalkW penalises walk stretches beyond 600 m (see dijkstra):
+         Fastest still prefers the eBus over a 2.9 km walk; Least walking
+         trades real minutes for the shortest total walk; Less walking is
+         the practical middle (e.g. Sector-1 → Gh-2 instead of the
+         Juna Sachivalaya detour). */
+      var profiles=[
+        ["Fastest",{walkW:1,longWalkW:1.2,brtsW:1,change:0}],
+        ["Least walking",{walkW:3,longWalkW:4,brtsW:1,change:4}],
+        ["Less walking",{walkW:2,longWalkW:3,brtsW:1,change:8}],
+        ["Fewest changes",{walkW:1.1,longWalkW:1.2,brtsW:1,change:30}],
+        ["Metro-mostly",{walkW:1.3,longWalkW:1.2,brtsW:2.2,change:6}]
+      ];
+      var seen={},localCards=[];
+      function addLocal(label,profile){
+        var plan=dijkstra(from,to,profile);
+        if(!plan)return null;
+        var legs=groupLegs(plan,from,to);
+        var sig=legs.map(function(l){
+          return l.mode+":"+l.service+":"+l.board+">"+l.alight}).join("|");
+        if(seen[sig])return null;
+        seen[sig]=true;
+        var walkM=0,longestWalk=0;
+        legs.forEach(function(l){if(l.mode==="walk"){
+          walkM+=l.dist;longestWalk=Math.max(longestWalk,l.dist)}});
+        var card={label:label,plan:plan,legs:legs,walkM:walkM,
+          longestWalk:longestWalk,elapsed:plan.elapsed};
+        localCards.push(card);return card;
+      }
+      profiles.forEach(function(pr){
+        if(localCards.length<3)addLocal(pr[0],pr[1]);
+      });
+      /* If no shown plan uses an eBus yet, try a bus-leaning profile so a
+         Gandhinagar eBus option surfaces whenever one exists. */
+      var localHasEbus=localCards.some(function(c){
+        return c.legs.some(function(l){return l.mode==="ebus"})});
+      if(!localHasEbus){
+        var leaning=addLocal("With Gandhinagar eBus",
+          {walkW:1,longWalkW:1.2,brtsW:0.6,change:0});
+        if(leaning&&!leaning.legs.some(function(l){return l.mode==="ebus"})){
+          /* it found BRTS/metro/walk instead — keep only if it adds a bus */
+          if(!leaning.legs.some(function(l){return l.mode==="brts"}))
+            localCards.pop();
+          else leaning.label="With BRTS";
+        }
+      }
+      /* Walking trade-off, stated up front when the fastest plan has a
+         long walk stretch and another plan walks materially less:
+         least-walking is highlighted second, less-walking third, each
+         with its walk saving and extra minutes on the card. */
+      var fastestCard=localCards[0]||null;
+      function tradeoffText(c){
+        if(!fastestCard||c===fastestCard)return "";
+        var saved=fastestCard.walkM-c.walkM;
+        if(saved<150)return "";
+        var extra=Math.round(c.elapsed-fastestCard.elapsed);
+        return "Walks "+fmtDist(c.walkM)+" in total — "+fmtDist(saved)+
+          " less than Fastest"+(extra>0?", ~"+extra+" min longer":
+          extra<0?", and ~"+(-extra)+" min faster":", same time");
+      }
+      var walkBanner="";
+      if(fastestCard&&fastestCard.longestWalk>=800){
+        var alts=localCards.slice(1).filter(function(c){
+          return fastestCard.walkM-c.walkM>=250});
+        if(alts.length){
+          walkBanner='<div class="tradeoff"><b>Long walk in the fastest plan:</b> '+
+            fmtDist(fastestCard.walkM)+' walking in total, longest stretch '+
+            fmtDist(fastestCard.longestWalk)+'. '+
+            alts.map(function(c){
+              var extra=Math.round(c.elapsed-fastestCard.elapsed);
+              return '<b>'+esc(c.label)+'</b> below walks '+fmtDist(c.walkM)+
+                ' in total'+(extra>0?' (~'+extra+' min longer)':"");
+            }).join("; ")+'.</div>';
+        }
+      }
+      var cards=localCards.map(function(c){
+        return itineraryCard(c.label,c.plan,from,to,live,{
+          tradeoff:tradeoffText(c),
+          highlight:c.label==="Least walking"&&!!tradeoffText(c)&&
+            fastestCard.walkM-c.walkM>=250});
+      });
+      var localBusLegs=[];
+      localCards.forEach(function(c){c.legs.forEach(function(l){
+        if(l.mode==="ebus"||l.mode==="brts")
+          localBusLegs.push(l.mode+"|"+norm(l.board)+"|"+norm(l.alight));})});
+      /* Timetable options from reclaim.city, classified by leg:
+         pure eBus/BRTS always; AMTS-containing only with the toggle on;
+         a mixed option is salvaged (eBus/BRTS part kept) rather than
+         dropped when nothing else shows a bus. */
+      function optKinds(o){
+        return (o.legs||[]).filter(function(l){return l.bus}).map(legKind);}
+      var pureOpts=busOpts.filter(function(o){
+        var k=optKinds(o);return k.length&&k.indexOf("amts")===-1;
+      }).sort(function(a,b){
+        var ae=optKinds(a).indexOf("ebus")>-1?0:1;
+        var be=optKinds(b).indexOf("ebus")>-1?0:1;
+        return ae-be||(a.total_min||999)-(b.total_min||999);
+      }).filter(function(o){
+        /* skip timetable cards that just repeat a local plan's bus legs */
+        var legs=(o.legs||[]).filter(function(l){return l.bus});
+        return !legs.every(function(l){
+          return localBusLegs.indexOf(
+            legKind(l)+"|"+norm(l.board)+"|"+norm(l.alight))>-1});
+      });
+      var busCards=pureOpts.slice(0,2).map(function(o,i){
+        var hasEbus=optKinds(o).indexOf("ebus")>-1;
+        return busPlanCard(o,(hasEbus?"eBus timetable":"BRTS timetable")+
+          (i?" — alternative":""),from,to)});
+      var salvageCards=[];
+      if(!includeAmts&&!busCards.length&&!localBusLegs.length){
+        var mixed=busOpts.filter(function(o){
+          var k=optKinds(o);
+          return k.indexOf("amts")>-1&&(k.indexOf("ebus")>-1||k.indexOf("brts")>-1);
+        })[0];
+        if(mixed){var sc=salvageBusCard(mixed,from,to);
+          if(sc)salvageCards=[sc];}
+      }
+      /* AMTS options — only when the toggle is on */
+      var amtsCards=[];
+      if(includeAmts){
+        amtsCards=busOpts.filter(function(o){
+          return optKinds(o).indexOf("amts")>-1;
+        }).slice(0,2).map(function(o,i){
+          return busPlanCard(o,i?"With AMTS — alternative":"With AMTS (unreliable)",from,to)});
+        if(!amtsCards.length)amtsCards=['<div class="warn">No AMTS timetable plan for this trip either.</div>'];
+      }
+      var all=cards.concat(busCards).concat(salvageCards).concat(amtsCards);
+      box.innerHTML=notes+walkBanner+(all.length?all.join("")
+        :'<div class="warn">No Metro/BRTS/eBus/walk combination reaches '+esc(to.name)+
+         ' — it may be outside the network. Nearest stations are on the Stations tab, '+
+         'or switch on AMTS above.</div>');
+    });
+  }).catch(function(){
+    box.innerHTML='<div class="warn">Planning hit a snag — try again in a moment.</div>';
+  }).then(function(){btn.disabled=false;btn.textContent="Show travel plan"});
+});
+
+/* ---------- stations tab ---------- */
+$("metroLines").innerHTML=METRO_LINES.map(function(L){
+  return '<div class="line-head"><span class="line-bar" style="background:'+L.color+'"></span>'+
+    esc(L.name)+' <span class="note">'+esc(L.route)+"</span></div>"+
+    '<div class="chips">'+L.stations.map(function(s){
+      return '<button type="button" data-station="'+esc(s[0])+'">'+esc(s[0])+"</button>"}).join("")+"</div>";
+}).join("");
+$("brtsRoutes").innerHTML=BRTS_ROUTES.map(function(r){
+  return '<div class="route-row"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+"</span></div>"}).join("");
+$("ebusRoutes").innerHTML=EBUS_SEQ.filter(function(r){
+  return r.id.indexOf("Pathikashram To ")===0}).map(function(r){
+  return '<div class="route-row"><b>eBus</b><span>'+esc(r.id.replace(" To "," ↔ "))+
+    ' · every ~'+r.every+' min · via '+esc(r.stops[Math.floor(r.stops.length/2)][0])+
+    "</span></div>"}).join("");
+$("brtsChips").innerHTML=BRTS_STATIONS.map(function(s){
+  return '<button type="button" data-station="'+esc(s[0])+'">'+esc(s[0])+"</button>"}).join("");
+var stationMap=null,stationMarker=null,stationBackend=null,lastStationName=null;
+function showStation(name){
+  var s=STATIONS[norm(name)];if(!s)return;
+  lastStationName=name;
+  var tags=(s.metro.length?'<span class="tag metro">Metro · '+esc(s.metro.join(", "))+"</span>":"")+
+           (s.brts?' <span class="tag brts">Janmarg BRTS</span>':"")+
+           (s.ebus?' <span class="tag ebus">Gandhinagar eBus</span>':"");
+  var pinList=[];
+  if(s.metro.length)pinList.push({mode:"Metro",lat:s.lat,lon:s.lon});
+  if(s.brts)pinList.push({mode:"BRTS",lat:s.brtsLat,lon:s.brtsLon});
+  if(s.ebus)pinList.push({mode:"eBus",lat:s.ebusLat,lon:s.ebusLon});
+  var gap=0;
+  pinList.forEach(function(a){pinList.forEach(function(b){
+    gap=Math.max(gap,hav(a.lat,a.lon,b.lat,b.lon))})});
+  var bothFar=pinList.length>1&&gap>=150;
+  $("stationDetail").innerHTML='<div class="card"><div class="plan-head"><h3>'+esc(s.name)+
+    ' station</h3><span>'+tags+'</span></div>'+
+    '<div class="map small" id="stationMap" style="margin:12px 0"></div>'+
+    (bothFar?'<p class="note" style="margin:0 0 10px">The stops here are up to '+
+      fmtDist(gap)+' apart — every pin is on the map.</p>':"")+
+    '<div class="row"><button class="btn" id="setFrom">Set as From</button>'+
+    '<button class="btn" id="setTo">Set as To</button>'+
+    pinList.map(function(pin){
+      return '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="'+
+        gmaps(s.name+" "+pin.mode+" station",pin.lat,pin.lon)+'">'+
+        (bothFar?pin.mode+" in Google Maps":"Open in Google Maps")+"</a>"}).join("")+
+    '</div><div id="stationDeps"></div></div>';
+  var pins=pinList.map(function(pin){
+    return {lat:pin.lat,lon:pin.lon,label:"<b>"+esc(s.name)+"</b> · "+
+      (pin.mode==="Metro"?"Metro ("+esc(s.metro.join(", "))+")"
+       :pin.mode==="BRTS"?"Janmarg BRTS":"Gandhinagar eBus stop")};});
+  if(googleUsable()){
+    stationBackend="google";
+    stationMap=makeGoogleMap("stationMap",pins[0].lat,pins[0].lon,16);
+    var info=new google.maps.InfoWindow();
+    pins.forEach(function(p){
+      stationMarker=new google.maps.Marker({
+        position:{lat:p.lat,lng:p.lon},map:stationMap,title:s.name});
+      (function(marker,label){
+        marker.addListener("click",function(){
+          info.setContent(label);info.open(stationMap,marker);});
+      })(stationMarker,p.label);
+    });
+    if(bothFar){
+      var bounds=new google.maps.LatLngBounds();
+      pins.forEach(function(p){bounds.extend({lat:p.lat,lng:p.lon})});
+      stationMap.fitBounds(bounds,36);
+    }else{
+      info.setContent(pins[0].label);info.open(stationMap,stationMarker);
+    }
+  }else if(window.L){
+    stationBackend="osm";
+    stationMap=L.map("stationMap");
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(stationMap);
+    pins.forEach(function(p){
+      stationMarker=L.marker([p.lat,p.lon]).addTo(stationMap).bindPopup(p.label);});
+    if(bothFar)stationMap.fitBounds(pins.map(function(p){return [p.lat,p.lon]}),{padding:[36,36]});
+    else{stationMap.setView([pins[0].lat,pins[0].lon],16);stationMarker.openPopup();}
+  }
+  $("setFrom").addEventListener("click",function(){setPoint("from",null);$("fromInput").value=s.name;activate("plan")});
+  $("setTo").addEventListener("click",function(){setPoint("to",null);$("toInput").value=s.name;activate("plan")});
+  $("stationDetail").scrollIntoView({behavior:"smooth",block:"start"});
+  if(s.brts||s.ebus){
+    api("departures",{system:"amts",stop:s.name}).then(function(d){
+      var routes=((d.timetable||{}).routes||[]).filter(function(r){
+        return isBRTS(r.route)||EBUS_SEQ.some(function(e){return e.id===r.route});
+      }).slice(0,8);
+      if(!routes.length)return;
+      $("stationDeps").innerHTML='<h2 style="font-size:1rem">Departures (next hour, timetable)</h2>'+
+        routes.map(function(r){
+          return '<div class="route-row"><b>'+esc(r.route)+'</b><span>towards '+esc(r.towards)+
+            " · first "+esc(r.first)+(r.every_min?" · every ~"+r.every_min+" min":"")+"</span></div>"}).join("");
+    }).catch(function(){});
+  }
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-station]"):null;
+  if(b)showStation(b.getAttribute("data-station"));
+});
+
+/* ---------- live tab ---------- */
+var liveMap=null,liveBackend=null,liveInfo=null,markers={},userPos=null,pendingEbusZoom=null,liveSelected=null;
+/* Live filter persists: in-memory across 15 s refreshes and tab
+   switches, and in localStorage across reopening the page. */
+var liveFilter="all";
+try{var savedFilter=localStorage.getItem("liveFilter");
+  if(savedFilter==="all"||savedFilter==="brts"||savedFilter==="ebus")liveFilter=savedFilter;}catch(e){}
+function paintLiveFilter(){
+  Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function(b){
+    b.setAttribute("aria-pressed",b.getAttribute("data-filter")===liveFilter?"true":"false")});
+}
+function setLiveFilter(f){
+  liveFilter=f;
+  try{localStorage.setItem("liveFilter",f)}catch(e){}
+  paintLiveFilter();
+}
+paintLiveFilter();
+/* Tap on an eBus plan leg: jump to the Live tab and zoom to that bus. */
+function showLiveEbus(veh,lat,lon){
+  pendingEbusZoom={veh:veh,lat:lat,lon:lon};
+  setLiveFilter("ebus"); /* keep the tapped bus visible, chip stays selected */
+  activate("live"); /* initLiveMap + refreshLive; refresh applies the zoom */
+}
+document.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("[data-live-ebus]"):null;
+  if(b)showLiveEbus(b.getAttribute("data-live-ebus"),
+    parseFloat(b.getAttribute("data-lat")),parseFloat(b.getAttribute("data-lon")));
+});
+/* Live map: Google when the key works here, OpenStreetMap otherwise.
+   Markers are stored as {obj,lat,lon,popup} so both backends share
+   the refresh/zoom code. */
+function destroyLiveMap(){
+  if(liveBackend==="osm"&&liveMap){try{liveMap.remove()}catch(e){}}
+  liveMap=null;liveBackend=null;liveInfo=null;markers={};
+  $("liveMap").innerHTML="";$("liveMap").className="map";
+}
+function initLiveMap(){
+  var want=googleUsable()?"google":(window.L?"osm":null);
+  if(!want||liveBackend===want)return;
+  destroyLiveMap();liveBackend=want;
+  if(want==="google"){
+    liveMap=makeGoogleMap("liveMap",23.05,72.60,11);
+    liveInfo=new google.maps.InfoWindow();
+  }else{
+    liveMap=L.map("liveMap").setView([23.05,72.60],11);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+      {attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(liveMap);
+  }
+  updateGmapsStatus();
+}
+function liveSetView(lat,lon,zoom){
+  if(!liveMap)return;
+  if(liveBackend==="google"){liveMap.setCenter({lat:lat,lng:lon});liveMap.setZoom(zoom);}
+  else liveMap.setView([lat,lon],zoom);
+}
+function liveOpenMarker(key){
+  var m=markers[key];if(!m||!liveMap)return;
+  liveSelected=key;
+  liveSetView(m.lat,m.lon,16);
+  if(liveBackend==="google"){liveInfo.setContent(m.popup);liveInfo.open(liveMap,m.obj);}
+  else m.obj.openPopup();
+}
+/* Stopped buses (speed 0) are deliberately faded — the legend under
+   the map says so, and the list / popup shows how long each has been
+   stopped. The fade is in the background only (translucent fill, dark
+   text) so the label stays readable. Labels that would overlap at
+   the current zoom are nudged vertically instead of stacking. */
+function busPillIcon(label,color,stopped,dy,selected){
+  var fill=stopped?"background:"+color+"59;color:#10201a;"
+                   :"background:"+color+";color:#fff;";
+  var ring=selected?"box-shadow:0 0 0 2px #fff,0 0 0 4px #14201c;":"";
+  return L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
+    html:'<div class="bus-marker" style="'+fill+ring+
+      'transform:translate(-50%,-50%) translateY('+(dy||0)+'px)">'+
+      esc(label)+"</div>"});
+}
+function labelOffsets(places,zoom,selectedKey){
+  var offsets=places.map(function(){return 0});
+  var pxPerDegLng=(256*Math.pow(2,zoom))/360;
+  var placed=[];
+  var order=places.map(function(_,i){return i});
+  var sel=places.findIndex(function(pl){return pl.key===selectedKey});
+  if(sel>-1){order.splice(sel,1);order.unshift(sel);}
+  order.forEach(function(i){
+    var pl=places[i];
+    var x=pl.lon*pxPerDegLng;
+    var y=(-pl.lat*pxPerDegLng)/Math.cos(pl.lat*Math.PI/180);
+    var w=20+pl.label.length*6.8;
+    var candidates=[0,-30,30,-60,60,-90,90,-120,120];
+    var best=0,bestClashes=Infinity;
+    candidates.forEach(function(dy){
+      var clashes=placed.filter(function(r){
+        return Math.abs(r.x-x)<(r.w+w)/2&&Math.abs(r.y-(y+dy))<28}).length;
+      if(clashes<bestClashes){best=dy;bestClashes=clashes;}
+    });
+    offsets[i]=best;
+    placed.push({x:x,y:y+best,w:w});
+  });
+  return offsets;
+}
+function liveUpsertMarker(key,lat,lon,color,opacity,popup,label,stopped,dy){
+  var m=markers[key];
+  label=label||key;
+  if(liveBackend==="google"){
+    var icon={path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:color,
+      fillOpacity:opacity,strokeColor:"#ffffff",strokeWeight:2,
+      labelOrigin:new google.maps.Point(0,-2.2)};
+    var glabel={text:label,color:stopped?"#10201a":"#ffffff",
+      fontSize:"11px",fontWeight:"700"};
+    if(m){m.obj.setPosition({lat:lat,lng:lon});m.obj.setIcon(icon);
+      m.obj.setLabel(glabel);m.lat=lat;m.lon=lon;m.popup=popup;}
+    else{
+      var marker=new google.maps.Marker({position:{lat:lat,lng:lon},
+        map:liveMap,icon:icon,label:glabel});
+      markers[key]={obj:marker,lat:lat,lon:lon,popup:popup};
+      (function(k){marker.addListener("click",function(){
+        var mm=markers[k];if(!mm)return;
+        liveInfo.setContent(mm.popup);liveInfo.open(liveMap,mm.obj);});})(key);
+    }
+  }else{
+    var pill=busPillIcon(label,color,stopped,dy,key===liveSelected);
+    if(m){m.obj.setLatLng([lat,lon]);m.obj.setPopupContent(popup);
+      m.obj.setIcon(pill);m.lat=lat;m.lon=lon;m.popup=popup;}
+    else markers[key]={lat:lat,lon:lon,popup:popup,
+      obj:L.marker([lat,lon],{icon:pill}).addTo(liveMap).bindPopup(popup)};
+  }
+}
+function liveRemoveMarker(key){
+  var m=markers[key];if(!m)return;
+  if(liveBackend==="google")m.obj.setMap(null);
+  else if(liveMap)liveMap.removeLayer(m.obj);
+  delete markers[key];
+}
+function fixAge(b){
+  var t=Number(b.t||0);if(!t)return "";
+  var s=Math.max(0,Math.round(Date.now()/1000-t));
+  return s<90?s+"s ago":Math.round(s/60)+" min ago";
+}
+function busLabel(b,kind){return kind==="brts"?(b.oprs||b.veh):b.veh}
+/* Map labels stay short so neighbouring buses overlap less; the full
+   vehicle name is still in the popup and the list below. */
+function busMapLabel(b,kind){
+  if(kind==="brts")return busLabel(b,kind);
+  return String(b.veh||"").replace(/^Gandhinagar\s+/i,"").replace(/^(Bus)(\d)/,"$1 $2");
+}
+function refreshLive(){
+  paintLiveFilter();
+  fetchLive().then(function(live){
+    $("statBrts").textContent=live.ok.brts?live.brts.length:"–";
+    $("statEbus").textContent=live.ok.ebus?live.ebus.length:"–";
+    var fn=$("liveFeedNote");
+    if(!live.ok.ebus&&live.ok.brts){
+      fn.innerHTML="BRTS positions are live. Gandhinagar eBus positions can't be "+
+        "read in this page — the open feed blocks other sites and has no "+
+        "CORS-open mirror yet. See them on the "+
+        '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a>.';
+      fn.classList.remove("hidden");
+    }else if(!live.ok.brts&&!live.ok.ebus){
+      fn.textContent="Live feed unreachable right now — retrying every 15 seconds.";
+      fn.classList.remove("hidden");
+    }else fn.classList.add("hidden");
+    $("statMoving").textContent=live.brts.concat(live.ebus)
+      .filter(function(b){return Number(b.spd)>0}).length;
+    var items=[];
+    if(liveFilter!=="ebus")live.brts.forEach(function(b){items.push({b:b,kind:"brts"})});
+    if(liveFilter!=="brts")live.ebus.forEach(function(b){items.push({b:b,kind:"ebus"})});
+    items.sort(function(x,y){return Number(y.b.spd)-Number(x.b.spd)});
+    if(liveMap){
+      var seen={};
+      var zoom=liveBackend==="google"?liveMap.getZoom():liveMap.getZoom();
+      var places=items.map(function(it){
+        return {key:it.kind+":"+it.b.veh,label:busMapLabel(it.b,it.kind),
+          lat:it.b.lat,lon:it.b.lon};});
+      var offsets=labelOffsets(places,zoom||11,liveSelected);
+      items.forEach(function(it,idx){
+        var b=it.b,key=it.kind+":"+b.veh;seen[key]=true;
+        var moving=Number(b.spd)>0;
+        var color=it.kind==="brts"?"#0b7a5c":"#15803d";
+        var popup="<b>"+esc(busLabel(b,it.kind))+"</b>"+
+          (it.kind==="brts"?" · Janmarg BRTS":" · Gandhinagar eBus")+"<br>"+
+          (b.next?"Next stop: "+esc(b.next)+"<br>":"")+
+          busStatusText(b,it.kind)+" · fix "+fixAge(b)+
+          '<br><a target="_blank" rel="noopener" href="'+gmaps(b.veh,b.lat,b.lon)+'">Open in Google Maps</a>';
+        liveUpsertMarker(key,b.lat,b.lon,color,moving?0.95:0.35,popup,
+          busMapLabel(b,it.kind),!moving,offsets[idx]);
+      });
+      if(markers.you)seen.you=true;
+      Object.keys(markers).forEach(function(k){
+        if(!seen[k])liveRemoveMarker(k)});
+    }
+    $("busList").innerHTML=items.length?items.map(function(it){
+      var b=it.b;
+      var dist=userPos?" · "+(hav(userPos[0],userPos[1],b.lat,b.lon)/1000).toFixed(1)+" km from you":"";
+      return '<button type="button" class="bus-row" data-bus="'+esc(it.kind+":"+b.veh)+'">'+
+        '<span><span class="bus-num">'+esc(busLabel(b,it.kind))+'</span> '+
+        '<span class="tag '+(it.kind==="brts"?"brts":"ebus")+'">'+(it.kind==="brts"?"BRTS":"eBus")+"</span><br>"+
+        '<span class="note">'+(b.next?"next: "+esc(b.next)+" · ":"")+
+        busStatusText(b,it.kind)+" · fix "+fixAge(b)+dist+"</span></span>"+
+        '<span aria-hidden="true">›</span></button>'}).join("")
+      :'<p class="note">'+(liveFilter==="ebus"&&!live.ok.ebus
+        ?'eBus positions can\'t be read in this page — see the '+
+         '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a>.'
+        :"No live buses in the feed right now.")+'</p>';
+    Array.prototype.forEach.call($("busList").querySelectorAll("[data-bus]"),function(row){
+      row.addEventListener("click",function(){
+        var key=row.getAttribute("data-bus");
+        if(markers[key]&&liveMap){liveOpenMarker(key);
+          $("liveMap").scrollIntoView({behavior:"smooth",block:"center"});}
+      })});
+    if(pendingEbusZoom&&liveMap){
+      var pz=pendingEbusZoom;pendingEbusZoom=null;
+      if(markers["ebus:"+pz.veh])liveOpenMarker("ebus:"+pz.veh);
+      else if(pz.lat!=null&&!isNaN(pz.lat))liveSetView(pz.lat,pz.lon,15);
+      $("liveMap").scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  });
+}
+Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function(b){
+  b.addEventListener("click",function(){setLiveFilter(b.getAttribute("data-filter"));refreshLive()})});
+$("liveLocBtn").addEventListener("click",function(){
+  if(!navigator.geolocation)return;
+  navigator.geolocation.getCurrentPosition(function(pos){
+    userPos=[pos.coords.latitude,pos.coords.longitude];
+    initLiveMap();
+    if(liveMap){liveSetView(userPos[0],userPos[1],13);
+      liveUpsertMarker("you",userPos[0],userPos[1],"#2563eb",1,"You are here","You",false,0);}
+    refreshLive();
+  },function(){},{timeout:10000});
+});
+</script>
+</body>
+</html>
