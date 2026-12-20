@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);
   font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
 button,input,select{font:inherit;color:inherit}
-button{min-height:2.25rem;cursor:pointer}
+button{min-height:2.25rem;cursor:pointer;touch-action:manipulation}
 .wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
 h1{font-size:1.7rem;margin:0;letter-spacing:-.02em}
 h1 .plus{color:var(--teal)}
@@ -36,9 +36,10 @@ h1 .plus{color:var(--teal)}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:0 0 14px}
 .field{position:relative;margin-bottom:10px}
 .field label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
-.field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:3rem}
-.suggest{position:absolute;left:0;right:0;top:100%;z-index:30;background:var(--card);border:1px solid var(--line);
-  border-radius:12px;margin-top:4px;max-height:280px;overflow:auto;box-shadow:0 12px 32px rgba(0,0,0,.18)}
+.field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:3rem;font-size:16px}
+.field:focus-within{z-index:40}
+.suggest{position:absolute;left:0;right:0;top:100%;z-index:50;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;margin-top:4px;max-height:280px;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 12px 32px rgba(0,0,0,.18)}
 .suggest button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;
   padding:12px 14px;border-bottom:1px solid var(--line)}
 .suggest button:last-child{border-bottom:0}
@@ -50,6 +51,7 @@ h1 .plus{color:var(--teal)}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;flex:1;width:100%;padding:14px;font-size:1.02rem}
 .btn:disabled{opacity:.55}
 .note{color:var(--mut);font-size:.88rem}
+.loc-note{background:var(--teal-soft);color:var(--ink);border-radius:12px;padding:11px 13px;font-size:.92rem;line-height:1.5;margin:0 0 10px}
 .plan-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
 .plan-head h3{margin:0;font-size:1.05rem}
 .eta{font-size:1.25rem;font-weight:800}
@@ -132,18 +134,18 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
     <div class="card">
       <div class="field">
         <label for="fromInput">From</label>
-        <input id="fromInput" placeholder="Where from? Search a place or station" autocomplete="off">
+        <input id="fromInput" placeholder="Where from? Search a place or station" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <div class="suggest hidden" id="fromSuggest"></div>
         <p class="point-note hidden" id="fromPoint"></p>
       </div>
       <div class="row" style="margin:2px 0 10px">
-        <button class="btn" id="locBtn">◎ Use my location</button>
+        <button type="button" class="btn" id="locBtn">◎ Use my location</button>
         <button class="btn" id="swapBtn" aria-label="Swap from and to">⇅ Swap</button>
       </div>
-      <p class="note hidden" id="locNote"></p>
+      <p class="loc-note hidden" id="locNote" role="status" aria-live="polite"></p>
       <div class="field">
         <label for="toInput">To</label>
-        <input id="toInput" placeholder="Where to? Search a place or station" autocomplete="off">
+        <input id="toInput" placeholder="Where to? Search a place or station" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="search">
         <div class="suggest hidden" id="toSuggest"></div>
         <p class="point-note hidden" id="toPoint"></p>
       </div>
@@ -223,8 +225,9 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       <button class="btn" data-filter="all" aria-pressed="true">All</button>
       <button class="btn" data-filter="brts" aria-pressed="false">BRTS only</button>
       <button class="btn" data-filter="ebus" aria-pressed="false">eBus only</button>
-      <button class="btn" id="liveLocBtn">◎ My location</button>
+      <button type="button" class="btn" id="liveLocBtn">◎ My location</button>
     </div>
+    <p class="loc-note hidden" id="liveLocNote" role="status" aria-live="polite"></p>
     <div class="map" id="liveMap"></div>
     <p class="legend"><span class="legend-swatch solid" aria-hidden="true"></span><b>Solid = moving</b><span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)</p>
     <p class="note" style="margin-top:2px">Teal = Janmarg BRTS with route number and next stop. Green = Gandhinagar eBus
@@ -245,7 +248,10 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
   </footer>
 </div>
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<!-- defer: a slow/hung Leaflet CDN must never block the planner script
+     below (that leaves every button and the search dropdown dead).
+     All Leaflet use is guarded by window.L and maps init on demand. -->
+<script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 "use strict";
 var $=function(id){return document.getElementById(id)};
@@ -532,10 +538,18 @@ function parsePointText(text){
   if(/google\.[a-z.]+\/maps|maps\.google\./.test(t)&&name)return {gname:name};
   return null;
 }
+function fetchTimeout(url,opts,ms){
+  opts=opts||{};
+  if(window.AbortController){
+    var ctl=new AbortController();opts.signal=ctl.signal;
+    setTimeout(function(){try{ctl.abort()}catch(e){}},ms||8000);
+  }
+  return fetch(url,opts);
+}
 function nominatimSearch(q){
   var url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6"+
     "&viewbox=72.35,23.38,72.88,22.82&bounded=1&q="+encodeURIComponent(q);
-  return fetch(url,{headers:{"Accept":"application/json"}})
+  return fetchTimeout(url,{headers:{"Accept":"application/json"}},7000)
     .then(function(r){return r.json()}).catch(function(){return []});
 }
 /* ---------- Google Places (New) via REST, simple requests ----------
@@ -741,9 +755,9 @@ function wirePicker(which){
           '</span><span>'+it.tags+"</span></button>";
       });
     }
-    if(state.googleState==="loading"&&googleConfigured)
-      html+='<div class="suggest-head">Google Maps places</div>'+
-        '<div class="suggest-note">Searching Google Maps…</div>';
+    if(state.searching)
+      html+='<div class="suggest-note" role="status">Searching '+
+        (googleConfigured?"Google Maps places":"places")+'…</div>';
     else if(state.googleState==="blocked"&&googleConfigured)
       html+='<div class="suggest-head">Google Maps places</div>'+
         '<div class="suggest-note warn-note">Google place search isn\'t available here yet — '+
@@ -754,6 +768,11 @@ function wirePicker(which){
     group("Google Maps places",state.google||[]);
     group("Stations",state.stations||[]);
     group(googleConfigured?"Other places (OpenStreetMap)":"Places (OpenStreetMap)",state.other||[]);
+    if(!items.length&&state.done&&!state.searching&&state.googleState!=="empty")
+      html+='<div class="suggest-note warn-note">No match for “'+
+        esc(state.query||"")+'” in stations or OpenStreetMap places. '+
+        'Try a fuller name or a nearby landmark — or paste a Google Maps '+
+        'link, or coordinates like <i>23.04, 72.51</i>, into the box.</div>';
     if(!html){box.classList.add("hidden");box.innerHTML="";return}
     box.innerHTML=html;
     box.classList.remove("hidden");
@@ -800,7 +819,7 @@ function wirePicker(which){
     Promise.all([nominatimSearch(raw),
       api("stops",{system:"amts",q:raw}).catch(function(){return null})])
     .then(function(res){
-      if(mySeq!==seq||document.activeElement!==input)return;
+      if(mySeq!==seq||input.value.trim()!==raw)return;
       var seen={},other=[];
       stations.forEach(function(it){seen[norm(it.name)]=true});
       (res[0]||[]).forEach(function(pl){
@@ -823,7 +842,7 @@ function wirePicker(which){
       });
       /* Keep the real Google state: a blocked search must not turn
          into a misleading "no Google Maps match" once OSM returns. */
-      render({google:[],googleState:googleState||"empty",
+      render({google:[],googleState:googleState||"empty",done:true,query:raw,
         stations:stations,other:other.slice(0,6)});
     });
   }
@@ -844,19 +863,21 @@ function wirePicker(which){
     /* Show stations instantly with a Google "searching" row on top,
        then swap in the real Google places the moment they arrive —
        they never wait on the slower fallback searches. */
-    render({google:[],googleState:"loading",stations:stations,other:[]});
+    render({google:[],searching:true,stations:stations,other:[]});
     var mySeq=seq,retries=0;
     function askGoogle(){
       googleSuggestions(raw,which).then(function(res){
-        if(mySeq!==seq||document.activeElement!==input||
-           input.value.trim()!==raw)return;
+        if(mySeq!==seq||input.value.trim()!==raw)return;
         if(res.state==="loading"&&retries<6){
           retries++;timer=setTimeout(askGoogle,700);return;
         }
         if(res.items.length){
-          render({google:res.items,googleState:"ok",stations:stations,other:[]});
+          render({google:res.items,googleState:"ok",done:true,query:raw,
+            stations:stations,other:[]});
         }else{
-          render({google:[],googleState:res.state,stations:stations,other:[]});
+          /* keep the dropdown visibly searching while OSM/stops load */
+          render({google:[],googleState:res.state,searching:true,
+            stations:stations,other:[]});
           fallbackPlaces(raw,stations,mySeq,res.state);
         }
       });
@@ -867,7 +888,11 @@ function wirePicker(which){
     if(input.value.trim().length>=2&&!selectedPoint[which])
       input.dispatchEvent(new Event("input"));
   });
-  input.addEventListener("blur",function(){setTimeout(function(){box.classList.add("hidden")},200)});
+  input.addEventListener("blur",function(e){
+    if(e.relatedTarget&&box.contains(e.relatedTarget))return;
+    setTimeout(function(){box.classList.add("hidden")},350)});
+  input.addEventListener("keydown",function(e){
+    if(e.key==="Escape")box.classList.add("hidden")});
 }
 wirePicker("from"); wirePicker("to");
 $("swapBtn").addEventListener("click",function(){
@@ -900,19 +925,105 @@ function nearestStations(lat,lon){
   });
   return out.sort(function(a,b){return a.dist-b.dist});
 }
+/* Location with feedback for EVERY outcome. The old handler only wrote
+   a small note and swallowed the error code; on iPhone (Safari or an
+   in-app browser) a tap could look like nothing happened at all — no
+   prompt, no error — when permission was already denied, the fix timed
+   out, or the webview never answered the request. Now: the button
+   itself shows "Locating…" and disables, the note is a visible status
+   box, each error code gets its own message with iOS Settings steps,
+   a high-accuracy failure retries with a quicker low-accuracy fix, and
+   a watchdog reports a browser that never calls back. */
+function locationErrorText(err){
+  var code=err&&err.code;
+  if(code===1)return "Location permission is off for this site, so your "+
+    "phone won't even ask again. iPhone: Settings → Privacy & Security → "+
+    "Location Services → Safari Websites → While Using the App; in Safari "+
+    "also tap aA → Website Settings → Location → Allow. Then tap again — "+
+    "or just type your starting place above.";
+  if(code===2)return "Your phone couldn't work out its position right now. "+
+    "Move near a window or outdoors and tap again, or type your starting place.";
+  if(code===3)return "Locating timed out. Tap again (outdoors helps), "+
+    "or type your starting place.";
+  return "Couldn't get your location. Tap again, or type your starting place.";
+}
+function requestLocation(btn,note,onSuccess){
+  var label=btn.textContent,settled=false;
+  function show(t){note.classList.remove("hidden");note.textContent=t}
+  function restore(){btn.disabled=false;btn.removeAttribute("aria-busy");
+    btn.textContent=label}
+  function finish(t){settled=true;restore();if(t)show(t)}
+  btn.disabled=true;btn.setAttribute("aria-busy","true");
+  btn.textContent="◎ Locating…";
+  show("Locating… allow location access if your phone asks.");
+  if(!window.isSecureContext){
+    finish("Location needs a secure (https) page — this copy isn't, so "+
+      "the browser won't share your position. Type your starting place instead.");
+    return;
+  }
+  if(!navigator.geolocation){
+    finish("Location isn't available in this browser — type your starting place instead.");
+    return;
+  }
+  function attempt(highAccuracy){
+    var called=false;
+    /* Watchdog: some in-app browsers never call either callback. */
+    var watchdog=setTimeout(function(){
+      if(called||settled)return;called=true;
+      if(highAccuracy){
+        show("Still locating — trying a quicker, less precise fix…");
+        attempt(false);
+      }else finish("Your browser didn't answer the location request — "+
+        "this happens in some in-app browsers. Open this page in Safari "+
+        "and tap again, check Settings → Privacy & Security → Location "+
+        "Services, or type your starting place.");
+    },highAccuracy?10000:12000);
+    try{
+      navigator.geolocation.getCurrentPosition(function(pos){
+        if(called||settled)return;called=true;clearTimeout(watchdog);
+        settled=true;restore();onSuccess(pos,show);
+      },function(err){
+        if(called||settled)return;called=true;clearTimeout(watchdog);
+        if(highAccuracy&&err&&(err.code===2||err.code===3)){
+          show("Still locating — trying a quicker, less precise fix…");
+          attempt(false);return;
+        }
+        finish(locationErrorText(err));
+      },{timeout:highAccuracy?8000:10000,enableHighAccuracy:highAccuracy,
+         maximumAge:highAccuracy?30000:300000});
+    }catch(e){
+      clearTimeout(watchdog);
+      if(!settled)finish(locationErrorText(e));
+    }
+  }
+  /* Permissions API: if already denied, say so immediately with the
+     Settings steps instead of a tap that silently does nothing. Never
+     let the check block the tap — proceed after 800 ms regardless. */
+  var started=false;
+  function start(){if(started||settled)return;started=true;attempt(true)}
+  if(navigator.permissions&&navigator.permissions.query){
+    var permTimer=setTimeout(start,800);
+    try{
+      navigator.permissions.query({name:"geolocation"}).then(function(st){
+        clearTimeout(permTimer);
+        if(st&&st.state==="denied"&&!started){
+          started=true;finish(locationErrorText({code:1}));return;
+        }
+        start();
+      }).catch(function(){clearTimeout(permTimer);start()});
+    }catch(e){clearTimeout(permTimer);start()}
+  }else start();
+}
 $("locBtn").addEventListener("click",function(){
-  var note=$("locNote");note.classList.remove("hidden");note.textContent="Locating…";
-  if(!navigator.geolocation){note.textContent="Location isn't available in this browser.";return}
-  navigator.geolocation.getCurrentPosition(function(pos){
+  requestLocation($("locBtn"),$("locNote"),function(pos,show){
     var ranked=nearestStations(pos.coords.latitude,pos.coords.longitude);
     var n=ranked[0],next=ranked[1];
     setPoint("from",{name:"Your location",lat:pos.coords.latitude,
       lon:pos.coords.longitude,label:"Your location",source:"gps"});
-    note.textContent="Nearest: "+n.station.name+" ("+n.mode+") — "+fmtDist(n.dist)+" away"+
+    show("Nearest: "+n.station.name+" ("+n.mode+") — "+fmtDist(n.dist)+" away"+
       (next?". Next nearest: "+next.station.name+" ("+next.mode+") — "+fmtDist(next.dist)+".":".")+
-      (pos.coords.accuracy?" GPS accuracy ±"+Math.round(pos.coords.accuracy)+" m.":"");
-  },function(){note.textContent="Couldn't get your location — check permission and try again."},
-  {timeout:10000,enableHighAccuracy:true,maximumAge:30000});
+      (pos.coords.accuracy?" GPS accuracy ±"+Math.round(pos.coords.accuracy)+" m.":""));
+  });
 });
 
 /* ---------- live data ----------
@@ -1057,7 +1168,8 @@ setInterval(function(){if(!$("panel-live").classList.contains("hidden"))refreshL
 /* ---------- plan ---------- */
 function api(path,params){
   var qs=Object.keys(params).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(params[k])}).join("&");
-  return fetch("https://api.reclaim.city/transit/v1/"+path+"?"+qs).then(function(r){return r.json()});
+  return fetchTimeout("https://api.reclaim.city/transit/v1/"+path+"?"+qs,{},10000)
+    .then(function(r){return r.json()});
 }
 /* ---------- multimodal graph routing ----------
    Nodes: every metro station + every Janmarg BRTS stop + every Gandhinagar
@@ -2280,6 +2392,7 @@ function busMapLabel(b,kind){
 }
 function refreshLive(){
   paintLiveFilter();
+  if(!liveMap)initLiveMap();
   fetchLive().then(function(live){
     $("statBrts").textContent=live.ok.brts?live.brts.length:"–";
     $("statEbus").textContent=live.ok.ebus?live.ebus.length:"–";
@@ -2352,14 +2465,23 @@ function refreshLive(){
 Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function(b){
   b.addEventListener("click",function(){setLiveFilter(b.getAttribute("data-filter"));refreshLive()})});
 $("liveLocBtn").addEventListener("click",function(){
-  if(!navigator.geolocation)return;
-  navigator.geolocation.getCurrentPosition(function(pos){
+  requestLocation($("liveLocBtn"),$("liveLocNote"),function(pos,show){
     userPos=[pos.coords.latitude,pos.coords.longitude];
     initLiveMap();
     if(liveMap){liveSetView(userPos[0],userPos[1],13);
-      liveUpsertMarker("you",userPos[0],userPos[1],"#2563eb",1,"You are here","You",false,0);}
+      liveUpsertMarker("you",userPos[0],userPos[1],"#2563eb",1,"You are here","You",false,0);
+      show("You are here — map centred on you; bus distances below are from you.");
+    }else show("Location found — bus distances below are from you. "+
+      "(Map is still loading.)");
     refreshLive();
-  },function(){},{timeout:10000});
+  });
+});
+/* Leaflet loads deferred now; if it arrives after the Live tab opened,
+   build the map then instead of leaving an empty box. */
+window.addEventListener("load",function(){
+  if(!$("panel-live").classList.contains("hidden")&&!liveMap){
+    initLiveMap();refreshLive();
+  }
 });
 </script>
 </body>
