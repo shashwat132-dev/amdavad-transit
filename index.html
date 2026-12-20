@@ -46,6 +46,7 @@ h1 .plus{color:var(--teal)}
 .tag{font-size:.72rem;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
 .tag.metro{background:#e3ebfd;color:var(--blue)} .tag.brts{background:var(--teal-soft);color:var(--teal)}
 .tag.ebus{background:#e4f5e9;color:var(--green)}
+.tag.amts{background:var(--amber-soft);color:var(--amber)}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;font-weight:600}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;flex:1;width:100%;padding:14px;font-size:1.02rem}
@@ -86,6 +87,14 @@ h1 .plus{color:var(--teal)}
 .leg>div{flex:1;min-width:0}
 .clock{font-weight:700;font-size:.8rem;min-width:4.1em;color:var(--mut);padding-top:3px;white-space:nowrap}
 .live-on{color:var(--teal);font-weight:700;font-size:.88rem}
+/* A plan leg's live-bus line is a button: tapping it switches to the
+   Live tab with that service filtered and the route's buses highlighted. */
+.live-link{display:block;width:100%;text-align:left;background:none;border:0;
+  padding:8px 0 4px;margin:0;cursor:pointer}
+.live-link.small{color:var(--mut);font-size:.87rem}
+.live-link .live-tap{color:var(--teal);font-weight:700;white-space:nowrap;
+  text-decoration:underline;text-underline-offset:2px}
+.live-link:active{opacity:.65}
 .warn{background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:12px 14px;font-size:.92rem;margin:0 0 14px}
 .card.highlight{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
 .tradeoff{background:var(--teal-soft);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:.92rem;margin:0 0 14px}
@@ -103,11 +112,13 @@ h2{font-size:1.15rem;margin:22px 0 10px}
 .map{height:380px;border-radius:14px;overflow:hidden;border:1px solid var(--line);z-index:1}
 .map.small{height:260px}
 .stats{display:flex;gap:10px;margin-bottom:14px}
-.stat{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.stat{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
 .stat b{display:block;font-size:1.5rem} .stat span{font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+@media (max-width:520px){.stats{gap:7px}.stat{padding:10px 3px}.stat b{font-size:1.2rem}}
 .bus-row{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;
   border:0;border-top:1px solid var(--line);background:none;padding:12px 2px}
 .bus-row:first-child{border-top:0}
+.bus-row.focused{background:var(--teal-soft);border-radius:10px;padding-left:9px;padding-right:9px}
 .bus-num{font-weight:800;font-size:1.05rem}
 a{color:var(--teal);font-weight:600}
 footer{color:var(--mut);font-size:.85rem;margin-top:26px}
@@ -219,19 +230,28 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
     <div class="stats">
       <div class="stat"><b id="statBrts">–</b><span>BRTS live</span></div>
       <div class="stat"><b id="statEbus">–</b><span>eBus live</span></div>
+      <div class="stat"><b id="statAmts">–</b><span>AMTS live</span></div>
       <div class="stat"><b id="statMoving">–</b><span>Moving</span></div>
     </div>
     <div class="row" style="margin-bottom:12px">
-      <button class="btn" data-filter="all" aria-pressed="true">All</button>
+      <button class="btn" data-filter="all" aria-pressed="true">BRTS + eBus</button>
       <button class="btn" data-filter="brts" aria-pressed="false">BRTS only</button>
       <button class="btn" data-filter="ebus" aria-pressed="false">eBus only</button>
+      <button class="btn" data-filter="amts" aria-pressed="false">AMTS only (unreliable)</button>
       <button type="button" class="btn" id="liveLocBtn">◎ My location</button>
+    </div>
+    <div class="loc-note hidden" id="liveFocusNote" role="status" aria-live="polite">
+      <span id="liveFocusText"></span>
+      <button type="button" class="mini-btn" id="liveFocusClear">Clear highlight</button>
     </div>
     <p class="loc-note hidden" id="liveLocNote" role="status" aria-live="polite"></p>
     <div class="map" id="liveMap"></div>
     <p class="legend"><span class="legend-swatch solid" aria-hidden="true"></span><b>Solid = moving</b><span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)</p>
     <p class="note" style="margin-top:2px">Teal = Janmarg BRTS with route number and next stop. Green = Gandhinagar eBus
     (bus number; no route label in the feed) when that feed can be read here.
+    Brown = AMTS with route number (unreliable — shown only under the AMTS filter;
+    the BRTS + eBus view keeps AMTS out). Tapping a live-bus line in a travel plan
+    jumps here with that route's buses highlighted and the rest dimmed.
     A faded bus is standing still — the list below says how long it has been stopped
     (a minimum: counted from when the feed first showed it at speed 0, so it may have stopped earlier).
     Tap any bus below to zoom to it. Airport shuttles show as route 15/18 when the feed carries them. Refreshes every 15 seconds.</p>
@@ -488,7 +508,11 @@ tabs.forEach(function(t){$("tab-"+t).addEventListener("click",function(){activat
 function activate(t){
   tabs.forEach(function(x){$("tab-"+x).setAttribute("aria-selected",x===t?"true":"false");
     $("panel-"+x).classList.toggle("hidden",x!==t)});
-  if(t==="live"){initLiveMap();refreshLive();}
+  if(t==="live"){initLiveMap();refreshLive();
+    /* The map may have been sized while this panel was hidden; a stale
+       size would put a route-focus zoom in the wrong place. */
+    if(liveBackend==="osm"&&liveMap)setTimeout(function(){
+      if(liveMap&&liveMap.invalidateSize)liveMap.invalidateSize();},60);}
   if(t==="stations"&&stationMap)setTimeout(function(){
     if(stationBackend==="osm"&&stationMap.invalidateSize)stationMap.invalidateSize();
     else if(stationBackend==="google"&&window.google)
@@ -1085,7 +1109,7 @@ function busStatusText(b,kind){
     return "Moved again after "+(m.mins<1?"<1 min":"~"+m.mins+" min")+" stopped · "+speed;
   return speed;
 }
-var liveOk={brts:false,ebus:false};
+var liveOk={brts:false,ebus:false,amts:false};
 var LIVE_MAX_AGE_S=1200; /* drop fixes older than 20 min: not "live" */
 function parseFeed(d){
   var cols=d.cols||[];
@@ -1140,8 +1164,8 @@ function fetchLive(){
       }).filter(freshBus);
       liveBrts=all.filter(function(b){return b.type==="Janmarg BRTS"});
       liveAmts=all.filter(function(b){return b.type!=="Janmarg BRTS"});
-      liveOk.brts=true;
-    }else liveOk.brts=false;
+      liveOk.brts=true;liveOk.amts=true; /* same feed carries both */
+    }else{liveOk.brts=false;liveOk.amts=false;}
     if(res[2]&&res[2].keep){
       /* throttled proxy window: keep last good eBus list */
     }else if(res[2]&&res[2].buses){
@@ -1152,6 +1176,7 @@ function fetchLive(){
     }else liveOk.ebus=false;
     liveAt=Date.now();
     if(liveOk.brts)trackStopped(liveBrts,"brts");
+    if(liveOk.amts)trackStopped(liveAmts,"amts");
     if(liveOk.ebus)trackStopped(liveEbus,"ebus");
     $("livePill").textContent=
       liveOk.brts&&liveOk.ebus
@@ -1159,11 +1184,45 @@ function fetchLive(){
       :liveOk.brts?liveBrts.length+" BRTS live now · eBus feed blocked here"
       :liveOk.ebus?liveEbus.length+" eBus live now · BRTS feed unreachable — retrying"
       :"live feed unreachable — retrying";
-    return {brts:liveBrts,ebus:liveEbus,ok:liveOk};
+    return {brts:liveBrts,ebus:liveEbus,amts:liveAmts,ok:liveOk};
   });
 }
 fetchLive();
 setInterval(function(){if(!$("panel-live").classList.contains("hidden"))refreshLive();else fetchLive()},15000);
+/* Which live buses are on a plan leg's route? AMTS feed routes look like
+   "102-D", "66/3-U", "130sh-D-LI" — the base is everything before the
+   first hyphen, and matching needs the hyphen so AMTS 15 does not claim
+   15/3 or 151. BRTS feed routes look like "3U", "9D-ML", "101-C". */
+function amtsRouteBase(route){return String(route||"").replace(/-.*$/,"")}
+function busOnRoute(kind,base,b){
+  var r=(b&&b.oprs)||"";
+  if(!base)return false;
+  if(kind==="amts")return r===base||r.indexOf(base+"-")===0;
+  if(kind==="brts")return r===base+"-C"||
+    new RegExp("^"+base+"[UDES](-|$)").test(r);
+  return false;
+}
+function routeBuses(kind,base){
+  var list=kind==="amts"?liveAmts:kind==="brts"?liveBrts:[];
+  return list.filter(function(b){return busOnRoute(kind,base,b)});
+}
+/* A plan leg's live-bus line, tappable for every service: it switches to
+   the Live tab, selects that service's filter, and highlights/zooms the
+   route's buses there (see showLiveRoute). opts: extraLive / extraNone
+   are plain-text suffixes for the two states. */
+function liveRouteLine(kind,base,label,opts){
+  opts=opts||{};
+  var feedOk=kind==="ebus"?liveOk.ebus:liveOk.brts;
+  var n=feedOk?routeBuses(kind,base).length:0;
+  var text=!feedOk?"Live "+label+" positions are unreachable right now"
+    :n?"● "+n+" bus"+(n>1?"es":"")+" live on "+label+" now"+(opts.extraLive||"")
+    :"No live bus on "+label+" in the feed right now"+(opts.extraNone||"");
+  return '<button type="button" class="live-link '+(n?"live-on":"small")+
+    '" data-live-route="'+kind+'" data-route="'+esc(base)+
+    '" data-label="'+esc(label)+
+    '" aria-label="See '+esc(label)+' live buses on the Live tab">'+
+    esc(text)+' <span class="live-tap">See on Live map ›</span></button>';
+}
 
 /* ---------- plan ---------- */
 function api(path,params){
@@ -1411,21 +1470,30 @@ function nearestLiveEbus(lat,lon){
 }
 /* Live eBus line for a plan leg: count in Gandhinagar, nearest bus to the
    boarding stop (gsrtc feed, depot=Gandhinagar; no route labels in the
-   feed), and a tap target that zooms the Live map to that bus. */
-function ebusLiveHtml(lat,lon,boardName){
+   feed). The whole line is tappable like the BRTS/AMTS lines: it switches
+   to the Live tab, eBus filter, nearest bus highlighted and zoomed. */
+function ebusLiveHtml(lat,lon,boardName,routeLabel){
+  var label=routeLabel?"eBus "+routeLabel:"Gandhinagar eBus";
   if(!liveOk.ebus)
     return '<p class="small">Live eBus positions are unreachable right now — see them on the '+
       '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a></p>';
   if(!liveEbus.length)
-    return '<p class="small">No live e-buses in the feed right now</p>';
+    return '<button type="button" class="live-link small" data-live-route="ebus"'+
+      ' data-route="" data-label="'+esc(label)+
+      '" aria-label="See live e-buses on the Live tab">'+
+      'No live e-buses in the feed right now '+
+      '<span class="live-tap">See on Live map ›</span></button>';
   var n=nearestLiveEbus(lat,lon);
   var b=n?n.bus:null;
-  return '<p class="live-on">● '+liveEbus.length+' e-bus'+(liveEbus.length>1?"es":"")+
+  return '<button type="button" class="live-link live-on" data-live-route="ebus"'+
+    ' data-route="" data-label="'+esc(label)+'"'+
+    (b?' data-veh="'+esc(b.veh)+'" data-lat="'+b.lat+'" data-lon="'+b.lon+'"':"")+
+    ' aria-label="See the nearest live e-bus on the Live tab">'+
+    '● '+liveEbus.length+' e-bus'+(liveEbus.length>1?"es":"")+
     ' live in Gandhinagar now'+
     (b?' · nearest '+esc(b.veh)+' · '+fmtDist(n.dist)+' from '+esc(boardName)+' · '+
-      busStatusText(b,"ebus")+' · fix '+fixAge(b):"")+'</p>'+
-    (b?'<button type="button" class="mini-btn" data-live-ebus="'+esc(b.veh)+
-      '" data-lat="'+b.lat+'" data-lon="'+b.lon+'">Show nearest live eBus on map</button>':"");
+      busStatusText(b,"ebus")+' · fix '+fixAge(b):"")+
+    ' <span class="live-tap">See on Live map ›</span></button>';
 }
 function nearestEbusStop(lat,lon){
   var best=null;
@@ -1501,15 +1569,13 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
         'via-point stops only — intermediate stops and exact timing are '+
         'approximate; check the official app/board'+
         (l.route.hours?' · '+esc(l.route.hours):'')+'.</p>':"")+
-        ebusLiveHtml(l.boardLat,l.boardLon,l.board)+'</div></div>';
+        ebusLiveHtml(l.boardLat,l.boardLon,l.board,l.route.code||l.route.id)+'</div></div>';
     }
     var airportLeg=!!l.route.airport;
     var atAirport=norm(l.board).indexOf("domesticairport")>-1||
       norm(l.alight).indexOf("domesticairport")>-1;
     fare+=airportLeg&&atAirport?50:(l.dist<=3000?10:l.dist<=7000?15:l.dist<=12000?20:25);
     var routeLabel=airportLeg?l.route.id:l.route.base;
-    var onRoute=live.filter(function(b){
-      return new RegExp("^"+l.route.base+"[UDES]").test(b.oprs||"")}).length;
     return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
       '<span class="pill brts">BRTS '+esc(routeLabel)+'</span><div>'+
       '<p>Board <b>BRTS '+esc(routeLabel)+'</b> at <b>'+esc(l.board)+'</b> towards '+
@@ -1522,11 +1588,9 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       (airportLeg?'<p class="small">Airport shuttle, timetable estimate'+
         (l.route.hours?' · '+esc(l.route.hours):'')+
         ' — check the bus board says Airport before boarding.</p>':"")+
-      (onRoute?'<p class="live-on">● '+onRoute+' bus'+(onRoute>1?'es':'')+
-        ' live on route '+esc(l.route.base)+' now'+
-        (airportLeg?' (feed may not distinguish airport trips)':'')+'</p>'
-       :'<p class="small">No live bus on route '+esc(l.route.base)+' in the feed right now'+
-        (airportLeg?' — airport buses appear in the GPS feed only sometimes':'')+'</p>')+
+      liveRouteLine("brts",l.route.base,"BRTS "+l.route.base,{
+        extraLive:airportLeg?" (feed may not distinguish airport trips)":"",
+        extraNone:airportLeg?" — airport buses appear in the GPS feed only sometimes":""})+
       '</div></div>';
   }).join("");
   return '<div class="card'+(opts.highlight?" highlight":"")+'"><div class="plan-head"><h3>'+esc(label)+
@@ -1658,15 +1722,15 @@ function busPlanCard(opt,label,from,to){
         leg.every_min+' min on the timetable — it may not run, especially Sundays.</p>';
     var liveNote="";
     if(kind==="amts"){
-      var base=leg.bus.replace(/-.*$/,"");
-      var on=liveAmts.filter(function(b){
-        return (b.oprs||"").indexOf(base)===0}).length;
-      liveNote=on?'<p class="live-on">● '+on+' bus'+(on>1?"es":"")+' live on '+esc(base)+' now</p>'
-        :'<p class="small">No live bus on '+esc(base)+' in the feed right now</p>';
-    }
-    if(kind==="ebus"){
+      var base=amtsRouteBase(leg.bus);
+      liveNote=liveRouteLine("amts",base,"AMTS "+base,{
+        extraLive:" (unreliable)",extraNone:" (unreliable)"});
+    }else if(kind==="brts"){
+      var brtsBase=(leg.bus.match(/^\d+/)||[""])[0];
+      liveNote=liveRouteLine("brts",brtsBase,"BRTS "+brtsBase);
+    }else if(kind==="ebus"){
       var stop=EBUS_STOPS[norm(leg.board)];
-      liveNote=ebusLiveHtml(stop?stop.lat:null,stop?stop.lon:null,leg.board);
+      liveNote=ebusLiveHtml(stop?stop.lat:null,stop?stop.lon:null,leg.board,leg.bus);
     }
     return '<div class="leg"><span class="clock">'+esc(leg.board_at||"")+'</span>'+pill+'<div>'+
       '<p>Board <b>'+title+'</b> at <b>'+esc(leg.board)+'</b> towards '+esc(leg.towards)+
@@ -1775,7 +1839,9 @@ function salvageBusCard(opt,from,to){
       '<p>Get down at <b>'+esc(leg.alight)+'</b></p>'+
       '<p class="small">'+leg.stops+' stops'+(ride?' · ~'+ride+" min ride":"")+
       (leg.every_min?' · buses every ~'+leg.every_min+" min":"")+"</p>"+
-      (kind==="ebus"?ebusLiveHtml(bc?bc.lat:null,bc?bc.lon:null,leg.board):"")+
+      (kind==="ebus"?ebusLiveHtml(bc?bc.lat:null,bc?bc.lon:null,leg.board,leg.bus)
+        :liveRouteLine("brts",(leg.bus.match(/^\d+/)||[""])[0],
+           "BRTS "+(leg.bus.match(/^\d+/)||[""])[0]))+
       "</div></div>";
     if(ac)cursor={name:leg.alight,lat:ac.lat,lon:ac.lon};
   });
@@ -1816,8 +1882,11 @@ function salvageBusCard(opt,from,to){
       Cross Road direct BRTS 15U-AI. Maninagar -> Airport direct 18D;
       ISKCON -> Airport direct 15D-IA (via Camp Hanuman, not RTO).
       Typing "Terminal 1" or "Hansol" finds the airport BRTS stop.
-   9. Live tab: BRTS + eBus counts/markers; tap an eBus leg's
-      "Show nearest live eBus on map" → Live map zooms to that bus.
+   9. Live tab: BRTS + eBus + AMTS counts/markers (AMTS only under its
+      own unreliable filter); tap any plan leg's live-bus line → Live tab
+      with that service filtered, the route's buses highlighted (rest
+      dimmed), map zoomed to them, count in the banner. eBus legs
+      highlight the nearest bus (no route labels in that feed).
    10. Narmada Canal (or a place near it) → ISKCON Cross Road, live
       timetable API on: ONE distinct card — "Fastest · Yellow metro +
       BRTS 15" via Vadaj → Akhbarnagar. No second metro+BRTS card via
@@ -2246,12 +2315,21 @@ document.addEventListener("click",function(e){
 });
 
 /* ---------- live tab ---------- */
-var liveMap=null,liveBackend=null,liveInfo=null,markers={},userPos=null,pendingEbusZoom=null,liveSelected=null;
+var liveMap=null,liveBackend=null,liveInfo=null,markers={},userPos=null,liveSelected=null;
+/* Route focus from tapping a plan leg's live-bus line:
+   {kind,route,label,veh,lat,lon}. The route's buses stay highlighted
+   (the rest dimmed) across 15 s refreshes until the highlight is
+   cleared or a filter is tapped by hand. pendingFocusZoom applies the
+   zoom once, on arrival — refreshes must not yank the map back. */
+var liveFocus=null,pendingFocusZoom=false;
 /* Live filter persists: in-memory across 15 s refreshes and tab
-   switches, and in localStorage across reopening the page. */
+   switches, and in localStorage across reopening the page.
+   "all" is BRTS + eBus only: AMTS (unreliable) stays behind its own
+   filter so the default view is not flooded with ~200 AMTS buses. */
 var liveFilter="all";
 try{var savedFilter=localStorage.getItem("liveFilter");
-  if(savedFilter==="all"||savedFilter==="brts"||savedFilter==="ebus")liveFilter=savedFilter;}catch(e){}
+  if(savedFilter==="all"||savedFilter==="brts"||savedFilter==="ebus"||
+     savedFilter==="amts")liveFilter=savedFilter;}catch(e){}
 function paintLiveFilter(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function(b){
     b.setAttribute("aria-pressed",b.getAttribute("data-filter")===liveFilter?"true":"false")});
@@ -2262,17 +2340,37 @@ function setLiveFilter(f){
   paintLiveFilter();
 }
 paintLiveFilter();
-/* Tap on an eBus plan leg: jump to the Live tab and zoom to that bus. */
-function showLiveEbus(veh,lat,lon){
-  pendingEbusZoom={veh:veh,lat:lat,lon:lon};
-  setLiveFilter("ebus"); /* keep the tapped bus visible, chip stays selected */
+/* Tap on a plan leg's live-bus line (AMTS, BRTS or eBus): switch to the
+   Live tab, select that service's filter, highlight the route's buses
+   and zoom to them if any are live. eBus has no route labels in the
+   feed, so its focus is the nearest bus to the boarding stop. */
+function showLiveRoute(kind,route,label,veh,lat,lon){
+  liveFocus={kind:kind,route:route||"",label:label||kind,veh:veh||"",
+    lat:lat,lon:lon};
+  pendingFocusZoom=true;
+  liveSelected=null;
+  setLiveFilter(kind); /* filter names match kinds: amts/brts/ebus */
   activate("live"); /* initLiveMap + refreshLive; refresh applies the zoom */
 }
 document.addEventListener("click",function(e){
-  var b=e.target.closest?e.target.closest("[data-live-ebus]"):null;
-  if(b)showLiveEbus(b.getAttribute("data-live-ebus"),
-    parseFloat(b.getAttribute("data-lat")),parseFloat(b.getAttribute("data-lon")));
+  var b=e.target.closest?e.target.closest("[data-live-route]"):null;
+  if(!b)return;
+  var lat=parseFloat(b.getAttribute("data-lat")),
+      lon=parseFloat(b.getAttribute("data-lon"));
+  showLiveRoute(b.getAttribute("data-live-route"),
+    b.getAttribute("data-route"),b.getAttribute("data-label"),
+    b.getAttribute("data-veh"),
+    isNaN(lat)?null:lat,isNaN(lon)?null:lon);
 });
+$("liveFocusClear").addEventListener("click",function(){
+  liveFocus=null;pendingFocusZoom=false;refreshLive();
+});
+function isFocusBus(it){
+  if(!liveFocus||it.kind!==liveFocus.kind)return false;
+  if(liveFocus.kind==="ebus")
+    return !!liveFocus.veh&&it.b.veh===liveFocus.veh;
+  return busOnRoute(liveFocus.kind,liveFocus.route,it.b);
+}
 /* Live map: Google when the key works here, OpenStreetMap otherwise.
    Markers are stored as {obj,lat,lon,popup} so both backends share
    the refresh/zoom code. */
@@ -2312,12 +2410,13 @@ function liveOpenMarker(key){
    stopped. The fade is in the background only (translucent fill, dark
    text) so the label stays readable. Labels that would overlap at
    the current zoom are nudged vertically instead of stacking. */
-function busPillIcon(label,color,stopped,dy,selected){
+function busPillIcon(label,color,stopped,dy,selected,dimmed){
   var fill=stopped?"background:"+color+"59;color:#10201a;"
                    :"background:"+color+";color:#fff;";
   var ring=selected?"box-shadow:0 0 0 2px #fff,0 0 0 4px #14201c;":"";
+  var dim=dimmed?"opacity:.32;":"";
   return L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
-    html:'<div class="bus-marker" style="'+fill+ring+
+    html:'<div class="bus-marker" style="'+fill+ring+dim+
       'transform:translate(-50%,-50%) translateY('+(dy||0)+'px)">'+
       esc(label)+"</div>"});
 }
@@ -2345,12 +2444,15 @@ function labelOffsets(places,zoom,selectedKey){
   });
   return offsets;
 }
-function liveUpsertMarker(key,lat,lon,color,opacity,popup,label,stopped,dy){
+function liveUpsertMarker(key,lat,lon,color,opacity,popup,label,stopped,dy,highlighted,dimmed){
   var m=markers[key];
   label=label||key;
   if(liveBackend==="google"){
-    var icon={path:google.maps.SymbolPath.CIRCLE,scale:8,fillColor:color,
-      fillOpacity:opacity,strokeColor:"#ffffff",strokeWeight:2,
+    var icon={path:google.maps.SymbolPath.CIRCLE,
+      scale:highlighted?11:8,fillColor:color,
+      fillOpacity:opacity,
+      strokeColor:highlighted?"#14201c":"#ffffff",
+      strokeWeight:highlighted?3:2,
       labelOrigin:new google.maps.Point(0,-2.2)};
     var glabel={text:label,color:stopped?"#10201a":"#ffffff",
       fontSize:"11px",fontWeight:"700"};
@@ -2364,12 +2466,17 @@ function liveUpsertMarker(key,lat,lon,color,opacity,popup,label,stopped,dy){
         var mm=markers[k];if(!mm)return;
         liveInfo.setContent(mm.popup);liveInfo.open(liveMap,mm.obj);});})(key);
     }
+    if(markers[key].obj.setZIndex)
+      markers[key].obj.setZIndex(highlighted?1000:dimmed?1:10);
   }else{
-    var pill=busPillIcon(label,color,stopped,dy,key===liveSelected);
+    var pill=busPillIcon(label,color,stopped,dy,
+      highlighted||key===liveSelected,dimmed);
     if(m){m.obj.setLatLng([lat,lon]);m.obj.setPopupContent(popup);
       m.obj.setIcon(pill);m.lat=lat;m.lon=lon;m.popup=popup;}
     else markers[key]={lat:lat,lon:lon,popup:popup,
       obj:L.marker([lat,lon],{icon:pill}).addTo(liveMap).bindPopup(popup)};
+    if(markers[key].obj.setZIndexOffset)
+      markers[key].obj.setZIndexOffset(highlighted?1000:dimmed?-100:0);
   }
 }
 function liveRemoveMarker(key){
@@ -2383,12 +2490,31 @@ function fixAge(b){
   var s=Math.max(0,Math.round(Date.now()/1000-t));
   return s<90?s+"s ago":Math.round(s/60)+" min ago";
 }
-function busLabel(b,kind){return kind==="brts"?(b.oprs||b.veh):b.veh}
+function busLabel(b,kind){
+  return (kind==="brts"||kind==="amts")?(b.oprs||b.veh):b.veh;
+}
 /* Map labels stay short so neighbouring buses overlap less; the full
    vehicle name is still in the popup and the list below. */
 function busMapLabel(b,kind){
+  if(kind==="amts")return amtsRouteBase(b.oprs||b.veh); /* "66/3", not "66/3-U" */
   if(kind==="brts")return busLabel(b,kind);
   return String(b.veh||"").replace(/^Gandhinagar\s+/i,"").replace(/^(Bus)(\d)/,"$1 $2");
+}
+/* Zoom the Live map to a set of buses: one bus opens its popup, several
+   fit in view (capped so a tight cluster does not zoom to street level). */
+function liveFitBuses(list){
+  if(!liveMap||!list.length)return;
+  if(list.length===1){
+    liveOpenMarker(list[0].kind+":"+list[0].b.veh);return;
+  }
+  if(liveBackend==="google"){
+    var bounds=new google.maps.LatLngBounds();
+    list.forEach(function(it){bounds.extend({lat:it.b.lat,lng:it.b.lon})});
+    liveMap.fitBounds(bounds,48);
+  }else{
+    liveMap.fitBounds(list.map(function(it){return [it.b.lat,it.b.lon]}),
+      {padding:[48,48],maxZoom:14});
+  }
 }
 function refreshLive(){
   paintLiveFilter();
@@ -2396,57 +2522,120 @@ function refreshLive(){
   fetchLive().then(function(live){
     $("statBrts").textContent=live.ok.brts?live.brts.length:"–";
     $("statEbus").textContent=live.ok.ebus?live.ebus.length:"–";
+    $("statAmts").textContent=live.ok.amts?live.amts.length:"–";
     var fn=$("liveFeedNote");
-    if(!live.ok.ebus&&live.ok.brts){
-      fn.innerHTML="BRTS positions are live. Gandhinagar eBus positions are "+
+    if(!live.ok.brts&&!live.ok.ebus){
+      fn.textContent="Live feed unreachable right now — retrying every 15 seconds.";
+      fn.classList.remove("hidden");
+    }else if(!live.ok.brts){
+      fn.textContent="BRTS and AMTS positions are unreachable right now — "+
+        "retrying every 15 seconds.";
+      fn.classList.remove("hidden");
+    }else if(!live.ok.ebus){
+      fn.innerHTML="BRTS and AMTS positions are live. Gandhinagar eBus positions are "+
         "unreachable right now — retrying every 15 seconds. See them on the "+
         '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a>.';
       fn.classList.remove("hidden");
-    }else if(!live.ok.brts&&!live.ok.ebus){
-      fn.textContent="Live feed unreachable right now — retrying every 15 seconds.";
-      fn.classList.remove("hidden");
     }else fn.classList.add("hidden");
-    $("statMoving").textContent=live.brts.concat(live.ebus)
-      .filter(function(b){return Number(b.spd)>0}).length;
     var items=[];
-    if(liveFilter!=="ebus")live.brts.forEach(function(b){items.push({b:b,kind:"brts"})});
-    if(liveFilter!=="brts")live.ebus.forEach(function(b){items.push({b:b,kind:"ebus"})});
-    items.sort(function(x,y){return Number(y.b.spd)-Number(x.b.spd)});
+    if(liveFilter==="all"||liveFilter==="brts")
+      live.brts.forEach(function(b){items.push({b:b,kind:"brts"})});
+    if(liveFilter==="all"||liveFilter==="ebus")
+      live.ebus.forEach(function(b){items.push({b:b,kind:"ebus"})});
+    if(liveFilter==="amts")
+      live.amts.forEach(function(b){items.push({b:b,kind:"amts"})});
+    /* Moving counts what the current filter shows. */
+    $("statMoving").textContent=items
+      .filter(function(it){return Number(it.b.spd)>0}).length;
+    var focused=items.filter(isFocusBus);
+    items.sort(function(x,y){
+      var fx=isFocusBus(x)?0:1,fy=isFocusBus(y)?0:1;
+      return fx-fy||Number(y.b.spd)-Number(x.b.spd)});
+    /* Route-focus banner: which route, how many of its buses are live. */
+    var focusNote=$("liveFocusNote");
+    if(liveFocus){
+      var kindTotal=liveFocus.kind==="amts"?live.amts.length
+        :liveFocus.kind==="brts"?live.brts.length:live.ebus.length;
+      var kindName=liveFocus.kind==="amts"?"AMTS"
+        :liveFocus.kind==="brts"?"BRTS":"e-buses";
+      var feedOk=liveFocus.kind==="ebus"?live.ok.ebus:live.ok.brts;
+      $("liveFocusText").textContent=liveFocus.label+
+        (liveFocus.kind==="amts"?" (unreliable)":"")+" — "+
+        (!feedOk?"live feed unreachable right now"
+        :liveFocus.kind==="ebus"
+          ?(focused.length?"nearest live e-bus highlighted · "
+            :liveFocus.veh?"that bus is no longer in the feed · ":"")+
+            kindTotal+" e-bus"+(kindTotal===1?"":"es")+
+            " live in Gandhinagar (feed has no route labels)"
+        :focused.length
+          ?focused.length+" bus"+(focused.length>1?"es":"")+
+            " live now, highlighted on the map · "+
+            kindTotal+" "+kindName+" live overall"
+          :"no live buses on this route right now · "+
+            kindTotal+" "+kindName+" live overall")+". ";
+      focusNote.classList.remove("hidden");
+    }else focusNote.classList.add("hidden");
     if(liveMap){
       var seen={};
       var zoom=liveBackend==="google"?liveMap.getZoom():liveMap.getZoom();
       var places=items.map(function(it){
         return {key:it.kind+":"+it.b.veh,label:busMapLabel(it.b,it.kind),
           lat:it.b.lat,lon:it.b.lon};});
-      var offsets=labelOffsets(places,zoom||11,liveSelected);
+      var offsets=labelOffsets(places,zoom||11,
+        focused.length&&items.length&&isFocusBus(items[0])
+          ?items[0].kind+":"+items[0].b.veh:liveSelected);
       items.forEach(function(it,idx){
         var b=it.b,key=it.kind+":"+b.veh;seen[key]=true;
         var moving=Number(b.spd)>0;
-        var color=it.kind==="brts"?"#0b7a5c":"#15803d";
+        var isFocus=isFocusBus(it);
+        var dimmed=!!liveFocus&&focused.length>0&&!isFocus;
+        var color=it.kind==="brts"?"#0b7a5c"
+          :it.kind==="amts"?"#8a5a12":"#15803d";
         var popup="<b>"+esc(busLabel(b,it.kind))+"</b>"+
-          (it.kind==="brts"?" · Janmarg BRTS":" · Gandhinagar eBus")+"<br>"+
+          (it.kind==="brts"?" · Janmarg BRTS"
+           :it.kind==="amts"?" · AMTS (unreliable)"
+           :" · Gandhinagar eBus")+"<br>"+
           (b.next?"Next stop: "+esc(b.next)+"<br>":"")+
           busStatusText(b,it.kind)+" · fix "+fixAge(b)+
           '<br><a target="_blank" rel="noopener" href="'+gmaps(b.veh,b.lat,b.lon)+'">Open in Google Maps</a>';
-        liveUpsertMarker(key,b.lat,b.lon,color,moving?0.95:0.35,popup,
-          busMapLabel(b,it.kind),!moving,offsets[idx]);
+        liveUpsertMarker(key,b.lat,b.lon,color,
+          dimmed?0.22:moving?0.95:0.35,popup,
+          busMapLabel(b,it.kind),!moving,offsets[idx],isFocus,dimmed);
       });
       if(markers.you)seen.you=true;
       Object.keys(markers).forEach(function(k){
         if(!seen[k])liveRemoveMarker(k)});
     }
-    $("busList").innerHTML=items.length?items.map(function(it){
+    /* With a route highlighted the list is just that route's buses;
+       otherwise cap the rows (AMTS alone can be 200+) and say so. */
+    var listItems=focused.length?focused:items.slice(0,120);
+    var listNote=focused.length&&items.length>focused.length
+      ?'<p class="note">Showing the '+focused.length+' highlighted '+
+        esc(liveFocus.label)+' bus'+(focused.length>1?"es":"")+
+        ' — clear the highlight to list all '+items.length+'.</p>'
+      :items.length>listItems.length
+      ?'<p class="note">Showing '+listItems.length+' of '+items.length+
+        ' live buses (fastest first). Tap a live-bus line in a travel '+
+        'plan to highlight one route.</p>'
+      :"";
+    $("busList").innerHTML=items.length?listItems.map(function(it){
       var b=it.b;
       var dist=userPos?" · "+(hav(userPos[0],userPos[1],b.lat,b.lon)/1000).toFixed(1)+" km from you":"";
-      return '<button type="button" class="bus-row" data-bus="'+esc(it.kind+":"+b.veh)+'">'+
+      return '<button type="button" class="bus-row'+(isFocusBus(it)?" focused":"")+
+        '" data-bus="'+esc(it.kind+":"+b.veh)+'">'+
         '<span><span class="bus-num">'+esc(busLabel(b,it.kind))+'</span> '+
-        '<span class="tag '+(it.kind==="brts"?"brts":"ebus")+'">'+(it.kind==="brts"?"BRTS":"eBus")+"</span><br>"+
+        '<span class="tag '+it.kind+'">'+
+        (it.kind==="brts"?"BRTS":it.kind==="amts"?"AMTS":"eBus")+"</span><br>"+
         '<span class="note">'+(b.next?"next: "+esc(b.next)+" · ":"")+
         busStatusText(b,it.kind)+" · fix "+fixAge(b)+dist+"</span></span>"+
-        '<span aria-hidden="true">›</span></button>'}).join("")
+        '<span aria-hidden="true">›</span></button>'}).join("")+listNote
       :'<p class="note">'+(liveFilter==="ebus"&&!live.ok.ebus
         ?'eBus positions are unreachable right now — see the '+
          '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a>.'
+        :(liveFilter==="amts"||liveFilter==="brts")&&!live.ok.brts
+        ?"BRTS and AMTS positions are unreachable right now — retrying."
+        :liveFilter==="amts"
+        ?"No live AMTS buses in the feed right now (unreliable feed)."
         :"No live buses in the feed right now.")+'</p>';
     Array.prototype.forEach.call($("busList").querySelectorAll("[data-bus]"),function(row){
       row.addEventListener("click",function(){
@@ -2454,16 +2643,21 @@ function refreshLive(){
         if(markers[key]&&liveMap){liveOpenMarker(key);
           $("liveMap").scrollIntoView({behavior:"smooth",block:"center"});}
       })});
-    if(pendingEbusZoom&&liveMap){
-      var pz=pendingEbusZoom;pendingEbusZoom=null;
-      if(markers["ebus:"+pz.veh])liveOpenMarker("ebus:"+pz.veh);
-      else if(pz.lat!=null&&!isNaN(pz.lat))liveSetView(pz.lat,pz.lon,15);
+    /* Zoom once on arrival from a plan leg. If the map library has not
+       loaded yet, keep the request pending for the next refresh. */
+    if(pendingFocusZoom&&liveMap&&liveFocus){
+      pendingFocusZoom=false;
+      if(focused.length)liveFitBuses(focused);
+      else if(liveFocus.lat!=null&&liveFocus.lon!=null)
+        liveSetView(liveFocus.lat,liveFocus.lon,15);
       $("liveMap").scrollIntoView({behavior:"smooth",block:"center"});
     }
   });
 }
 Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function(b){
-  b.addEventListener("click",function(){setLiveFilter(b.getAttribute("data-filter"));refreshLive()})});
+  b.addEventListener("click",function(){
+    liveFocus=null;pendingFocusZoom=false; /* hand-picked filter = no route highlight */
+    setLiveFilter(b.getAttribute("data-filter"));refreshLive()})});
 $("liveLocBtn").addEventListener("click",function(){
   requestLocation($("liveLocBtn"),$("liveLocNote"),function(pos,show){
     userPos=[pos.coords.latitude,pos.coords.longitude];
