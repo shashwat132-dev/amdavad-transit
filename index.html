@@ -1473,6 +1473,53 @@ function legKind(leg){
   if(isBRTS(leg.bus))return "brts";
   return "amts";
 }
+/* Canonical plan identity, shared by local (dijkstra) cards and
+   timetable-API cards so the two sources dedupe against each other:
+   mode + route + board/alight stops only. Wait estimates, departure
+   clocks and walk legs are deliberately excluded — the same
+   Yellow-metro + BRTS 15 ride via Vadaj/Akhbarnagar is ONE plan even
+   when two sources disagree on the wait (e.g. buses every 33 vs
+   15 min). Stop names are normalised across sources ("R.T.O. Circle"
+   = "RTO Circle", "Iskcon Cross Road BRT" = "ISKCON Cross Road",
+   the API's "Sughad Metro Station" = Narmada Canal). */
+function stopKey(name){
+  var k=norm(name).replace(/(metrostation|brtsstation|busstation|station|brts|brt)$/,"");
+  var alias={sughad:"narmadacanal",iskcon:"iskconcrossroad",
+    iskconmandir:"iskconcrossroad",bigbazariskconmandir:"iskconcrossroad"};
+  return alias[k]||k;
+}
+function busRouteBase(bus,kind){
+  bus=String(bus||"");
+  if(kind==="ebus")return norm(bus);
+  if(kind==="brts")return (bus.match(/^\d+/)||[norm(bus)])[0];
+  return bus.replace(/-[UDES](-.*)?$/,""); /* AMTS 102-D-AV -> 102 */
+}
+function transitLegSig(kind,route,board,alight){
+  return kind+"|"+route+"|"+stopKey(board)+"|"+stopKey(alight);
+}
+function apiLegSig(leg){
+  var kind=legKind(leg);
+  return transitLegSig(kind,busRouteBase(leg.bus,kind),leg.board,leg.alight);
+}
+function apiBusLegs(opt){return (opt.legs||[]).filter(function(l){return l.bus})}
+function apiPlanSig(opt){return apiBusLegs(opt).map(apiLegSig).join(";")}
+function apiModeKinds(opt){
+  return apiBusLegs(opt).map(legKind).join("+")||"walk";
+}
+function apiWalkM(opt){
+  if(opt.walk_m!=null)return opt.walk_m;
+  return (opt.legs||[]).reduce(function(s,l){
+    return s+(l.bus?0:(l.walk_m||0))},0);
+}
+function apiSummary(opt){
+  var parts=apiBusLegs(opt).map(function(l){
+    var kind=legKind(l);
+    return kind==="ebus"?"eBus "+l.bus
+      :kind==="brts"?"BRTS "+busRouteBase(l.bus,kind)
+      :"AMTS "+busRouteBase(l.bus,kind);
+  });
+  return parts.length?parts.join(" + "):"Walk";
+}
 function busPlanCard(opt,label,from,to){
   var fare=0;
   var html=(opt.legs||[]).map(function(leg){
@@ -1521,7 +1568,7 @@ function busPlanCard(opt,label,from,to){
     '<p class="note" style="margin:4px 0 8px">'+esc(from.name)+' → '+esc(to.name)+
     ' · ~'+opt.total_min+' min total · '+
     (opt.changes?opt.changes+' change'+(opt.changes>1?'s':''):'no changes')+
-    (opt.walk_m?' · walk '+fmtDist(opt.walk_m):'')+' · fare ≈ ₹'+fare+
+    (apiWalkM(opt)?' · walk '+fmtDist(apiWalkM(opt)):'')+' · fare ≈ ₹'+fare+
     ' · weekday timetable times</p>'+html+"</div>";
 }
 /* Merge reclaim.city plan results queried BOTH by coordinates and by
@@ -1550,14 +1597,19 @@ function fetchBusPlans(from,to){
         return d.options||[];
       }).catch(function(){return []});
   })).then(function(lists){
+    /* Dedupe by mode+route+board/alight only (apiPlanSig): the same
+       option returned by several queries, or at a different departure
+       with a different wait estimate, is one plan — keep the fastest
+       estimate of it. */
+    var all=[];
+    lists.forEach(function(opts){opts.forEach(function(o){all.push(o)})});
+    all.sort(function(a,b){return (a.total_min||999)-(b.total_min||999)});
     var seen={},out=[];
-    lists.forEach(function(opts){opts.forEach(function(o){
-      var sig=(o.legs||[]).map(function(l){
-        return l.bus?l.bus+"|"+l.board+"|"+l.alight+"|"+l.board_at
-                    :"walk|"+l.role+"|"+l.walk_m}).join(";");
-      if(seen[sig])return;seen[sig]=true;out.push(o);
-    })});
-    return out.sort(function(a,b){return (a.total_min||999)-(b.total_min||999)});
+    all.forEach(function(o){
+      var sig=apiPlanSig(o);
+      if(!sig||seen[sig])return;seen[sig]=true;out.push(o);
+    });
+    return out;
   });
 }
 /* Salvage a mixed timetable option when AMTS is off: keep its eBus/BRTS
@@ -1616,10 +1668,9 @@ function salvageBusCard(opt,from,to){
     if(ac)cursor={name:leg.alight,lat:ac.lat,lon:ac.lon};
   });
   walkTo(to.name,to.lat,to.lon);
-  var hasEbus=kept.some(function(l){return legKind(l)==="ebus"});
   var every=kept[0].every_min;
   return '<div class="card"><div class="plan-head"><h3>'+
-    (hasEbus?"Timetable · eBus":"Timetable · BRTS")+'</h3>'+
+    esc(apiSummary({legs:kept}))+' · timetable</h3>'+
     '<span class="eta">'+(every?"buses every ~"+every+" min":"timetable")+'</span></div>'+
     '<p class="note" style="margin:4px 0 8px">'+esc(from.name)+' → '+esc(to.name)+
     ' · ~'+Math.round(total)+' min total · fare ≈ ₹'+fare+
@@ -1654,7 +1705,13 @@ function salvageBusCard(opt,from,to){
       ISKCON -> Airport direct 15D-IA (via Camp Hanuman, not RTO).
       Typing "Terminal 1" or "Hansol" finds the airport BRTS stop.
    9. Live tab: BRTS + eBus counts/markers; tap an eBus leg's
-      "Show nearest live eBus on map" → Live map zooms to that bus. */
+      "Show nearest live eBus on map" → Live map zooms to that bus.
+   10. Narmada Canal (or a place near it) → ISKCON Cross Road, live
+      timetable API on: ONE distinct card — "Fastest · Yellow metro +
+      BRTS 15" via Vadaj → Akhbarnagar. No second metro+BRTS card via
+      Shreyas/Manekbaug (slower, walks more, same changes/fare) and no
+      timetable-API repeat of the same BRTS 15 leg with a different
+      wait estimate. Headers never read as a vague mode category. */
 $("planBtn").addEventListener("click",function(){
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
   var box=$("planResults");
@@ -1700,11 +1757,17 @@ $("planBtn").addEventListener("click",function(){
          trades real minutes for the shortest total walk; Less walking is
          the practical middle (e.g. Sector-1 → Gh-2 instead of the
          Juna Sachivalaya detour). */
-      /* Alternatives are labelled by what actually differs. A candidate
-         is dropped when it is near-identical to a kept plan (same modes
-         and routes, <5 min apart, walk within 500 m) or when its label
-         would be false (Least walking must walk less, Cheapest must be
-         cheaper, Fewest changes must change less than Fastest). */
+      /* Only distinct options are shown, labelled by what actually
+         differs (Fastest / Least walking / Fewest changes / Cheapest)
+         with the actual modes in the header ("Yellow metro + BRTS 15").
+         A candidate is dropped when it is the same plan as a kept one
+         (same mode+route+board/alight, whatever the wait estimate), or
+         when it uses the same mode combination as a kept plan and wins
+         nothing material — <5 min apart, or slower while walking no
+         less, changing no less and costing no less (the old
+         metro+BRTS / metro+BRTS / metro+BRTS triple). A label must
+         also be true: Least walking walks less, Cheapest is cheaper,
+         Fewest changes changes less than Fastest. */
       var profiles=[
         ["Fastest",{walkW:1,longWalkW:1.2,brtsW:1,change:3}],
         ["Least walking",{walkW:3,longWalkW:4,brtsW:1,change:4}],
@@ -1734,11 +1797,26 @@ $("planBtn").addEventListener("click",function(){
         });
         return parts.length?parts.join(" + "):"Walk";
       }
-      function modeKey(legs){
-        return legs.filter(function(l){return l.mode!=="walk"}).map(function(l){
-          return l.mode+":"+(l.mode==="metro"?l.line.cls:
-            l.mode==="brts"?l.route.base:(l.route.code||"ebus"));
-        }).join("|")||"walk";
+      function localLegSig(l){
+        return transitLegSig(l.mode,
+          l.mode==="metro"?l.line.cls
+            :l.mode==="brts"?l.route.base
+            :(l.route.code?norm(l.route.code):norm(l.route.id)),
+          l.board,l.alight);
+      }
+      function localSig(legs){
+        return legs.filter(function(l){return l.mode!=="walk"})
+          .map(localLegSig).join(";")||"walk";
+      }
+      function localModeKinds(legs){
+        return legs.filter(function(l){return l.mode!=="walk"})
+          .map(function(l){return l.mode}).join("+")||"walk";
+      }
+      /* Materially better than a kept plan on a dimension a label can
+         name: >=200 m less walking, fewer changes, or >=Rs5 cheaper. */
+      function winsSomething(cand,kept){
+        return kept.walkM-cand.walkM>=200||cand.changes<kept.changes||
+          cand.fare<=kept.fare-5;
       }
       var localCards=[];
       function addLocal(label,profile){
@@ -1750,7 +1828,10 @@ $("planBtn").addEventListener("click",function(){
           walkM+=l.dist;longestWalk=Math.max(longestWalk,l.dist)}});
         var card={label:label,plan:plan,legs:legs,walkM:walkM,
           longestWalk:longestWalk,elapsed:plan.elapsed,
-          fare:planFare(legs),summary:modeSummary(legs),key:modeKey(legs),
+          fare:planFare(legs),summary:modeSummary(legs),key:localSig(legs),
+          modeKinds:localModeKinds(legs),
+          busSigs:legs.filter(function(l){
+            return l.mode==="brts"||l.mode==="ebus"}).map(localLegSig),
           changes:plan.changes};
         var fastest=localCards[0];
         if(fastest){
@@ -1760,8 +1841,13 @@ $("planBtn").addEventListener("click",function(){
           if(label==="Cheapest"&&card.fare>=fastest.fare)return null;
         }
         var nearDup=localCards.some(function(c){
-          return c.key===card.key&&Math.abs(c.elapsed-card.elapsed)<5&&
-            Math.abs(c.walkM-card.walkM)<=500;});
+          if(c.key===card.key)return true; /* same ride, any wait estimate */
+          /* Same mode combination (e.g. metro+BRTS again via another
+             transfer stop) that wins nothing material and is not
+             >5 min faster than the kept plan: collapse it. */
+          return c.modeKinds===card.modeKinds&&!winsSomething(card,c)&&
+            card.elapsed>=c.elapsed-5;
+        });
         if(nearDup)return null;
         localCards.push(card);return card;
       }
@@ -1770,7 +1856,8 @@ $("planBtn").addEventListener("click",function(){
       });
       /* If no shown plan uses an eBus yet, try a bus-leaning profile so a
          Gandhinagar eBus option surfaces whenever one exists. It is
-         labelled by its modes, not "With BRTS/eBus". */
+         labelled by the dimension it wins, with its modes in the
+         header like every other card. */
       var localHasEbus=localCards.some(function(c){
         return c.legs.some(function(l){return l.mode==="ebus"})});
       if(!localHasEbus&&localCards.length<4){
@@ -1779,7 +1866,8 @@ $("planBtn").addEventListener("click",function(){
         if(leaning){
           var f0=localCards[0];
           /* label by the actual difference, or drop if dominated */
-          if(f0.walkM-leaning.walkM>=250)leaning.label="Less walking";
+          if(f0===leaning)leaning.label="Fastest";
+          else if(f0.walkM-leaning.walkM>=250)leaning.label="Less walking";
           else if(leaning.changes<f0.changes)leaning.label="Fewest changes";
           else if(leaning.fare<f0.fare)leaning.label="Cheapest";
           else localCards.pop();
@@ -1824,49 +1912,96 @@ $("planBtn").addEventListener("click",function(){
           highlight:c.label==="Least walking"&&!!tradeoffText(c)&&
             fastestCard.walkM-c.walkM>=250});
       });
-      var localBusLegs=[];
-      localCards.forEach(function(c){c.legs.forEach(function(l){
-        if(l.mode==="ebus"||l.mode==="brts")
-          localBusLegs.push(l.mode+"|"+norm(l.board)+"|"+norm(l.alight));})});
       /* Timetable options from reclaim.city, classified by leg:
          pure eBus/BRTS always; AMTS-containing only with the toggle on;
          a mixed option is salvaged (eBus/BRTS part kept) rather than
-         dropped when nothing else shows a bus. */
-      function optKinds(o){
-        return (o.legs||[]).filter(function(l){return l.bus}).map(legKind);}
+         dropped when nothing else shows a bus. Every API card dedupes
+         against ALL cards already shown (local and API) by the same
+         canonical signature — mode+route+board/alight, ignoring wait
+         estimates and departure clocks — plus the same-mode collapse:
+         a timetable card that merely repeats a shown plan's bus legs,
+         or uses the same mode combination within 5 min (or slower)
+         while winning nothing material, is not shown again. Headers
+         name the actual modes/routes, never a vague category. */
+      function optKinds(o){return apiBusLegs(o).map(legKind)}
+      var keptPlans=localCards.map(function(c){
+        return {sig:c.key,modeKinds:c.modeKinds,elapsed:c.elapsed,
+          walkM:c.walkM,changes:c.changes,fare:c.fare,busSigs:c.busSigs};
+      });
+      function apiFare(opt){
+        return apiBusLegs(opt).reduce(function(s,l){
+          return s+(legKind(l)==="ebus"?20:15)},0);
+      }
+      function acceptApi(opt){
+        var legs=apiBusLegs(opt);
+        if(!legs.length)return false;
+        var cand={sig:apiPlanSig(opt),modeKinds:apiModeKinds(opt),
+          elapsed:opt.total_min||999,walkM:apiWalkM(opt),
+          changes:opt.changes!=null?opt.changes:legs.length-1,
+          fare:apiFare(opt),busSigs:legs.map(apiLegSig)};
+        var dup=keptPlans.some(function(k){
+          if(k.sig===cand.sig)return true;
+          /* bus legs already shown as part of a kept plan */
+          if(cand.busSigs.every(function(s){
+            return k.busSigs.indexOf(s)>-1}))return true;
+          return k.modeKinds===cand.modeKinds&&!winsSomething(cand,k)&&
+            cand.elapsed>=k.elapsed-5;
+        });
+        if(dup)return false;
+        keptPlans.push(cand);return true;
+      }
+      function apiLabel(opt){
+        var summary=apiSummary(opt),f=localCards[0];
+        if(f&&f.walkM-apiWalkM(opt)>=250)
+          return "Less walking · "+summary+" (timetable)";
+        if(f&&(opt.changes||0)<f.changes)
+          return "Fewest changes · "+summary+" (timetable)";
+        return summary+" · timetable";
+      }
+      function collectApi(opts,limit,labelFn){
+        var out=[];
+        opts.forEach(function(o){
+          if(out.length<limit&&acceptApi(o))
+            out.push(busPlanCard(o,labelFn(o),from,to));
+        });
+        return out;
+      }
       var pureOpts=busOpts.filter(function(o){
         var k=optKinds(o);return k.length&&k.indexOf("amts")===-1;
       }).sort(function(a,b){
         var ae=optKinds(a).indexOf("ebus")>-1?0:1;
         var be=optKinds(b).indexOf("ebus")>-1?0:1;
         return ae-be||(a.total_min||999)-(b.total_min||999);
-      }).filter(function(o){
-        /* skip timetable cards that just repeat a local plan's bus legs */
-        var legs=(o.legs||[]).filter(function(l){return l.bus});
-        return !legs.every(function(l){
-          return localBusLegs.indexOf(
-            legKind(l)+"|"+norm(l.board)+"|"+norm(l.alight))>-1});
       });
-      var busCards=pureOpts.slice(0,2).map(function(o,i){
-        var hasEbus=optKinds(o).indexOf("ebus")>-1;
-        return busPlanCard(o,(hasEbus?"eBus timetable":"BRTS timetable")+
-          (i?" — alternative":""),from,to)});
+      var busCards=collectApi(pureOpts,2,apiLabel);
+      var localHasBus=localCards.some(function(c){return c.busSigs.length});
       var salvageCards=[];
-      if(!includeAmts&&!busCards.length&&!localBusLegs.length){
+      if(!includeAmts&&!busCards.length&&!localHasBus){
         var mixed=busOpts.filter(function(o){
           var k=optKinds(o);
           return k.indexOf("amts")>-1&&(k.indexOf("ebus")>-1||k.indexOf("brts")>-1);
         })[0];
-        if(mixed){var sc=salvageBusCard(mixed,from,to);
-          if(sc)salvageCards=[sc];}
+        if(mixed){
+          /* the salvaged eBus/BRTS part must not repeat a shown plan */
+          var keptLegs=apiBusLegs(mixed).filter(function(l){
+            return legKind(l)!=="amts"});
+          var salvageSig=keptLegs.map(apiLegSig).join(";");
+          var repeats=keptPlans.some(function(k){
+            return k.sig===salvageSig||keptLegs.every(function(l){
+              return k.busSigs.indexOf(apiLegSig(l))>-1})});
+          if(!repeats){
+            var sc=salvageBusCard(mixed,from,to);
+            if(sc)salvageCards=[sc];
+          }
+        }
       }
-      /* AMTS options — only when the toggle is on */
+      /* AMTS options — only when the toggle is on, deduped the same
+         way and headed by their actual routes. */
       var amtsCards=[];
       if(includeAmts){
-        amtsCards=busOpts.filter(function(o){
+        amtsCards=collectApi(busOpts.filter(function(o){
           return optKinds(o).indexOf("amts")>-1;
-        }).slice(0,2).map(function(o,i){
-          return busPlanCard(o,i?"With AMTS — alternative":"With AMTS (unreliable)",from,to)});
+        }),2,function(o){return apiSummary(o)+" · unreliable"});
         if(!amtsCards.length)amtsCards=['<div class="warn">No AMTS timetable plan for this trip either.</div>'];
       }
       var all=cards.concat(busCards).concat(salvageCards).concat(amtsCards);
