@@ -156,7 +156,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
       Routes use Metro + Janmarg BRTS + Gandhinagar eBus + walking;
-      AMTS is off unless you switch it on. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable only, no live GPS).</p>
+      AMTS is off unless you switch it on. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate).</p>
     </div>
     <div id="planResults"></div>
   </section>
@@ -183,10 +183,11 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       <b>18E</b> Domestic Airport Terminal 1 → Shastrinagar via Airport Circle, Camp Hanuman,
       Naranghat and RTO Circle — only 8 buses a day
       (11:48, 13:42, 14:05, 14:30, 20:42, 21:25, 22:12, 22:55 from the airport).</p>
-      <p style="margin-bottom:0">Airport fare <b>₹50</b>. These airport buses are
-      <b>not in the live GPS feed</b> (no route 18, and no bus on the airport leg of 15,
-      was seen in it) — plans use timetable estimates for them, so allow extra time
-      before a flight. Search “Terminal 1”, “Hansol” or “airport” in the planner.</p>
+      <p style="margin-bottom:0">Airport fare <b>₹50</b>. Airport shuttles are not in the
+      open timetable feed and appear in the live GPS feed only sometimes (as route 15/18) —
+      plans use timetable estimates for them, so allow extra time before a flight and check
+      the bus board says Airport before boarding. Search “Terminal 1”, “Hansol” or “airport”
+      in the planner.</p>
     </div>
     <h2>BRTS stations</h2>
     <div class="chips" id="brtsChips"></div>
@@ -195,16 +196,9 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       <p style="margin-top:0">40 AC electric buses (100 sanctioned) run by GGTSL on 18 routes connecting
       Sargasan, Pathikashram, Secretariat, Gandhinagar Railway Station, Mahatma Mandir, GIFT City, Chiloda,
       Dahegam, Kadi, Kalol, Chandkheda, IIT Gandhinagar, Mansa and nearby towns.</p>
-      <p style="margin-bottom:6px"><b>eBus corridors in the planner</b> (from the open timetable
-      feed; both directions run, and every plan type — station or place — can use them):</p>
+      <p style="margin-bottom:6px"><b>eBus routes in the planner</b> (both directions run, and every plan type — station or place — can use them). Uncoded corridors have full stop lists from the open timetable feed; GTS-coded routes are transcribed from the published GGTSL timetable with via-point stops only, so their times are approximate:</p>
       <div id="ebusRoutes"></div>
-      <p class="note">GGTSL runs more routes than the open feed carries yet (18 routes, 5 corridors
-      in the open timetable used here); corridors not listed here won't appear in plans.
-      That is why there is no eBus stop at Infocity metro in this data — the nearest eBus stop
-      is Infocity (Gh-0), ~1.1 km west; from Sector-1 metro the nearest is Gh-2, ~825 m.
-      A closer stop on another GGTSL route, if one runs, won't show here. Live eBus positions are on the Live tab when the
-      feed can be read here (it sometimes blocks other sites; the Live tab says so
-      and links to the full live map then).</p>
+      <p class="note">Still missing: GTS-14 (2 peak trips), GTS-02/09/13/16 and Mansa/Sonipur/Kotha (no published endpoints or times found), and any Oct 2026 revision changes — GGTSL intermediate stops are not published stop-by-stop. There is no eBus stop at Infocity metro in this data — the nearest is Infocity (Gh-0), ~1.1 km west; from Sector-1 metro the nearest is Gh-2, ~825 m. Live eBus positions are on the Live tab when the feed can be read here.</p>
       <p><b>Fares by distance:</b> ₹5 under 3 km · ₹10 (3–5 km) · ₹15 (5–8 km) · ₹20 (8–14 km) ·
       ₹25 (14–20 km) · ₹30 over 20 km. UPI/QR accepted; under-5s free.</p>
       <p class="note">Live e-bus positions (no route labels in the open feed) are on the Live tab
@@ -237,7 +231,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
     (bus number; no route label in the feed) when that feed can be read here.
     A faded bus is standing still — the list below says how long it has been stopped
     (a minimum: counted from when the feed first showed it at speed 0, so it may have stopped earlier).
-    Tap any bus below to zoom to it. Refreshes every 15 seconds. Airport BRTS 15/18 buses to Terminal 1, Hansol don't appear in this live feed — those plans are timetable estimates.</p>
+    Tap any bus below to zoom to it. Airport shuttles show as route 15/18 when the feed carries them. Refreshes every 15 seconds.</p>
     <p class="note" id="liveMapNote"></p>
     <p class="note hidden" id="liveFeedNote"></p>
     <div class="card" id="busList"><p class="note">Loading live buses…</p></div>
@@ -246,8 +240,8 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
   <footer>
     Live positions, BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.
-    Metro times and fares are estimates (no live trains are published); BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from the Janmarg timetable — it has no live bus in the GPS feed, so its times are estimates.
-    Sunday services may run thinner.
+    Metro times and fares are estimates (no live trains are published); BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate.
+    On Sundays waits are lengthened (~30% fewer buses assumed).
   </footer>
 </div>
 
@@ -311,9 +305,9 @@ var BRTS_STATIONS=[
  ["Chandkheda",23.11601,72.58278],["Vadaj",23.05483,72.57167],["Usmanpura",23.04684,72.5704],
  ["Paldi",23.01403,72.56491],["Thaltej",23.05023,72.50973],["Gota",23.09459,72.53637],
  ["Science City",23.08052,72.49953],["Vastral",22.99558,72.67103],
- ["Domestic Airport Terminal 1, Hansol",23.07285,72.62001],["Airport Circle",23.08141,72.61629],
- ["Camp Hanuman",23.05704,72.59932],["Gayatri Mandir",23.06164,72.59162],
- ["Juna Vadaj",23.05676,72.57171],["Ramapir No Tekaro",23.06164,72.57174]
+ ["Ahmedabad Domestic Airport",23.07177,72.62108],["Airport Circle",23.08132,72.61640],
+ ["Camp Hanuman",23.06650,72.60056],["Civil Hospital Corner",23.05053,72.60095],
+ ["Gayatri Mandir",23.06199,72.59532],["Karnamukteshwar Mahadev",23.01912,72.59894]
 ];
 var BRTS_ROUTES=[
  ["1","Ghuma Gam ↔ Maninagar (via Anjali)"],["2","Bhadaj Circle ↔ Odhav Ring Road (via Delhi Darwaja)"],
@@ -323,41 +317,109 @@ var BRTS_ROUTES=[
  ["9","Vasantnagar Township, Gota ↔ Maninagar (via LD, Geeta Mandir)"],
  ["11","LD Engg. College ↔ Odhav Ring Road"],["12","RTO ↔ CTM Cross Roads"],
  ["14","Sarkhej Sanand Cross Road ↔ Naroda (via Anjali, Kalupur)"],
- ["15","ISKCON ↔ Domestic Airport Terminal 1, Hansol (via Bhavsar Hostel, Ramapir, Juna Vadaj, Gayatri Mandir, Camp Hanuman) — airport shuttle, ₹50; frequent 15s end at RTO"],
+ ["15","ISKCON Cross Road ↔ Ahmedabad Domestic Airport, Terminal 1 Hansol (via Sola, Bhavsar Hostel, Camp Hanuman; some buses end at RTO) · airport buses 06:00–22:45, every ~30 min, ₹50"],
  ["16","Nehrunagar ↔ Sarkhej Sanand Cross Road"],
  ["17","Nehrunagar ↔ South Bopal"],
- ["18","Maninagar ↔ Domestic Airport Terminal 1, Hansol (via Geeta Mandir, Kalupur, Camp Hanuman, Airport Circle) — airport shuttle, ₹50"],
- ["18S","Pragatinagar → Domestic Airport Terminal 1, Hansol (via RTO, Naranghat, Camp Hanuman) — limited, 8/day"],
- ["18E","Domestic Airport Terminal 1, Hansol → Shastrinagar (via Airport Circle, Camp Hanuman, Naranghat, RTO) — limited, 8/day"],
- ["101","RTO circular, clockwise"],["201","RTO circular, anticlockwise"]
+ ["18","Maninagar ↔ Ahmedabad Domestic Airport, Terminal 1 Hansol (via Geeta Mandir, Kalupur, Camp Hanuman) · 06:03–22:45 from Maninagar, every ~10–15 min at peak"],
+ ["18S","Pragatinagar → Airport via RTO Circle (limited trips, last ~14:47)"],
+ ["18E","Airport → Shastrinagar via RTO Circle (limited trips, from ~11:48)"],
+ ["101","RTO circular, clockwise (via Kalupur, Geeta Mandir, Anjali)"],["201","RTO circular, anticlockwise (via Anjali, Geeta Mandir, Kalupur) · 07:05–21:00, every ~16 min"]
 ];
 /* Janmarg BRTS route stop sequences (reclaim.city timetable, fetched
    20 Dec 2026): id, towards, trips/day, stops [name,lat,lon,min]. */
 var BRTS_SEQ=[{"id":"1U","towards":"Maninagar","trips":128,"stops":[["Ghuma Gam",23.03102,72.44842,0],["Little Wings",23.03212,72.45958,3],["Bopal Gam",23.03407,72.46415,4],["Sterling City",23.03238,72.46913,6],["Bhavya Park",23.03102,72.47249,7],["Samarpan Bungalows",23.02907,72.47629,8],["Bopal Approach",23.02588,72.47789,9],["Ambli Gam",23.02649,72.48219,10],["Swagat Bungalow",23.02791,72.48587,11],["Jayantilal Park",23.02844,72.49103,13],["Ashok Vatika",23.02797,72.4957,14],["Antariksh Colony",23.02778,72.501,15],["ISKCON Mandir",23.02749,72.5051,16],["ISKCON Cross Road",23.02717,72.50854,17],["Ramdevnagar",23.02753,72.51285,18],["ISRO",23.02774,72.51772,20],["Star Bazaar",23.02619,72.52417,22],["Jodhpur Char Rasta",23.02519,72.52742,22],["Shivranjani",23.02433,72.53131,23],["Jhansi Ki Rani",23.02305,72.53635,25],["Nehrunagar",23.02256,72.54172,26],["Manekbaug",23.01827,72.54406,28],["Dharnidhar Derasar",23.00821,72.5493,31],["Anjali",23.00369,72.55392,33],["Chandranagar",22.99976,72.55813,34],["Khodiyarnagar",22.99563,72.57044,38],["Danilimda Char Rasta",22.99668,72.57766,40],["Vaikunth Dham Mandir",22.99985,72.58291,41],["Swaminarayan College",23.00142,72.5871,43],["Kankariya Telephone Exchange",23.00242,72.59292,44],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,46],["Rambaug",22.99992,72.60069,47],["Maninagar Char Rasta",22.9972,72.60645,49],["Maninagar",22.99782,72.61148,50]]},{"id":"1D","towards":"Ghuma Gam","trips":128,"stops":[["Maninagar",22.99784,72.61146,0],["Swaminarayan Mandir",22.9949,72.61173,1],["Jawahar Chowk",22.99516,72.605,3],["Bhairavnath Road",22.99549,72.59903,4],["Mira Cinema Char Rasta",22.99914,72.59325,6],["Kankariya Telephone Exchange",23.00238,72.59284,7],["Swaminarayan College",23.00137,72.58707,9],["Vaikunth Dham Mandir",22.99979,72.58291,10],["Danilimda Char Rasta",22.99645,72.57739,12],["Khodiyarnagar",22.99548,72.57042,13],["Chandranagar",22.99976,72.55808,17],["Anjali",23.00372,72.55389,18],["Dharnidhar Derasar",23.00822,72.54927,20],["Manekbaug",23.01832,72.54399,23],["Nehrunagar",23.02251,72.54163,25],["Jhansi Ki Rani",23.02301,72.53627,26],["Shivranjani",23.02428,72.53123,27],["Jodhpur Char Rasta",23.02519,72.52732,28],["Star Bazaar",23.02617,72.52406,29],["ISRO",23.02766,72.51763,31],["Ramdevnagar",23.02747,72.51276,32],["ISKCON Cross Road",23.02712,72.50846,33],["ISKCON Mandir",23.02744,72.505,34],["Antariksh Colony",23.02773,72.50089,35],["Ashok Vatika",23.02791,72.49558,36],["Jayantilal Park",23.02841,72.49089,37],["Swagat Bungalow",23.02784,72.48581,39],["Ambli Gam",23.02641,72.48213,40],["Bopal Approach",23.02581,72.47782,41],["Samarpan Bungalows",23.02905,72.47618,42],["Bhavya Park",23.031,72.47238,43],["Sterling City",23.03238,72.46901,44],["Bopal Gam",23.03404,72.4642,46],["Little Wings",23.03204,72.45956,47],["Ghuma Gam",23.03107,72.44836,50]]},{"id":"2U-IO","towards":"SP Ring Road Approach","trips":105,"stops":[["ISKCON Cross Road",23.02717,72.50854,0],["Ramdevnagar",23.02753,72.51285,1],["ISRO",23.02774,72.51772,3],["Star Bazaar",23.02619,72.52417,5],["Jodhpur Char Rasta",23.02519,72.52742,6],["Shivranjani",23.02433,72.53131,7],["Jhansi Ki Rani",23.02305,72.53635,8],["Nehrunagar",23.02256,72.54172,10],["L Colony",23.02357,72.5429,11],["Panjrapole Char Rasta",23.0264,72.5442,12],["Gulbai Tekra Approach",23.02938,72.54712,13],["LD Engg. College",23.03495,72.54891,15],["Vasundhara Society",23.02781,72.55209,17],["Law Garden",23.02396,72.55902,20],["M J Library",23.02373,72.57029,24],["Lokamanya Tilak Baug",23.02201,72.5804,27],["Raikhad Char Rasta",23.02162,72.58272,27],["Municipal Corporation Office",23.01973,72.58622,29],["Astodiya Chakala",23.01865,72.58864,29],["Astodiya Darwaja",23.01685,72.59219,31],["Raipur Darwaja",23.01745,72.59605,32],["Narayana Hospital",23.02151,72.62329,46],["Soma Textiles",23.02015,72.62902,48],["Ajit Mill Char Rasta",23.02009,72.63337,49],["Soni ni Chali B",23.02053,72.6384,50],["Grid Station",23.02134,72.64363,52],["Odhav Fire Station",23.02241,72.65083,54],["Vallabh Nagar",23.02299,72.65488,55],["Chhotalal ni Chali",23.02355,72.65882,56],["Morlidhar Society",23.02407,72.66241,57],["Odhav Talav",23.02453,72.66545,58],["SP Ring Road Approach",23.02492,72.6715,60]]},{"id":"2D-OI","towards":"ISKCON Cross Road","trips":105,"stops":[["SP Ring Road Approach",23.0249,72.67148,0],["Odhav Talav",23.02446,72.66531,2],["Morlidhar Society",23.024,72.66234,3],["Chhotalal ni Chali",23.02349,72.65873,4],["Vallabh Nagar",23.02292,72.65481,5],["Odhav Fire Station",23.02234,72.65075,6],["Grid Station",23.02128,72.64358,9],["Soni ni Chali B",23.0205,72.63835,10],["Ajit Mill Char Rasta",23.02004,72.63329,12],["Soma Textiles",23.02011,72.62894,13],["Narayana Hospital",23.02152,72.62322,15],["Raipur Darwaja",23.01738,72.59599,30],["Astodiya Darwaja",23.01682,72.59222,32],["Astodiya Chakala",23.01864,72.58863,33],["Municipal Corporation Office",23.01971,72.5862,34],["Raikhad Char Rasta",23.02158,72.5827,35],["Lokamanya Tilak Baug",23.02194,72.58031,36],["M J Library",23.0237,72.57026,39],["Law Garden",23.02394,72.55903,43],["Vasundhara Society",23.02782,72.55212,46],["LD Engg. College",23.03495,72.54891,49],["Gulbai Tekra Approach",23.02938,72.54709,51],["Panjrapole Char Rasta",23.02635,72.54413,53],["L Colony",23.02352,72.54288,54],["Nehrunagar",23.02251,72.54163,55],["Jhansi Ki Rani",23.02301,72.53627,56],["Shivranjani",23.02428,72.53123,58],["Jodhpur Char Rasta",23.02519,72.52732,59],["Star Bazaar",23.02617,72.52406,60],["ISRO",23.02766,72.51763,62],["Ramdevnagar",23.02747,72.51276,64],["ISKCON Cross Road",23.02712,72.50846,65]]},{"id":"3U","towards":"Maninagar","trips":90,"stops":[["R.T.O. Circle",23.06822,72.58144,0],["Ranip Cross Road",23.06757,72.57572,1],["Bhavsar Hostel",23.06758,72.5686,3],["Akhbarnagar",23.06752,72.56376,4],["Pragatinagar",23.06458,72.55604,6],["Shastrinagar",23.06217,72.55297,7],["Jaimangal",23.05756,72.54933,9],["Sola Cross Road",23.05272,72.54691,10],["Shree Valinath Chowk",23.0491,72.54496,12],["Memnagar",23.04557,72.54249,13],["University",23.03965,72.53854,15],["Andhjan Mandal",23.03467,72.53599,16],["Himmatlal Park",23.02979,72.53246,18],["Shivranjani",23.02433,72.53131,19],["Jhansi Ki Rani",23.02305,72.53635,21],["Nehrunagar",23.02256,72.54172,22],["Manekbaug",23.01827,72.54406,24],["Dharnidhar Derasar",23.00821,72.5493,27],["Anjali",23.00369,72.55392,28],["Chandranagar",22.99976,72.55813,30],["Khodiyarnagar",22.99563,72.57044,33],["Danilimda Char Rasta",22.99668,72.57766,35],["Vaikunth Dham Mandir",22.99985,72.58291,37],["Swaminarayan College",23.00142,72.5871,38],["Kankariya Telephone Exchange",23.00242,72.59292,39],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,41],["Rambaug",22.99992,72.60069,42],["Maninagar Char Rasta",22.9972,72.60645,44],["Maninagar",22.99782,72.61148,45]]},{"id":"3D","towards":"R.T.O. Circle","trips":90,"stops":[["Maninagar",22.99784,72.61146,0],["Swaminarayan Mandir",22.9949,72.61173,1],["Jawahar Chowk",22.99516,72.605,3],["Bhairavnath Road",22.99549,72.59903,5],["Mira Cinema Char Rasta",22.99914,72.59325,7],["Kankariya Telephone Exchange",23.00238,72.59284,8],["Swaminarayan College",23.00137,72.58707,9],["Vaikunth Dham Mandir",22.99979,72.58291,10],["Danilimda Char Rasta",22.99645,72.57739,12],["Khodiyarnagar",22.99548,72.57042,14],["Chandranagar",22.99976,72.55808,18],["Anjali",23.00372,72.55389,19],["Dharnidhar Derasar",23.00822,72.54927,21],["Manekbaug",23.01832,72.54399,24],["Nehrunagar",23.02251,72.54163,26],["Jhansi Ki Rani",23.02301,72.53627,27],["Shivranjani",23.02428,72.53123,29],["Himmatlal Park",23.02981,72.5324,31],["Andhjan Mandal",23.03468,72.53598,32],["University",23.03976,72.53854,34],["Memnagar",23.04561,72.54243,36],["Shree Valinath Chowk",23.04921,72.545,37],["Sola Cross Road",23.05273,72.54678,38],["Jaimangal",23.05764,72.54931,40],["Shastrinagar",23.06224,72.55298,42],["Pragatinagar",23.06466,72.55606,43],["Akhbarnagar",23.06757,72.56382,45],["Bhavsar Hostel",23.06763,72.56866,46],["Ranip Cross Road",23.06775,72.57571,48],["R.T.O. Circle",23.06822,72.58144,50]]},{"id":"4U-AL","towards":"LD Engg. College","trips":54,"stops":[["Amba Township",23.18993,72.57656,0],["Prabha Hanuman",23.18193,72.56603,4],["Trimandir",23.17708,72.57313,6],["Adalaj S.T. Stand",23.17552,72.57531,7],["Adalaj Circle",23.16703,72.58711,11],["Swagat City",23.16035,72.58791,12],["Kalpataru Park",23.13639,72.58653,19],["DCIS Circle",23.1292,72.58447,21],["Sarthi Bungalows",23.12292,72.58276,23],["Chandkheda Gam",23.11648,72.58267,25],["Shiv Shaktinagar",23.11213,72.58397,26],["Jantanagar",23.10824,72.58519,27],["ONGC Avani Bhavan",23.10351,72.58667,29],["Visat -Gandhinagar Junction",23.09736,72.5886,30],["Motera Cross Road",23.09193,72.59015,32],["Sabarmati Police Station",23.08604,72.5919,34],["Sabarmati Municipal Swimming pool",23.08148,72.59338,35],["Rathi Apartment",23.07855,72.59504,36],["Sabarmati Power House",23.07394,72.59258,37],["R.T.O. Circle",23.06822,72.58144,41],["Ranip Cross Road",23.06757,72.57572,42],["Bhavsar Hostel",23.06758,72.5686,44],["Akhbarnagar",23.06752,72.56376,45],["Pragatinagar",23.06458,72.55604,48],["Shastrinagar",23.06217,72.55297,49],["Jaimangal",23.05756,72.54933,50],["Sola Cross Road",23.05272,72.54691,52],["Shree Valinath Chowk",23.0491,72.54496,53],["Memnagar",23.04557,72.54249,54],["University",23.03965,72.53854,56],["Andhjan Mandal",23.03467,72.53599,57],["Himmatlal Park",23.02979,72.53246,59],["Shivranjani",23.02433,72.53131,61],["Jhansi Ki Rani",23.02305,72.53635,62],["Nehrunagar",23.02256,72.54172,64],["L Colony",23.02357,72.5429,64],["Panjrapole Char Rasta",23.0264,72.5442,65],["Gulbai Tekra Approach",23.02938,72.54712,66],["LD Engg. College",23.03498,72.54888,68]]},{"id":"4D-LA","towards":"Amba Township","trips":48,"stops":[["LD Engg. College",23.03495,72.54891,0],["Gulbai Tekra Approach",23.02938,72.54709,2],["Panjrapole Char Rasta",23.02635,72.54413,3],["L Colony",23.02352,72.54288,4],["Nehrunagar",23.02251,72.54163,5],["Jhansi Ki Rani",23.02301,72.53627,6],["Shivranjani",23.02428,72.53123,7],["Himmatlal Park",23.02981,72.5324,9],["Andhjan Mandal",23.03468,72.53598,11],["University",23.03976,72.53854,12],["Memnagar",23.04561,72.54243,14],["Shree Valinath Chowk",23.04921,72.545,15],["Sola Cross Road",23.05273,72.54678,17],["Jaimangal",23.05764,72.54931,18],["Shastrinagar",23.06224,72.55298,20],["Pragatinagar",23.06466,72.55606,21],["Akhbarnagar",23.06757,72.56382,23],["Bhavsar Hostel",23.06763,72.56866,24],["Ranip Cross Road",23.06775,72.57571,26],["R.T.O. Extension",23.06891,72.58143,27],["Sabarmati Power House",23.07399,72.59252,31],["Rathi Apartment",23.07859,72.59495,32],["Sabarmati Municipal Swimming pool",23.08153,72.5933,33],["Sabarmati Police Station",23.08608,72.59183,35],["Motera Cross Road",23.09198,72.59007,36],["Visat -Gandhinagar Junction",23.09742,72.58852,38],["ONGC Avani Bhavan",23.10355,72.58668,40],["Jantanagar",23.10828,72.58511,41],["Shiv Shaktinagar",23.11217,72.5839,42],["Chandkheda Gam",23.11651,72.58261,43],["Sarthi Bungalows",23.12298,72.58272,45],["DCIS Circle",23.12942,72.58443,47],["Kalpataru Park",23.13667,72.58628,49],["Swagat City",23.16015,72.58783,56],["Adalaj Circle",23.16694,72.58692,57],["Adalaj S.T. Stand",23.1752,72.57604,61],["Trimandir",23.17708,72.57313,62],["Prabha Hanuman",23.18193,72.56603,64],["Amba Township",23.18993,72.57656,68]]},{"id":"5U-VN","towards":"Hanspura Ring Road","trips":123,"stops":[["Vasna",23.00219,72.54793,0],["Anjali",23.00369,72.55392,2],["Chandranagar",22.99976,72.55813,3],["Khodiyarnagar",22.99563,72.57044,7],["Danilimda Char Rasta",22.99668,72.57766,8],["Danilimda Road",22.99606,72.57916,9],["Chhipa Society",22.99154,72.58167,10],["Chandola Lake",22.98643,72.58262,12],["BRTS Workshop",22.98212,72.58572,13],["Kashiram Textiles",22.97679,72.58681,15],["Narol",22.973,72.58956,16],["Mukesh Industries",22.97402,72.59528,17],["Isanpur",22.97623,72.60239,19],["Ghodasar",22.97853,72.61017,21],["Jashodanagar Char Rasta",22.98383,72.62399,25],["Express Highway Junction",22.98727,72.62767,26],["CTM Cross Road",22.99129,72.63176,27],["Purvdeep Society",22.99618,72.63419,29],["Jogeshwari Society",23.00047,72.63566,30],["Rabari Colony",23.00439,72.63691,31],["Ram Rajya Nagar",23.00801,72.63815,32],["Rameshwar Park",23.01367,72.63841,34],["Geeta Gauri Cinema",23.01741,72.63839,35],["Soni ni Chali",23.02063,72.63837,35],["Viratnagar",23.02758,72.63876,37],["Bapu Nagar Approach",23.03258,72.63928,38],["Lilanagar",23.03699,72.64,40],["Thakkar Nagar Approach",23.04119,72.64058,41],["Hirawadi",23.04562,72.64101,42],["Vijay Park",23.0514,72.64181,43],["Krishna nagar",23.05494,72.64242,44],["Dhanush Dhari Mandir",23.0598,72.64293,46],["Naroda S. T. Workshop",23.06459,72.64295,47],["Bethak",23.0719,72.64934,49],["Naroda Gam",23.07707,72.65562,52],["Naroda Bazaar",23.07467,72.65618,53],["Muktidham Naroda",23.07669,72.6641,55],["Haridarshan Char Rasta",23.06995,72.67267,57],["Swaminarayan Park",23.07311,72.67492,59],["G.E.B (Naroda)",23.0805,72.67227,61],["Sthapatya Eligance",23.08278,72.67522,62],["Hanspura Gam",23.08536,72.68045,64],["Hanspura Ring Road",23.08823,72.6859,66]]},{"id":"5D-NV","towards":"Vasna","trips":115,"stops":[["Hanspura Ring Road",23.08823,72.6859,0],["Hanspura Gam",23.08536,72.68045,2],["Sthapatya Eligance",23.08278,72.67522,3],["G.E.B (Naroda)",23.0805,72.67227,4],["Swaminarayan Park",23.07311,72.67492,6],["Haridarshan Char Rasta",23.06995,72.67267,8],["Muktidham Naroda",23.07669,72.6641,11],["Naroda Bazaar",23.07467,72.65618,13],["Naroda Gam",23.07707,72.65562,14],["Bethak",23.0719,72.64934,17],["Naroda S. T. Workshop",23.06459,72.64295,20],["Dhanush Dhari Mandir",23.05978,72.64299,21],["Krishna nagar",23.05494,72.64251,22],["Vijay Park",23.05132,72.64185,23],["Hirawadi",23.04558,72.641,25],["Thakkar Nagar Approach",23.04114,72.64056,26],["Lilanagar",23.03694,72.64005,27],["Bapu Nagar Approach",23.03255,72.63927,29],["Viratnagar",23.02754,72.63884,30],["Soni ni Chali",23.02057,72.63843,32],["Geeta Gauri Cinema",23.01735,72.63845,33],["Rameshwar Park",23.01353,72.63851,34],["Ram Rajya Nagar",23.00799,72.63812,35],["Rabari Colony",23.00433,72.63692,36],["Jogeshwari Society",23.00044,72.63561,38],["Purvdeep Society",22.99612,72.63419,39],["CTM Cross Road",22.99126,72.63174,40],["Express Highway Junction",22.98724,72.62762,42],["Jashodanagar Char Rasta",22.98383,72.62398,43],["Ghodasar",22.9785,72.61018,47],["Isanpur",22.9762,72.6024,49],["Mukesh Industries",22.97396,72.59525,51],["Narol",22.97293,72.58951,53],["Kashiram Textiles",22.97683,72.58674,54],["BRTS Workshop",22.98217,72.5857,56],["Chandola Lake",22.98649,72.58259,57],["Chhipa Society",22.99157,72.58164,59],["Danilimda Road",22.9961,72.57909,60],["Danilimda Char Rasta",22.99645,72.57739,61],["Khodiyarnagar",22.99548,72.57042,63],["Chandranagar",22.99976,72.55808,66],["Anjali",23.00372,72.55389,68],["Vasna",23.00219,72.54793,70]]},{"id":"6U","towards":"Naroda S. T. Workshop","trips":47,"stops":[["Narol",22.973,72.58956,0],["Mukesh Industries",22.97402,72.59528,1],["Isanpur",22.97623,72.60239,3],["Ghodasar",22.97853,72.61017,5],["Jashodanagar Char Rasta",22.98383,72.62399,9],["Express Highway Junction",22.98727,72.62767,10],["CTM Cross Road",22.99129,72.63176,11],["Purvdeep Society",22.99618,72.63419,13],["Jogeshwari Society",23.00047,72.63566,14],["Rabari Colony",23.00439,72.63691,15],["Ram Rajya Nagar",23.00801,72.63815,16],["Rameshwar Park",23.01367,72.63841,17],["Geeta Gauri Cinema",23.01741,72.63839,18],["Soni ni Chali",23.02063,72.63837,19],["Viratnagar",23.02758,72.63876,21],["Bapu Nagar Approach",23.03258,72.63928,22],["Lilanagar",23.03699,72.64,23],["Thakkar Nagar Approach",23.04119,72.64058,24],["Hirawadi",23.04562,72.64101,25],["Vijay Park",23.0514,72.64181,27],["Krishna nagar",23.05494,72.64242,28],["Dhanush Dhari Mandir",23.0598,72.64293,29],["Naroda S. T. Workshop",23.06459,72.64295,30]]},{"id":"6D","towards":"Narol","trips":48,"stops":[["Naroda S. T. Workshop",23.06459,72.64295,0],["Dhanush Dhari Mandir",23.05978,72.64299,1],["Krishna nagar",23.05494,72.64251,2],["Vijay Park",23.05132,72.64185,3],["Hirawadi",23.04558,72.641,5],["Thakkar Nagar Approach",23.04114,72.64056,6],["Lilanagar",23.03694,72.64005,7],["Bapu Nagar Approach",23.03255,72.63927,8],["Viratnagar",23.02754,72.63884,9],["Soni ni Chali",23.02057,72.63843,11],["Geeta Gauri Cinema",23.01735,72.63845,12],["Rameshwar Park",23.01353,72.63851,13],["Ram Rajya Nagar",23.00799,72.63812,14],["Rabari Colony",23.00433,72.63692,15],["Jogeshwari Society",23.00044,72.63561,16],["Purvdeep Society",22.99612,72.63419,17],["CTM Cross Road",22.99126,72.63174,19],["Express Highway Junction",22.98724,72.62762,20],["Jashodanagar Char Rasta",22.98383,72.62398,21],["Ghodasar",22.9785,72.61018,25],["Isanpur",22.9762,72.6024,27],["Mukesh Industries",22.97396,72.59525,29],["Narol",22.97293,72.58951,30]]},{"id":"7U-SN","towards":"Narol","trips":75,"stops":[["Sarangpur Darwaja",23.02172,72.59912,0],["Raipur Darwaja",23.01745,72.59605,3],["Astodiya Darwaja",23.01705,72.59327,4],["Geeta Mandir",23.01305,72.59147,7],["Bhulabhai Park",23.0067,72.59118,10],["Mangal Park",23.00369,72.58983,11],["Swaminarayan College",23.00142,72.5871,13],["Vaikunth Dham Mandir",22.99985,72.58291,15],["Dani Limda Road",22.99645,72.57917,18],["Chhipa Society",22.99157,72.58164,20],["Chandola Lake",22.98649,72.58259,23],["BRTS Workshop",22.98217,72.5857,25],["Kashiram Textiles",22.97683,72.58674,28],["Narol",22.973,72.58956,30]]},{"id":"7D-NS","towards":"Sarangpur Darwaja","trips":76,"stops":[["Narol",22.973,72.58956,0],["Kashiram Textiles",22.97679,72.58681,3],["BRTS Workshop",22.98212,72.58572,5],["Chandola Lake",22.98643,72.58262,8],["Chhipa Society",22.99154,72.58167,10],["Danilimda Road",22.99606,72.57916,13],["Vaikunth Dham Mandir",22.99979,72.58291,15],["Swaminarayan College",23.00137,72.58707,17],["Mangal Park",23.00346,72.58994,19],["Bhulabhai Park",23.00587,72.59074,21],["Geeta Mandir",23.01305,72.59147,24],["Raipur Darwaja",23.01697,72.59396,27],["Sarangpur Darwaja",23.02174,72.59903,30]]},{"id":"8U-BN","towards":"Naroda Gam","trips":94,"stops":[["Bhadaj Circle",23.08291,72.49532,0],["Science City",23.08054,72.4996,2],["Galaxy Signature",23.07704,72.50646,4],["RK Royal",23.07469,72.51129,5],["Shukan Mall",23.07233,72.51619,7],["Science City Approach",23.07002,72.52302,10],["Sola Bridge",23.0649,72.52972,12],["Sattadhar Char Rasta",23.06288,72.53274,14],["Bhuyangdev",23.06055,72.53555,15],["Parshwanath Jain Mandir",23.05764,72.53926,16],["Parasnagar",23.05548,72.54321,17],["Jaimangal",23.05764,72.54931,20],["Shastrinagar",23.06224,72.55298,22],["Pragatinagar",23.06466,72.55606,23],["Akhbarnagar",23.06757,72.56382,26],["Bhavsar Hostel",23.06763,72.56866,27],["N R Patel Park",23.06629,72.57173,29],["Ramapir No Tekaro",23.06164,72.57174,30],["Juna Vadaj",23.05676,72.57171,32],["Gurudwara",23.04852,72.58241,36],["Hanumanpura",23.04491,72.58377,37],["Sarkari Litho Press",23.0417,72.58522,39],["Sarkari Litho Press Cabin",23.03944,72.58635,39],["Delhi Darwaja",23.03766,72.5899,41],["Prem Darwaja",23.03727,72.59486,42],["G.C.S. Hospital",23.03934,72.60909,49],["Arvind Mill",23.04188,72.61257,50],["Jeening Press",23.04439,72.61602,51],["Ashok Mill",23.04665,72.61918,53],["Naroda Fruit Market",23.05083,72.62561,55],["Memco Cross Road",23.05344,72.62963,56],["Municipal North Zone Office",23.05573,72.63316,58],["Saijpur Towers",23.06142,72.63985,60],["Naroda S. T. Workshop",23.06459,72.64295,62],["Bethak",23.0719,72.64934,65],["Naroda Gam",23.07707,72.65562,68]]},{"id":"8D-NB","towards":"Bhadaj Circle","trips":98,"stops":[["Naroda Gam",23.07707,72.65562,0],["Bethak",23.0719,72.64934,3],["Naroda S. T. Workshop",23.06459,72.64295,6],["Saijpur Towers",23.06135,72.63989,7],["Municipal North Zone Office",23.05564,72.63312,10],["Memco Cross Road",23.05335,72.62961,11],["Naroda Fruit Market",23.05075,72.62558,12],["Ashok Mill",23.04656,72.61915,14],["Jeening Press",23.04434,72.61605,15],["Arvind Mill",23.0418,72.61255,17],["G.C.S. Hospital",23.03924,72.60907,18],["Prem Darwaja",23.03724,72.59476,24],["Delhi Darwaja",23.03765,72.58987,26],["Sarkari Litho Press Cabin",23.03944,72.58635,27],["Sarkari Litho Press",23.04174,72.58514,28],["Hanumanpura",23.04497,72.58369,29],["Gurudwara",23.0486,72.58234,30],["Ramapir No Tekaro",23.06172,72.57172,39],["N R Patel Park",23.06637,72.57166,40],["Bhavsar Hostel",23.06758,72.5686,41],["Akhbarnagar",23.06752,72.56376,43],["Pragatinagar",23.06458,72.55604,45],["Shastrinagar",23.06217,72.55297,46],["Jaimangal",23.05756,72.54933,48],["Parasnagar",23.05553,72.54326,51],["Parshwanath Jain Mandir",23.05761,72.53915,52],["Bhuyangdev",23.06054,72.53552,53],["Sattadhar Char Rasta",23.06289,72.53272,54],["Sola Bridge",23.06489,72.52963,55],["Science City Approach",23.06982,72.5225,58],["Shukan Mall",23.07228,72.51612,60],["RK Royal",23.07464,72.51123,61],["Galaxy Signature",23.07698,72.50641,63],["Science City",23.08054,72.4996,65],["Bhadaj Circle",23.08298,72.49521,68]]},{"id":"9U-VM","towards":"Maninagar","trips":146,"stops":[["Gota Vasant Nagar Township",23.10682,72.5251,0],["Gota Cross Road",23.09896,72.53169,3],["Sola Bhagwat",23.08603,72.52827,6],["Gujarat High Court",23.07966,72.52646,8],["Sola Bridge",23.0649,72.52972,13],["Sattadhar Char Rasta",23.06288,72.53274,14],["Bhuyangdev",23.06055,72.53555,15],["Parshwanath Jain Mandir",23.05764,72.53926,16],["Parasnagar",23.05553,72.54326,17],["Sola Cross Road",23.05272,72.54691,19],["Shree Valinath Chowk",23.0491,72.54496,20],["Memnagar",23.04557,72.54249,21],["University",23.03965,72.53854,23],["Andhjan Mandal",23.03467,72.53599,24],["Himmatlal Park",23.02979,72.53246,26],["Shivranjani",23.02433,72.53131,28],["Jhansi Ki Rani",23.02301,72.53627,29],["Nehrunagar",23.02256,72.54172,31],["L Colony",23.02357,72.5429,31],["Panjrapole Char Rasta",23.0264,72.5442,32],["Gulbai Tekra Approach",23.02938,72.54712,33],["LD Engg. College",23.03495,72.54891,35],["Vasundhara Society",23.02781,72.55209,38],["Law Garden",23.02396,72.55902,40],["M J Library",23.02373,72.57029,43],["Lokamanya Tilak Baug",23.02201,72.5804,46],["Raikhad Char Rasta",23.02162,72.58272,47],["Municipal Corporation Office",23.01973,72.58622,48],["Astodiya Chakala",23.01865,72.58864,48],["Geeta Mandir",23.01305,72.59147,50],["Bhulabhai Park",23.0067,72.59118,52],["Mangal Park",23.00346,72.58994,53],["Kankariya Telephone Exchange",23.00242,72.59292,54],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,56],["Rambaug",22.99992,72.60069,57],["Maninagar Char Rasta",22.9972,72.60645,59],["Maninagar",22.99782,72.61148,60]]},{"id":"9D-MV","towards":"Gota Vasant Nagar Township","trips":146,"stops":[["Maninagar",22.99784,72.61146,0],["Swaminarayan Mandir",22.9949,72.61173,1],["Jawahar Chowk",22.99516,72.605,4],["Bhairavnath Road",22.99549,72.59903,5],["Mira Cinema Char Rasta",22.99914,72.59325,7],["Kankariya Telephone Exchange",23.00238,72.59284,9],["Mangal Park",23.00357,72.58986,10],["Bhulabhai Park",23.0067,72.59118,11],["Geeta Mandir",23.01307,72.59141,13],["Astodiya Darwaja",23.01682,72.59222,15],["Astodiya Chakala",23.01864,72.58863,17],["Municipal Corporation Office",23.01971,72.5862,17],["Raikhad Char Rasta",23.02158,72.5827,19],["Lokamanya Tilak Baug",23.02194,72.58031,19],["M J Library",23.0237,72.57026,23],["Law Garden",23.02394,72.55903,26],["Vasundhara Society",23.02782,72.55212,29],["LD Engg. College",23.03495,72.54891,33],["Gulbai Tekra Approach",23.02938,72.54709,35],["Panjrapole Char Rasta",23.02635,72.54413,36],["L Colony",23.02352,72.54288,37],["Nehrunagar",23.02251,72.54163,38],["Jhansi Ki Rani",23.02301,72.53627,40],["Shivranjani",23.02428,72.53123,42],["Himmatlal Park",23.02981,72.5324,44],["Andhjan Mandal",23.03468,72.53598,46],["University",23.03976,72.53854,48],["Memnagar",23.04561,72.54243,50],["Shree Valinath Chowk",23.04921,72.545,51],["Sola Cross Road",23.05273,72.54678,53],["Parasnagar",23.05548,72.54321,54],["Parshwanath Jain Mandir",23.05761,72.53915,56],["Bhuyangdev",23.06054,72.53552,57],["Sattadhar Char Rasta",23.06289,72.53272,58],["Sola Bridge",23.06489,72.52963,60],["Science City Approach",23.06982,72.5225,62],["Gujarat High Court",23.07966,72.52646,67],["Sola Bhagwat",23.08603,72.52827,70],["Gota Cross Road",23.09896,72.53169,74],["Gota Vasant Nagar Township",23.10682,72.5251,75]]},{"id":"11U-LO","towards":"SP Ring Road Approach","trips":66,"stops":[["LD Engg. College",23.03495,72.54891,0],["Vasundhara Society",23.02781,72.55209,3],["Law Garden",23.02396,72.55902,6],["M J Library",23.02373,72.57029,10],["Lokamanya Tilak Baug",23.02201,72.5804,13],["Raikhad Char Rasta",23.02162,72.58272,14],["Municipal Corporation Office",23.01973,72.58622,15],["Astodiya Chakala",23.01865,72.58864,16],["Astodiya Darwaja",23.01685,72.59219,18],["Raipur Darwaja",23.01745,72.59605,19],["Narayana Hospital",23.02151,72.62329,34],["Soma Textiles",23.02015,72.62902,36],["Ajit Mill Char Rasta",23.02009,72.63337,38],["Soni ni Chali B",23.02053,72.6384,39],["Grid Station",23.02134,72.64363,41],["Odhav Fire Station",23.02241,72.65083,43],["Vallabh Nagar",23.02299,72.65488,45],["Chhotalal ni Chali",23.02355,72.65882,46],["Morlidhar Society",23.02407,72.66241,47],["Odhav Talav",23.02453,72.66545,48],["SP Ring Road Approach",23.02492,72.6715,50]]},{"id":"11D-OL","towards":"LD Engg. College","trips":66,"stops":[["SP Ring Road Approach",23.0249,72.67148,0],["Odhav Talav",23.02446,72.66531,2],["Morlidhar Society",23.024,72.66234,3],["Chhotalal ni Chali",23.02349,72.65873,4],["Vallabh Nagar",23.02292,72.65481,5],["Odhav Fire Station",23.02234,72.65075,6],["Grid Station",23.02128,72.64358,8],["Soni ni Chali B",23.0205,72.63835,9],["Ajit Mill Char Rasta",23.02004,72.63329,11],["Soma Textiles",23.02011,72.62894,12],["Narayana Hospital",23.02152,72.62322,14],["Raipur Darwaja",23.01738,72.59599,28],["Astodiya Darwaja",23.01682,72.59222,29],["Astodiya Chakala",23.01864,72.58863,31],["Municipal Corporation Office",23.01971,72.5862,31],["Raikhad Char Rasta",23.02158,72.5827,33],["Lokamanya Tilak Baug",23.02194,72.58031,33],["M J Library",23.0237,72.57026,36],["Law Garden",23.02394,72.55903,40],["Vasundhara Society",23.02782,72.55212,43],["LD Engg. College",23.03498,72.54888,45]]},{"id":"12U-RP","towards":"Rabari Colony","trips":40,"stops":[["R.T.O. Circle",23.06822,72.58144,0],["Ranip Cross Road",23.06757,72.57572,2],["Bhavsar Hostel",23.06758,72.5686,4],["Akhbarnagar",23.06752,72.56376,5],["Pragatinagar",23.06458,72.55604,8],["Shastrinagar",23.06217,72.55297,9],["Jaimangal",23.05756,72.54933,11],["Sola Cross Road",23.05272,72.54691,12],["Shree Valinath Chowk",23.0491,72.54496,14],["Memnagar",23.04557,72.54249,15],["University",23.03965,72.53854,17],["Andhjan Mandal",23.03467,72.53599,19],["Himmatlal Park",23.02979,72.53246,21],["Shivranjani",23.02433,72.53131,23],["Jhansi Ki Rani",23.02305,72.53635,25],["Nehrunagar",23.02256,72.54172,26],["Manekbaug",23.01827,72.54406,28],["Dharnidhar Derasar",23.00821,72.5493,32],["Anjali",23.00369,72.55392,34],["Chandranagar",22.99976,72.55813,36],["Khodiyarnagar",22.99563,72.57044,40],["Danilimda Char Rasta",22.99668,72.57766,42],["Danilimda Road",22.99606,72.57916,43],["Chhipa Society",22.99154,72.58167,44],["Chandola Lake",22.98643,72.58262,46],["BRTS Workshop",22.98212,72.58572,48],["Kashiram Textiles",22.97679,72.58681,50],["Narol",22.973,72.58956,51],["Mukesh Industries",22.97402,72.59528,53],["Isanpur",22.97623,72.60239,55],["Ghodasar",22.97853,72.61017,58],["Jashodanagar Char Rasta",22.98383,72.62399,62],["Express Highway Junction",22.98727,72.62767,64],["CTM Cross Road",22.99129,72.63176,65],["Purvdeep Society",22.99618,72.63419,67],["Jogeshwari Society",23.00047,72.63566,69],["Rabari Colony",23.00439,72.63691,70]]},{"id":"12D-PR","towards":"R.T.O. Circle","trips":40,"stops":[["Rabari Colony",23.00433,72.63692,0],["Jogeshwari Society",23.00044,72.63561,1],["Purvdeep Society",22.99612,72.63419,2],["CTM Cross Road",22.99129,72.63176,4],["Express Highway Junction",22.98724,72.62762,5],["Jashodanagar Char Rasta",22.98383,72.62398,6],["Ghodasar",22.9785,72.61018,9],["Isanpur",22.9762,72.6024,11],["Mukesh Industries",22.97396,72.59525,13],["Narol",22.97293,72.58951,14],["Kashiram Textiles",22.97683,72.58674,16],["BRTS Workshop",22.98217,72.5857,17],["Chandola Lake",22.98649,72.58259,18],["Chhipa Society",22.99157,72.58164,20],["Danilimda Road",22.9961,72.57909,21],["Danilimda Char Rasta",22.99645,72.57739,21],["Khodiyarnagar",22.99548,72.57042,23],["Chandranagar",22.99976,72.55808,26],["Anjali",23.00372,72.55389,27],["Dharnidhar Derasar",23.00822,72.54927,29],["Manekbaug",23.01832,72.54399,32],["Nehrunagar",23.02251,72.54163,33],["Jhansi Ki Rani",23.02301,72.53627,34],["Shivranjani",23.02428,72.53123,35],["Himmatlal Park",23.02981,72.5324,37],["Andhjan Mandal",23.03468,72.53598,38],["University",23.03976,72.53854,40],["Memnagar",23.04561,72.54243,41],["Shree Valinath Chowk",23.04921,72.545,42],["Sola Cross Road",23.05273,72.54678,43],["Jaimangal",23.05764,72.54931,45],["Shastrinagar",23.06224,72.55298,46],["Pragatinagar",23.06466,72.55606,47],["Akhbarnagar",23.06757,72.56382,49],["Bhavsar Hostel",23.06763,72.56866,50],["Ranip Cross Road",23.06775,72.57571,51],["R.T.O. Circle",23.06822,72.58144,53]]},{"id":"14U-SS","towards":"Sarangpur Darwaja","trips":58,"stops":[["Sanand Circle",22.98786,72.49493,0],["Ujala Circle",22.97988,72.49233,3],["Sarkhej Circle",22.98721,72.50151,7],["Ambar Tower",22.98929,72.51236,10],["Khurshid Park",22.99116,72.51773,12],["Juhapura Road",22.99492,72.52985,16],["Maktampura Ward Office",22.99608,72.53477,17],["Pravinnagar",22.99806,72.54243,20],["Vasna",23.00219,72.54793,22],["Anjali",23.00369,72.55392,24],["Chandranagar",22.99976,72.55813,26],["Khodiyarnagar",22.99563,72.57044,30],["Danilimda Char Rasta",22.99668,72.57766,33],["Vaikunth Dham Mandir",22.99985,72.58291,35],["Swaminarayan College",23.00142,72.5871,36],["Mangal Park",23.00357,72.58986,37],["Bhulabhai Park",23.0067,72.59118,38],["Geeta Mandir",23.01307,72.59141,41],["Raipur Darwaja",23.01745,72.59605,43],["Sarangpur Darwaja",23.02174,72.59903,45]]},{"id":"14D-SS","towards":"Sanand Circle","trips":58,"stops":[["Sarangpur Darwaja",23.02172,72.59912,0],["Raipur Darwaja",23.01738,72.59599,2],["Astodiya Darwaja",23.01682,72.59222,3],["Geeta Mandir",23.01305,72.59147,5],["Bhulabhai Park",23.00663,72.59111,7],["Mangal Park",23.00346,72.58994,8],["Swaminarayan College",23.00137,72.58707,9],["Vaikunth Dham Mandir",22.99979,72.58291,11],["Danilimda Char Rasta",22.99645,72.57739,13],["Khodiyarnagar",22.99548,72.57042,15],["Chandranagar",22.99976,72.55808,19],["Anjali",23.00372,72.55389,21],["Vasna",23.00219,72.54793,23],["Pravinnagar",22.99806,72.54243,25],["Maktampura Ward Office",22.99608,72.53477,28],["Juhapura Road",22.99492,72.52985,29],["Khurshid Park",22.99116,72.51773,33],["Ambar Tower",22.98929,72.51236,35],["Sarkhej Circle",22.98721,72.50151,38],["Ujala Circle",22.98047,72.49251,42],["Sanand Circle",22.98786,72.49493,45]]},{"id":"15U","towards":"ISKCON Cross Road","trips":70,"stops":[["R.T.O. Circle",23.06822,72.58144,0],["Ranip Cross Road",23.06757,72.57572,2],["Bhavsar Hostel",23.06758,72.5686,4],["Akhbarnagar",23.06752,72.56376,6],["Pragatinagar",23.06458,72.55604,9],["Shastrinagar",23.06217,72.55297,11],["Jaimangal",23.05756,72.54933,13],["Sola Cross Road",23.05272,72.54691,15],["Shree Valinath Chowk",23.0491,72.54496,16],["Memnagar",23.04557,72.54249,18],["University",23.03965,72.53854,21],["Andhjan Mandal",23.03467,72.53599,23],["Himmatlal Park",23.02979,72.53246,25],["Jodhpur Char Rasta",23.02519,72.52732,28],["Star Bazaar",23.02617,72.52406,29],["ISRO",23.02766,72.51763,32],["Ramdevnagar",23.02747,72.51276,33],["ISKCON Cross Road",23.02712,72.50846,35]]},{"id":"15D","towards":"R.T.O. Circle","trips":71,"stops":[["ISKCON Cross Road",23.02717,72.50854,0],["Ramdevnagar",23.02753,72.51285,1],["ISRO",23.02774,72.51772,3],["Star Bazaar",23.02619,72.52417,6],["Jodhpur Char Rasta",23.02519,72.52742,7],["Himmatlal Park",23.02981,72.5324,10],["Andhjan Mandal",23.03468,72.53598,12],["University",23.03976,72.53854,14],["Memnagar",23.04561,72.54243,17],["Shree Valinath Chowk",23.04921,72.545,18],["Sola Cross Road",23.05273,72.54678,20],["Jaimangal",23.05764,72.54931,22],["Shastrinagar",23.06224,72.55298,24],["Pragatinagar",23.06466,72.55606,25],["Akhbarnagar",23.06757,72.56382,28],["Bhavsar Hostel",23.06763,72.56866,30],["Ranip Cross Road",23.06775,72.57571,32],["R.T.O. Circle",23.06822,72.58144,35]]},{"id":"16U-SN","towards":"Nehrunagar","trips":94,"stops":[["Sanand Circle",22.98786,72.49493,0],["Makarba Road",22.9999,72.49857,3],["Karnavati Club",23.01982,72.50475,12],["ISKCON Cross Road",23.02717,72.50854,14],["Ramdevnagar",23.02753,72.51285,15],["ISRO",23.02774,72.51772,16],["Star Bazaar",23.02619,72.52417,18],["Jodhpur Char Rasta",23.02519,72.52742,19],["Shivranjani",23.02433,72.53131,20],["Jhansi Ki Rani",23.02305,72.53635,21],["Nehrunagar",23.02256,72.54172,22]]},{"id":"16D-NS","towards":"Sanand Circle","trips":114,"stops":[["Nehrunagar",23.02251,72.54163,0],["Jhansi Ki Rani",23.02301,72.53627,2],["Shivranjani",23.02428,72.53123,4],["Jodhpur Char Rasta",23.02519,72.52732,6],["Star Bazaar",23.02617,72.52406,7],["ISRO",23.02766,72.51763,9],["Ramdevnagar",23.02747,72.51276,11],["ISKCON Cross Road",23.02712,72.50846,13],["Karnavati Club",23.01982,72.50475,16],["Prahalad Nagar Cross Road",23.01162,72.50222,20],["Makarba Road",22.9999,72.49857,25],["Sanand Circle",22.98786,72.49493,30]]},{"id":"17U","towards":"Nehrunagar","trips":72,"stops":[["South Bopal BRTS Terminus",23.01613,72.46554,0],["Sukhasan Char Rasta",23.01609,72.46883,1],["SOBO Center",23.0177,72.47448,3],["Chittavan",23.02447,72.47019,6],["Basant Bahar",23.02872,72.46691,8],["Bopal Gam",23.03407,72.46415,11],["Sterling City",23.03238,72.46913,13],["Bhavya Park",23.03102,72.47249,14],["Samarpan Bungalows",23.02907,72.47629,16],["Bopal Approach",23.02588,72.47789,18],["Ambli Gam",23.02649,72.48219,19],["Swagat Bungalow",23.02791,72.48587,20],["Jayantilal Park",23.02844,72.49103,22],["Ashok Vatika",23.02797,72.4957,24],["Antariksh Colony",23.02778,72.501,26],["ISKCON Mandir",23.02749,72.5051,27],["ISKCON Cross Road",23.02717,72.50854,28],["Ramdevnagar",23.02753,72.51285,30],["ISRO",23.02774,72.51772,31],["Star Bazaar",23.02619,72.52417,34],["Jodhpur Char Rasta",23.02519,72.52742,35],["Shivranjani",23.02433,72.53131,36],["Jhansi Ki Rani",23.02305,72.53635,38],["Nehrunagar",23.02256,72.54172,40]]},{"id":"17D","towards":"South Bopal BRTS Terminus","trips":82,"stops":[["Nehrunagar",23.02251,72.54163,0],["Jhansi Ki Rani",23.02301,72.53627,2],["Shivranjani",23.02428,72.53123,3],["Jodhpur Char Rasta",23.02519,72.52732,4],["Star Bazaar",23.02617,72.52406,5],["ISRO",23.02766,72.51763,8],["Ramdevnagar",23.02747,72.51276,9],["ISKCON Cross Road",23.02712,72.50846,10],["ISKCON Mandir",23.02744,72.505,11],["Antariksh Colony",23.02773,72.50089,13],["Ashok Vatika",23.02791,72.49558,14],["Jayantilal Park",23.02841,72.49089,16],["Swagat Bungalow",23.02784,72.48581,17],["Ambli Gam",23.02641,72.48213,18],["Bopal Approach",23.02581,72.47782,20],["Samarpan Bungalows",23.02905,72.47618,21],["Bhavya Park",23.031,72.47238,23],["Sterling City",23.03238,72.46901,24],["Bopal Gam",23.03404,72.4642,25],["Basant Bahar",23.02872,72.46691,28],["Chittavan",23.02447,72.47019,29],["SOBO Center",23.0177,72.47448,32],["Sukhasan Char Rasta",23.01609,72.46883,34],["South Bopal BRTS Terminus",23.01613,72.46554,35]]},{"id":"101-C","towards":"RTO Circle","trips":120,"stops":[["RTO Circle",23.0687,72.58123,0],["Ranip Cross Road",23.06775,72.57571,1],["N.R. Patel Park",23.06645,72.57188,6],["Ramapir No Tekaro",23.06172,72.57172,9],["Juna Vadaj",23.05676,72.57171,9],["Gurudwara",23.0486,72.58234,14],["Hanumanpura",23.04497,72.58369,18],["Sarkari Litho Press",23.04174,72.58514,22],["Sarkari Litho Press Cabin",23.03944,72.58635,24],["Delhi Darwaja",23.03765,72.58987,26],["Prem Darwaja",23.03724,72.59476,26],["Kalupur",23.03142,72.59795,31],["Sarangpur Darwaja",23.02174,72.59903,33],["Raipur Darwaja",23.01745,72.59605,35],["Astodiya Darwaja",23.01705,72.59327,36],["Geeta Mandir",23.01305,72.59147,40],["Bhulabhai Park",23.0067,72.59118,44],["Mangal Park",23.00369,72.58983,47],["Swaminarayan College",23.00142,72.5871,49],["Vaikunth Dham Mandir",22.99985,72.58291,50],["Danilimda Char Rasta",22.99668,72.57766,52],["Khodiyarnagar",22.99563,72.57044,54],["Chandranagar",22.99976,72.55813,56],["Anjali",23.00369,72.55392,58],["Dharnidhar Derasar",23.00821,72.5493,60],["Manekbaug",23.01827,72.54406,62],["Nehrunagar",23.02251,72.54163,64],["Jhansi Ki Rani",23.02305,72.53635,65],["Shivranjani",23.02433,72.53131,66],["Himmatlal Park",23.02857,72.53276,69],["Andhjan Mandal",23.03467,72.53599,71],["University",23.03965,72.53854,72],["Memnagar",23.04557,72.54249,73],["Shree Valinath Chowk",23.0491,72.54496,74],["Sola Cross Road",23.05273,72.54678,75],["Jaimangal",23.05756,72.54933,76],["Shastrinagar",23.06217,72.55297,77],["Pragatinagar",23.06462,72.55539,77],["Akhbarnagar",23.06752,72.56376,79],["Bhavsar Hostel",23.06758,72.5686,81],["Ranip Cross Road",23.06775,72.57571,83],["RTO Circle",23.06825,72.5802,85]]}];
-/* Airport BRTS, added by hand 20 Dec 2026: the reclaim.city timetable
-   above has no route 18 at all and truncates 15 at RTO Circle, and the
-   live GPS feed shows no route 18 and no bus on the airport leg of 15.
-   Stop sequences/times: Janmarg timetable via open GTFS (15D-IA/15U-AI,
-   31 trips/day each way, ~50 min, fare to the airport ₹50) and the
-   published 18D/18U/18S/18E schedules (18: ~67 trips/day each way,
-   ~21 min Maninagar-airport; 18S/18E: 8 trips/day each, limited).
-   Existing stop coordinates are reused; Domestic Airport Terminal 1,
-   Airport Circle, Camp Hanuman, Gayatri Mandir, Naranghat,
-   Karnamukteshwar Mahadev and Civil Hospital Corner are geocoded pins.
-   "airport" routes trust their timetable minutes in the graph (the
-   straight-line speed floor would inflate Camp Hanuman-Airport Circle)
-   and charge the ₹50 airport fare when the leg touches Terminal 1. */
-BRTS_SEQ.push.apply(BRTS_SEQ,[{"id":"15D-IA","label":"15","towards":"Domestic Airport Terminal 1, Hansol","trips":31,"airport":true,"hours":"first 06:00 \u00b7 last 22:10 from ISKCON Cross Road","stops":[["ISKCON Cross Road",23.02717,72.50854,0],["Ramdevnagar",23.02753,72.51285,1],["ISRO",23.02774,72.51772,3],["Star Bazaar",23.02619,72.52417,5],["Jodhpur Char Rasta",23.02519,72.52742,5],["Himmatlal Park",23.02981,72.5324,8],["Andhjan Mandal",23.03468,72.53598,10],["University",23.03976,72.53854,12],["Memnagar",23.04561,72.54243,14],["Shree Valinath Chowk",23.04921,72.545,15],["Sola Cross Road",23.05273,72.54678,16],["Jaimangal",23.05764,72.54931,18],["Shastrinagar",23.06224,72.55298,20],["Pragatinagar",23.06466,72.55606,21],["Akhbarnagar",23.06757,72.56382,23],["Bhavsar Hostel",23.06763,72.56866,24],["N R Patel Park",23.06629,72.57173,27],["Ramapir No Tekaro",23.06164,72.57174,28],["Juna Vadaj",23.05676,72.57171,30],["Gayatri Mandir",23.06164,72.59162,37],["Camp Hanuman",23.05704,72.59932,39],["Domestic Airport Terminal 1, Hansol",23.07285,72.62001,50]]},{"id":"15U-AI","label":"15","towards":"ISKCON Cross Road","trips":31,"airport":true,"hours":"first 06:00 \u00b7 last 22:45 from Domestic Airport Terminal 1","stops":[["Domestic Airport Terminal 1, Hansol",23.07285,72.62001,0],["Airport Circle",23.08141,72.61629,3],["Camp Hanuman",23.05704,72.59932,10],["Gayatri Mandir",23.06164,72.59162,12],["Juna Vadaj",23.05676,72.57171,17],["Ramapir No Tekaro",23.06172,72.57172,19],["N R Patel Park",23.06645,72.57188,22],["Bhavsar Hostel",23.06758,72.5686,23],["Akhbarnagar",23.06752,72.56376,26],["Pragatinagar",23.06458,72.55604,29],["Shastrinagar",23.06217,72.55297,31],["Jaimangal",23.05756,72.54933,32],["Sola Cross Road",23.05272,72.54691,33],["Shree Valinath Chowk",23.0491,72.54496,35],["Memnagar",23.04557,72.54249,36],["University",23.03965,72.53854,38],["Andhjan Mandal",23.03467,72.53599,40],["Himmatlal Park",23.02979,72.53246,42],["Jodhpur Char Rasta",23.02519,72.52732,44],["Star Bazaar",23.02617,72.52406,45],["ISRO",23.02766,72.51763,47],["Ramdevnagar",23.02747,72.51276,49],["ISKCON Cross Road",23.02712,72.50846,50]]},{"id":"18D","label":"18","towards":"Domestic Airport Terminal 1, Hansol","trips":67,"airport":true,"hours":"first 06:03 \u00b7 last 22:45 from Maninagar","stops":[["Maninagar",22.99784,72.61146,0],["Maninagar Char Rasta",22.9972,72.60645,1],["Rambaug",22.99992,72.60069,2],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,3],["Kankariya Telephone Exchange",23.00242,72.59292,5],["Mangal Park",23.00357,72.58986,5],["Bhulabhai Park",23.0067,72.59118,6],["Geeta Mandir",23.01307,72.59141,8],["Raipur Darwaja",23.01745,72.59605,10],["Karnamukteshwar Mahadev",23.01905,72.60107,10],["Sarangpur Darwaja",23.02174,72.59903,11],["Kalupur",23.03142,72.59795,13],["Civil Hospital Corner",23.04891,72.60666,15],["Camp Hanuman",23.05704,72.59932,18],["Airport Circle",23.08141,72.61629,20],["Domestic Airport Terminal 1, Hansol",23.07285,72.62001,21]]},{"id":"18U","label":"18","towards":"Maninagar","trips":67,"airport":true,"hours":"first 06:00 \u00b7 last ~22:45 from Domestic Airport Terminal 1","stops":[["Domestic Airport Terminal 1, Hansol",23.07285,72.62001,0],["Airport Circle",23.08141,72.61629,1],["Camp Hanuman",23.05704,72.59932,3],["Civil Hospital Corner",23.04891,72.60666,6],["Kalupur",23.03142,72.59795,8],["Sarangpur Darwaja",23.02174,72.59903,10],["Karnamukteshwar Mahadev",23.01905,72.60107,11],["Raipur Darwaja",23.01745,72.59605,11],["Geeta Mandir",23.01305,72.59147,13],["Bhulabhai Park",23.0067,72.59118,15],["Mangal Park",23.00369,72.58983,16],["Kankariya Telephone Exchange",23.00242,72.59292,16],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,18],["Rambaug",22.99992,72.60069,19],["Maninagar Char Rasta",22.9972,72.60645,20],["Maninagar",22.99782,72.61148,21]]},{"id":"18S","label":"18S","towards":"Domestic Airport Terminal 1, Hansol","trips":8,"airport":true,"limited":true,"hours":"only 8/day from Pragatinagar: 06:00, 06:12, 07:24, 08:34, 13:17, 13:43, 14:05, 14:47","stops":[["Pragatinagar",23.06466,72.55606,0],["Akhbarnagar",23.06757,72.56382,2],["Bhavsar Hostel",23.06763,72.56866,3],["Ranip Cross Road",23.06775,72.57571,4],["R.T.O. Circle",23.06822,72.58144,6],["Naranghat",23.06019,72.58637,8],["Camp Hanuman",23.05704,72.59932,10],["Airport Circle",23.08141,72.61629,12],["Domestic Airport Terminal 1, Hansol",23.07285,72.62001,14]]},{"id":"18E","label":"18E","towards":"Shastrinagar","trips":8,"airport":true,"limited":true,"hours":"only 8/day from Domestic Airport Terminal 1: 11:48, 13:42, 14:05, 14:30, 20:42, 21:25, 22:12, 22:55","stops":[["Domestic Airport Terminal 1, Hansol",23.07285,72.62001,0],["Airport Circle",23.08141,72.61629,1],["Camp Hanuman",23.05704,72.59932,3],["Naranghat",23.06019,72.58637,6],["R.T.O. Circle",23.06822,72.58144,8],["Ranip Cross Road",23.06775,72.57571,9],["Bhavsar Hostel",23.06758,72.5686,11],["Akhbarnagar",23.06752,72.56376,13],["Pragatinagar",23.06458,72.55604,15],["Shastrinagar",23.06217,72.55297,16]]}]);
-var AIRPORT_STATION="Domestic Airport Terminal 1, Hansol";
-var STATION_ALIASES={terminal1:AIRPORT_STATION,terminal1hansol:AIRPORT_STATION,
-  hansol:AIRPORT_STATION,airport:AIRPORT_STATION,domesticairport:AIRPORT_STATION,
-  ahmedabaddomesticairport:AIRPORT_STATION,domesticairportterminal1:AIRPORT_STATION,
-  domesticairportterminal1hansol:AIRPORT_STATION,svpiairport:AIRPORT_STATION};
-function aliasStation(text){
-  var k=norm(text);if(!k)return null;
-  if(STATION_ALIASES[k])return STATIONS[norm(STATION_ALIASES[k])]||null;
-  return null;
-}
+/* BRTS short workings and extra termini variants (reclaim.city GTFS,
+   feed 20261123, fetched 20 Dec 2026): every Janmarg variant with
+   >=12 trips/day, plus lower-trip variants carrying a segment the main
+   sequences lack — e.g. 12 to Rabari Colony (92/day), 4 to DCIS Circle
+   and 7 to Zundal Circle (72/day) were missing entirely before. Each
+   keeps its own trips/day wait, so a segment served by several variants
+   is priced on the most frequent one, never double-counted.
+   201 anticlockwise circular is NOT in the GTFS; sequence/times from the
+   published AJL schedule via Moovit (52 departures 07:05-21:00, checked
+   20 Dec 2026), coordinates from the same stops in 101-C. */
+BRTS_SEQ.push.apply(BRTS_SEQ,[{"id":"12D-OR","towards":"R.T.O. Circle","trips":12,"stops":[["Rabari Colony",23.00433,72.63692,0],["Jogeshwari Society",23.00044,72.63561,1],["Purvdeep Society",22.99612,72.63419,2],["CTM Cross Road",22.99129,72.63176,4],["Express Highway Junction",22.98724,72.62762,5],["Jashodanagar Char Rasta",22.98383,72.62398,7],["Ghodasar",22.9785,72.61018,11],["Isanpur",22.9762,72.6024,13],["Mukesh Industries",22.97396,72.59525,15],["Narol",22.97293,72.58951,16],["Kashiram Textiles",22.97683,72.58674,17],["BRTS Workshop",22.98217,72.5857,19],["Chandola Lake",22.98649,72.58259,20],["Chhipa Society",22.99157,72.58164,22],["Danilimda Road",22.9961,72.57909,23],["Danilimda Char Rasta",22.99645,72.57739,24],["Khodiyarnagar",22.99548,72.57042,25],["Chandranagar",22.99976,72.55808,29],["Anjali",23.00372,72.55389,30],["Dharnidhar Derasar",23.00822,72.54927,32],["Manekbaug",23.01832,72.54399,35],["Nehrunagar",23.02251,72.54163,37],["Jhansi Ki Rani",23.02301,72.53627,38],["Shivranjani",23.02428,72.53123,39],["Himmatlal Park",23.02981,72.5324,41],["Andhjan Mandal",23.03468,72.53598,43],["University",23.03976,72.53854,44],["Memnagar",23.04561,72.54243,46],["Shree Valinath Chowk",23.04921,72.545,47],["Sola Cross Road",23.05273,72.54678,48],["Jaimangal",23.05764,72.54931,50],["Shastrinagar",23.06224,72.55298,51],["Pragatinagar",23.06466,72.55606,52],["Akhbarnagar",23.06757,72.56382,55],["Bhavsar Hostel",23.06763,72.56866,56],["Ranip Cross Road",23.06775,72.57571,58],["R.T.O. Circle",23.06822,72.58144,59]]},{"id":"12D-RR","towards":"R.T.O. Circle","trips":92,"stops":[["Rabari Colony",23.00433,72.63692,0],["Jogeshwari Society",23.00044,72.63561,1],["Purvdeep Society",22.99612,72.63419,2],["CTM Cross Road",22.99129,72.63176,4],["Express Highway Junction",22.98724,72.62762,6],["Jashodanagar Char Rasta",22.98383,72.62398,7],["Ghodasar",22.9785,72.61018,11],["Isanpur",22.9762,72.6024,13],["Mukesh Industries",22.97396,72.59525,15],["Narol",22.97293,72.58951,17],["Kashiram Textiles",22.97683,72.58674,19],["BRTS Workshop",22.98217,72.5857,20],["Chandola Lake",22.98649,72.58259,22],["Chhipa Society",22.99157,72.58164,23],["Danilimda Road",22.9961,72.57909,25],["Danilimda Char Rasta",22.99645,72.57739,26],["Khodiyarnagar",22.99548,72.57042,27],["Chandranagar",22.99976,72.55808,31],["Anjali",23.00372,72.55389,33],["Dharnidhar Derasar",23.00822,72.54927,35],["Manekbaug",23.01832,72.54399,38],["Nehrunagar",23.02251,72.54163,40],["Jhansi Ki Rani",23.02301,72.53627,41],["Shivranjani",23.02428,72.53123,42],["Himmatlal Park",23.02981,72.5324,44],["Andhjan Mandal",23.03468,72.53598,46],["University",23.03976,72.53854,48],["Memnagar",23.04561,72.54243,50],["Shree Valinath Chowk",23.04921,72.545,51],["Sola Cross Road",23.05273,72.54678,52],["Jaimangal",23.05764,72.54931,54],["Shastrinagar",23.06224,72.55298,55],["Pragatinagar",23.06466,72.55606,56],["Akhbarnagar",23.06757,72.56382,59],["Bhavsar Hostel",23.06763,72.56866,60],["Ranip Cross Road",23.06775,72.57571,62],["R.T.O. Circle",23.06822,72.58144,64]]},{"id":"12U-RL","towards":"Rabari Colony","trips":92,"stops":[["R.T.O. Circle",23.06822,72.58144,0],["Ranip Cross Road",23.06757,72.57572,1],["Bhavsar Hostel",23.06758,72.5686,3],["Akhbarnagar",23.06752,72.56376,4],["Pragatinagar",23.06458,72.55604,5],["Shastrinagar",23.06217,72.55297,6],["Jaimangal",23.05756,72.54933,8],["Sola Cross Road",23.05272,72.54691,9],["Shree Valinath Chowk",23.0491,72.54496,10],["Memnagar",23.04557,72.54249,11],["University",23.03965,72.53854,12],["Andhjan Mandal",23.03467,72.53599,14],["Himmatlal Park",23.02979,72.53246,15],["Shivranjani",23.02433,72.53131,17],["Jhansi Ki Rani",23.02305,72.53635,18],["Nehrunagar",23.02256,72.54172,19],["Manekbaug",23.01827,72.54406,20],["Dharnidhar Derasar",23.00821,72.5493,23],["Anjali",23.00369,72.55392,24],["Chandranagar",22.99976,72.55813,26],["Khodiyarnagar",22.99563,72.57044,28],["Danilimda Char Rasta",22.99668,72.57766,30],["Danilimda Road",22.99606,72.57916,31],["Chhipa Society",22.99154,72.58167,32],["Chandola Lake",22.98643,72.58262,33],["BRTS Workshop",22.98212,72.58572,34],["Kashiram Textiles",22.97679,72.58681,36],["Narol",22.973,72.58956,37],["Mukesh Industries",22.97402,72.59528,38],["Isanpur",22.97623,72.60239,39],["Ghodasar",22.97853,72.61017,41],["Jashodanagar Char Rasta",22.98383,72.62399,44],["Express Highway Junction",22.98727,72.62767,46],["CTM Cross Road",22.99129,72.63176,47],["Purvdeep Society",22.99618,72.63419,48],["Jogeshwari Society",23.00047,72.63566,49],["Rabari Colony",23.00439,72.63691,50]]},{"id":"12U-RO","towards":"Rabari Colony","trips":12,"stops":[["R.T.O. Circle",23.06822,72.58144,0],["Ranip Cross Road",23.06757,72.57572,1],["Bhavsar Hostel",23.06758,72.5686,3],["Akhbarnagar",23.06752,72.56376,4],["Pragatinagar",23.06458,72.55604,7],["Shastrinagar",23.06217,72.55297,8],["Jaimangal",23.05756,72.54933,9],["Sola Cross Road",23.05272,72.54691,11],["Shree Valinath Chowk",23.0491,72.54496,12],["Memnagar",23.04557,72.54249,13],["University",23.03965,72.53854,15],["Andhjan Mandal",23.03467,72.53599,16],["Himmatlal Park",23.02979,72.53246,18],["Shivranjani",23.02433,72.53131,20],["Jhansi Ki Rani",23.02305,72.53635,21],["Nehrunagar",23.02256,72.54172,22],["Manekbaug",23.01827,72.54406,24],["Dharnidhar Derasar",23.00821,72.5493,27],["Anjali",23.00369,72.55392,29],["Chandranagar",22.99976,72.55813,30],["Khodiyarnagar",22.99563,72.57044,33],["Danilimda Char Rasta",22.99668,72.57766,35],["Danilimda Road",22.99606,72.57916,36],["Chhipa Society",22.99154,72.58167,37],["Chandola Lake",22.98643,72.58262,39],["BRTS Workshop",22.98212,72.58572,40],["Kashiram Textiles",22.97679,72.58681,42],["Narol",22.973,72.58956,43],["Mukesh Industries",22.97402,72.59528,44],["Isanpur",22.97623,72.60239,46],["Ghodasar",22.97853,72.61017,48],["Jashodanagar Char Rasta",22.98383,72.62399,52],["Express Highway Junction",22.98727,72.62767,54],["CTM Cross Road",22.99129,72.63176,55],["Purvdeep Society",22.99618,72.63419,57],["Jogeshwari Society",23.00047,72.63566,58],["Rabari Colony",23.00439,72.63691,59]]},{"id":"14D-OS","towards":"Sanand Circle","trips":24,"stops":[["SP Ring Road Approach",23.0249,72.67148,0],["Odhav Talav",23.02446,72.66531,2],["Morlidhar Society",23.024,72.66234,3],["Chhotalal ni Chali",23.02349,72.65873,4],["Vallabh Nagar",23.02292,72.65481,5],["Odhav Fire Station",23.02234,72.65075,7],["Grid Station",23.02128,72.64358,9],["Soni ni Chali B",23.0205,72.63835,11],["Ajit Mill Char Rasta",23.02004,72.63329,12],["Soma Textiles",23.02011,72.62894,13],["Narayana Hospital",23.02152,72.62322,15],["Sarangpur Darwaja",23.02172,72.59912,21],["Raipur Darwaja",23.01738,72.59599,25],["Astodiya Darwaja",23.01682,72.59222,27],["Geeta Mandir",23.01305,72.59147,28],["Bhulabhai Park",23.00663,72.59111,31],["Mangal Park",23.00346,72.58994,32],["Swaminarayan College",23.00137,72.58707,33],["Vaikunth Dham Mandir",22.99979,72.58291,35],["Danilimda Char Rasta",22.99645,72.57739,37],["Khodiyarnagar",22.99548,72.57042,39],["Chandranagar",22.99976,72.55808,43],["Anjali",23.00372,72.55389,45],["Vasna",23.00219,72.54793,47],["Pravinnagar",22.99806,72.54243,50],["Maktampura Ward Office",22.99608,72.53477,52],["Juhapura Road",22.99492,72.52985,54],["Khurshid Park",22.99116,72.51773,58],["Ambar Tower",22.98929,72.51236,60],["Sarkhej Circle",22.98721,72.50151,63],["Ujala Circle",22.98047,72.49251,67],["Sanand Circle",22.98786,72.49493,70]]},{"id":"14U-SO","towards":"SP Ring Road Approach","trips":24,"stops":[["Sanand Circle",22.98786,72.49493,0],["Ujala Circle",22.97988,72.49233,4],["Sarkhej Circle",22.98721,72.50151,9],["Ambar Tower",22.98929,72.51236,12],["Khurshid Park",22.99116,72.51773,14],["Juhapura Road",22.99492,72.52985,19],["Maktampura Ward Office",22.99608,72.53477,21],["Pravinnagar",22.99806,72.54243,24],["Vasna",23.00219,72.54793,27],["Anjali",23.00369,72.55392,30],["Chandranagar",22.99976,72.55813,32],["Khodiyarnagar",22.99563,72.57044,37],["Danilimda Char Rasta",22.99668,72.57766,40],["Vaikunth Dham Mandir",22.99985,72.58291,42],["Swaminarayan College",23.00142,72.5871,44],["Mangal Park",23.00357,72.58986,46],["Bhulabhai Park",23.0067,72.59118,47],["Geeta Mandir",23.01307,72.59141,50],["Raipur Darwaja",23.01745,72.59605,53],["Sarangpur Darwaja",23.02174,72.59903,55],["Narayana Hospital",23.02151,72.62329,66],["Soma Textiles",23.02015,72.62902,68],["Ajit Mill Char Rasta",23.02009,72.63337,70],["Soni ni Chali B",23.02053,72.6384,71],["Grid Station",23.02134,72.64363,73],["Odhav Fire Station",23.02241,72.65083,76],["Vallabh Nagar",23.02299,72.65488,78],["Chhotalal ni Chali",23.02355,72.65882,79],["Morlidhar Society",23.02407,72.66241,81],["Odhav Talav",23.02453,72.66545,82],["SP Ring Road Approach",23.02492,72.6715,84]]},{"id":"15E-IJ","towards":"Jaimangal","trips":17,"stops":[["ISKCON Cross Road",23.02717,72.50854,0],["Ramdevnagar",23.02753,72.51285,2],["ISRO",23.02774,72.51772,3],["Star Bazaar",23.02619,72.52417,6],["Jodhpur Char Rasta",23.02519,72.52742,7],["Himmatlal Park",23.02981,72.5324,11],["Andhjan Mandal",23.03468,72.53598,13],["University",23.03976,72.53854,16],["Memnagar",23.04561,72.54243,18],["Shree Valinath Chowk",23.04921,72.545,20],["Sola Cross Road",23.05273,72.54678,22],["Jaimangal",23.05764,72.54931,24]]},{"id":"15S-JI","towards":"ISKCON Cross Road","trips":19,"stops":[["Jaimangal",23.05756,72.54933,0],["Sola Cross Road",23.05272,72.54691,2],["Shree Valinath Chowk",23.0491,72.54496,4],["Memnagar",23.04557,72.54249,6],["University",23.03965,72.53854,8],["Andhjan Mandal",23.03467,72.53599,11],["Himmatlal Park",23.02979,72.53246,13],["Jodhpur Char Rasta",23.02519,72.52732,17],["Star Bazaar",23.02617,72.52406,18],["ISRO",23.02766,72.51763,21],["Ramdevnagar",23.02747,72.51276,22],["ISKCON Cross Road",23.02712,72.50846,24]]},{"id":"16U-CN","towards":"Nehrunagar","trips":19,"stops":[["Chhipa Society",22.99154,72.58167,0],["Danilimda Road",22.99606,72.57916,0],["Danilimda Char Rasta",22.99668,72.57766,1],["Khodiyarnagar",22.99563,72.57044,2],["Chandranagar",22.99976,72.55813,5],["Anjali",23.00369,72.55392,6],["Dharnidhar Derasar",23.00821,72.5493,7],["Manekbaug",23.01827,72.54406,9],["Nehrunagar",23.02251,72.54163,10]]},{"id":"16U-SK","towards":"Kashiram Textiles","trips":18,"stops":[["Sanand Circle",22.98786,72.49493,0],["Sarkhej Circle",22.98721,72.50151,2],["Ambar Tower",22.98929,72.51236,6],["Khurshid Park",22.99116,72.51773,8],["Juhapura Road",22.99467,72.52959,13],["Maktampura Ward Office",22.99608,72.53477,15],["Pravinnagar",22.99803,72.54197,17],["Vasna",23.00144,72.54741,20],["Anjali",23.00372,72.55389,22],["Chandranagar",23.00033,72.55721,24],["Khodiyarnagar",22.99563,72.57044,29],["Danilimda Char Rasta",22.99645,72.57739,31],["Dani Limda Road",22.99666,72.57795,32],["Chhipa Society",22.99157,72.58164,34],["Chandola Lake",22.98649,72.58259,36],["BRTS Workshop",22.98217,72.5857,38],["Kashiram Textiles",22.97683,72.58674,40]]},{"id":"17E-BJ","towards":"Jodhpur Char Rasta","trips":14,"stops":[["South Bopal BRTS Terminus",23.01613,72.46554,0],["Sukhasan Char Rasta",23.01609,72.46883,1],["SOBO Center",23.0177,72.47448,4],["Chittavan",23.02447,72.47019,8],["Basant Bahar",23.02872,72.46691,10],["Bopal Gam",23.03407,72.46415,13],["Sterling City",23.03238,72.46913,15],["Bhavya Park",23.03102,72.47249,17],["Samarpan Bungalows",23.02907,72.47629,19],["Bopal Approach",23.02588,72.47789,21],["Ambli Gam",23.02649,72.48219,23],["Swagat Bungalow",23.02791,72.48587,24],["Jayantilal Park",23.02844,72.49103,27],["Ashok Vatika",23.02797,72.4957,29],["Antariksh Colony",23.02778,72.501,31],["ISKCON Mandir",23.02749,72.5051,32],["ISKCON Cross Road",23.02717,72.50854,34],["Ramdevnagar",23.02753,72.51285,36],["ISRO",23.02774,72.51772,38],["Star Bazaar",23.02619,72.52417,40],["Jodhpur Char Rasta",23.02519,72.52742,42]]},{"id":"17S","towards":"Nehrunagar","trips":18,"stops":[["Jaimangal",23.05756,72.54933,0],["Sola Cross Road",23.05272,72.54691,2],["Shree Valinath Chowk",23.04921,72.545,3],["Memnagar",23.04561,72.54243,5],["University",23.03976,72.53854,7],["Andhjan Mandal",23.03468,72.53598,9],["Himmatlal Park",23.02979,72.53246,11],["Shivranjani",23.02433,72.53131,13],["Jhansi Ki Rani",23.02301,72.53627,14],["Nehrunagar",23.02251,72.54163,16]]},{"id":"1E-GK","towards":"Danilimda Char Rasta","trips":13,"stops":[["Ghuma Gam",23.03102,72.44842,0],["Little Wings",23.03212,72.45958,4],["Bopal Gam",23.03407,72.46415,6],["Sterling City",23.03238,72.46913,8],["Bhavya Park",23.03102,72.47249,9],["Samarpan Bungalows",23.02907,72.47629,10],["Bopal Approach",23.02588,72.47789,12],["Ambli Gam",23.02649,72.48219,13],["Swagat Bungalow",23.02791,72.48587,15],["Jayantilal Park",23.02844,72.49103,17],["Ashok Vatika",23.02797,72.4957,18],["Antariksh Colony",23.02778,72.501,20],["ISKCON Mandir",23.02749,72.5051,21],["ISKCON Cross Road",23.02717,72.50854,22],["Ramdevnagar",23.02753,72.51285,24],["ISRO",23.02774,72.51772,25],["Star Bazaar",23.02619,72.52417,28],["Jodhpur Char Rasta",23.02519,72.52742,29],["Shivranjani",23.02433,72.53131,30],["Jhansi Ki Rani",23.02305,72.53635,32],["Nehrunagar",23.02256,72.54172,34],["Manekbaug",23.01827,72.54406,36],["Dharnidhar Derasar",23.00821,72.5493,40],["Anjali",23.00369,72.55392,42],["Chandranagar",22.99976,72.55813,44],["Khodiyarnagar",22.99563,72.57044,49],["Danilimda Char Rasta",22.99668,72.57766,51]]},{"id":"1E-MS","towards":"Kankariya Telephone Exchange","trips":17,"stops":[["Maninagar",22.99784,72.61146,0],["Swaminarayan Mandir",22.9949,72.61173,2],["Jawahar Chowk",22.99516,72.605,5],["Bhairavnath Road",22.99549,72.59903,7],["Mira Cinema Char Rasta",22.99914,72.59325,10],["Kankariya Telephone Exchange",23.00238,72.59284,12]]},{"id":"1S-CG","towards":"Ghuma Gam","trips":15,"stops":[["Danilimda Char Rasta",22.99645,72.57739,0],["Khodiyarnagar",22.99548,72.57042,2],["Chandranagar",22.99976,72.55808,5],["Anjali",23.00372,72.55389,7],["Dharnidhar Derasar",23.00822,72.54927,8],["Manekbaug",23.01832,72.54399,11],["Nehrunagar",23.02251,72.54163,13],["Jhansi Ki Rani",23.02301,72.53627,14],["Shivranjani",23.02428,72.53123,15],["Jodhpur Char Rasta",23.02519,72.52732,16],["Star Bazaar",23.02617,72.52406,17],["ISRO",23.02766,72.51763,19],["Ramdevnagar",23.02747,72.51276,20],["ISKCON Cross Road",23.02712,72.50846,21],["ISKCON Mandir",23.02744,72.505,22],["Antariksh Colony",23.02773,72.50089,23],["Ashok Vatika",23.02791,72.49558,24],["Jayantilal Park",23.02841,72.49089,26],["Swagat Bungalow",23.02784,72.48581,27],["Ambli Gam",23.02641,72.48213,28],["Bopal Approach",23.02581,72.47782,29],["Samarpan Bungalows",23.02905,72.47618,30],["Bhavya Park",23.031,72.47238,31],["Sterling City",23.03238,72.46901,32],["Bopal Gam",23.03404,72.4642,34],["Little Wings",23.03204,72.45956,35],["Ghuma Gam",23.03107,72.44836,38]]},{"id":"1S-SM","towards":"Maninagar","trips":17,"stops":[["Soma Textiles",23.02015,72.62902,0],["Narayana Hospital",23.02151,72.62329,2],["Raipur Darwaja",23.01745,72.59605,23],["Astodiya Darwaja",23.01705,72.59327,25],["Geeta Mandir",23.01305,72.59147,27],["Bhulabhai Park",23.0067,72.59118,30],["Mangal Park",23.00369,72.58983,31],["Kankariya Telephone Exchange",23.00238,72.59284,34],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,36],["Rambaug",22.99992,72.60069,38],["Maninagar Char Rasta",22.9972,72.60645,41],["Maninagar",22.99855,72.61112,43]]},{"id":"2S-CI","towards":"ISKCON Cross Road","trips":14,"stops":[["Nehrunagar",23.02251,72.54163,0],["Jhansi Ki Rani",23.02301,72.53627,1],["Shivranjani",23.02428,72.53123,2],["Jodhpur Char Rasta",23.02519,72.52732,3],["Star Bazaar",23.02617,72.52406,4],["ISRO",23.02766,72.51763,5],["Ramdevnagar",23.02747,72.51276,6],["ISKCON Cross Road",23.02712,72.50846,7]]},{"id":"3E-MO","towards":"SP Ring Road Approach","trips":10,"stops":[["Maninagar",22.99783,72.61136,0],["Swaminarayan Mandir",22.9949,72.61173,1],["Bhairavnath Road",22.99549,72.59903,6],["Mira Cinema Char Rasta",22.99914,72.59325,8],["Kankariya Telephone Exchange",23.00238,72.59284,10],["Mangal Park",23.00361,72.59006,11],["Bhulabhai Park",23.00587,72.59074,12],["Geeta Mandir",23.01305,72.59147,15],["Raipur Darwaja",23.01697,72.59396,17],["Narayana Hospital",23.02152,72.62322,27],["Soma Textiles",23.02011,72.62894,29],["Ajit Mill Char Rasta",23.02004,72.63329,31],["Soni ni Chali B",23.0205,72.63835,33],["Grid Station",23.02128,72.64358,35],["Odhav Fire Station",23.02234,72.65075,37],["Vallabh Nagar",23.02292,72.65481,39],["Chhotalal ni Chali",23.02349,72.65873,40],["Morlidhar Society",23.024,72.66234,42],["Odhav Talav",23.02446,72.66531,43],["SP Ring Road Approach",23.0249,72.67148,45]]},{"id":"4D-LZ","towards":"DCIS Circle","trips":72,"stops":[["LD Engg. College",23.03495,72.54891,0],["Gulbai Tekra Approach",23.02938,72.54709,2],["Panjrapole Char Rasta",23.02635,72.54413,3],["L Colony",23.02352,72.54288,4],["Nehrunagar",23.02251,72.54163,4],["Jhansi Ki Rani",23.02301,72.53627,6],["Shivranjani",23.02428,72.53123,7],["Himmatlal Park",23.02981,72.5324,9],["Andhjan Mandal",23.03468,72.53598,10],["University",23.03976,72.53854,12],["Memnagar",23.04561,72.54243,14],["Shree Valinath Chowk",23.04921,72.545,15],["Sola Cross Road",23.05273,72.54678,16],["Jaimangal",23.05764,72.54931,17],["Shastrinagar",23.06224,72.55298,19],["Pragatinagar",23.06466,72.55606,20],["Akhbarnagar",23.06757,72.56382,22],["Bhavsar Hostel",23.06763,72.56866,23],["Ranip Cross Road",23.06775,72.57571,25],["R.T.O. Extension",23.06891,72.58143,26],["Sabarmati Power House",23.07399,72.59252,29],["Rathi Apartment",23.07859,72.59495,31],["Sabarmati Municipal Swimming pool",23.08153,72.5933,32],["Sabarmati Police Station",23.08608,72.59183,33],["Motera Cross Road",23.09198,72.59007,35],["Visat -Gandhinagar Junction",23.09742,72.58852,36],["ONGC Avani Bhavan",23.10355,72.58668,38],["Jantanagar",23.10828,72.58511,39],["Shiv Shaktinagar",23.11217,72.5839,40],["Chandkheda Gam",23.11651,72.58261,42],["Sarthi Bungalows",23.12298,72.58272,43],["DCIS Circle",23.12942,72.58443,45]]},{"id":"4E-LK","towards":"Kashiram Textiles","trips":23,"stops":[["LD Engg. College",23.03495,72.54891,0],["Gulbai Tekra Approach",23.02938,72.54712,2],["Panjrapole Char Rasta",23.0264,72.5442,4],["L Colony",23.0247,72.543,5],["Manekbaug",23.01832,72.54399,8],["Dharnidhar Derasar",23.00822,72.54927,12],["Anjali",23.00372,72.55389,15],["Chandranagar",23.00033,72.55721,17],["Khodiyarnagar",22.99563,72.57044,23],["Danilimda Char Rasta",22.99645,72.57739,25],["Dani Limda Road",22.99666,72.57795,26],["Chhipa Society",22.99157,72.58164,28],["Chandola Lake",22.98649,72.58259,30],["BRTS Workshop",22.98217,72.5857,33],["Kashiram Textiles",22.97683,72.58674,35]]},{"id":"4S-CL","towards":"LD Engg. College","trips":16,"stops":[["Chhipa Society",22.99154,72.58167,0],["Danilimda Road",22.99606,72.57916,2],["Danilimda Char Rasta",22.99668,72.57766,3],["Khodiyarnagar",22.99563,72.57044,6],["Chandranagar",22.99976,72.55813,11],["Anjali",23.00369,72.55392,14],["Dharnidhar Derasar",23.00821,72.5493,17],["Manekbaug",23.01827,72.54406,22],["L Colony",23.02352,72.54288,24],["Panjrapole Char Rasta",23.02635,72.54413,26],["Gulbai Tekra Approach",23.02938,72.54709,27],["LD Engg. College",23.03495,72.54891,30]]},{"id":"4U-ZL","towards":"LD Engg. College","trips":72,"stops":[["DCIS Circle",23.1292,72.58447,0],["Sarthi Bungalows",23.12292,72.58276,2],["Chandkheda Gam",23.11648,72.58267,3],["Shiv Shaktinagar",23.11213,72.58397,5],["Jantanagar",23.10824,72.58519,6],["ONGC Avani Bhavan",23.10351,72.58667,7],["Visat -Gandhinagar Junction",23.09736,72.5886,9],["Motera Cross Road",23.09193,72.59015,10],["Sabarmati Police Station",23.08604,72.5919,12],["Sabarmati Municipal Swimming pool",23.08148,72.59338,13],["Rathi Apartment",23.07855,72.59504,14],["Sabarmati Power House",23.07394,72.59258,15],["R.T.O. Circle",23.06822,72.58144,19],["Ranip Cross Road",23.06757,72.57572,20],["Bhavsar Hostel",23.06758,72.5686,22],["Akhbarnagar",23.06752,72.56376,23],["Pragatinagar",23.06458,72.55604,25],["Shastrinagar",23.06217,72.55297,26],["Jaimangal",23.05756,72.54933,28],["Sola Cross Road",23.05272,72.54691,29],["Shree Valinath Chowk",23.0491,72.54496,30],["Memnagar",23.04557,72.54249,32],["University",23.03965,72.53854,33],["Andhjan Mandal",23.03467,72.53599,35],["Himmatlal Park",23.02979,72.53246,36],["Shivranjani",23.02433,72.53131,38],["Jhansi Ki Rani",23.02305,72.53635,40],["Nehrunagar",23.02256,72.54172,41],["L Colony",23.02357,72.5429,41],["Panjrapole Char Rasta",23.0264,72.5442,42],["Gulbai Tekra Approach",23.02938,72.54712,43],["LD Engg. College",23.03498,72.54888,45]]},{"id":"5E-HW","towards":"Naroda S. T. Workshop","trips":15,"stops":[["Hanspura Ring Road",23.08823,72.6859,0],["Hanspura Gam",23.08536,72.68045,2],["Sthapatya Eligance",23.08278,72.67522,4],["G.E.B (Naroda)",23.0805,72.67227,5],["Swaminarayan Park",23.07311,72.67492,8],["Haridarshan Char Rasta",23.06995,72.67267,11],["Muktidham Naroda",23.07669,72.6641,14],["Naroda Bazaar",23.07467,72.65618,17],["Naroda Gam",23.07707,72.65562,18],["Bethak",23.0719,72.64934,22],["Naroda S. T. Workshop",23.06459,72.64295,25]]},{"id":"5S-CV","towards":"Vasna","trips":13,"stops":[["Chhipa Society",22.99157,72.58164,0],["Danilimda Road",22.9961,72.57909,2],["Danilimda Char Rasta",22.99645,72.57739,3],["Khodiyarnagar",22.99548,72.57042,5],["Chandranagar",22.99976,72.55808,10],["Anjali",23.00372,72.55389,12],["Vasna",23.00219,72.54793,15]]},{"id":"5S-WH","towards":"Hanspura Ring Road","trips":13,"stops":[["Naroda S. T. Workshop",23.06459,72.64295,0],["Bethak",23.0719,72.64934,3],["Naroda Gam",23.07707,72.65562,7],["Naroda Bazaar",23.07467,72.65618,8],["Muktidham Naroda",23.07669,72.6641,10],["Haridarshan Char Rasta",23.06995,72.67267,14],["Swaminarayan Park",23.07311,72.67492,16],["G.E.B (Naroda)",23.0805,72.67227,19],["Sthapatya Eligance",23.08278,72.67522,20],["Hanspura Gam",23.08536,72.68045,22],["Hanspura Ring Road",23.08823,72.6859,25]]},{"id":"7D-RD","towards":"DCIS Circle","trips":5,"stops":[["Ranip Cross Road",23.06775,72.57571,0],["R.T.O. Extension",23.06891,72.58143,1],["Sabarmati Power House",23.07399,72.59252,3],["Rathi Apartment",23.07859,72.59495,4],["Sabarmati Municipal Swimming pool",23.08153,72.5933,5],["Sabarmati Police Station",23.08608,72.59183,6],["Motera Cross Road",23.09198,72.59007,7],["Visat -Gandhinagar Junction",23.09742,72.58852,9],["Vishvakarma Engineering College",23.105,72.59664,11],["ONGC Avani Bhavan",23.10355,72.58668,13],["Jantanagar",23.10828,72.58511,14],["Shiv Shaktinagar",23.11217,72.5839,14],["Chandkheda Gam",23.11651,72.58261,15],["Sarthi Bungalows",23.12298,72.58272,17],["DCIS Circle",23.12942,72.58443,18]]},{"id":"7D-SZ","towards":"DCIS Circle","trips":72,"stops":[["Sarkari Litho Press Cabin",23.03944,72.58635,0],["Sarkari Litho Press",23.04174,72.58514,1],["Hanumanpura",23.04497,72.58369,2],["Gurudwara",23.0486,72.58234,3],["Ramapir No Tekaro",23.06172,72.57172,11],["N R Patel Park",23.06637,72.57166,12],["Ranip Cross Road",23.06775,72.57571,13],["R.T.O. Extension",23.06891,72.58143,15],["Sabarmati Power House",23.07399,72.59252,18],["Rathi Apartment",23.07859,72.59495,20],["Sabarmati Municipal Swimming pool",23.08153,72.5933,21],["Sabarmati Police Station",23.08608,72.59183,22],["Motera Cross Road",23.09198,72.59007,23],["Visat -Gandhinagar Junction",23.09742,72.58852,25],["Vishvakarma Engineering College",23.105,72.59664,28],["ONGC Avani Bhavan",23.10355,72.58668,33],["Jantanagar",23.10828,72.58511,34],["Shiv Shaktinagar",23.11217,72.5839,35],["Chandkheda Gam",23.11651,72.58261,36],["Sarthi Bungalows",23.12298,72.58272,38],["DCIS Circle",23.12942,72.58443,40]]},{"id":"7S-RN","towards":"Narol","trips":13,"stops":[["Rameshwar Park",23.01367,72.63841,0],["Ram Rajya Nagar",23.00801,72.63815,2],["Rabari Colony",23.00488,72.63771,3],["Jogeshwari Society",23.00047,72.63566,5],["Purvdeep Society",22.99618,72.63419,7],["C.T.M. Cross Road",22.99354,72.63305,9],["Express Highway Junction",22.98727,72.62767,11],["Jashodanagar Char Rasta",22.98383,72.62399,13],["Ghodasar",22.97853,72.61017,18],["Isanpur",22.97623,72.60239,20],["Mukesh Industries",22.97402,72.59528,23],["Narol",22.973,72.58956,25]]},{"id":"7U-DR","towards":"Ranip Cross Road","trips":5,"stops":[["DCIS Circle",23.1292,72.58447,0],["Sarthi Bungalows",23.12292,72.58276,1],["Chandkheda Gam",23.11648,72.58267,4],["Shiv Shaktinagar",23.11213,72.58397,5],["Jantanagar",23.10824,72.58519,6],["ONGC Avani Bhavan",23.10351,72.58667,7],["Vishvakarma Engineering College",23.105,72.59664,10],["Visat -Gandhinagar Junction",23.09736,72.5886,13],["Motera Cross Road",23.09193,72.59015,15],["Sabarmati Police Station",23.08604,72.5919,16],["Sabarmati Municipal Swimming pool",23.08148,72.59338,18],["Rathi Apartment",23.07855,72.59504,19],["Sabarmati Power House",23.07394,72.59258,20],["R.T.O. Circle",23.06822,72.58144,24],["Ranip Cross Road",23.06757,72.57572,25]]},{"id":"7U-ZS","towards":"Sarkari Litho Press Cabin","trips":72,"stops":[["DCIS Circle",23.1292,72.58447,0],["Sarthi Bungalows",23.12292,72.58276,2],["Chandkheda Gam",23.11648,72.58267,4],["Shiv Shaktinagar",23.11213,72.58397,5],["Jantanagar",23.10824,72.58519,6],["ONGC Avani Bhavan",23.10351,72.58667,8],["Vishvakarma Engineering College",23.105,72.59664,12],["Visat -Gandhinagar Junction",23.09736,72.5886,16],["Motera Cross Road",23.09193,72.59015,18],["Sabarmati Police Station",23.08604,72.5919,20],["Sabarmati Municipal Swimming pool",23.08148,72.59338,21],["Rathi Apartment",23.07855,72.59504,22],["Sabarmati Power House",23.07394,72.59258,23],["R.T.O. Circle",23.06822,72.58144,27],["Ranip Cross Road",23.06757,72.57572,29],["N R Patel Park",23.06629,72.57173,30],["Ramapir No Tekaro",23.06164,72.57174,32],["Juna Vadaj",23.05676,72.57171,33],["Gurudwara",23.04852,72.58241,37],["Hanumanpura",23.04491,72.58377,38],["Sarkari Litho Press",23.0417,72.58522,39],["Sarkari Litho Press Cabin",23.03944,72.58635,40]]},{"id":"8E-NC","towards":"Geeta Gauri Cinema","trips":24,"stops":[["Naroda Gam",23.07508,72.656,0],["Bethak",23.0719,72.64934,3],["Naroda S. T. Workshop",23.06459,72.64295,6],["Dhanush Dhari Mandir",23.0598,72.64293,7],["Krishna nagar",23.05494,72.64251,9],["Vijay Park",23.0514,72.64181,10],["Hirawadi",23.04562,72.64101,11],["Thakkar Nagar Approach",23.04119,72.64058,13],["Lilanagar",23.03699,72.64,14],["Bapu Nagar Approach",23.03258,72.63928,15],["Viratnagar",23.02758,72.63876,17],["Soni ni Chali",23.02063,72.63837,19],["Geeta Gauri Cinema",23.01741,72.63839,20]]},{"id":"8E-NO","towards":"Odhav Talav","trips":13,"stops":[["Naroda Gam",23.07508,72.656,0],["Bethak",23.0719,72.64934,2],["Naroda S. T. Workshop",23.06459,72.64295,5],["Dhanush Dhari Mandir",23.0598,72.64293,7],["Krishna nagar",23.05494,72.64251,8],["Vijay Park",23.0514,72.64181,9],["Hirawadi",23.04562,72.64101,11],["Thakkar Nagar Approach",23.04119,72.64058,12],["Lilanagar",23.03699,72.64,14],["Bapu Nagar Approach",23.03258,72.63928,15],["Viratnagar",23.02758,72.63876,17],["Grid Station",23.02134,72.64363,19],["Odhav Fire Station",23.02234,72.65075,21],["Vallabh Nagar",23.02292,72.65481,22],["Chhotalal ni Chali",23.02349,72.65873,23],["Morlidhar Society",23.024,72.66234,24],["Odhav Talav",23.02446,72.66531,25]]},{"id":"8S-CN","towards":"Naroda Gam","trips":13,"stops":[["Geeta Gauri Cinema",23.01741,72.63839,0],["Sonini Chali",23.02044,72.6382,1],["Viratnagar",23.02665,72.63825,3],["Bapu Nagar Approach",23.03255,72.63927,5],["Lilanagar",23.03694,72.64005,6],["Thakkarnagar Approach",23.03876,72.6408,7],["Hirawadi",23.04558,72.641,9],["Vijay Park",23.05132,72.64185,10],["Krishna nagar",23.05494,72.64242,11],["Dhanush Dhari Mandir",23.05978,72.64299,13],["Naroda S.T.Workshop",23.06419,72.64273,14],["Bethak",23.0719,72.64934,17],["Naroda Gam",23.07473,72.65575,20]]},{"id":"8S-ON","towards":"Naroda Gam","trips":11,"stops":[["Odhav Talav",23.02453,72.66545,0],["Morlidhar Society",23.02407,72.66241,0],["Chhotalal ni Chali",23.02355,72.65882,2],["Vallabh Nagar",23.02294,72.65529,3],["Odhav Fire Station",23.02241,72.65083,4],["Grid Station",23.02134,72.64363,6],["Viratnagar",23.02665,72.63825,8],["Bapu Nagar Approach",23.03255,72.63927,10],["Lilanagar",23.03694,72.64005,11],["Thakkarnagar Approach",23.03876,72.6408,13],["Hirawadi",23.04558,72.641,14],["Vijay Park",23.05132,72.64185,16],["Krishna nagar",23.05494,72.64242,17],["Dhanush Dhari Mandir",23.05978,72.64299,18],["Naroda S.T.Workshop",23.06419,72.64273,20],["Bethak",23.0719,72.64934,23],["Naroda Gam",23.07473,72.65575,25]]},{"id":"8S-SN","towards":"Naroda Gam","trips":22,"stops":[["SP Ring Road Approach",23.02492,72.6715,0],["Odhav Talav",23.02453,72.66545,2],["Morlidhar Society",23.02407,72.66241,3],["Chhotalal ni Chali",23.02355,72.65882,4],["Vallabh Nagar",23.02294,72.65529,5],["Odhav Fire Station",23.02241,72.65083,6],["Grid Station",23.02134,72.64363,8],["Viratnagar",23.02665,72.63825,12],["Bapu Nagar Approach",23.03255,72.63927,14],["Lilanagar",23.03694,72.64005,15],["Thakkarnagar Approach",23.03876,72.6408,17],["Hirawadi",23.04558,72.641,18],["Vijay Park",23.05132,72.64185,20],["Krishna nagar",23.05494,72.64242,21],["Dhanush Dhari Mandir",23.05978,72.64299,23],["Naroda S.T.Workshop",23.06419,72.64273,24],["Bethak",23.0719,72.64934,27],["Naroda Gam",23.07473,72.65575,30]]},{"id":"9D-LV","towards":"Gota Vasant Nagar Township","trips":13,"stops":[["LD Engg. College",23.03495,72.54891,0],["Gulbai Tekra Approach",23.02938,72.54709,2],["Panjrapole Char Rasta",23.02635,72.54413,4],["L Colony",23.02352,72.54288,5],["Nehrunagar",23.02251,72.54163,6],["Jhansi Ki Rani",23.02301,72.53627,8],["Shivranjani",23.02428,72.53123,10],["Himmatlal Park",23.02981,72.5324,12],["Andhjan Mandal",23.03468,72.53598,14],["University",23.03976,72.53854,16],["Memnagar",23.04561,72.54243,19],["Shree Valinath Chowk",23.04921,72.545,20],["Sola Cross Road",23.05273,72.54678,22],["Parasnagar",23.05548,72.54321,24],["Parshwanath Jain Mandir",23.05761,72.53915,25],["Bhuyangdev",23.06054,72.53552,27],["Sattadhar Char Rasta",23.06289,72.53272,28],["Sola Bridge",23.06489,72.52963,29],["Science City Approach",23.06982,72.5225,32],["Gujarat High Court",23.07966,72.52646,38],["Sola Bhagwat",23.08603,72.52827,40],["Gota Cross Road",23.09896,72.53169,45],["Gota Vasant Nagar Township",23.10682,72.5251,50]]},{"id":"9S-JV","towards":"Gota Vasant Nagar Township","trips":14,"stops":[["Parasnagar",23.05548,72.54321,0],["Parshwanath Jain Mandir",23.05761,72.53915,2],["Bhuyangdev",23.06054,72.53552,3],["Sattadhar Char Rasta",23.06289,72.53272,4],["Sola Bridge",23.06489,72.52963,5],["Science City Approach",23.06982,72.5225,7],["Gujarat High Court",23.07966,72.52646,12],["Sola Bhagwat",23.08603,72.52827,14],["Gota Cross Road",23.09896,72.53169,17],["Gota Vasant Nagar Township",23.10682,72.5251,21]]},{"id":"9U-VL","towards":"LD Engg. College","trips":20,"stops":[["Gota Vasant Nagar Township",23.10682,72.5251,0],["Gota Cross Road",23.09896,72.53169,4],["Sola Bhagwat",23.08603,72.52827,8],["Gujarat High Court",23.07966,72.52646,11],["Sola Bridge",23.0649,72.52972,17],["Sattadhar Char Rasta",23.06288,72.53274,18],["Bhuyangdev",23.06055,72.53555,20],["Parshwanath Jain Mandir",23.05764,72.53926,21],["Parasnagar",23.05553,72.54326,23],["Sola Cross Road",23.05272,72.54691,24],["Shree Valinath Chowk",23.0491,72.54496,26],["Memnagar",23.04557,72.54249,27],["University",23.03965,72.53854,30],["Andhjan Mandal",23.03467,72.53599,32],["Himmatlal Park",23.02979,72.53246,34],["Shivranjani",23.02433,72.53131,36],["Jhansi Ki Rani",23.02301,72.53627,38],["Nehrunagar",23.02256,72.54172,40],["L Colony",23.02357,72.5429,40],["Panjrapole Char Rasta",23.0264,72.5442,41],["Gulbai Tekra Approach",23.02938,72.54712,43],["LD Engg. College",23.03495,72.54891,45]]},{"id":"201","towards":"RTO Circle (anticlockwise via Anjali, Geeta Mandir, Kalupur)","trips":52,"everyMin":16,"hours":"07:05\u201321:00 from RTO Circle","stops":[["RTO Circle",23.06822,72.58144,0],["Bhavsar Hostel",23.06758,72.5686,3],["Akhbarnagar",23.06752,72.56376,5],["Pragatinagar",23.06458,72.55604,8],["Shastrinagar",23.06217,72.55297,9],["Jaimangal",23.05756,72.54933,11],["Sola Cross Road",23.05272,72.54691,13],["Shree Valinath Chowk",23.0491,72.54496,14],["Memnagar",23.04557,72.54249,16],["University",23.03965,72.53854,18],["Andhjan Mandal",23.03467,72.53599,20],["Himmatlal Park",23.02979,72.53246,22],["Shivranjani",23.02433,72.53131,24],["Jhansi Ki Rani",23.02305,72.53635,26],["Nehrunagar",23.02256,72.54172,27],["Manekbaug",23.01827,72.54406,29],["Dharnidhar Derasar",23.00821,72.5493,31],["Anjali",23.00369,72.55392,33],["Chandranagar",22.99976,72.55813,35],["Khodiyarnagar",22.99563,72.57044,38],["Danilimda Char Rasta",22.99668,72.57766,40],["Vaikunth Dham Mandir",22.99985,72.58291,42],["Swaminarayan College",23.00142,72.5871,44],["Mangal Park",23.00369,72.58983,45],["Bhulabhai Park",23.0067,72.59118,46],["Geeta Mandir",23.01305,72.59147,48],["Raipur Darwaja",23.01745,72.59605,50],["Karnamukteshwar Mahadev",23.01912,72.59894,52],["Sarangpur Darwaja",23.02172,72.59912,53],["Kalupur",23.03142,72.59795,55],["Prem Darwaja",23.03727,72.59486,57],["Delhi Darwaja",23.03766,72.5899,59],["Sarkari Litho Press Cabin",23.03944,72.58635,60],["Sarkari Litho Press",23.0417,72.58522,61],["Hanumanpura",23.04491,72.58377,62],["Gurudwara",23.04852,72.58241,64],["Juna Vadaj",23.05676,72.57171,67],["Ramapir No Tekaro",23.06164,72.57174,68],["N.R. Patel Park",23.06629,72.57173,70],["RTO Circle",23.06822,72.58144,71]]}]);
+/* Airport BRTS shuttles — NOT in the reclaim.city open timetable (route 18
+   is absent there and route 15 is truncated at RTO), so these sequences are
+   added manually from published Janmarg/AJL timings checked 20 Dec 2026:
+   18D/18U Maninagar <-> Ahmedabad Domestic Airport (Terminal 1, Hansol),
+   06:03-22:45 from Maninagar, ~21-27 min (Moovit AJL schedule);
+   15D-IA/15U-AI ISKCON <-> Airport via Bhavsar Hostel, N R Patel Park,
+   Ramapir No Tekaro, Juna Vadaj, Gayatri Mandir, Camp Hanuman (NOT via
+   RTO Circle/Ranip — those are the short 15D/15U workings above),
+   06:00-22:45, every ~15-30 min, Rs50 airport fare (Janmarg BRTS-Udan
+   post 7 Dec 2026; open GTFS stop times via amdavad-bus);
+   18S Pragatinagar -> Airport via RTO (only ~8 trips, last ~14:47) and
+   18E Airport -> Shastrinagar via RTO (limited, from ~11:48) — both carry
+   a long wait and a limited-service note so plans don't oversell them.
+   Stop coordinates: open GTFS / reclaim.city stops / OSM (Airport Circle,
+   Gayatri Mandir, Domestic Airport stop 23.07177,72.62108 by Terminal 1).
+   Times are timetable estimates; live buses, when the feed carries them,
+   show under route 15/18 labels. */
+BRTS_SEQ.push(
+ {id:"18D",towards:"Ahmedabad Domestic Airport (Terminal 1, Hansol)",trips:68,everyMin:15,airport:true,mPerMin:550,
+  hours:"06:03–22:45 from Maninagar",stops:[
+  ["Maninagar",22.99782,72.61148,0],["Maninagar Char Rasta",22.9972,72.60645,1],
+  ["Rambaug",22.99992,72.60069,2],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,3],
+  ["Kankariya Telephone Exchange",23.00242,72.59292,5],["Mangal Park",23.00369,72.58983,5],
+  ["Bhulabhai Park",23.0067,72.59118,6],["Geeta Mandir",23.01305,72.59147,8],
+  ["Raipur Darwaja",23.01745,72.59605,10],["Karnamukteshwar Mahadev",23.01912,72.59894,10],
+  ["Sarangpur Darwaja",23.02172,72.59912,11],["Kalupur",23.03142,72.59795,13],
+  ["Civil Hospital Corner",23.05053,72.60095,15],["Camp Hanuman",23.0665,72.60056,18],
+  ["Airport Circle",23.08132,72.6164,20],["Ahmedabad Domestic Airport",23.07177,72.62108,21]]},
+ {id:"18U",towards:"Maninagar",trips:68,everyMin:15,airport:true,mPerMin:550,
+  hours:"06:00–22:45 from the airport",stops:[
+  ["Ahmedabad Domestic Airport",23.07177,72.62108,0],["Airport Circle",23.08132,72.6164,1],
+  ["Camp Hanuman",23.0665,72.60056,4],["Civil Hospital Corner",23.05053,72.60095,7],
+  ["Kalupur",23.03142,72.59795,10],["Sarangpur Darwaja",23.02172,72.59912,12],
+  ["Karnamukteshwar Mahadev",23.01912,72.59894,13],["Raipur Darwaja",23.01745,72.59605,14],
+  ["Astodiya Darwaja",23.01705,72.59327,15],["Geeta Mandir",23.01305,72.59147,17],
+  ["Bhulabhai Park",23.0067,72.59118,19],["Mangal Park",23.00369,72.58983,20],
+  ["Kankariya Telephone Exchange",23.00242,72.59292,21],
+  ["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,22],["Rambaug",22.99992,72.60069,23],
+  ["Maninagar Char Rasta",22.9972,72.60645,25],["Maninagar",22.99782,72.61148,26]]},
+ {id:"15D-IA",towards:"Ahmedabad Domestic Airport (Terminal 1, Hansol)",trips:31,everyMin:30,airport:true,mPerMin:550,
+  hours:"06:00–22:10 from ISKCON Cross Road",stops:[
+  ["ISKCON Cross Road",23.02717,72.50854,0],["Ramdevnagar",23.02753,72.51285,1],
+  ["ISRO",23.02774,72.51772,3],["Star Bazaar",23.02619,72.52417,5],
+  ["Jodhpur Char Rasta",23.02519,72.52742,5],["Himmatlal Park",23.02979,72.53246,8],
+  ["Andhjan Mandal",23.03467,72.53599,10],["University",23.03965,72.53854,12],
+  ["Memnagar",23.04557,72.54249,14],["Shree Valinath Chowk",23.0491,72.54496,15],
+  ["Sola Cross Road",23.05272,72.54691,16],["Jaimangal",23.05756,72.54933,18],
+  ["Shastrinagar",23.06217,72.55297,20],["Pragatinagar",23.06458,72.55604,21],
+  ["Akhbarnagar",23.06752,72.56376,23],["Bhavsar Hostel",23.06758,72.5686,24],
+  ["N R Patel Park",23.06629,72.57173,27],["Ramapir No Tekaro",23.06172,72.57172,28],
+  ["Juna Vadaj",23.05676,72.57171,30],["Gayatri Mandir",23.06199,72.59532,37],
+  ["Camp Hanuman",23.0665,72.60056,39],["Ahmedabad Domestic Airport",23.07177,72.62108,50]]},
+ {id:"15U-AI",towards:"ISKCON Cross Road",trips:31,everyMin:30,airport:true,mPerMin:550,
+  hours:"06:00–22:45 from the airport",stops:[
+  ["Ahmedabad Domestic Airport",23.07177,72.62108,0],["Airport Circle",23.08132,72.6164,3],
+  ["Camp Hanuman",23.0665,72.60056,10],["Gayatri Mandir",23.06199,72.59532,12],
+  ["Juna Vadaj",23.05676,72.57171,17],["Ramapir No Tekaro",23.06172,72.57172,19],
+  ["N R Patel Park",23.06629,72.57173,22],["Bhavsar Hostel",23.06758,72.5686,23],
+  ["Akhbarnagar",23.06752,72.56376,26],["Pragatinagar",23.06458,72.55604,29],
+  ["Shastrinagar",23.06217,72.55297,31],["Jaimangal",23.05756,72.54933,32],
+  ["Sola Cross Road",23.05272,72.54691,33],["Shree Valinath Chowk",23.0491,72.54496,35],
+  ["Memnagar",23.04557,72.54249,36],["University",23.03965,72.53854,38],
+  ["Andhjan Mandal",23.03467,72.53599,40],["Himmatlal Park",23.02979,72.53246,42],
+  ["Jodhpur Char Rasta",23.02519,72.52742,44],["Star Bazaar",23.02619,72.52417,45],
+  ["ISRO",23.02774,72.51772,47],["Ramdevnagar",23.02753,72.51285,49],
+  ["ISKCON Cross Road",23.02712,72.50846,50]]},
+ {id:"18S",towards:"Ahmedabad Domestic Airport (Terminal 1, Hansol)",trips:8,waitMin:40,airport:true,mPerMin:550,limited:true,
+  hours:"only a few trips a day, 06:00–14:47 from Pragatinagar",stops:[
+  ["Pragatinagar",23.06458,72.55604,0],["Akhbarnagar",23.06752,72.56376,2],
+  ["Bhavsar Hostel",23.06758,72.5686,3],["Ranip Cross Road",23.06757,72.57572,4],
+  ["R.T.O. Circle",23.06822,72.58144,6],["Naranghat",23.05912,72.58689,8],
+  ["Camp Hanuman",23.0665,72.60056,10],["Airport Circle",23.08132,72.6164,12],
+  ["Ahmedabad Domestic Airport",23.07177,72.62108,14]]},
+ {id:"18E",towards:"Shastrinagar",trips:8,waitMin:40,airport:true,mPerMin:550,limited:true,
+  hours:"limited trips from ~11:48 from the airport",stops:[
+  ["Ahmedabad Domestic Airport",23.07177,72.62108,0],["Airport Circle",23.08132,72.6164,1],
+  ["Camp Hanuman",23.0665,72.60056,3],["Naranghat",23.05912,72.58689,5],
+  ["R.T.O. Circle",23.06822,72.58144,7],["Ranip Cross Road",23.06775,72.57571,9],
+  ["Bhavsar Hostel",23.06763,72.56866,11],["Akhbarnagar",23.06757,72.56382,12],
+  ["Pragatinagar",23.06466,72.55606,14],["Shastrinagar",23.06224,72.55298,15]]}
+);
 /* Gandhinagar eBus (GGTSL/GTSL) route stop sequences — every GTSL corridor
    in the reclaim.city timetable feed (fetched 20 Dec 2026 via its route
    endpoint): id, towards, trips/day in the feed, stops [name,lat,lon,min].
@@ -367,6 +429,18 @@ function aliasStation(text){
    the Infocity (Gh-0) eBus stop) got no eBus option and the mixed
    AMTS+eBus timetable option was dropped when AMTS was off. */
 var EBUS_SEQ=[{"id":"Chandkheda To Pathikashram","towards":"Pathikashram","trips":38,"stops":[["Chandkheda",23.11601,72.58278,0],["Shupat",23.12248,72.58265,2],["Ring Road (Chandkheda)",23.12957,72.58458,3],["Jundal",23.1335,72.58577,4],["Kalpataru",23.13625,72.58642,5],["Canal",23.14466,72.58733,6],["Central Warehouse",23.15269,72.5876,8],["Shreenath Swagat",23.16128,72.58779,9],["Adalaj (Balapir)",23.16689,72.58701,11],["Manekbag",23.16916,72.58548,14],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,16],["Uvarsad Chokdi",23.17709,72.58576,19],["Tarapur",23.18373,72.59829,22],["Sargasan Chokdi",23.19268,72.61505,26],["R T O",23.19654,72.62396,27],["Infocity (Gh-0)",23.19726,72.63099,30],["Gh-1",23.20186,72.63221,32],["Gh Dedh (1.5)",23.20447,72.63354,34],["Gh-2",23.20886,72.63632,36],["Sector-6/7",23.2122,72.63835,37],["Pathikashram",23.21606,72.63977,40]]},{"id":"Chiloda To Pathikashram","towards":"Pathikashram","trips":29,"stops":[["Chiloda",23.22672,72.73047,0],["Army",23.23294,72.72008,3],["Alampur",23.2401,72.70827,5],["Bsf",23.24623,72.69802,8],["Crpf",23.2472,72.69461,11],["Lekwada",23.2466,72.69039,13],["30 Circle",23.24234,72.67583,15],["Borij",23.23512,72.67584,19],["Akshardham",23.23342,72.67579,22],["Akshardham Parking",23.23339,72.67256,24],["21/30",23.2352,72.66814,27],["Ch-6",23.23727,72.66427,30],["Panchdev Temple",23.23412,72.66148,32],["Ch-5",23.22999,72.65887,33],["Jilla Panchayat",23.22613,72.65646,35],["Vidhan Sabha",23.22045,72.6529,36],["Suman Tower",23.21635,72.65035,37],["Ch-3",23.21467,72.64417,38],["Pathikashram",23.21606,72.63977,40]]},{"id":"Kalol To Pathikashram Via Dhamasana","towards":"Pathikashram","trips":12,"stops":[["Kalol",23.24421,72.4978,0],["Sherth Nu Paru",23.27331,72.52087,12],["Dhamasana",23.28046,72.52758,16],["Jalund",23.26913,72.5511,21],["Adraj Moti",23.26265,72.56746,24],["Kolavada",23.26156,72.60974,28],["Kolavada Three Rasta",23.26006,72.6117,35],["Tata Chokdi (K-6)",23.25269,72.63656,40],["Polytechnic",23.25156,72.63757,41],["Jay Prakash",23.24962,72.64118,42],["Sector-24-25 Chokadi (Kh-6)",23.2481,72.64394,43],["Sai Baba",23.24684,72.64633,44],["24 Chokdi (G-6)",23.24531,72.64914,46],["Gh-6",23.24086,72.65631,47],["Gh-5/5",23.23752,72.65417,49],["Gh-5",23.23369,72.65181,51],["Gh-4/5",23.22836,72.64849,53],["Gh-4 Udhyog Bhavan",23.22586,72.64689,53],["Pathikashram",23.21606,72.63977,55]]},{"id":"Pathikashram To Chandkheda","towards":"Chandkheda","trips":33,"stops":[["Pathikashram",23.21606,72.63977,0],["Sector-6/7",23.2122,72.63835,3],["Gh-2",23.20886,72.63632,4],["Gh Dedh (1.5)",23.20447,72.63354,6],["Gh-1",23.20186,72.63221,8],["Infocity (Gh-0)",23.19726,72.63099,10],["R T O",23.19654,72.62396,13],["Sargasan Chokdi",23.19268,72.61505,14],["Tarapur",23.18373,72.59829,18],["Uvarsad Chokdi",23.17709,72.58576,21],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,24],["Manekbag",23.16916,72.58548,26],["Adalaj (Balapir)",23.16689,72.58701,29],["Shreenath Swagat",23.16128,72.58779,31],["Central Warehouse",23.15269,72.5876,32],["Canal",23.14466,72.58733,34],["Kalpataru",23.13625,72.58642,35],["Jundal",23.1335,72.58577,36],["Ring Road (Chandkheda)",23.12957,72.58458,37],["Shupat",23.12248,72.58265,38],["Chandkheda",23.11601,72.58278,40]]},{"id":"Pathikashram To Chiloda","towards":"Chiloda","trips":26,"stops":[["Pathikashram",23.21606,72.63977,0],["Ch-3",23.21467,72.64417,2],["Suman Tower",23.21635,72.65035,3],["Vidhan Sabha",23.22045,72.6529,4],["Jilla Panchayat",23.22613,72.65646,5],["Ch-5",23.22999,72.65887,7],["Panchdev Temple",23.23412,72.66148,8],["Ch-6",23.23727,72.66427,10],["21/30",23.2352,72.66814,13],["Akshardham Parking",23.23339,72.67256,16],["Akshardham",23.23342,72.67579,18],["Borij",23.23512,72.67584,21],["30 Circle",23.24234,72.67583,25],["Lekwada",23.2466,72.69039,27],["Crpf",23.2472,72.69461,29],["Bsf",23.24623,72.69802,32],["Alampur",23.2401,72.70827,35],["Army",23.23294,72.72008,37],["Chiloda",23.22672,72.73047,40]]},{"id":"Pathikashram To Kalol Via Dhamasana","towards":"Kalol","trips":10,"stops":[["Pathikashram",23.21606,72.63977,0],["Gh-4 Udhyog Bhavan",23.22586,72.64689,6],["Gh-4/5",23.22836,72.64849,6],["Gh-5",23.23369,72.65181,8],["Gh-5/5",23.23752,72.65417,10],["Gh-6",23.24086,72.65631,12],["24 Chokdi (G-6)",23.24531,72.64914,13],["Sai Baba",23.24684,72.64633,15],["Sector-24-25 Chokadi (Kh-6)",23.2481,72.64394,16],["Jay Prakash",23.24962,72.64118,16],["Polytechnic",23.25156,72.63757,18],["Tata Chokdi (K-6)",23.25269,72.63656,19],["Kolavada Three Rasta",23.26006,72.6117,24],["Kolavada",23.26156,72.60974,31],["Adraj Moti",23.26265,72.56746,35],["Jalund",23.26913,72.5511,38],["Dhamasana",23.28046,72.52758,43],["Sherth Nu Paru",23.27331,72.52087,47],["Kalol",23.24421,72.4978,55]]},{"id":"Pathikashram To Pethapur","towards":"Pethapur","trips":13,"stops":[["Pathikashram",23.21606,72.63977,0],["Civil Hospital",23.21944,72.64282,2],["Collector Office",23.22134,72.64406,3],["Gh-4 Udhyog Bhavan",23.22586,72.64689,4],["Gh-4/5",23.22836,72.64849,7],["Gh-5",23.23369,72.65181,9],["Gh-5/5",23.23752,72.65417,11],["Gh-6",23.24086,72.65631,14],["Gh-6/5",23.24564,72.65929,16],["Press Circle (Gh-7)",23.24941,72.66218,16],["Geb Chokdi",23.25678,72.66328,21],["Pethapur Chokdi",23.2668,72.66757,23],["Pethapur",23.26432,72.67209,25]]},{"id":"Pathikashram To Unava","towards":"Unava","trips":19,"stops":[["Pathikashram",23.21606,72.63977,0],["Gh-4 Udhyog Bhavan",23.22586,72.64689,3],["Gh-4/5",23.22836,72.64849,5],["Gh-5",23.23369,72.65181,8],["Gh-5/5",23.23752,72.65417,10],["Gh-6",23.24086,72.65631,13],["24 Chokdi (G-6)",23.24531,72.64914,17],["Sai Baba",23.24684,72.64633,18],["Sector-24-25 Chokadi (Kh-6)",23.2481,72.64394,20],["Jay Prakash",23.24962,72.64118,21],["Polytechnic",23.25156,72.63757,22],["Tata Chokdi (K-6)",23.25269,72.63656,23],["D Mart",23.2546,72.63773,25],["Videocon",23.25785,72.63976,28],["K-7",23.26082,72.6415,31],["Hotel Ghunghat",23.26987,72.64305,35],["Raandhej Chokdi",23.28316,72.64538,38],["Raandhej Patiya",23.29478,72.64519,41],["Raandhej Gam",23.29196,72.6406,45],["Bapu College",23.31441,72.63949,50],["Vaasniya Hanuman",23.32594,72.64126,52],["Unava",23.33343,72.65786,55]]},{"id":"Pethapur To Pathikashram","towards":"Pathikashram","trips":14,"stops":[["Pethapur",23.26432,72.67209,0],["Pethapur Chokdi",23.2668,72.66757,3],["Geb Chokdi",23.25678,72.66328,5],["Press Circle (Gh-7)",23.24941,72.66218,9],["Gh-6/5",23.24564,72.65929,10],["Gh-6",23.24086,72.65631,12],["Gh-5/5",23.23752,72.65417,15],["Gh-5",23.23369,72.65181,16],["Gh-4/5",23.22836,72.64849,19],["Gh-4 Udhyog Bhavan",23.22586,72.64689,22],["Collector Office",23.22134,72.64406,23],["Civil Hospital",23.21944,72.64282,24],["Pathikashram",23.21606,72.63977,25]]},{"id":"Unava To Pathikashram","towards":"Pathikashram","trips":22,"stops":[["Unava",23.33343,72.65786,0],["Vaasniya Hanuman",23.32594,72.64126,3],["Bapu College",23.31441,72.63949,5],["Raandhej Gam",23.29196,72.6406,10],["Raandhej Patiya",23.29478,72.64519,14],["Raandhej Chokdi",23.28316,72.64538,17],["Hotel Ghunghat",23.26987,72.64305,20],["K-7",23.26082,72.6415,24],["Videocon",23.25785,72.63976,27],["D Mart",23.2546,72.63773,30],["Tata Chokdi (K-6)",23.25269,72.63656,32],["Polytechnic",23.25156,72.63757,33],["Jay Prakash",23.24962,72.64118,34],["Sector-24-25 Chokadi (Kh-6)",23.2481,72.64394,35],["Sai Baba",23.24684,72.64633,37],["24 Chokdi (G-6)",23.24531,72.64914,38],["Gh-6",23.24086,72.65631,42],["Gh-5/5",23.23752,72.65417,45],["Gh-5",23.23369,72.65181,47],["Gh-4/5",23.22836,72.64849,50],["Gh-4 Udhyog Bhavan",23.22586,72.64689,52],["Pathikashram",23.21606,72.63977,55]]}];
+/* GGTSL PM eBus routes beyond the open GTFS corridors, transcribed from
+   the published GGTSL timetable (Jul 2026; official GMC PDF linked from
+   the timetable carousel, checked 20 Dec 2026). Only endpoints and
+   published via points are shown — intermediate stops are not published
+   stop-by-stop, so ride times are distance estimates (~24 km/h) and
+   these legs are labelled approximate in plans. Coordinates: existing
+   eBus/metro stops where the via point matches one, else OpenStreetMap.
+   Not embedded: GTS-14 (2 peak trips only), GTS-02/09/13/16 and
+   Mansa/Sonipur/Kotha (no published endpoints/times found), and the
+   Oct 2026 revision (24 routes) whose official file is not readable —
+   frequencies here may have improved since. */
+EBUS_SEQ.push.apply(EBUS_SEQ,[{"id":"GTS-01 Sargasan Circle To Sargasan Circle","code":"GTS-01","towards":"Sargasan Circle","trips":16,"everyMin":45,"approx":true,"hours":"07:27\u201318:41 pickups","stops":[["Sargasan Circle",23.19319,72.6155,0],["Gandhinagar Railway Station",23.23484,72.63033,13],["Mahatma Mandir",23.23394,72.63387,15],["Indroda Gam",23.19743,72.65723,28],["Reliance Circle (Kudasan)",23.17548,72.62828,38],["Sargasan Circle",23.19319,72.6155,45]]},{"id":"GTS-01 Sargasan Circle To Sargasan Circle","code":"GTS-01","towards":"Sargasan Circle","trips":21,"everyMin":34,"approx":true,"hours":"07:22\u201319:09 pickups","stops":[["Sargasan Circle",23.19319,72.6155,0],["Reliance Circle (Kudasan)",23.17548,72.62828,7],["Indroda Gam",23.19743,72.65723,17],["Mahatma Mandir",23.23394,72.63387,30],["Gandhinagar Railway Station",23.23484,72.63033,32],["R T O",23.19654,72.62396,44],["Sargasan Circle",23.19319,72.6155,47]]},{"id":"GTS-04 Pathikashram To Tintoda Gam","code":"GTS-04","towards":"Tintoda Gam","trips":8,"everyMin":90,"approx":true,"hours":"08:20\u201320:20 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Mahatma Mandir",23.23394,72.63387,6],["Vavol",23.22764,72.62214,11],["Tintoda Gam",23.2478,72.54751,32]]},{"id":"GTS-04 Tintoda Gam To Pathikashram","code":"GTS-04","towards":"Pathikashram","trips":8,"everyMin":90,"approx":true,"hours":"08:20\u201320:20 from Pathikashram","stops":[["Tintoda Gam",23.2478,72.54751,0],["Vavol",23.22764,72.62214,21],["Mahatma Mandir",23.23394,72.63387,25],["Pathikashram",23.21606,72.63977,32]]},{"id":"GTS-05A Pathikashram To Kalol","code":"GTS-05A","towards":"Kalol","trips":12,"everyMin":60,"approx":true,"hours":"06:50\u201318:20 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,21],["Kalol",23.24421,72.4978,50]]},{"id":"GTS-05A Kalol To Pathikashram","code":"GTS-05A","towards":"Pathikashram","trips":12,"everyMin":60,"approx":true,"hours":"06:50\u201318:20 from Pathikashram","stops":[["Kalol",23.24421,72.4978,0],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,29],["Pathikashram",23.21606,72.63977,50]]},{"id":"GTS-05B Pathikashram To Chhatral Crossing (Kadi)","code":"GTS-05B","towards":"Chhatral Crossing (Kadi)","trips":6,"everyMin":120,"approx":true,"hours":"06:15\u201317:45 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,21],["Chhatral Crossing (Kadi)",23.27794,72.44505,66]]},{"id":"GTS-05B Chhatral Crossing (Kadi) To Pathikashram","code":"GTS-05B","towards":"Pathikashram","trips":6,"everyMin":120,"approx":true,"hours":"06:15\u201317:45 from Pathikashram","stops":[["Chhatral Crossing (Kadi)",23.27794,72.44505,0],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,45],["Pathikashram",23.21606,72.63977,66]]},{"id":"GTS-07 Pathikashram To IIT Gandhinagar","code":"GTS-07","towards":"IIT Gandhinagar","trips":6,"everyMin":120,"approx":true,"hours":"07:25\u201319:00 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Infocity (Gh-0)",23.19726,72.63099,7],["Dholakuva Circle",23.18594,72.64332,12],["GIFT City",23.15336,72.68555,27],["IIT Gandhinagar",23.21482,72.68657,45]]},{"id":"GTS-07 IIT Gandhinagar To Pathikashram","code":"GTS-07","towards":"Pathikashram","trips":6,"everyMin":120,"approx":true,"hours":"07:25\u201319:00 from Pathikashram","stops":[["IIT Gandhinagar",23.21482,72.68657,0],["GIFT City",23.15336,72.68555,18],["Dholakuva Circle",23.18594,72.64332,33],["Infocity (Gh-0)",23.19726,72.63099,39],["Pathikashram",23.21606,72.63977,45]]},{"id":"GTS-08 Pathikashram To Dabhoda Gam","code":"GTS-08","towards":"Dabhoda Gam","trips":12,"everyMin":60,"approx":true,"hours":"06:35\u201318:55 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Reliance Circle (Kudasan)",23.17548,72.62828,13],["GIFT City",23.15336,72.68555,30],["Prantiya",23.20095,72.71457,46],["Dabhoda Gam",23.16472,72.74358,59]]},{"id":"GTS-08 Dabhoda Gam To Pathikashram","code":"GTS-08","towards":"Pathikashram","trips":12,"everyMin":60,"approx":true,"hours":"06:35\u201318:55 from Pathikashram","stops":[["Dabhoda Gam",23.16472,72.74358,0],["Prantiya",23.20095,72.71457,14],["GIFT City",23.15336,72.68555,30],["Reliance Circle (Kudasan)",23.17548,72.62828,47],["Pathikashram",23.21606,72.63977,59]]},{"id":"GTS-10 Pathikashram To Old Piplaj Gam","code":"GTS-10","towards":"Old Piplaj Gam","trips":6,"everyMin":120,"approx":true,"hours":"07:05\u201318:25 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Civil Hospital",23.21944,72.64282,2],["Old Piplaj Gam",23.32628,72.68357,35]]},{"id":"GTS-10 Old Piplaj Gam To Pathikashram","code":"GTS-10","towards":"Pathikashram","trips":6,"everyMin":120,"approx":true,"hours":"07:05\u201318:25 from Pathikashram","stops":[["Old Piplaj Gam",23.32628,72.68357,0],["Civil Hospital",23.21944,72.64282,32],["Pathikashram",23.21606,72.63977,35]]},{"id":"GTS-12 Pathikashram To Dahegam","code":"GTS-12","towards":"Dahegam","trips":16,"everyMin":45,"approx":true,"hours":"06:30\u201318:25 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Dahegam",23.16403,72.88183,65]]},{"id":"GTS-12 Dahegam To Pathikashram","code":"GTS-12","towards":"Pathikashram","trips":16,"everyMin":45,"approx":true,"hours":"06:30\u201318:25 from Pathikashram","stops":[["Dahegam",23.16403,72.88183,0],["Pathikashram",23.21606,72.63977,65]]},{"id":"GTS-15 Sachivalaya To PDEU","code":"GTS-15","towards":"PDEU","trips":12,"everyMin":60,"approx":true,"hours":"08:40\u201319:55 from Sachivalaya","stops":[["Sachivalaya",23.21507,72.65875,0],["Infocity Metro",23.19226,72.63971,9],["Kudasan",23.17044,72.62343,17],["PDEU",23.15486,72.66121,29]]},{"id":"GTS-15 PDEU To Sachivalaya","code":"GTS-15","towards":"Sachivalaya","trips":12,"everyMin":60,"approx":true,"hours":"08:40\u201319:55 from Sachivalaya","stops":[["PDEU",23.15486,72.66121,0],["Kudasan",23.17044,72.62343,12],["Infocity Metro",23.19226,72.63971,20],["Sachivalaya",23.21507,72.65875,29]]},{"id":"GTS-17 Sachivalaya To Randheja Gam","code":"GTS-17","towards":"Randheja Gam","trips":6,"everyMin":120,"approx":true,"hours":"08:50\u201319:45 from Sachivalaya","stops":[["Sachivalaya",23.21507,72.65875,0],["Vidhan Sabha",23.22045,72.6529,3],["Sector-26",23.25434,72.64061,14],["Randheja Gam",23.29171,72.63807,25]]},{"id":"GTS-17 Randheja Gam To Sachivalaya","code":"GTS-17","towards":"Sachivalaya","trips":6,"everyMin":120,"approx":true,"hours":"08:50\u201319:45 from Sachivalaya","stops":[["Randheja Gam",23.29171,72.63807,0],["Sector-26",23.25434,72.64061,11],["Vidhan Sabha",23.22045,72.6529,22],["Sachivalaya",23.21507,72.65875,25]]},{"id":"GTS-18 Pathikashram To Nardipur Gam","code":"GTS-18","towards":"Nardipur Gam","trips":4,"everyMin":180,"approx":true,"hours":"07:20\u201317:10 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Civil Hospital",23.21944,72.64282,2],["Nardipur Gam",23.33445,72.56244,41]]},{"id":"GTS-18 Nardipur Gam To Pathikashram","code":"GTS-18","towards":"Pathikashram","trips":4,"everyMin":180,"approx":true,"hours":"07:20\u201317:10 from Pathikashram","stops":[["Nardipur Gam",23.33445,72.56244,0],["Civil Hospital",23.21944,72.64282,39],["Pathikashram",23.21606,72.63977,41]]}]);
 /* unified station index. A same-name metro and BRTS station are often
    hundreds of metres apart (Kalupur ~730 m, Vadaj ~1.5 km), so each keeps
    its own pin: lat/lon = metro pin if any, brtsLat/brtsLon = BRTS pin.
@@ -493,7 +567,7 @@ function nominatimSearch(q){
 var GOOGLE_KEY_PLACEHOLDER="AIzaSyCf6MFI_C0XMO-vl_yR4f7RhGfhXn2H5a0";
 var googleConfigured=!!GOOGLE_KEY_PLACEHOLDER&&
   GOOGLE_KEY_PLACEHOLDER!=="GOOGLE_KEY_PLACEHOLDER";
-var placesError="",placesOk=false;
+var placesError="AIzaSyCf6MFI_C0XMO-vl_yR4f7RhGfhXn2H5a0",placesOk=false;
 var placesSessions={from:null,to:null}; /* one session token per field */
 /* Maps are always Leaflet/OSM now; kept as a single switch so the
    station/live map code has one place that decides the backend. */
@@ -545,7 +619,7 @@ function placesFetch(path,opts){
   opts=opts||{};
   var url="https://places.googleapis.com/v1/"+path+
     (path.indexOf("?")>-1?"&":"?")+"key="+encodeURIComponent(GOOGLE_KEY_PLACEHOLDER)+
-    (opts.fields?"&fields="+encodeURIComponent(opts.fields):"");
+    (opts.fields?"&fields="AIzaSyCf6MFI_C0XMO-vl_yR4f7RhGfhXn2H5a0"");
   var options={method:opts.body?"POST":"GET",referrerPolicy:"origin"};
   if(opts.body){
     options.headers={"Content-Type":"text/plain;charset=UTF-8"};
@@ -704,15 +778,13 @@ function wirePicker(which){
       })});
   }
   function stationMatches(q){
+    var alias=(q.indexOf("terminal1")>-1||q.indexOf("hansol")>-1||
+      q.indexOf("domesticairport")>-1||q==="airport")
+      ?STATIONS[norm("Ahmedabad Domestic Airport")]:null;
     var list=STATION_LIST.filter(function(st){return norm(st.name).indexOf(q)>-1});
-    /* "terminal 1" / "hansol" / "airport" -> the airport BRTS stop first */
-    var aliasKeys=Object.keys(STATION_ALIASES).filter(function(k){
-      return k.indexOf(q)>-1||q.indexOf(k)>-1});
-    if(aliasKeys.length){
-      var air=STATIONS[norm(AIRPORT_STATION)];
-      if(air){list=list.filter(function(st){return st!==air});list.unshift(air);}
-    }
-    return list.slice(0,5).map(function(st){
+    if(alias&&list.indexOf(alias)===-1)list.unshift(alias);
+    return list
+      .slice(0,5).map(function(st){
         var modes=[];
         if(st.metro.length)modes.push("Metro");
         if(st.brts)modes.push("BRTS");
@@ -996,6 +1068,13 @@ function api(path,params){
    (metro<->BRTS up to 1.2 km, same-mode up to 500 m), and walk access
    from the origin/destination point to nearby stations. Dijkstra over
    (node, current service) so boarding waits and changes are priced. */
+/* Sunday services run thinner than the weekday timetable the frequencies
+   come from: assume ~30% fewer buses, so waits and headways stretch by
+   1/0.7 on Sundays (IST). Metro wait 5 -> 7 min. */
+var IS_SUNDAY=(function(){try{
+  return new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",weekday:"short"})
+    .format(new Date())==="Sun"}catch(e){return new Date().getDay()===0}})();
+var SUNDAY_WAIT=IS_SUNDAY?1/0.7:1;
 var GNODES={},GADJ={};
 function gNode(id,name,lat,lon,kind){
   if(!GNODES[id]){GNODES[id]={id:id,name:name,lat:lat,lon:lon,kind:kind};GADJ[id]=[]}
@@ -1016,27 +1095,30 @@ METRO_LINES.forEach(function(L){
 });
 BRTS_SEQ.forEach(function(r){
   r.base=(r.id.match(/^\d+/)||[r.id])[0];
-  r.label=r.label||r.base;
-  r.every=Math.max(3,Math.round(1020/r.trips));
-  /* limited airport variants (18S/18E, 8/day) carry a long, honest wait
-     so they never beat the regular 15/18 on a fake 12-minute wait */
-  r.wait=r.limited?30:Math.min(12,Math.max(3,(1020/r.trips)/2));
+  r.every=Math.round((r.everyMin||Math.max(3,1020/r.trips))*SUNDAY_WAIT);
+  r.wait=(r.waitMin!=null?r.waitMin
+    :r.everyMin?Math.min(20,r.everyMin/2)
+    :Math.min(12,Math.max(3,(1020/r.trips)/2)))*SUNDAY_WAIT;
   r.stops.forEach(function(s){gNode("B:"+norm(s[0]),s[0],s[1],s[2],"brts")});
   for(var i=0;i<r.stops.length-1;i++){
     var a=r.stops[i],b=r.stops[i+1];
     var d=hav(a[1],a[2],b[1],b[2]);
-    var mins=r.airport?Math.max(1,b[3]-a[3])
-      :Math.max(1,b[3]-a[3],d/320); /* timetable minutes, ~19 km/h floor;
-      airport shuttles trust the timetable (see airport data note) */
+    var mins=Math.max(1,b[3]-a[3],d/(r.mPerMin||320)); /* timetable minutes, ~19 km/h floor; airport shuttles 550 m/min
+       (~33 km/h) — their published segment minutes imply up to ~96 km/h
+       on Camp Hanuman -> Airport Circle, so the floor, not the printed
+       minute, sets that leg (audit 20 Dec 2026) */
     gEdge("B:"+norm(a[0]),"B:"+norm(b[0]),{mode:"brts",service:"brts:"+r.id,route:r,
       towards:r.towards,mins:mins,dist:d});
   }
 });
 EBUS_SEQ.forEach(function(r){
   /* feed trips run in a ~7.5 h window, so frequency is trips over that
-     span (Pathikashram–Chandkheda: ~every 12–14 min, as the API reports) */
-  r.every=Math.min(45,Math.max(8,Math.round(450/r.trips)));
-  r.wait=r.every/2;
+     span (Pathikashram–Chandkheda: ~every 12–14 min, as the API reports).
+     GTS timetable routes carry their own everyMin over a ~12 h span;
+     wait is capped — for a bus every 2-3 h you time your arrival. */
+  r.everyBase=Math.round(r.everyMin||Math.min(45,Math.max(8,450/r.trips)));
+  r.every=Math.round(r.everyBase*SUNDAY_WAIT);
+  r.wait=Math.min(40,r.every/2);
   r.stops.forEach(function(s){gNode("E:"+norm(s[0]),s[0],s[1],s[2],"ebus")});
   for(var i=0;i<r.stops.length-1;i++){
     var a=r.stops[i],b=r.stops[i+1];
@@ -1096,11 +1178,27 @@ function dijkstra(fromPoint,toPoint,profile){
   if(direct<=2500)(extra.ORIGIN=extra.ORIGIN||[]).push(
     {to:"DEST",mode:"walk",service:"walk",mins:Math.max(1,direct/83),dist:direct,access:true});
   var start={node:"ORIGIN",service:"",cost:0,elapsed:0,changes:0,prev:null,edge:null,wait:0};
-  var best={},queue=[start],goal=null;
+  var best={},goal=null;
   best["ORIGIN|"]=0;
-  while(queue.length){
-    var bi=0;for(var i=1;i<queue.length;i++)if(queue[i].cost<queue[bi].cost)bi=i;
-    var cur=queue.splice(bi,1)[0];
+  /* binary heap by cost — with 100+ route sequences a linear-scan queue
+     made planning take tens of seconds */
+  var heap=[start];
+  function heapPush(x){
+    heap.push(x);var i=heap.length-1;
+    while(i>0){var par=(i-1)>>1;if(heap[par].cost<=heap[i].cost)break;
+      var t=heap[par];heap[par]=heap[i];heap[i]=t;i=par;}
+  }
+  function heapPop(){
+    var top=heap[0],last=heap.pop();
+    if(heap.length){heap[0]=last;var i=0;
+      for(;;){var l=2*i+1,r=l+1,m=i;
+        if(l<heap.length&&heap[l].cost<heap[m].cost)m=l;
+        if(r<heap.length&&heap[r].cost<heap[m].cost)m=r;
+        if(m===i)break;var t=heap[m];heap[m]=heap[i];heap[i]=t;i=m;}}
+    return top;
+  }
+  while(heap.length){
+    var cur=heapPop();
     if(cur.cost>(best[cur.node+"|"+cur.service]||Infinity)+1e-9)continue;
     if(cur.node==="DEST"){goal=cur;break}
     var edges=(GADJ[cur.node]||[]).concat(extra[cur.node]||[]);
@@ -1121,19 +1219,25 @@ function dijkstra(fromPoint,toPoint,profile){
         if(e.service!==cur.service){
           if(isThrough(cur.service,e.service,cur.node)){wait=1}
           else{
-            wait=e.mode==="metro"?5:e.route.wait; /* BRTS and eBus routes carry wait */
-            /* +3 min change hassle so a direct bus (e.g. BRTS 15 ISKCON ->
-               Terminal 1) beats an equal-time change onto BRTS 18 */
-            if(cur.service&&cur.service!=="walk"){changes++;cost+=profile.change+3}
+            wait=e.mode==="metro"?(IS_SUNDAY?7:5):e.route.wait; /* BRTS and eBus routes carry wait */
+            if(cur.service&&cur.service!=="walk"){changes++;cost+=profile.change}
           }
         }
         cost+=wait+e.mins*(e.mode==="metro"?1:profile.brtsW); /* brtsW = bus weight */
+        if(profile.fareW){
+          /* rough fare in minute-equivalents: boarding slab + per-km,
+             airport shuttle priced at its real Rs50 */
+          var boarding=e.service!==cur.service&&!isThrough(cur.service,e.service,cur.node);
+          var base=e.route&&e.route.airport?50:15;
+          var perKm=e.mode==="metro"?1.2:e.mode==="ebus"?0.8:1;
+          cost+=profile.fareW*((boarding?base:0)+perKm*e.dist/1000);
+        }
       }
       var ns={node:e.to,service:e.mode==="walk"?cur.service:e.service,cost:cost,
         elapsed:cur.elapsed+wait+e.mins,changes:changes,prev:cur,edge:e,wait:wait,
         fromNode:cur.node};
       var key=e.to+"|"+ns.service;
-      if(cost<(best[key]||Infinity)-1e-9){best[key]=cost;queue.push(ns)}
+      if(cost<(best[key]||Infinity)-1e-9){best[key]=cost;heapPush(ns)}
     });
   }
   if(!goal)return null;
@@ -1198,8 +1302,7 @@ function nearestLiveEbus(lat,lon){
    feed), and a tap target that zooms the Live map to that bus. */
 function ebusLiveHtml(lat,lon,boardName){
   if(!liveOk.ebus)
-    return '<p class="small">Live eBus positions can\'t be read in this page '+
-      '(the feed blocks other sites) — see them on the '+
+    return '<p class="small">Live eBus positions are unreachable right now — see them on the '+
       '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a></p>';
   if(!liveEbus.length)
     return '<p class="small">No live e-buses in the feed right now</p>';
@@ -1222,7 +1325,7 @@ function nearestEbusStop(lat,lon){
 }
 /* Honest data-limit label for a long walk to/from an eBus stop: only when
    that stop really is the nearest eBus stop in the embedded open
-   timetable (5 of GGTSL's 18 routes) to the other end of the walk. */
+   timetable to the other end of the walk. */
 function ebusDataNote(l,alreadyShown){
   if(l.dist<800)return "";
   var near=null,other=null,stop=null;
@@ -1239,8 +1342,8 @@ function ebusDataNote(l,alreadyShown){
     return '<p class="data-note">'+esc(stop)+' is also the nearest eBus stop '+
       'in the available data to '+esc(other)+'.</p>';
   return '<p class="data-note">'+esc(stop)+' is the nearest eBus stop in the '+
-    'available data to '+esc(other)+' — the open timetable here has 5 of '+
-    "GGTSL's 18 routes, so a nearer stop on another route isn't shown.</p>";
+    'available data to '+esc(other)+' — GGTSL intermediate stops are not '+
+    "published stop-by-stop, so a nearer unlisted stop isn't shown.</p>";
 }
 function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
   opts=opts||{};
@@ -1277,40 +1380,45 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       fare+=ebusFare(l.dist/1000);
       return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
         '<span class="pill ebus">eBus</span><div>'+
-        '<p>Board <b>Gandhinagar eBus · '+esc(l.route.id)+'</b> at <b>'+esc(l.board)+
+        '<p>Board <b>Gandhinagar eBus · '+esc(l.route.code||l.route.id)+'</b> at <b>'+esc(l.board)+
         '</b> towards '+esc(l.towards)+' ~'+boardAt+'</p>'+
         '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
         '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+
         ' min ride · buses every ~'+l.route.every+' min · allow ~'+Math.round(l.wait)+
-        ' min wait</p>'+ebusLiveHtml(l.boardLat,l.boardLon,l.board)+'</div></div>';
+        ' min wait</p>'+(l.route.approx?'<p class="small">Published GGTSL route, '+
+        'via-point stops only — intermediate stops and exact timing are '+
+        'approximate; check the official app/board'+
+        (l.route.hours?' · '+esc(l.route.hours):'')+'.</p>':"")+
+        ebusLiveHtml(l.boardLat,l.boardLon,l.board)+'</div></div>';
     }
-    var touchesAirport=l.board===AIRPORT_STATION||l.alight===AIRPORT_STATION;
-    fare+=(l.route.airport&&touchesAirport)?50
-      :l.dist<=3000?10:l.dist<=7000?15:l.dist<=12000?20:25;
-    /* Airport services: count only exact-variant live buses. The GPS
-       feed has no route 18 and no bus on the airport leg of 15 (live
-       15D/15U buses end at RTO), so a base-route count would lie. */
+    var airportLeg=!!l.route.airport;
+    var atAirport=norm(l.board).indexOf("domesticairport")>-1||
+      norm(l.alight).indexOf("domesticairport")>-1;
+    fare+=airportLeg&&atAirport?50:(l.dist<=3000?10:l.dist<=7000?15:l.dist<=12000?20:25);
+    var routeLabel=airportLeg?l.route.id:l.route.base;
     var onRoute=live.filter(function(b){
-      return l.route.airport?(b.oprs||"")===l.route.id
-        :new RegExp("^"+l.route.base+"[UDES]").test(b.oprs||"")}).length;
-    var freq=l.route.limited?'only '+l.route.trips+' buses a day — limited, check times below'
-      :'buses every ~'+l.route.every+' min';
+      return new RegExp("^"+l.route.base+"[UDES]").test(b.oprs||"")}).length;
     return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
-      '<span class="pill brts">BRTS '+esc(l.route.label)+'</span><div>'+
-      '<p>Board <b>BRTS '+esc(l.route.label)+'</b> at <b>'+esc(l.board)+'</b> towards '+
+      '<span class="pill brts">BRTS '+esc(routeLabel)+'</span><div>'+
+      '<p>Board <b>BRTS '+esc(routeLabel)+'</b> at <b>'+esc(l.board)+'</b> towards '+
       esc(l.towards)+' ~'+boardAt+'</p>'+
       '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
-      '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+' min ride · '+freq+
-      ' · allow ~'+Math.round(l.wait)+' min wait'+
-      (l.route.airport&&touchesAirport?' · airport fare ₹50':"")+
-      (l.route.hours?' · '+esc(l.route.hours):"")+'</p>'+
+      '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+' min ride · '+
+      (l.route.limited?'limited trips — allow a long wait and check the timing before relying on it'
+        :'buses every ~'+l.route.every+' min · allow ~'+Math.round(l.wait)+' min wait')+
+      (airportLeg&&atAirport?' · airport shuttle fare ₹50':'')+'</p>'+
+      (airportLeg?'<p class="small">Airport shuttle, timetable estimate'+
+        (l.route.hours?' · '+esc(l.route.hours):'')+
+        ' — check the bus board says Airport before boarding.</p>':"")+
       (onRoute?'<p class="live-on">● '+onRoute+' bus'+(onRoute>1?'es':'')+
-        ' live on route '+esc(l.route.label)+' now</p>'
-       :l.route.airport?'<p class="small">No live bus on this airport service in the GPS feed — timetable estimate only, allow extra time</p>'
-       :'<p class="small">No live bus on route '+esc(l.route.base)+' in the feed right now</p>')+
+        ' live on route '+esc(l.route.base)+' now'+
+        (airportLeg?' (feed may not distinguish airport trips)':'')+'</p>'
+       :'<p class="small">No live bus on route '+esc(l.route.base)+' in the feed right now'+
+        (airportLeg?' — airport buses appear in the GPS feed only sometimes':'')+'</p>')+
       '</div></div>';
   }).join("");
-  return '<div class="card'+(opts.highlight?" highlight":"")+'"><div class="plan-head"><h3>'+esc(label)+'</h3>'+
+  return '<div class="card'+(opts.highlight?" highlight":"")+'"><div class="plan-head"><h3>'+esc(label)+
+    (opts.summary?' <span class="note" style="font-weight:600">· '+esc(opts.summary)+'</span>':"")+'</h3>'+
     '<span class="eta">arrive ~'+fmtClock(plan.elapsed)+'</span></div>'+
     (opts.tradeoff?'<p class="live-on" style="margin:4px 0 0">'+esc(opts.tradeoff)+'</p>':"")+
     '<p class="note" style="margin:4px 0 8px">'+esc(fromPoint.name)+' → '+esc(toPoint.name)+
@@ -1330,10 +1438,14 @@ function resolveEndpoint(text,which){
   if(parsed&&parsed.outside)return Promise.resolve({outside:true});
   var query=(parsed&&parsed.gname)?parsed.gname:text;
   var k=norm(query);
-  var alias=aliasStation(query);
-  if(alias)return Promise.resolve({name:alias.name,lat:alias.lat,lon:alias.lon});
   var st=STATIONS[k];
   if(st)return Promise.resolve({name:st.name,lat:st.lat,lon:st.lon});
+  if(k.indexOf("terminal1")>-1||k.indexOf("hansol")>-1||
+     k.indexOf("domesticairport")>-1||k==="airport"){
+    var ap=STATIONS[norm("Ahmedabad Domestic Airport")];
+    if(ap)return Promise.resolve({name:"Ahmedabad Domestic Airport (Terminal 1, Hansol)",
+      lat:ap.brtsLat!=null?ap.brtsLat:ap.lat,lon:ap.brtsLon!=null?ap.brtsLon:ap.lon});
+  }
   /* Typed but not picked: best real Google Maps match first, then a
      fuzzy station name, then OpenStreetMap, then reclaim stop lookup. */
   return googlePlaceByText(query).then(function(g){
@@ -1380,9 +1492,7 @@ function busPlanCard(opt,label,from,to){
     if(kind==="ebus"){
       var bs=EBUS_STOPS[norm(leg.board)],as=EBUS_STOPS[norm(leg.alight)];
       fare+=(bs&&as)?ebusFare(hav(bs.lat,bs.lon,as.lat,as.lon)/1000):20;
-    }else if(kind==="brts")fare+=(norm(leg.board)===norm(AIRPORT_STATION)||
-      norm(leg.alight)===norm(AIRPORT_STATION))?50:15;
-    else fare+=15;
+    }else if(kind==="brts")fare+=15; else fare+=15;
     var warn="";
     if(leg.every_min&&leg.every_min>=45)
       warn='<p class="small" style="color:var(--amber);font-weight:700">⚠ Only every ~'+
@@ -1491,8 +1601,7 @@ function salvageBusCard(opt,from,to){
     var ride=clockDiffMin(leg.board_at,leg.arrive_at);
     total+=ride+(leg.every_min?Math.round(leg.every_min/2):5);
     if(kind==="ebus")fare+=(bc&&ac)?ebusFare(hav(bc.lat,bc.lon,ac.lat,ac.lon)/1000):20;
-    else fare+=(norm(leg.board)===norm(AIRPORT_STATION)||
-      norm(leg.alight)===norm(AIRPORT_STATION))?50:15;
+    else fare+=15;
     var pill=kind==="ebus"?'<span class="pill ebus">eBus</span>'
       :'<span class="pill brts">BRTS '+esc((leg.bus.match(/^\d+/)||[""])[0])+"</span>";
     var title=kind==="ebus"?"Gandhinagar eBus · "+esc(leg.bus)
@@ -1510,7 +1619,7 @@ function salvageBusCard(opt,from,to){
   var hasEbus=kept.some(function(l){return legKind(l)==="ebus"});
   var every=kept[0].every_min;
   return '<div class="card"><div class="plan-head"><h3>'+
-    (hasEbus?"With Gandhinagar eBus":"With BRTS")+'</h3>'+
+    (hasEbus?"Timetable · eBus":"Timetable · BRTS")+'</h3>'+
     '<span class="eta">'+(every?"buses every ~"+every+" min":"timetable")+'</span></div>'+
     '<p class="note" style="margin:4px 0 8px">'+esc(from.name)+' → '+esc(to.name)+
     ' · ~'+Math.round(total)+' min total · fare ≈ ₹'+fare+
@@ -1518,15 +1627,15 @@ function salvageBusCard(opt,from,to){
     'this is its reliable eBus/BRTS part with walking instead</p>'+html+"</div>";
 }
 /* Self-check (run after any planner change; AMTS toggle OFF unless noted):
-   1. Narmada Canal → Sargasan: Fastest = metro to
+   1. Narmada Canal → Sargasan/Callisto Sapphire: Fastest = metro to
       Infocity, walk ~1.1 km to Infocity (Gh-0) labelled nearest eBus stop
-      in the available data (5 of 18 GGTSL routes), eBus towards
+      in the available data, eBus towards
       Chandkheda to Sargasan Chokdi; banner flags the long walk;
       Least walking (highlighted, trade-off line) via Juna Sachivalaya →
       Ch-5 (~131 m transfer, 2 eBus legs via Pathikashram); Less walking
       via Sector-1 → Gh-2 (825 m). Dholakuva is worse (~1.8 km to Gh-0)
       and must not be chosen. Fastest must not walk ~2.9 km from
-      Infocity metro to Sargasan instead of taking the eBus.
+      Infocity metro to Callisto instead of taking the eBus.
       (API alone returns AMTS 102 + eBus — must not read as "no buses".)
    2. Pathikashram → Chandkheda: direct eBus, no changes.
    3. Pathikashram → GIFT City: walk to metro, Yellow→Violet to GIFT City.
@@ -1534,21 +1643,18 @@ function salvageBusCard(opt,from,to){
    5. GIFT City → Sector-1: Violet→Yellow metro, no bus needed.
    6. Narmada Canal → Lal Darwaja: Yellow/Red metro + walk/BRTS into
       Lal Darwaja (name query mis-resolves — must be discarded).
-   7. Infocity → a Sargasan place picked from place search:
+   7. Infocity → a Sargasan apartment picked from Google Maps places:
       walk ~1.1 km to Infocity (Gh-0), eBus towards Chandkheda to
       Sargasan Chokdi, walk to the door — eBus leg + live count.
       Google suggestions appear first in From/To, stations below;
       no saved-place chips.
-   8. Live tab: BRTS + eBus counts/markers; tap an eBus leg's
-      "Show nearest live eBus on map" → Live map zooms to that bus.
-   9. Terminal 1 / Hansol (typed, not picked) → Maninagar: direct
-      BRTS 18 towards Maninagar via Camp Hanuman/Kalupur/Geeta Mandir,
-      fare ₹50, "no live bus on this airport service" note; reverse
-      Maninagar → Terminal 1 likewise. ISKCON → Terminal 1: direct
-      BRTS 15 via Bhavsar Hostel/Ramapir/Juna Vadaj/Gayatri Mandir/
-      Camp Hanuman, ₹50. Pragatinagar → Terminal 1 and Terminal 1 →
-      Shastrinagar must not claim a live bus; 18S/18E are listed as
-      limited (8/day) on the Stations tab. */
+   8. Ahmedabad Domestic Airport (Terminal 1, Hansol) -> Maninagar:
+      direct BRTS 18U, no changes; -> Kalupur direct 18U; -> ISKCON
+      Cross Road direct BRTS 15U-AI. Maninagar -> Airport direct 18D;
+      ISKCON -> Airport direct 15D-IA (via Camp Hanuman, not RTO).
+      Typing "Terminal 1" or "Hansol" finds the airport BRTS stop.
+   9. Live tab: BRTS + eBus counts/markers; tap an eBus leg's
+      "Show nearest live eBus on map" → Live map zooms to that bus. */
 $("planBtn").addEventListener("click",function(){
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
   var box=$("planResults");
@@ -1579,7 +1685,9 @@ $("planBtn").addEventListener("click",function(){
       box.innerHTML='<div class="warn">From and To are basically the same spot.</div>';return null;
     }
     return fetchBusPlans(from,to).then(function(busOpts){
-      var notes="";
+      var notes=IS_SUNDAY?'<div class="warn">Sunday: buses and trains run '+
+        'thinner than the weekday timetable — waits below are lengthened '+
+        '(~30% fewer services assumed).</div>':"";
       [["From",from],["To",to]].forEach(function(pair){
         var n=nearestStations(pair[1].lat,pair[1].lon)[0];
         if(n&&n.dist>2000)notes+='<div class="warn">'+pair[0]+' ('+esc(pair[1].name)+
@@ -1592,44 +1700,92 @@ $("planBtn").addEventListener("click",function(){
          trades real minutes for the shortest total walk; Less walking is
          the practical middle (e.g. Sector-1 → Gh-2 instead of the
          Juna Sachivalaya detour). */
+      /* Alternatives are labelled by what actually differs. A candidate
+         is dropped when it is near-identical to a kept plan (same modes
+         and routes, <5 min apart, walk within 500 m) or when its label
+         would be false (Least walking must walk less, Cheapest must be
+         cheaper, Fewest changes must change less than Fastest). */
       var profiles=[
-        ["Fastest",{walkW:1,longWalkW:1.2,brtsW:1,change:0}],
+        ["Fastest",{walkW:1,longWalkW:1.2,brtsW:1,change:3}],
         ["Least walking",{walkW:3,longWalkW:4,brtsW:1,change:4}],
         ["Less walking",{walkW:2,longWalkW:3,brtsW:1,change:8}],
         ["Fewest changes",{walkW:1.1,longWalkW:1.2,brtsW:1,change:30}],
-        ["Metro-mostly",{walkW:1.3,longWalkW:1.2,brtsW:2.2,change:6}]
+        ["Cheapest",{walkW:1.6,longWalkW:1.6,brtsW:0.9,change:2,fareW:1.5}]
       ];
-      var seen={},localCards=[];
+      function planFare(legs){
+        var fare=0;
+        legs.forEach(function(l){
+          if(l.mode==="metro")fare+=metroFare(l.dist/1000);
+          else if(l.mode==="ebus")fare+=ebusFare(l.dist/1000);
+          else if(l.mode==="brts"){
+            var atAirport=norm(l.board).indexOf("domesticairport")>-1||
+              norm(l.alight).indexOf("domesticairport")>-1;
+            fare+=l.route.airport&&atAirport?50:
+              (l.dist<=3000?10:l.dist<=7000?15:l.dist<=12000?20:25);
+          }});
+        return fare;
+      }
+      function modeSummary(legs){
+        var parts=[];
+        legs.forEach(function(l){
+          if(l.mode==="metro")parts.push(l.line.name.replace(" Line","")+" metro");
+          else if(l.mode==="brts")parts.push("BRTS "+(l.route.airport?l.route.id:l.route.base));
+          else if(l.mode==="ebus")parts.push("eBus"+(l.route.code?" "+l.route.code:""));
+        });
+        return parts.length?parts.join(" + "):"Walk";
+      }
+      function modeKey(legs){
+        return legs.filter(function(l){return l.mode!=="walk"}).map(function(l){
+          return l.mode+":"+(l.mode==="metro"?l.line.cls:
+            l.mode==="brts"?l.route.base:(l.route.code||"ebus"));
+        }).join("|")||"walk";
+      }
+      var localCards=[];
       function addLocal(label,profile){
         var plan=dijkstra(from,to,profile);
         if(!plan)return null;
         var legs=groupLegs(plan,from,to);
-        var sig=legs.map(function(l){
-          return l.mode+":"+l.service+":"+l.board+">"+l.alight}).join("|");
-        if(seen[sig])return null;
-        seen[sig]=true;
         var walkM=0,longestWalk=0;
         legs.forEach(function(l){if(l.mode==="walk"){
           walkM+=l.dist;longestWalk=Math.max(longestWalk,l.dist)}});
         var card={label:label,plan:plan,legs:legs,walkM:walkM,
-          longestWalk:longestWalk,elapsed:plan.elapsed};
+          longestWalk:longestWalk,elapsed:plan.elapsed,
+          fare:planFare(legs),summary:modeSummary(legs),key:modeKey(legs),
+          changes:plan.changes};
+        var fastest=localCards[0];
+        if(fastest){
+          if(label==="Least walking"&&fastest.walkM-walkM<150)return null;
+          if(label==="Less walking"&&fastest.walkM-walkM<250)return null;
+          if(label==="Fewest changes"&&plan.changes>=fastest.changes)return null;
+          if(label==="Cheapest"&&card.fare>=fastest.fare)return null;
+        }
+        var nearDup=localCards.some(function(c){
+          return c.key===card.key&&Math.abs(c.elapsed-card.elapsed)<5&&
+            Math.abs(c.walkM-card.walkM)<=500;});
+        if(nearDup)return null;
         localCards.push(card);return card;
       }
       profiles.forEach(function(pr){
-        if(localCards.length<3)addLocal(pr[0],pr[1]);
+        if(localCards.length<4)addLocal(pr[0],pr[1]);
       });
       /* If no shown plan uses an eBus yet, try a bus-leaning profile so a
-         Gandhinagar eBus option surfaces whenever one exists. */
+         Gandhinagar eBus option surfaces whenever one exists. It is
+         labelled by its modes, not "With BRTS/eBus". */
       var localHasEbus=localCards.some(function(c){
         return c.legs.some(function(l){return l.mode==="ebus"})});
-      if(!localHasEbus){
-        var leaning=addLocal("With Gandhinagar eBus",
+      if(!localHasEbus&&localCards.length<4){
+        var leaning=addLocal("Alternative",
           {walkW:1,longWalkW:1.2,brtsW:0.6,change:0});
-        if(leaning&&!leaning.legs.some(function(l){return l.mode==="ebus"})){
-          /* it found BRTS/metro/walk instead — keep only if it adds a bus */
-          if(!leaning.legs.some(function(l){return l.mode==="brts"}))
+        if(leaning){
+          var f0=localCards[0];
+          /* label by the actual difference, or drop if dominated */
+          if(f0.walkM-leaning.walkM>=250)leaning.label="Less walking";
+          else if(leaning.changes<f0.changes)leaning.label="Fewest changes";
+          else if(leaning.fare<f0.fare)leaning.label="Cheapest";
+          else localCards.pop();
+          if(localCards.indexOf(leaning)>-1&&
+             !leaning.legs.some(function(l){return l.mode==="ebus"||l.mode==="brts"}))
             localCards.pop();
-          else leaning.label="With BRTS";
         }
       }
       /* Walking trade-off, stated up front when the fastest plan has a
@@ -1663,6 +1819,7 @@ $("planBtn").addEventListener("click",function(){
       }
       var cards=localCards.map(function(c){
         return itineraryCard(c.label,c.plan,from,to,live,{
+          summary:c.summary,
           tradeoff:tradeoffText(c),
           highlight:c.label==="Least walking"&&!!tradeoffText(c)&&
             fastestCard.walkM-c.walkM>=250});
@@ -1732,11 +1889,21 @@ $("metroLines").innerHTML=METRO_LINES.map(function(L){
 }).join("");
 $("brtsRoutes").innerHTML=BRTS_ROUTES.map(function(r){
   return '<div class="route-row"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+"</span></div>"}).join("");
-$("ebusRoutes").innerHTML=EBUS_SEQ.filter(function(r){
-  return r.id.indexOf("Pathikashram To ")===0}).map(function(r){
-  return '<div class="route-row"><b>eBus</b><span>'+esc(r.id.replace(" To "," ↔ "))+
-    ' · every ~'+r.every+' min · via '+esc(r.stops[Math.floor(r.stops.length/2)][0])+
-    "</span></div>"}).join("");
+(function(){
+  var seen={},rows=[];
+  EBUS_SEQ.forEach(function(r){
+    var key=r.code?r.code:r.id.replace(/^(Pathikashram To |.* To Pathikashram$)/,"");
+    if(r.code&&seen[key])return;
+    if(!r.code&&r.id.indexOf("Pathikashram To ")!==0)return;
+    seen[key]=true;
+    rows.push('<div class="route-row"><b>'+esc(r.code||"eBus")+'</b><span>'+
+      esc(r.id.replace(/^GTS-\d+[A-Z]? /,"").replace(" To "," ↔ "))+
+      ' · every ~'+r.everyBase+' min'+(IS_SUNDAY?' (Sunday ~'+r.every+')':'')+
+      (r.approx?' · via-point stops':'')+
+      "</span></div>");
+  });
+  $("ebusRoutes").innerHTML=rows.join("");
+})();
 $("brtsChips").innerHTML=BRTS_STATIONS.map(function(s){
   return '<button type="button" data-station="'+esc(s[0])+'">'+esc(s[0])+"</button>"}).join("");
 var stationMap=null,stationMarker=null,stationBackend=null,lastStationName=null;
@@ -1799,40 +1966,27 @@ function showStation(name){
     if(bothFar)stationMap.fitBounds(pins.map(function(p){return [p.lat,p.lon]}),{padding:[36,36]});
     else{stationMap.setView([pins[0].lat,pins[0].lon],16);stationMarker.openPopup();}
   }
-  /* Airport-area stops: the departures API has no route 18 and truncates
-     15 at RTO, so show the Janmarg timetable for these stops directly. */
-  var airportDeps={
-    "Domestic Airport Terminal 1, Hansol":[
-      ["18","towards Maninagar · every ~15 min · first 06:00 · last ~22:45 · fare ₹50"],
-      ["15","towards ISKCON Cross Road · every ~30–35 min · first 06:00 · last 22:45 · fare ₹50"],
-      ["18E","towards Shastrinagar · limited, 8/day: 11:48, 13:42, 14:05, 14:30, 20:42, 21:25, 22:12, 22:55"]],
-    "Airport Circle":[
-      ["18","Maninagar ↔ Domestic Airport Terminal 1 · every ~15 min"],
-      ["15","towards ISKCON Cross Road (from Terminal 1) · every ~30–35 min"],
-      ["18S","Pragatinagar → Domestic Airport Terminal 1 · limited, 8/day"],
-      ["18E","Domestic Airport Terminal 1 → Shastrinagar · limited, 8/day"]],
-    "Camp Hanuman":[
-      ["18","Maninagar ↔ Domestic Airport Terminal 1 · every ~15 min"],
-      ["15","ISKCON Cross Road ↔ Domestic Airport Terminal 1 · airport buses every ~30–35 min"],
-      ["18S / 18E","limited airport variants · 8/day each — see Airport BRTS card below"]],
-    "Gayatri Mandir":[
-      ["15","ISKCON Cross Road ↔ Domestic Airport Terminal 1 · airport buses every ~30–35 min"]]
-  }[s.name];
-  if(airportDeps){
-    $("stationDeps").innerHTML='<h2 style="font-size:1rem">Airport BRTS (timetable — no live GPS on this leg)</h2>'+
-      airportDeps.map(function(r){
-        return '<div class="route-row"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+"</span></div>"}).join("");
-  }
   $("setFrom").addEventListener("click",function(){setPoint("from",null);$("fromInput").value=s.name;activate("plan")});
   $("setTo").addEventListener("click",function(){setPoint("to",null);$("toInput").value=s.name;activate("plan")});
   $("stationDetail").scrollIntoView({behavior:"smooth",block:"start"});
+  var airportRoutes=BRTS_SEQ.filter(function(r){return r.airport&&
+    r.stops.some(function(x){return norm(x[0])===norm(s.name)})});
+  var airportHtml=airportRoutes.length?
+    '<h2 style="font-size:1rem">Airport BRTS (timetable estimate)</h2>'+
+    airportRoutes.map(function(r){
+      return '<div class="route-row"><b>'+esc(r.id)+'</b><span>towards '+esc(r.towards)+
+        ' · '+esc(r.hours||"")+
+        (r.limited?' · limited trips':' · every ~'+r.every+' min')+"</span></div>"}).join("")+
+    '<p class="note">Airport shuttles are not in the open timetable feed — times above are from published Janmarg timings; check the bus board.</p>'
+    :"";
+  if(airportHtml)$("stationDeps").innerHTML=airportHtml;
   if(s.brts||s.ebus){
     api("departures",{system:"amts",stop:s.name}).then(function(d){
       var routes=((d.timetable||{}).routes||[]).filter(function(r){
         return isBRTS(r.route)||EBUS_SEQ.some(function(e){return e.id===r.route});
       }).slice(0,8);
-      if(!routes.length||airportDeps)return;
-      $("stationDeps").innerHTML='<h2 style="font-size:1rem">Departures (next hour, timetable)</h2>'+
+      if(!routes.length)return;
+      $("stationDeps").innerHTML=airportHtml+'<h2 style="font-size:1rem">Departures (next hour, timetable)</h2>'+
         routes.map(function(r){
           return '<div class="route-row"><b>'+esc(r.route)+'</b><span>towards '+esc(r.towards)+
             " · first "+esc(r.first)+(r.every_min?" · every ~"+r.every_min+" min":"")+"</span></div>"}).join("");
@@ -1996,9 +2150,8 @@ function refreshLive(){
     $("statEbus").textContent=live.ok.ebus?live.ebus.length:"–";
     var fn=$("liveFeedNote");
     if(!live.ok.ebus&&live.ok.brts){
-      fn.innerHTML="BRTS positions are live. Gandhinagar eBus positions can't be "+
-        "read in this page — the open feed blocks other sites and has no "+
-        "CORS-open mirror yet. See them on the "+
+      fn.innerHTML="BRTS positions are live. Gandhinagar eBus positions are "+
+        "unreachable right now — retrying every 15 seconds. See them on the "+
         '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a>.';
       fn.classList.remove("hidden");
     }else if(!live.ok.brts&&!live.ok.ebus){
@@ -2044,7 +2197,7 @@ function refreshLive(){
         busStatusText(b,it.kind)+" · fix "+fixAge(b)+dist+"</span></span>"+
         '<span aria-hidden="true">›</span></button>'}).join("")
       :'<p class="note">'+(liveFilter==="ebus"&&!live.ok.ebus
-        ?'eBus positions can\'t be read in this page — see the '+
+        ?'eBus positions are unreachable right now — see the '+
          '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a>.'
         :"No live buses in the feed right now.")+'</p>';
     Array.prototype.forEach.call($("busList").querySelectorAll("[data-bus]"),function(row){
