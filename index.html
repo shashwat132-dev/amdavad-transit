@@ -171,7 +171,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
       Routes use Metro + Janmarg BRTS + Gandhinagar eBus + GSRTC (Pathikashram ↔ Ahmedabad, timetable estimate) + walking;
-      AMTS is off unless you switch it on. Metro first/last trains are enforced — the Gandhinagar Yellow line ends early (last Mahatma Mandir → Koteshwar Road 9:00 pm), so late plans switch to GSRTC/BRTS/eBus. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate).</p>
+      AMTS is off unless you switch it on. First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1).</p>
     </div>
     <div id="planResults"></div>
   </section>
@@ -222,6 +222,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       <a href="https://apps.apple.com/in/app/gandhinagar-city-bus/id6772067717" target="_blank" rel="noopener">Gandhinagar City Bus (iOS)</a>
       · search “GGTSL” on Play Store for Android.
       Official timetable: <a href="https://gandhinagarmunicipal.com/wp-content/uploads/2020/01/GTS_Greenline_Combined_Oct.html" target="_blank" rel="noopener">GMC eBus timetable</a>.</p>
+      <p><b>Hours:</b> GTS-coded routes run to their published first/last times (mostly ending 5:10–8:20 pm); the uncoded Pathikashram corridors run approx 6:00 am–9:45 pm. The planner enforces first/last eBus at the boarding stop.</p>
       <p class="note" style="margin-bottom:0">Interchange: Chandkheda connects towards the metro's north end
       (Vishwakarma College / Tapovan Circle) and BRTS; Mahatma Mandir and GIFT City meet the metro directly.</p>
     </div>
@@ -231,7 +232,10 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       <b>Pathikashram (Sector 11, Gandhinagar)</b> towards Ahmedabad all day, roughly
       <b>every 15–20 min</b> in daytime when all services are counted together
       (184 Gandhinagar → Ahmedabad departures are listed in the timetable, many of them
-      through intercity buses, not only Pathikashram shuttles).</p>
+      through intercity buses, not only Pathikashram shuttles).
+      <b>First/last listed:</b> Gandhinagar → Ahmedabad ~4:30 am–11:41 pm;
+      Ahmedabad → Gandhinagar ~5:00 am–9:10 pm — the return direction ends
+      much earlier, and the planner enforces both.</p>
       <p><b>Ahmedabad stops in the planner:</b> Geeta Mandir (main GSRTC terminus) ·
       Paldi · Income Tax Circle · Kalupur · Ranip · ISKCON Cross Road (SG Highway side).
       Ride about <b>50–70 min</b> depending on the stop and traffic
@@ -285,7 +289,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
   <footer>
     Live positions, BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.
-    Metro first/last trains follow GMRC's 18 May 2026 timetable (Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min) and fares are estimates (no live trains are published); BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+    Metro first/last trains follow GMRC's 18 May 2026 timetable (Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min) and fares are estimates (no live trains are published); BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).
   </footer>
 </div>
@@ -1382,6 +1386,157 @@ function metroBoarding(edge,arriveMin,through){
   }
   return null;
 }
+/* ---------- bus operating hours (BRTS / eBus / GSRTC; AMTS via API) ----------
+   Same rule as the metro, for every bus mode: a boarding is offered only
+   between the first and last bus *at that stop in that direction* — the
+   terminus first/last shifted by the stop's timetable offset — and the
+   expected wait is capped at the last departure, so a wait can never
+   push boarding past the last bus (the 22:57 airport bug: BRTS 15U-AI
+   was suggested boarding 23:19 though its last airport bus is 22:45).
+   Before the first bus, a plan may wait for it only if it is under an
+   hour away, labelled as the first bus; after the last bus the leg is
+   not offered at all and the planner routes around it or says so.
+   BRTS windows: first/last departure from each variant's origin in the
+   open GTFS timetable (AMTS/AJL schedules, valid 30 Sep 2026–29 Mar
+   2027, checked 20 Dec 2026) — short workings really do end early
+   (e.g. 1S-SM 06:00–08:12, 12U-RL last 19:22), so they are enforced
+   per variant, not as one network-wide 06:00–22:45. Airport 15/18
+   windows are the published Janmarg timings already shown on the
+   Stations tab; 18S/18E run to exact listed departures below.
+   eBus GTS windows come from each route's published hours; the uncoded
+   Pathikashram corridors use an approximate 06:00–21:45 window.
+   GSRTC windows are the listed corridor departures (checked 20 Dec
+   2026): Pathikashram/Gandhinagar → Ahmedabad last ~23:41, Ahmedabad
+   → Gandhinagar last ~21:10 — the asymmetry is real in the listing,
+   so late-evening plans to Gandhinagar must not invent a GSRTC bus. */
+var BRTS_WINDOWS={"1U":[370,1365],"1D":[360,1365],"2U-IO":[360,1365],"2D-OI":[360,1365],"3U":[370,1365],"3D":[360,1365],"4U-AL":[360,1365],"4D-LA":[364,1278],"5U-VN":[361,1365],"5D-NV":[360,1365],"6U":[360,1320],"6D":[365,1310],"7U-SN":[360,1365],"7D-NS":[360,1365],"8U-BN":[360,1365],"8D-NB":[360,1365],"9U-VM":[360,1365],"9D-MV":[360,1365],"11U-LO":[420,1345],"11D-OL":[360,1305],"12U-RP":[582,1365],"12D-PR":[355,1045],"14U-SS":[380,1281],"14D-SS":[430,1365],"15U":[425,1342],"15D":[375,1365],"16U-SN":[380,1328],"16D-NS":[380,1365],"17U":[375,1338],"17D":[385,1366],"101-C":[360,1365],"201":[425,1260],"12D-OR":[359,933],"12D-RR":[430,1365],"12U-RL":[360,1162],"12U-RO":[608,1256],"14D-OS":[345,1151],"14U-SO":[626,1365],"15E-IJ":[643,1374],"15S-JI":[360,1007],"16U-CN":[373,1098],"16U-SK":[760,1365],"17E-BJ":[758,1374],"17S":[365,1094],"1E-GK":[652,1365],"1E-MS":[1142,1363],"1S-CG":[360,996],"1S-SM":[360,492],"2S-CI":[362,1044],"3E-MO":[1250,1361],"4D-LZ":[380,1365],"4E-LK":[643,1318],"4S-CL":[410,1246],"4U-ZL":[360,1302],"5E-HW":[1038,1308],"5S-CV":[360,1033],"5S-WH":[360,510],"7D-RD":[360,425],"7D-SZ":[360,1320],"7S-RN":[350,1030],"7U-DR":[1100,1202],"7U-ZS":[365,1365],"8E-NC":[637,1317],"8E-NO":[721,1352],"8S-CN":[777,1081],"8S-ON":[837,1101],"8S-SN":[350,509],"9D-LV":[566,1242],"9S-JV":[360,1020],"9U-VL":[442,1369],"18D":[363,1365],"18U":[360,1365],"15D-IA":[360,1330],"15U-AI":[360,1365],"18S":[360,887],"18E":[708,1375]};
+var BRTS_DEPARTURES={
+  "18S":[360,372,444,514,797,823,845,887],          /* Pragatinagar → Airport */
+  "18E":[708,822,845,870,1242,1285,1332,1375]};     /* Airport → Shastrinagar */
+function parseHoursWindow(hours){
+  var m=/(\d{1,2}):(\d{2})\D+(\d{1,2}):(\d{2})/.exec(hours||"");
+  return m?[Number(m[1])*60+Number(m[2]),Number(m[3])*60+Number(m[4])]:null;
+}
+/* Service windows [first,last] from the route origin, for a graph edge. */
+function routeWindows(mode,route,dir){
+  if(mode==="brts")return [BRTS_WINDOWS[route.id]||[360,1365]];
+  if(mode==="ebus"){
+    var w=parseHoursWindow(route.hours);
+    return [w||[360,1305]]; /* uncoded corridors: approx 06:00–21:45 */
+  }
+  if(mode==="gsrtc")
+    return dir==="rev"?[[45,45],[300,1270]]:[[30,30],[270,1421]];
+  return [[360,1365]];
+}
+function serviceLabel(mode,route){
+  if(mode==="brts")return "BRTS "+(route.airport?route.id:route.base);
+  if(mode==="ebus")return "eBus"+(route.code?" "+route.code:"");
+  if(mode==="gsrtc")return "GSRTC";
+  return mode;
+}
+/* Can a bus be boarded on this edge at arriveMin (IST minutes)? Mirrors
+   metroBoarding(): {wait,boardMin,firstMin,lastMin,kind,...} or null
+   when the last bus has passed this stop or the first/next bus is over
+   an hour away. Windows are also tried shifted by a day so a last bus
+   that reaches a late stop after midnight (101-C) can still be caught
+   just after midnight, and tomorrow's first bus is never conjured up
+   tonight. */
+function busBoarding(edge,arriveMin){
+  var offset=edge.offset||0;
+  var expected=edge.route.wait||5;
+  if(edge.mode==="gsrtc") /* corridor thins out late evening */
+    expected=arriveMin<1200?9:arriveMin<1320?15:25;
+  var label=serviceLabel(edge.mode,edge.route);
+  function result(wait,board,first,last,kind){
+    return {wait:wait,boardMin:board,firstMin:first,lastMin:last,kind:kind,
+      mode:edge.mode,label:label,towards:edge.towards,
+      approx:!!edge.approxWindow,headway:edge.route.every||null};
+  }
+  if(edge.departures&&edge.departures.length){
+    var deps=edge.departures,firstDep=deps[0]+offset,lastDep=deps[deps.length-1]+offset;
+    for(var s=-1440;s<=1440;s+=1440){
+      for(var i=0;i<deps.length;i++){
+        var dep=deps[i]+offset+s;
+        if(dep<arriveMin)continue;
+        if(dep-arriveMin>60)return null; /* next listed bus too far: route around */
+        return result(dep-arriveMin,dep,firstDep+s,lastDep+s,
+          i===0&&arriveMin<dep?"first":"normal");
+      }
+    }
+    return null;
+  }
+  var wins=edge.windows||routeWindows(edge.mode,edge.route,edge.dir);
+  var cands=[];
+  wins.forEach(function(w){
+    for(var s=-1440;s<=1440;s+=1440)
+      cands.push([w[0]+offset+s,w[1]+offset+s]);
+  });
+  cands.sort(function(a,b){return a[0]-b[0]});
+  for(var j=0;j<cands.length;j++){
+    var first=cands[j][0],last=cands[j][1];
+    if(arriveMin>last)continue;
+    if(arriveMin<first){
+      if(first-arriveMin>60)return null;
+      return result(first-arriveMin,first,first,last,"first");
+    }
+    var board=Math.min(arriveMin+expected,last);
+    return result(board-arriveMin,board,first,last,"normal");
+  }
+  return null;
+}
+/* First/last-bus warning lines for a bus leg's boarding checks. */
+function serviceWarnHtml(checks){
+  var out="";
+  (checks||[]).forEach(function(c){
+    if(c.kind==="first")
+      out+='<p class="data-note">First '+esc(c.label)+' bus from '+
+        esc(c.boardName)+' towards '+esc(c.towards)+' is '+(c.approx?"~":"")+
+        fmtMinOfDay(c.boardMin)+' — this plan waits for it.</p>';
+    else if(c.lastMin!=null&&c.lastMin-c.boardMin<=45)
+      out+='<p class="data-note">⚠ Last '+esc(c.label)+' bus from '+
+        esc(c.boardName)+' towards '+esc(c.towards)+' is '+(c.approx?"~":"")+
+        fmtMinOfDay(c.lastMin)+' — don\'t miss it; after that this bus '+
+        'does not run tonight.</p>';
+  });
+  return out;
+}
+/* Banner text when bus hours bite for this trip at the current IST time. */
+function busStatusNotes(from,to){
+  var now=planNowMin(),out="";
+  var names=norm(from.name)+" "+norm(to.name);
+  var airportTrip=/airport|terminal1|hansol/.test(names)||
+    hav(from.lat,from.lon,23.07177,72.62108)<2500||
+    hav(to.lat,to.lon,23.07177,72.62108)<2500;
+  var gandhinagarSide=from.lat>23.11||to.lat>23.11||
+    /pathikashram|gandhinagar|sargasan|mahatma|sector|infocity|gift/.test(names);
+  if(airportTrip&&now>=1375)
+    out+='<div class="warn"><b>Airport BRTS has ended for tonight</b> — last '+
+      'bus from Terminal 1 was 10:45 pm (15 to ISKCON Cross Road, 18 to '+
+      'Maninagar; limited 18E 10:55 pm to Shastrinagar). First airport buses '+
+      '~6:00 am. Plans below will not invent an airport bus.</div>';
+  else if(airportTrip&&now>=1320)
+    out+='<div class="warn">Last airport BRTS from Terminal 1 is <b>10:45 pm</b> '+
+      '(15 to ISKCON Cross Road, 18 to Maninagar; limited 18E 10:55 pm to '+
+      'Shastrinagar) — plans below only board a bus still running from the '+
+      'airport stop.</div>';
+  if(now>=1365||now<300)
+    out+='<div class="warn"><b>Most buses have '+(now<300?"not started yet":"ended for tonight")+
+      '</b> — BRTS first buses ~6:00 am from the termini, last ~10:45 pm '+
+      '(later mid-route on the last bus); Gandhinagar eBus ends by ~9:45 pm; '+
+      'GSRTC last listed Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → '+
+      'Gandhinagar ~9:10 pm. Plans below only use a service still running, '+
+      'or a first bus under an hour away.</div>';
+  else if(now>=1320)
+    out+='<div class="warn">Last BRTS buses leave the termini around '+
+      '<b>10:45 pm</b> (some routes end earlier) and Gandhinagar eBus has '+
+      'ended — every boarding below is checked against the last bus from '+
+      'that stop, and waits never push boarding past it.</div>';
+  else if(gandhinagarSide&&now>=1305)
+    out+='<div class="warn">Gandhinagar eBus has ended for tonight (last '+
+      'buses by ~9:45 pm, GTS routes earlier) — plans below use metro / '+
+      'GSRTC / BRTS only where they are still running.</div>';
+  return out;
+}
 /* Banner text when metro hours bite for this trip at the current IST time. */
 function metroStatusNotes(from,to){
   var now=planNowMin(),out="";
@@ -1402,15 +1557,15 @@ function metroStatusNotes(from,to){
   if(gandhinagarSide&&now>=1280)
     out+='<div class="warn"><b>Yellow line has ended for today</b> (last Mahatma '+
       'Mandir → Koteshwar Road 9:00 pm, last Koteshwar Road → Mahatma Mandir 9:20 pm) — '+
-      'plans below use <b>GSRTC Pathikashram ↔ Ahmedabad</b>, BRTS and eBus instead '+
-      'of the Gandhinagar metro.</div>';
+      'plans below use <b>GSRTC Pathikashram ↔ Ahmedabad</b> or BRTS instead '+
+      'of the Gandhinagar metro, only where they are still running.</div>';
   else if(gandhinagarSide&&now>=1260)
     out+='<div class="warn">Last Mahatma Mandir → Koteshwar Road train left at '+
       '9:00 pm; the last Koteshwar Road → Mahatma Mandir train leaves 9:20 pm. '+
-      'After that it is GSRTC / BRTS / eBus — see the plans below.</div>';
+      'After that it is GSRTC / BRTS where still running — see the plans below.</div>';
   else if(gandhinagarSide&&now>=1200&&now<1260)
     out+='<div class="warn">Heads up: last APMC → Mahatma Mandir metro ~8:45 pm, '+
-      'last Mahatma Mandir → Koteshwar Road 9:00 pm — after that, GSRTC / BRTS / eBus.</div>';
+      'last Mahatma Mandir → Koteshwar Road 9:00 pm — after that, GSRTC / BRTS where still running.</div>';
   if(giftTrip&&((now>=630&&now<966)||now>1153))
     out+='<div class="warn"><b>No Violet line trains to/from GIFT City right now</b> — '+
       'they run morning and evening only (last GIFT City → APMC ~7:13 pm; a bus runs '+
@@ -1463,7 +1618,8 @@ BRTS_SEQ.forEach(function(r){
        on Camp Hanuman -> Airport Circle, so the floor, not the printed
        minute, sets that leg (audit 20 Dec 2026) */
     gEdge("B:"+norm(a[0]),"B:"+norm(b[0]),{mode:"brts",service:"brts:"+r.id,route:r,
-      towards:r.towards,mins:mins,dist:d});
+      towards:r.towards,mins:mins,dist:d,offset:a[3],
+      windows:routeWindows("brts",r),departures:BRTS_DEPARTURES[r.id]||null});
   }
 });
 EBUS_SEQ.forEach(function(r){
@@ -1482,7 +1638,8 @@ EBUS_SEQ.forEach(function(r){
        zero-minute hops (eBus highway stretches run ~40 km/h) */
     var mins=Math.max(0.7,b[3]-a[3],d/650);
     gEdge("E:"+norm(a[0]),"E:"+norm(b[0]),{mode:"ebus",
-      service:"ebus:"+r.id+"|"+r.towards,route:r,towards:r.towards,mins:mins,dist:d});
+      service:"ebus:"+r.id+"|"+r.towards,route:r,towards:r.towards,mins:mins,dist:d,
+      offset:a[3],windows:routeWindows("ebus",r),approxWindow:!r.hours});
   }
 });
 GSRTC_LINKS.forEach(function(link){
@@ -1493,9 +1650,11 @@ GSRTC_LINKS.forEach(function(link){
   gNode("G:"+norm(dest[0]),dest[0],dest[1],dest[2],"gsrtc");
   var d=hav(origin[1],origin[2],dest[1],dest[2]);
   gEdge("G:"+norm(origin[0]),"G:"+norm(dest[0]),{mode:"gsrtc",
-    service:"gsrtc:"+norm(dest[0]),route:route,towards:dest[0],mins:link[1],dist:d,dir:"fwd"});
+    service:"gsrtc:"+norm(dest[0]),route:route,towards:dest[0],mins:link[1],dist:d,dir:"fwd",
+    offset:0,windows:routeWindows("gsrtc",route,"fwd"),approxWindow:true});
   gEdge("G:"+norm(dest[0]),"G:"+norm(origin[0]),{mode:"gsrtc",
-    service:"gsrtc:"+norm(dest[0]),route:route,towards:origin[0],mins:link[1],dist:d,dir:"rev"});
+    service:"gsrtc:"+norm(dest[0]),route:route,towards:origin[0],mins:link[1],dist:d,dir:"rev",
+    offset:0,windows:routeWindows("gsrtc",route,"rev"),approxWindow:true});
 });
 (function walkTransfers(){
   var ids=Object.keys(GNODES);
@@ -1553,12 +1712,15 @@ function dijkstra(fromPoint,toPoint,profile){
   var direct=hav(fromPoint.lat,fromPoint.lon,toPoint.lat,toPoint.lon);
   if(direct<=2500)(extra.ORIGIN=extra.ORIGIN||[]).push(
     {to:"DEST",mode:"walk",service:"walk",mins:Math.max(1,direct/83),dist:direct,access:true});
-  /* Absolute IST minute the trip starts: metro boardings are checked
-     against first/last trains at departMin+elapsed, so a plan can never
-     board a train that has stopped running (or not started). */
+  /* Absolute IST minute the trip starts: every boarding (metro, BRTS,
+     eBus, GSRTC) is checked against first/last service at
+     departMin+elapsed, so a plan can never board a train or bus that
+     has stopped running (or not started), and a wait never pushes
+     boarding past the last departure from that stop. */
   var departMin=planNowMin();
   var start={node:"ORIGIN",service:"",cost:0,elapsed:0,changes:0,prev:null,
-    edge:null,wait:0,boarded:false,metroCheck:null,through:false,dir:""};
+    edge:null,wait:0,boarded:false,metroCheck:null,busCheck:null,through:false,dir:"",
+    walkM:0};
   /* Pareto frontier per (node,service) over (cost,elapsed): with
      last-train cutoffs a cheaper-but-later arrival can miss the train
      an earlier arrival catches, so cost-only pruning is not enough. */
@@ -1589,7 +1751,7 @@ function dijkstra(fromPoint,toPoint,profile){
     var edges=(GADJ[cur.node]||[]).concat(extra[cur.node]||[]);
     edges.forEach(function(e){
       var wait=0,changes=cur.changes,cost=cur.cost;
-      var metroCheck=null,through=false;
+      var metroCheck=null,busCheck=null,through=false;
       if(e.mode==="walk"){
         cost+=e.mins*profile.walkW;
         /* Long walk stretches cost more than their minutes alone (heat,
@@ -1621,7 +1783,10 @@ function dijkstra(fromPoint,toPoint,profile){
             metroCheck.towards=e.towards;
             wait=metroCheck.wait;
           }else{
-            wait=through?1:e.route.wait; /* BRTS and eBus routes carry wait */
+            busCheck=busBoarding(e,departMin+cur.elapsed);
+            if(!busCheck)return; /* no bus running: route around it */
+            busCheck.boardName=GNODES[cur.node]?GNODES[cur.node].name:"";
+            wait=busCheck.wait;
           }
           if(!through&&e.service!==cur.service&&cur.service&&cur.service!=="walk"){
             changes++;cost+=profile.change}
@@ -1636,10 +1801,17 @@ function dijkstra(fromPoint,toPoint,profile){
           cost+=profile.fareW*((boarding?base:0)+perKm*e.dist/1000);
         }
       }
+      /* Cap cumulative walking at 5 km: without it, after the last
+         buses the search chains walk transfers station-to-station
+         across the city (e.g. walk 5.6 km from the airport at 22:57
+         to catch the last circular BRTS at midnight) and dresses that
+         up as a plan instead of honestly reporting no service. */
+      var walkM=cur.walkM+(e.mode==="walk"?e.dist:0);
+      if(walkM>5000)return;
       var ns={node:e.to,service:e.mode==="walk"?cur.service:e.service,cost:cost,
         elapsed:cur.elapsed+wait+e.mins,changes:changes,prev:cur,edge:e,wait:wait,
-        fromNode:cur.node,boarded:e.mode!=="walk",
-        metroCheck:metroCheck,through:through,
+        fromNode:cur.node,boarded:e.mode!=="walk",walkM:walkM,
+        metroCheck:metroCheck,busCheck:busCheck,through:through,
         dir:e.mode==="walk"?cur.dir:(e.dir||"")};
       var key=e.to+"|"+ns.service+"|"+ns.dir;
       var front=best[key]||(best[key]=[]);
@@ -1683,6 +1855,7 @@ function groupLegs(plan,fromPoint,toPoint){
       last.alight=to;last.alightLat=toC.lat;last.alightLon=toC.lon;
       last.stops++;last.mins+=e.mins+st.wait;last.dist+=e.dist;
       if(st.metroCheck)last.metroChecks.push(st.metroCheck);
+      if(st.busCheck)last.busChecks.push(st.busCheck);
       if(through){last.through=true;last.towards=e.towards;last.service=e.service}
     }else if(last&&e.mode==="walk"&&last.mode==="walk"){
       last.alight=to;last.alightLat=toC.lat;last.alightLon=toC.lon;
@@ -1693,7 +1866,8 @@ function groupLegs(plan,fromPoint,toPoint){
         alightLat:toC.lat,alightLon:toC.lon,
         stops:e.mode==="walk"?0:1,mins:e.mins,dist:e.dist,wait:st.wait,
         through:!!st.through,dir:e.dir||"",
-        metroChecks:st.metroCheck?[st.metroCheck]:[]});
+        metroChecks:st.metroCheck?[st.metroCheck]:[],
+        busChecks:st.busCheck?[st.busCheck]:[]});
     }
   });
   return legs.filter(function(l){return !(l.mode==="walk"&&l.dist<40)});
@@ -1843,7 +2017,10 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
         ' min wait</p>'+(l.route.approx?'<p class="small">Published GGTSL route, '+
         'via-point stops only — intermediate stops and exact timing are '+
         'approximate; check the official app/board'+
-        (l.route.hours?' · '+esc(l.route.hours):'')+'.</p>':"")+
+        (l.route.hours?' · '+esc(l.route.hours):'')+'.</p>'
+        :'<p class="small">eBus hours approx 6:00 am–9:45 pm — first/last '+
+        'bus at this stop is enforced in the plan.</p>')+
+        serviceWarnHtml(l.busChecks)+
         ebusLiveHtml(l.boardLat,l.boardLon,l.board,l.route.code||l.route.id)+'</div></div>';
     }
     if(l.mode==="gsrtc"){
@@ -1856,8 +2033,14 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
         '<p class="small">~'+Math.round(l.mins)+' min ride · buses roughly every ~'+
         l.route.every+' min in daytime · allow ~'+Math.round(l.wait)+
         ' min wait · fare ≈ ₹25–50 by bus type</p>'+
-        (planNowMin()>=1200?'<p class="small">Evening: GSRTC departures thin out '+
-          'later at night — check the board at '+esc(l.board)+' before relying on the wait above.</p>':"")+
+        '<p class="small">'+(l.dir==="rev"
+          ?'Last listed Ahmedabad → Gandhinagar GSRTC bus ~9:10 pm; departures '+
+           'thin out in the evening — check the board at '+esc(l.board)+
+           ' before relying on the wait above.'
+          :'Last listed Gandhinagar → Ahmedabad GSRTC bus ~11:41 pm; departures '+
+           'thin out late evening — check the board at '+esc(l.board)+
+           ' before relying on the wait above.')+'</p>'+
+        serviceWarnHtml(l.busChecks)+
         '<p class="small">Timetable estimate only — no live GPS for GSRTC intercity buses '+
         'in this site (its live feed is Gandhinagar city eBus only). '+
         esc(l.route.via||"")+' — check the bus board / ask the conductor. '+
@@ -1876,12 +2059,13 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       esc(l.towards)+' ~'+boardAt+'</p>'+
       '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
       '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+' min ride · '+
-      (l.route.limited?'limited trips — allow a long wait and check the timing before relying on it'
+      (l.route.limited?'limited trips — boarding above is a listed departure; check the timing before relying on it'
         :'buses every ~'+l.route.every+' min · allow ~'+Math.round(l.wait)+' min wait')+
       (airportLeg&&atAirport?' · airport shuttle fare ₹50':'')+'</p>'+
       (airportLeg?'<p class="small">Airport shuttle, timetable estimate'+
         (l.route.hours?' · '+esc(l.route.hours):'')+
         ' — check the bus board says Airport before boarding.</p>':"")+
+      serviceWarnHtml(l.busChecks)+
       liveRouteLine("brts",l.route.base,"BRTS "+l.route.base,{
         extraLive:airportLeg?" (feed may not distinguish airport trips)":"",
         extraNone:airportLeg?" — airport buses appear in the GPS feed only sometimes":""})+
@@ -1990,6 +2174,82 @@ function apiSummary(opt){
   });
   return parts.length?parts.join(" + "):"Walk";
 }
+/* First/last enforcement for timetable-API legs (BRTS / eBus / AMTS).
+   The API is RAPTOR over the weekday timetable with leave-after = now,
+   so board_at should be a real scheduled departure — but it is still
+   checked here against the same first/last windows as the local
+   planner (per BRTS variant at that stop; eBus route hours; AMTS an
+   approximate 05:15–23:59 boarding window, since AMTS route windows
+   vary and the feed is labelled unreliable anyway). A leg boarding
+   after its last bus (+15 min tolerance for timetable/offset rounding,
+   e.g. a last bus reaching a stop a few minutes after the derived
+   time), before its first, already departed, or over 2.5 h away
+   (next morning's first bus dressed up as tonight's plan) makes the
+   whole option unusable. Boarding within 45 min of the last bus
+   carries the same last-bus warning as local legs. */
+function parseClockMin(t){
+  var m=/(\d{1,2}):(\d{2})\s*(am|pm)?/i.exec(t||"");
+  if(!m)return null;
+  var h=Number(m[1]);
+  if(m[3]){h=h%12;if(/pm/i.test(m[3]))h+=12}
+  return h*60+Number(m[2]);
+}
+function apiLegWindow(leg){
+  var kind=legKind(leg),first=null,last=null,approx=false;
+  function add(f,l){if(first==null||f<first)first=f;if(last==null||l>last)last=l}
+  if(kind==="brts"){
+    var exact=BRTS_SEQ.filter(function(r){return r.id===leg.bus});
+    var pool=exact.length?exact:BRTS_SEQ.filter(function(r){
+      return r.base===busRouteBase(leg.bus,kind)});
+    pool.forEach(function(r){
+      r.stops.forEach(function(s){
+        if(stopKey(s[0])!==stopKey(leg.board))return;
+        var w=routeWindows("brts",r)[0];
+        add(w[0]+s[3],w[1]+s[3]);
+      });
+    });
+    if(first==null){add(360,1365);approx=true}
+  }else if(kind==="ebus"){
+    EBUS_SEQ.forEach(function(r){
+      r.stops.forEach(function(s){
+        if(stopKey(s[0])!==stopKey(leg.board))return;
+        var w=routeWindows("ebus",r)[0];
+        add(w[0]+s[3],w[1]+s[3]);
+        if(!r.hours)approx=true;
+      });
+    });
+    if(first==null){add(360,1305);approx=true}
+  }else{
+    add(315,1439);approx=true; /* AMTS approx first/last boarding */
+  }
+  return {first:first,last:last,approx:approx,kind:kind};
+}
+function apiLegCheck(leg){
+  var board=parseClockMin(leg.board_at);
+  if(board==null)return {ok:true,warn:""};
+  var now=planNowMin();
+  if(board<now-720)board+=1440; /* after-midnight departure */
+  var diff=board-now;
+  if(diff<-30||diff>150)return {ok:false,warn:""};
+  var w=apiLegWindow(leg);
+  var best=null;
+  [-1440,0,1440].forEach(function(s){
+    var f=w.first+s,l=w.last+s;
+    var outside=board<f?f-board:board>l?board-l:0;
+    if(!best||outside<best.outside)best={first:f,last:l,outside:outside};
+  });
+  if(board<best.first-15||board>best.last+15)return {ok:false,warn:""};
+  var label=w.kind==="ebus"?"eBus "+leg.bus
+    :w.kind==="brts"?"BRTS "+busRouteBase(leg.bus,w.kind)
+    :"AMTS "+busRouteBase(leg.bus,w.kind);
+  var check={boardName:leg.board,label:label,towards:leg.towards,
+    boardMin:board,lastMin:best.last,firstMin:best.first,approx:w.approx,
+    kind:(board<=best.first+10&&now<best.first)?"first":"normal"};
+  return {ok:true,warn:serviceWarnHtml([check]),check:check};
+}
+function apiOptionUsable(opt){
+  return apiBusLegs(opt).every(function(l){return apiLegCheck(l).ok});
+}
 function busPlanCard(opt,label,from,to){
   var fare=0;
   var html=(opt.legs||[]).map(function(leg){
@@ -2031,7 +2291,7 @@ function busPlanCard(opt,label,from,to){
       ' at '+esc(leg.board_at)+'</p>'+
       '<p>Get down at <b>'+esc(leg.alight)+'</b> ~'+esc(leg.arrive_at)+'</p>'+
       '<p class="small">'+leg.stops+' stops'+(leg.every_min?' · every ~'+leg.every_min+" min":"")+"</p>"+
-      warn+liveNote+"</div></div>";
+      warn+apiLegCheck(leg).warn+liveNote+"</div></div>";
   }).join("");
   return '<div class="card"><div class="plan-head"><h3>'+esc(label)+'</h3>'+
     '<span class="eta">arrive ~'+esc(opt.arrive)+'</span></div>'+
@@ -2103,6 +2363,7 @@ function salvageBusCard(opt,from,to){
   var kept=(opt.legs||[]).filter(function(l){
     return l.bus&&legKind(l)!=="amts"});
   if(!kept.length)return "";
+  if(!kept.every(function(l){return apiLegCheck(l).ok}))return "";
   var fare=0,total=0,html="";
   var cursor={name:from.name,lat:from.lat,lon:from.lon};
   function walkTo(name,lat,lon){
@@ -2133,6 +2394,7 @@ function salvageBusCard(opt,from,to){
       '<p>Get down at <b>'+esc(leg.alight)+'</b></p>'+
       '<p class="small">'+leg.stops+' stops'+(ride?' · ~'+ride+" min ride":"")+
       (leg.every_min?' · buses every ~'+leg.every_min+" min":"")+"</p>"+
+      apiLegCheck(leg).warn+
       (kind==="ebus"?ebusLiveHtml(bc?bc.lat:null,bc?bc.lon:null,leg.board,leg.bus)
         :liveRouteLine("brts",(leg.bus.match(/^\d+/)||[""])[0],
            "BRTS "+(leg.bus.match(/^\d+/)||[""])[0]))+
@@ -2198,7 +2460,19 @@ function salvageBusCard(opt,from,to){
       GNLU -> GIFT City at 18:30 boards with a last-train warning
       (last 18:57); after 19:13 no Violet leg either way.
    13. Sabarmati Railway Station (opened 28 Nov 2026) sits between
-      Ranip and AEC on the Red line and is searchable/plannable. */
+      Ranip and AEC on the Red line and is searchable/plannable.
+   14. Bus first/last (all modes, per boarding stop/direction):
+      Airport Terminal 1 -> ISKCON Cross Road at 22:57 shows NO BRTS 15
+      (last 22:45 from the airport; 18E 22:55 also gone) — airport-ended
+      banner + no-service/next-first-bus message, never a 23:19 boarding
+      or a walk-chain card. At 22:30 the 15U-AI leg boards by 22:45
+      (wait capped at the last bus) with a last-bus warning. Likewise
+      no BRTS short working after its variant last bus, no eBus after
+      its route last bus (~21:45 uncoded, GTS earlier), no GSRTC
+      Ahmedabad -> Gandhinagar after ~21:10 or Pathikashram ->
+      Ahmedabad after ~23:41, AMTS timetable legs boarding after
+      ~23:59 / before ~05:15 or >2.5 h away are dropped; before first
+      buses a plan waits only for a first bus <60 min away, labelled. */
 $("planBtn").addEventListener("click",function(){
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
   var box=$("planResults");
@@ -2233,6 +2507,7 @@ $("planBtn").addEventListener("click",function(){
         'thinner than the weekday timetable — waits below are lengthened '+
         '(~30% fewer services assumed).</div>':"";
       notes+=metroStatusNotes(from,to);
+      notes+=busStatusNotes(from,to);
       [["From",from],["To",to]].forEach(function(pair){
         var n=nearestStations(pair[1].lat,pair[1].lon)[0];
         if(n&&n.dist>2000)notes+='<div class="warn">'+pair[0]+' ('+esc(pair[1].name)+
@@ -2406,6 +2681,15 @@ $("planBtn").addEventListener("click",function(){
           }
         }
       }
+      /* After the last buses/trains, dijkstra can still chain walk
+         transfers station-to-station across the city. That is not a
+         travel plan: drop walk-only cards for trips over 2.5 km so the
+         result honestly reads as no service running (below) instead
+         of a multi-hour walk dressed up as the fastest option. */
+      localCards=localCards.filter(function(c){
+        return c.legs.some(function(l){return l.mode!=="walk"})||
+          hav(from.lat,from.lon,to.lat,to.lon)<=2500;
+      });
       /* Walking trade-off, stated up front when the fastest plan has a
          long walk stretch and another plan walks materially less:
          least-walking is highlighted second, less-walking third, each
@@ -2465,6 +2749,7 @@ $("planBtn").addEventListener("click",function(){
       function acceptApi(opt){
         var legs=apiBusLegs(opt);
         if(!legs.length)return false;
+        if(!apiOptionUsable(opt))return false; /* first/last-bus check */
         var cand={sig:apiPlanSig(opt),modeKinds:apiModeKinds(opt),
           elapsed:opt.total_min||999,walkM:apiWalkM(opt),
           changes:opt.changes!=null?opt.changes:legs.length-1,
@@ -2509,7 +2794,9 @@ $("planBtn").addEventListener("click",function(){
       if(!includeAmts&&!busCards.length&&!localHasBus){
         var mixed=busOpts.filter(function(o){
           var k=optKinds(o);
-          return k.indexOf("amts")>-1&&(k.indexOf("ebus")>-1||k.indexOf("brts")>-1);
+          return k.indexOf("amts")>-1&&(k.indexOf("ebus")>-1||k.indexOf("brts")>-1)&&
+            apiBusLegs(o).filter(function(l){return legKind(l)!=="amts"})
+              .every(function(l){return apiLegCheck(l).ok});
         })[0];
         if(mixed){
           /* the salvaged eBus/BRTS part must not repeat a shown plan */
@@ -2532,13 +2819,26 @@ $("planBtn").addEventListener("click",function(){
         amtsCards=collectApi(busOpts.filter(function(o){
           return optKinds(o).indexOf("amts")>-1;
         }),2,function(o){return apiSummary(o)+" · unreliable"});
-        if(!amtsCards.length)amtsCards=['<div class="warn">No AMTS timetable plan for this trip either.</div>'];
+        if(!amtsCards.length)amtsCards=['<div class="warn">No AMTS timetable plan for this trip either'+
+          ((planNowMin()>=1320||planNowMin()<330)
+            ?' — most AMTS routes end around 11:00 pm (a few later), first buses ~5:15–6:00 am.'
+            :'.')+'</div>'];
       }
       var all=cards.concat(busCards).concat(salvageCards).concat(amtsCards);
-      box.innerHTML=notes+walkBanner+(all.length?all.join("")
+      var noService=(planNowMin()>=1260||planNowMin()<360)
+        ?'<div class="warn"><b>No service is running for this trip right now</b> — '+
+         'the last bus/train for it has gone, or the next first bus is over an '+
+         'hour away, so no plan is shown rather than inventing one. First '+
+         'services: BRTS ~6:00 am from the termini (airport 15/18 ~6:00 am, '+
+         'last 10:45 pm from Terminal 1), Gandhinagar eBus ~6:00 am, metro '+
+         '6:16–6:20 am in Ahmedabad (6:40 am Mahatma Mandir), GSRTC '+
+         'Pathikashram → Ahmedabad from ~4:30 am (last ~11:41 pm), Ahmedabad '+
+         '→ Gandhinagar from ~5:00 am (last ~9:10 pm), AMTS from ~5:15 am. '+
+         'Try again closer to first-bus time, or use an auto/cab tonight.</div>'
         :'<div class="warn">No Metro/BRTS/eBus/walk combination reaches '+esc(to.name)+
          ' — it may be outside the network. Nearest stations are on the Stations tab, '+
-         'or switch on AMTS above.</div>');
+         'or switch on AMTS above.</div>';
+      box.innerHTML=notes+walkBanner+(all.length?all.join(""):noService);
     });
   }).catch(function(){
     box.innerHTML='<div class="warn">Planning hit a snag — try again in a moment.</div>';
