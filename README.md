@@ -1,4 +1,4 @@
-# Amdavad Metro + BRTS
+# AmdavadGo
 
 **Live site:** https://shashwat132-dev.github.io/amdavad-transit/
 

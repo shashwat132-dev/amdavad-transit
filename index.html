@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:,">
-<title>Amdavad Metro + BRTS</title>
+<title>AmdavadGo</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{
@@ -132,7 +132,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
 </head>
 <body>
 <div class="wrap">
-  <h1>Amdavad <span class="plus">Metro + BRTS</span></h1>
+  <h1>Amdavad<span class="plus">Go</span></h1>
   <p class="sub">Metro · Janmarg BRTS · Gandhinagar eBus · GSRTC Pathikashram corridor — Ahmedabad &amp; Gandhinagar only.</p>
   <span class="live-pill"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
 
@@ -165,7 +165,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       <div class="row" style="margin:2px 0 10px">
         <button class="btn" id="amtsToggle" aria-pressed="false">Include AMTS (unreliable)</button>
       </div>
-      <button class="btn primary" id="planBtn">Show travel plan</button>
+      <button class="btn primary" id="planBtn">Go</button>
       <p class="gmaps-status" id="gmapsStatus">Place search: Google Maps places first — type any apartment, mall, landmark or address; stations and OpenStreetMap places follow below.</p>
       <p class="note" style="margin:8px 0 0">Start typing a place, apartment, mall,
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
@@ -2842,7 +2842,7 @@ $("planBtn").addEventListener("click",function(){
     });
   }).catch(function(){
     box.innerHTML='<div class="warn">Planning hit a snag — try again in a moment.</div>';
-  }).then(function(){btn.disabled=false;btn.textContent="Show travel plan"});
+  }).then(function(){btn.disabled=false;btn.textContent="Go"});
 });
 
 /* ---------- stations tab ---------- */
