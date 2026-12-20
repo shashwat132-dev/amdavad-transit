@@ -47,6 +47,7 @@ h1 .plus{color:var(--teal)}
 .tag.metro{background:#e3ebfd;color:var(--blue)} .tag.brts{background:var(--teal-soft);color:var(--teal)}
 .tag.ebus{background:#e4f5e9;color:var(--green)}
 .tag.amts{background:var(--amber-soft);color:var(--amber)}
+.tag.gsrtc{background:#f7e3e6;color:#8c2f39}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 16px;font-weight:600}
 .btn.primary{background:var(--teal);border-color:var(--teal);color:#fff;flex:1;width:100%;padding:14px;font-size:1.02rem}
@@ -61,7 +62,7 @@ h1 .plus{color:var(--teal)}
 .pill{font-weight:800;font-size:.85rem;padding:3px 10px;border-radius:8px;height:fit-content;white-space:nowrap;color:#fff}
 .pill.brts{background:var(--teal)} .pill.walk{background:var(--mut)}
 .pill.blue{background:var(--blue)} .pill.red{background:var(--red)} .pill.yellow{background:#d99a06} .pill.violet{background:var(--vio)}
-.pill.ebus{background:var(--green)} .pill.amts{background:#8a5a12}
+.pill.ebus{background:var(--green)} .pill.amts{background:#8a5a12} .pill.gsrtc{background:#8c2f39}
 .btn[aria-pressed="true"]{background:var(--amber-soft);border-color:var(--amber);color:var(--amber)}
 .btn[data-filter][aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:#fff}
 .legend{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0 0;font-size:.92rem}
@@ -131,7 +132,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
 <body>
 <div class="wrap">
   <h1>Amdavad <span class="plus">Metro + BRTS</span></h1>
-  <p class="sub">Metro · Janmarg BRTS · Gandhinagar eBus — Ahmedabad &amp; Gandhinagar only, the reliable services.</p>
+  <p class="sub">Metro · Janmarg BRTS · Gandhinagar eBus · GSRTC Pathikashram corridor — Ahmedabad &amp; Gandhinagar only.</p>
   <span class="live-pill"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
 
   <nav class="tabs" role="tablist">
@@ -168,7 +169,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       <p class="note" style="margin:8px 0 0">Start typing a place, apartment, mall,
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
-      Routes use Metro + Janmarg BRTS + Gandhinagar eBus + walking;
+      Routes use Metro + Janmarg BRTS + Gandhinagar eBus + GSRTC (Pathikashram ↔ Ahmedabad, timetable estimate) + walking;
       AMTS is off unless you switch it on. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate).</p>
     </div>
     <div id="planResults"></div>
@@ -223,6 +224,26 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
       <p class="note" style="margin-bottom:0">Interchange: Chandkheda connects towards the metro's north end
       (Vishwakarma College / Tapovan Circle) and BRTS; Mahatma Mandir and GIFT City meet the metro directly.</p>
     </div>
+    <h2>GSRTC Pathikashram ↔ Ahmedabad</h2>
+    <div class="card" id="gsrtcInfo">
+      <p style="margin-top:0">Yes — this is a busy twin-city corridor. GSRTC buses run from
+      <b>Pathikashram (Sector 11, Gandhinagar)</b> towards Ahmedabad all day, roughly
+      <b>every 15–20 min</b> in daytime when all services are counted together
+      (184 Gandhinagar → Ahmedabad departures are listed in the timetable, many of them
+      through intercity buses, not only Pathikashram shuttles).</p>
+      <p><b>Ahmedabad stops in the planner:</b> Geeta Mandir (main GSRTC terminus) ·
+      Paldi · Income Tax Circle · Kalupur · Ranip · ISKCON Cross Road (SG Highway side).
+      Ride about <b>50–70 min</b> depending on the stop and traffic
+      (Ranip is quicker, ~40–45 min); fare <b>≈ ₹25–50</b> by bus type
+      (ordinary / express / AC). Paldi, Income Tax, Kalupur and ISKCON are via-points
+      on <i>some</i> services only — check the bus board / ask the conductor before boarding;
+      not every Ahmedabad bus stops at each of them.</p>
+      <p style="margin-bottom:0"><b>No live GPS for these buses in this site</b> — the live feed here
+      carries Gandhinagar city eBus only, not GSRTC intercity buses, so GSRTC plans below are
+      timetable estimates. GSRTC does track its buses in its own “Track Bus” / GSRTC Live Tracking
+      app for a specific bus. External tracker (running buses with countdown/map):
+      <a href="https://gsrtc.shivrajsinh.in/ahmedabad-gandhinagar-bus" target="_blank" rel="noopener">Ahmedabad ↔ Gandhinagar GSRTC live list &amp; timetable ↗</a>.</p>
+    </div>
   </section>
 
   <!-- LIVE -->
@@ -249,7 +270,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
     <p class="legend"><span class="legend-swatch solid" aria-hidden="true"></span><b>Solid = moving</b><span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)</p>
     <p class="note" style="margin-top:2px">Teal = Janmarg BRTS with route number and next stop. Green = Gandhinagar eBus
     (bus number; no route label in the feed) when that feed can be read here.
-    Brown = AMTS with route number (unreliable — shown only under the AMTS filter;
+    GSRTC Pathikashram ↔ Ahmedabad buses are <b>not</b> in this live feed (it carries Gandhinagar city eBus only) — they appear in plans as timetable estimates. Brown = AMTS with route number (unreliable — shown only under the AMTS filter;
     the BRTS + eBus view keeps AMTS out). Tapping a live-bus line in a travel plan
     jumps here with that route's buses highlighted and the rest dimmed.
     A faded bus is standing still — the list below says how long it has been stopped
@@ -263,7 +284,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
   <footer>
     Live positions, BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.
-    Metro times and fares are estimates (no live trains are published); BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate.
+    Metro times and fares are estimates (no live trains are published); BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).
   </footer>
 </div>
@@ -467,6 +488,36 @@ var EBUS_SEQ=[{"id":"Chandkheda To Pathikashram","towards":"Pathikashram","trips
    Oct 2026 revision (24 routes) whose official file is not readable —
    frequencies here may have improved since. */
 EBUS_SEQ.push.apply(EBUS_SEQ,[{"id":"GTS-01 Sargasan Circle To Sargasan Circle","code":"GTS-01","towards":"Sargasan Circle","trips":16,"everyMin":45,"approx":true,"hours":"07:27\u201318:41 pickups","stops":[["Sargasan Circle",23.19319,72.6155,0],["Gandhinagar Railway Station",23.23484,72.63033,13],["Mahatma Mandir",23.23394,72.63387,15],["Indroda Gam",23.19743,72.65723,28],["Reliance Circle (Kudasan)",23.17548,72.62828,38],["Sargasan Circle",23.19319,72.6155,45]]},{"id":"GTS-01 Sargasan Circle To Sargasan Circle","code":"GTS-01","towards":"Sargasan Circle","trips":21,"everyMin":34,"approx":true,"hours":"07:22\u201319:09 pickups","stops":[["Sargasan Circle",23.19319,72.6155,0],["Reliance Circle (Kudasan)",23.17548,72.62828,7],["Indroda Gam",23.19743,72.65723,17],["Mahatma Mandir",23.23394,72.63387,30],["Gandhinagar Railway Station",23.23484,72.63033,32],["R T O",23.19654,72.62396,44],["Sargasan Circle",23.19319,72.6155,47]]},{"id":"GTS-04 Pathikashram To Tintoda Gam","code":"GTS-04","towards":"Tintoda Gam","trips":8,"everyMin":90,"approx":true,"hours":"08:20\u201320:20 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Mahatma Mandir",23.23394,72.63387,6],["Vavol",23.22764,72.62214,11],["Tintoda Gam",23.2478,72.54751,32]]},{"id":"GTS-04 Tintoda Gam To Pathikashram","code":"GTS-04","towards":"Pathikashram","trips":8,"everyMin":90,"approx":true,"hours":"08:20\u201320:20 from Pathikashram","stops":[["Tintoda Gam",23.2478,72.54751,0],["Vavol",23.22764,72.62214,21],["Mahatma Mandir",23.23394,72.63387,25],["Pathikashram",23.21606,72.63977,32]]},{"id":"GTS-05A Pathikashram To Kalol","code":"GTS-05A","towards":"Kalol","trips":12,"everyMin":60,"approx":true,"hours":"06:50\u201318:20 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,21],["Kalol",23.24421,72.4978,50]]},{"id":"GTS-05A Kalol To Pathikashram","code":"GTS-05A","towards":"Pathikashram","trips":12,"everyMin":60,"approx":true,"hours":"06:50\u201318:20 from Pathikashram","stops":[["Kalol",23.24421,72.4978,0],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,29],["Pathikashram",23.21606,72.63977,50]]},{"id":"GTS-05B Pathikashram To Chhatral Crossing (Kadi)","code":"GTS-05B","towards":"Chhatral Crossing (Kadi)","trips":6,"everyMin":120,"approx":true,"hours":"06:15\u201317:45 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,21],["Chhatral Crossing (Kadi)",23.27794,72.44505,66]]},{"id":"GTS-05B Chhatral Crossing (Kadi) To Pathikashram","code":"GTS-05B","towards":"Pathikashram","trips":6,"everyMin":120,"approx":true,"hours":"06:15\u201317:45 from Pathikashram","stops":[["Chhatral Crossing (Kadi)",23.27794,72.44505,0],["Adalaj Chokdi ( Trimandir)",23.17529,72.57552,45],["Pathikashram",23.21606,72.63977,66]]},{"id":"GTS-07 Pathikashram To IIT Gandhinagar","code":"GTS-07","towards":"IIT Gandhinagar","trips":6,"everyMin":120,"approx":true,"hours":"07:25\u201319:00 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Infocity (Gh-0)",23.19726,72.63099,7],["Dholakuva Circle",23.18594,72.64332,12],["GIFT City",23.15336,72.68555,27],["IIT Gandhinagar",23.21482,72.68657,45]]},{"id":"GTS-07 IIT Gandhinagar To Pathikashram","code":"GTS-07","towards":"Pathikashram","trips":6,"everyMin":120,"approx":true,"hours":"07:25\u201319:00 from Pathikashram","stops":[["IIT Gandhinagar",23.21482,72.68657,0],["GIFT City",23.15336,72.68555,18],["Dholakuva Circle",23.18594,72.64332,33],["Infocity (Gh-0)",23.19726,72.63099,39],["Pathikashram",23.21606,72.63977,45]]},{"id":"GTS-08 Pathikashram To Dabhoda Gam","code":"GTS-08","towards":"Dabhoda Gam","trips":12,"everyMin":60,"approx":true,"hours":"06:35\u201318:55 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Reliance Circle (Kudasan)",23.17548,72.62828,13],["GIFT City",23.15336,72.68555,30],["Prantiya",23.20095,72.71457,46],["Dabhoda Gam",23.16472,72.74358,59]]},{"id":"GTS-08 Dabhoda Gam To Pathikashram","code":"GTS-08","towards":"Pathikashram","trips":12,"everyMin":60,"approx":true,"hours":"06:35\u201318:55 from Pathikashram","stops":[["Dabhoda Gam",23.16472,72.74358,0],["Prantiya",23.20095,72.71457,14],["GIFT City",23.15336,72.68555,30],["Reliance Circle (Kudasan)",23.17548,72.62828,47],["Pathikashram",23.21606,72.63977,59]]},{"id":"GTS-10 Pathikashram To Old Piplaj Gam","code":"GTS-10","towards":"Old Piplaj Gam","trips":6,"everyMin":120,"approx":true,"hours":"07:05\u201318:25 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Civil Hospital",23.21944,72.64282,2],["Old Piplaj Gam",23.32628,72.68357,35]]},{"id":"GTS-10 Old Piplaj Gam To Pathikashram","code":"GTS-10","towards":"Pathikashram","trips":6,"everyMin":120,"approx":true,"hours":"07:05\u201318:25 from Pathikashram","stops":[["Old Piplaj Gam",23.32628,72.68357,0],["Civil Hospital",23.21944,72.64282,32],["Pathikashram",23.21606,72.63977,35]]},{"id":"GTS-12 Pathikashram To Dahegam","code":"GTS-12","towards":"Dahegam","trips":16,"everyMin":45,"approx":true,"hours":"06:30\u201318:25 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Dahegam",23.16403,72.88183,65]]},{"id":"GTS-12 Dahegam To Pathikashram","code":"GTS-12","towards":"Pathikashram","trips":16,"everyMin":45,"approx":true,"hours":"06:30\u201318:25 from Pathikashram","stops":[["Dahegam",23.16403,72.88183,0],["Pathikashram",23.21606,72.63977,65]]},{"id":"GTS-15 Sachivalaya To PDEU","code":"GTS-15","towards":"PDEU","trips":12,"everyMin":60,"approx":true,"hours":"08:40\u201319:55 from Sachivalaya","stops":[["Sachivalaya",23.21507,72.65875,0],["Infocity Metro",23.19226,72.63971,9],["Kudasan",23.17044,72.62343,17],["PDEU",23.15486,72.66121,29]]},{"id":"GTS-15 PDEU To Sachivalaya","code":"GTS-15","towards":"Sachivalaya","trips":12,"everyMin":60,"approx":true,"hours":"08:40\u201319:55 from Sachivalaya","stops":[["PDEU",23.15486,72.66121,0],["Kudasan",23.17044,72.62343,12],["Infocity Metro",23.19226,72.63971,20],["Sachivalaya",23.21507,72.65875,29]]},{"id":"GTS-17 Sachivalaya To Randheja Gam","code":"GTS-17","towards":"Randheja Gam","trips":6,"everyMin":120,"approx":true,"hours":"08:50\u201319:45 from Sachivalaya","stops":[["Sachivalaya",23.21507,72.65875,0],["Vidhan Sabha",23.22045,72.6529,3],["Sector-26",23.25434,72.64061,14],["Randheja Gam",23.29171,72.63807,25]]},{"id":"GTS-17 Randheja Gam To Sachivalaya","code":"GTS-17","towards":"Sachivalaya","trips":6,"everyMin":120,"approx":true,"hours":"08:50\u201319:45 from Sachivalaya","stops":[["Randheja Gam",23.29171,72.63807,0],["Sector-26",23.25434,72.64061,11],["Vidhan Sabha",23.22045,72.6529,22],["Sachivalaya",23.21507,72.65875,25]]},{"id":"GTS-18 Pathikashram To Nardipur Gam","code":"GTS-18","towards":"Nardipur Gam","trips":4,"everyMin":180,"approx":true,"hours":"07:20\u201317:10 from Pathikashram","stops":[["Pathikashram",23.21606,72.63977,0],["Civil Hospital",23.21944,72.64282,2],["Nardipur Gam",23.33445,72.56244,41]]},{"id":"GTS-18 Nardipur Gam To Pathikashram","code":"GTS-18","towards":"Pathikashram","trips":4,"everyMin":180,"approx":true,"hours":"07:20\u201317:10 from Pathikashram","stops":[["Nardipur Gam",23.33445,72.56244,0],["Civil Hospital",23.21944,72.64282,39],["Pathikashram",23.21606,72.63977,41]]}]);
+/* GSRTC Pathikashram <-> Ahmedabad corridor — timetable estimate only.
+   Frequent twin-city services (roughly every 15-20 min daytime counting
+   all services; 184 Gandhinagar -> Ahmedabad departures listed, many
+   through intercity buses). Geeta Mandir is the main Ahmedabad terminus;
+   Paldi / Income Tax / Kalupur are via-points on some services (via Paldi,
+   via Civil/Lal Darwaja routes in published GSRTC listings, checked
+   20 Dec 2026); Ranip and ISKCON Cross Road serve the SG Highway side.
+   Ride 50-70 min (Ranip ~42), fare approx Rs25-50 by bus type.
+   NO live GPS in this site's feed: that feed carries Gandhinagar city
+   eBus only, not GSRTC intercity buses. GSRTC tracks specific buses in
+   its own Track Bus / live-tracking app. Times below are honest
+   corridor estimates, not a departure board. */
+var GSRTC_STOPS=[
+ ["Pathikashram",23.21606,72.63977],
+ ["Geeta Mandir",23.01540,72.59184],
+ ["Paldi",23.01403,72.56491],
+ ["Income Tax Circle",23.04172,72.56974],
+ ["Kalupur",23.02750,72.60050],
+ ["Ranip",23.07072,72.57111],
+ ["ISKCON Cross Road",23.02715,72.50850]
+];
+/* [Ahmedabad stop, ride minutes from Pathikashram, via note] */
+var GSRTC_LINKS=[
+ ["Geeta Mandir",55,"main GSRTC terminus in Ahmedabad"],
+ ["Paldi",52,"only buses routed via Paldi stop here"],
+ ["Income Tax Circle",50,"only buses routed via Income Tax / Lal Darwaja stop here"],
+ ["Kalupur",55,"only buses routed via Kalupur stop here"],
+ ["Ranip",42,"SG Highway / Ranip side"],
+ ["ISKCON Cross Road",60,"SG Highway side — only buses routed via ISKCON stop here"]
+];
 /* unified station index. A same-name metro and BRTS station are often
    hundreds of metres apart (Kalupur ~730 m, Vadaj ~1.5 km), so each keeps
    its own pin: lat/lon = metro pin if any, brtsLat/brtsLon = BRTS pin.
@@ -474,20 +525,24 @@ EBUS_SEQ.push.apply(EBUS_SEQ,[{"id":"GTS-01 Sargasan Circle To Sargasan Circle",
 var STATIONS={};
 METRO_LINES.forEach(function(L){L.stations.forEach(function(s){
   var k=norm(s[0]);
-  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null};
+  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
   STATIONS[k].metro.push(L.name);})});
 BRTS_STATIONS.forEach(function(s){var k=norm(s[0]);
-  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null};
+  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
   STATIONS[k].brts=true; STATIONS[k].brtsLat=s[1]; STATIONS[k].brtsLon=s[2];
   if(!STATIONS[k].metro.length){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});
 BRTS_SEQ.forEach(function(r){r.stops.forEach(function(s){var k=norm(s[0]);
-  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null};
+  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
   STATIONS[k].brts=true;STATIONS[k].brtsLat=s[1];STATIONS[k].brtsLon=s[2];
   if(!STATIONS[k].metro.length){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});});
 EBUS_SEQ.forEach(function(r){r.stops.forEach(function(s){var k=norm(s[0]);
-  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null};
+  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
   STATIONS[k].ebus=true;STATIONS[k].ebusLat=s[1];STATIONS[k].ebusLon=s[2];
   if(!STATIONS[k].metro.length&&!STATIONS[k].brts){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});});
+GSRTC_STOPS.forEach(function(s){var k=norm(s[0]);
+  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
+  STATIONS[k].gsrtc=true;STATIONS[k].gsrtcLat=s[1];STATIONS[k].gsrtcLon=s[2];
+  if(!STATIONS[k].metro.length&&!STATIONS[k].brts&&!STATIONS[k].ebus){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});
 /* eBus stop lookup by normalised name, for live-nearest and salvage legs */
 var EBUS_STOPS={};
 EBUS_SEQ.forEach(function(r){r.stops.forEach(function(s){
@@ -832,11 +887,13 @@ function wirePicker(which){
         if(st.metro.length)modes.push("Metro");
         if(st.brts)modes.push("BRTS");
         if(st.ebus)modes.push("eBus");
+        if(st.gsrtc)modes.push("GSRTC");
         return {name:st.name,lat:st.lat,lon:st.lon,source:"station",
           sub:modes.join(" · ")+" station",
           tags:(st.metro.length?'<span class="tag metro">Metro</span>':"")+
                (st.brts?' <span class="tag brts">BRTS</span>':"")+
-               (st.ebus?' <span class="tag ebus">eBus</span>':"")}});
+               (st.ebus?' <span class="tag ebus">eBus</span>':"")+
+               (st.gsrtc?' <span class="tag gsrtc">GSRTC</span>':"")}});
   }
   /* OpenStreetMap + bus stops, only when Google gave nothing. */
   function fallbackPlaces(raw,stations,mySeq,googleState){
@@ -945,6 +1002,8 @@ function nearestStations(lat,lon){
       if(!best||d<best.dist)best={station:s,mode:"BRTS",dist:d};}
     if(s.ebus){var de=hav(lat,lon,s.ebusLat,s.ebusLon);
       if(!best||de<best.dist)best={station:s,mode:"eBus",dist:de};}
+    if(s.gsrtc){var dg=hav(lat,lon,s.gsrtcLat,s.gsrtcLon);
+      if(!best||dg<best.dist)best={station:s,mode:"GSRTC",dist:dg};}
     if(best)out.push(best);
   });
   return out.sort(function(a,b){return a.dist-b.dist});
@@ -1301,6 +1360,18 @@ EBUS_SEQ.forEach(function(r){
       service:"ebus:"+r.id+"|"+r.towards,route:r,towards:r.towards,mins:mins,dist:d});
   }
 });
+GSRTC_LINKS.forEach(function(link){
+  var dest=GSRTC_STOPS.filter(function(s){return s[0]===link[0]})[0];
+  var origin=GSRTC_STOPS[0];
+  var route={id:"GSRTC Pathikashram ↔ "+link[0],every:18,wait:9,via:link[2],fare:40};
+  gNode("G:"+norm(origin[0]),origin[0],origin[1],origin[2],"gsrtc");
+  gNode("G:"+norm(dest[0]),dest[0],dest[1],dest[2],"gsrtc");
+  var d=hav(origin[1],origin[2],dest[1],dest[2]);
+  gEdge("G:"+norm(origin[0]),"G:"+norm(dest[0]),{mode:"gsrtc",
+    service:"gsrtc:"+norm(dest[0]),route:route,towards:dest[0],mins:link[1],dist:d});
+  gEdge("G:"+norm(dest[0]),"G:"+norm(origin[0]),{mode:"gsrtc",
+    service:"gsrtc:"+norm(dest[0]),route:route,towards:origin[0],mins:link[1],dist:d});
+});
 (function walkTransfers(){
   var ids=Object.keys(GNODES);
   for(var i=0;i<ids.length;i++)for(var j=i+1;j<ids.length;j++){
@@ -1325,7 +1396,7 @@ function accessEdges(point,isOrigin){
   /* plus the nearest stop of each mode within 3.5 km, so an eBus/BRTS
      option is considered even when a metro station is closer — eBus legs
      must be reachable from station, place and pin endpoints alike */
-  ["metro","brts","ebus"].forEach(function(kind){
+  ["metro","brts","ebus","gsrtc"].forEach(function(kind){
     var best=cands.filter(function(c){return c.n.kind===kind})[0];
     if(best&&best.d<=3500&&near.indexOf(best)===-1)near.push(best);
   });
@@ -1394,13 +1465,13 @@ function dijkstra(fromPoint,toPoint,profile){
             if(cur.service&&cur.service!=="walk"){changes++;cost+=profile.change}
           }
         }
-        cost+=wait+e.mins*(e.mode==="metro"?1:profile.brtsW); /* brtsW = bus weight */
+        cost+=wait+e.mins*(e.mode==="metro"?(profile.metroW||1):e.mode==="gsrtc"?(profile.gsrtcW||1):profile.brtsW); /* brtsW = bus weight */
         if(profile.fareW){
           /* rough fare in minute-equivalents: boarding slab + per-km,
              airport shuttle priced at its real Rs50 */
           var boarding=e.service!==cur.service&&!isThrough(cur.service,e.service,cur.node);
-          var base=e.route&&e.route.airport?50:15;
-          var perKm=e.mode==="metro"?1.2:e.mode==="ebus"?0.8:1;
+          var base=e.route&&e.route.airport?50:e.mode==="gsrtc"?40:15;
+          var perKm=e.mode==="metro"?1.2:e.mode==="ebus"?0.8:e.mode==="gsrtc"?1.4:1;
           cost+=profile.fareW*((boarding?base:0)+perKm*e.dist/1000);
         }
       }
@@ -1570,6 +1641,23 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
         'approximate; check the official app/board'+
         (l.route.hours?' · '+esc(l.route.hours):'')+'.</p>':"")+
         ebusLiveHtml(l.boardLat,l.boardLon,l.board,l.route.code||l.route.id)+'</div></div>';
+    }
+    if(l.mode==="gsrtc"){
+      fare+=l.route.fare||40;
+      return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
+        '<span class="pill gsrtc">GSRTC</span><div>'+
+        '<p>Board <b>GSRTC bus</b> at <b>'+esc(l.board)+
+        '</b> towards '+esc(l.towards)+' ~'+boardAt+'</p>'+
+        '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
+        '<p class="small">~'+Math.round(l.mins)+' min ride · buses roughly every ~'+
+        l.route.every+' min in daytime · allow ~'+Math.round(l.wait)+
+        ' min wait · fare ≈ ₹25–50 by bus type</p>'+
+        '<p class="small">Timetable estimate only — no live GPS for GSRTC intercity buses '+
+        'in this site (its live feed is Gandhinagar city eBus only). '+
+        esc(l.route.via||"")+' — check the bus board / ask the conductor. '+
+        'For a specific bus, GSRTC\'s own Track Bus / live-tracking app may show it. '+
+        '<a href="https://gsrtc.shivrajsinh.in/ahmedabad-gandhinagar-bus" target="_blank" rel="noopener">External tracker: running GSRTC buses, countdown &amp; map ↗</a></p>'+
+        '</div></div>';
     }
     var airportLeg=!!l.route.airport;
     var atAirport=norm(l.board).indexOf("domesticairport")>-1||
@@ -1961,6 +2049,7 @@ $("planBtn").addEventListener("click",function(){
         legs.forEach(function(l){
           if(l.mode==="metro")fare+=metroFare(l.dist/1000);
           else if(l.mode==="ebus")fare+=ebusFare(l.dist/1000);
+          else if(l.mode==="gsrtc")fare+=l.route.fare||40;
           else if(l.mode==="brts"){
             var atAirport=norm(l.board).indexOf("domesticairport")>-1||
               norm(l.alight).indexOf("domesticairport")>-1;
@@ -1975,6 +2064,7 @@ $("planBtn").addEventListener("click",function(){
           if(l.mode==="metro")parts.push(l.line.name.replace(" Line","")+" metro");
           else if(l.mode==="brts")parts.push("BRTS "+(l.route.airport?l.route.id:l.route.base));
           else if(l.mode==="ebus")parts.push("eBus"+(l.route.code?" "+l.route.code:""));
+          else if(l.mode==="gsrtc")parts.push("GSRTC");
         });
         return parts.length?parts.join(" + "):"Walk";
       }
@@ -1982,6 +2072,7 @@ $("planBtn").addEventListener("click",function(){
         return transitLegSig(l.mode,
           l.mode==="metro"?l.line.cls
             :l.mode==="brts"?l.route.base
+            :l.mode==="gsrtc"?norm(l.route.id)
             :(l.route.code?norm(l.route.code):norm(l.route.id)),
           l.board,l.alight);
       }
@@ -2012,7 +2103,7 @@ $("planBtn").addEventListener("click",function(){
           fare:planFare(legs),summary:modeSummary(legs),key:localSig(legs),
           modeKinds:localModeKinds(legs),
           busSigs:legs.filter(function(l){
-            return l.mode==="brts"||l.mode==="ebus"}).map(localLegSig),
+            return l.mode==="brts"||l.mode==="ebus"||l.mode==="gsrtc"}).map(localLegSig),
           changes:plan.changes};
         var fastest=localCards[0];
         if(fastest){
@@ -2055,6 +2146,34 @@ $("planBtn").addEventListener("click",function(){
           if(localCards.indexOf(leaning)>-1&&
              !leaning.legs.some(function(l){return l.mode==="ebus"||l.mode==="brts"}))
             localCards.pop();
+        }
+      }
+      /* GSRTC Pathikashram corridor must surface on cross-city trips
+         (Pathikashram/Gandhinagar <-> Ahmedabad) even when metro/eBus
+         is faster: run a GSRTC-leaning profile and add it as a distinct
+         timetable-estimate card if no shown plan uses GSRTC yet and it
+         is not absurdly slower or walk-heavy. */
+      var crossCity=(from.lat>23.13&&to.lat<23.11)||(to.lat>23.13&&from.lat<23.11)||
+        /pathikashram|gandhinagar|sargasan/.test(norm(from.name))||
+        /pathikashram|gandhinagar|sargasan/.test(norm(to.name));
+      var localHasGsrtc=localCards.some(function(c){
+        return c.legs.some(function(l){return l.mode==="gsrtc"})});
+      if(crossCity&&!localHasGsrtc){
+        var gPlan=dijkstra(from,to,{walkW:1,longWalkW:1.2,brtsW:2.2,metroW:2.2,gsrtcW:0.35,change:3});
+        if(gPlan){
+          var gLegs=groupLegs(gPlan,from,to);
+          var gWalk=0;gLegs.forEach(function(l){if(l.mode==="walk")gWalk+=l.dist});
+          var fElapsed=localCards.length?localCards[0].elapsed:gPlan.elapsed;
+          if(gLegs.some(function(l){return l.mode==="gsrtc"})&&
+             gPlan.elapsed<=fElapsed+50&&gWalk<=3500){
+            localCards.push({label:"GSRTC option",plan:gPlan,legs:gLegs,walkM:gWalk,
+              longestWalk:0,elapsed:gPlan.elapsed,fare:planFare(gLegs),
+              summary:modeSummary(gLegs)+" · timetable estimate",
+              key:localSig(gLegs),modeKinds:localModeKinds(gLegs),
+              busSigs:gLegs.filter(function(l){
+                return l.mode==="brts"||l.mode==="ebus"||l.mode==="gsrtc"}).map(localLegSig),
+              changes:gPlan.changes});
+          }
         }
       }
       /* Walking trade-off, stated up front when the fastest plan has a
@@ -2228,11 +2347,13 @@ function showStation(name){
   lastStationName=name;
   var tags=(s.metro.length?'<span class="tag metro">Metro · '+esc(s.metro.join(", "))+"</span>":"")+
            (s.brts?' <span class="tag brts">Janmarg BRTS</span>':"")+
-           (s.ebus?' <span class="tag ebus">Gandhinagar eBus</span>':"");
+           (s.ebus?' <span class="tag ebus">Gandhinagar eBus</span>':"")+
+           (s.gsrtc?' <span class="tag gsrtc">GSRTC</span>':"");
   var pinList=[];
   if(s.metro.length)pinList.push({mode:"Metro",lat:s.lat,lon:s.lon});
   if(s.brts)pinList.push({mode:"BRTS",lat:s.brtsLat,lon:s.brtsLon});
   if(s.ebus)pinList.push({mode:"eBus",lat:s.ebusLat,lon:s.ebusLon});
+  if(s.gsrtc)pinList.push({mode:"GSRTC",lat:s.gsrtcLat,lon:s.gsrtcLon});
   var gap=0;
   pinList.forEach(function(a){pinList.forEach(function(b){
     gap=Math.max(gap,hav(a.lat,a.lon,b.lat,b.lon))})});
@@ -2252,7 +2373,7 @@ function showStation(name){
   var pins=pinList.map(function(pin){
     return {lat:pin.lat,lon:pin.lon,label:"<b>"+esc(s.name)+"</b> · "+
       (pin.mode==="Metro"?"Metro ("+esc(s.metro.join(", "))+")"
-       :pin.mode==="BRTS"?"Janmarg BRTS":"Gandhinagar eBus stop")};});
+       :pin.mode==="BRTS"?"Janmarg BRTS":pin.mode==="GSRTC"?"GSRTC bus stop (timetable estimate, no live GPS here)":"Gandhinagar eBus stop")};});
   if(googleUsable()){
     stationBackend="google";
     stationMap=makeGoogleMap("stationMap",pins[0].lat,pins[0].lon,16);
