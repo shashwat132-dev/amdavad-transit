@@ -581,7 +581,7 @@ function nominatimSearch(q){
 var GOOGLE_KEY_PLACEHOLDER="AIzaSyCf6MFI_C0XMO-vl_yR4f7RhGfhXn2H5a0";
 var googleConfigured=!!GOOGLE_KEY_PLACEHOLDER&&
   GOOGLE_KEY_PLACEHOLDER!=="GOOGLE_KEY_PLACEHOLDER";
-var placesError="AIzaSyCf6MFI_C0XMO-vl_yR4f7RhGfhXn2H5a0",placesOk=false;
+var placesError="",placesOk=false;
 var placesSessions={from:null,to:null}; /* one session token per field */
 /* Maps are always Leaflet/OSM now; kept as a single switch so the
    station/live map code has one place that decides the backend. */
@@ -633,7 +633,7 @@ function placesFetch(path,opts){
   opts=opts||{};
   var url="https://places.googleapis.com/v1/"+path+
     (path.indexOf("?")>-1?"&":"?")+"key="+encodeURIComponent(GOOGLE_KEY_PLACEHOLDER)+
-    (opts.fields?"&fields="AIzaSyCf6MFI_C0XMO-vl_yR4f7RhGfhXn2H5a0"");
+    (opts.fields?"&fields="+encodeURIComponent(opts.fields):"");
   var options={method:opts.body?"POST":"GET",referrerPolicy:"origin"};
   if(opts.body){
     options.headers={"Content-Type":"text/plain;charset=UTF-8"};
