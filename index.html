@@ -30,6 +30,9 @@ h1 .plus{color:var(--teal)}
 .live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--teal-soft);color:var(--teal);
   font-weight:600;font-size:.85rem;padding:6px 12px;border-radius:999px;margin-top:10px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+.live-pill.ended{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
+.live-pill.ended .dot{background:var(--mut)}
+.live-updated{color:var(--mut);font-size:.85rem;margin:6px 0 0}
 .tabs{display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px;margin:16px 0}
 .tabs button{flex:1;border:0;background:transparent;border-radius:10px;padding:10px 4px;font-weight:600;color:var(--mut)}
 .tabs button[aria-selected="true"]{background:var(--teal);color:#fff}
@@ -134,7 +137,8 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
 <div class="wrap">
   <h1>Amdavad<span class="plus">Go</span></h1>
   <p class="sub">Metro · Janmarg BRTS · Gandhinagar eBus · GSRTC Pathikashram corridor — Ahmedabad &amp; Gandhinagar only.</p>
-  <span class="live-pill"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
+  <span class="live-pill" id="livePillWrap"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
+  <p class="live-updated" id="liveUpdated" role="status" aria-live="polite"></p>
 
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-plan" aria-selected="true">Plan</button>
@@ -280,7 +284,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
     jumps here with that route's buses highlighted and the rest dimmed.
     A faded bus is standing still — the list below says how long it has been stopped
     (a minimum: counted from when the feed first showed it at speed 0, so it may have stopped earlier).
-    Tap any bus below to zoom to it. Airport shuttles show as route 15/18 when the feed carries them. Refreshes every 15 seconds.</p>
+    Tap any bus below to zoom to it. Airport shuttles show as route 15/18 when the feed carries them. Refreshes every 15 seconds; a bus whose last GPS fix is over 10 minutes old is dropped, and when a feed empties at close of service its buses and count clear instead of lingering. Late at night a few eBuses may still report GPS while parked at speed 0 — they are labelled stopped, not running.</p>
     <p class="note" id="liveMapNote"></p>
     <p class="note hidden" id="liveFeedNote"></p>
     <div class="card" id="busList"><p class="note">Loading live buses…</p></div>
@@ -1141,6 +1145,14 @@ var stoppedTrack={},movedAgain={};
 try{stoppedTrack=JSON.parse(localStorage.getItem("stoppedTrack")||"{}")||{}}catch(e){stoppedTrack={}}
 function trackStopped(buses,kind){
   var now=Date.now();
+  if(!buses.length){ /* feed empty: no bus keeps a stopped clock */
+    Object.keys(stoppedTrack).forEach(function(k){
+      if(k.indexOf(kind+":")===0)delete stoppedTrack[k];});
+    Object.keys(movedAgain).forEach(function(k){
+      if(k.indexOf(kind+":")===0)delete movedAgain[k];});
+    try{localStorage.setItem("stoppedTrack",JSON.stringify(stoppedTrack))}catch(e){}
+    return;
+  }
   buses.forEach(function(b){
     var key=kind+":"+b.veh,rec=stoppedTrack[key];
     if(Number(b.spd)>0){
@@ -1177,7 +1189,20 @@ function busStatusText(b,kind){
   return speed;
 }
 var liveOk={brts:false,ebus:false,amts:false};
-var LIVE_MAX_AGE_S=1200; /* drop fixes older than 20 min: not "live" */
+var liveFeedAt={brts:0,ebus:0}; /* feed's own timestamp (ms), 0 = never read */
+var liveEbusAt=0; /* when the eBus list was last actually read (ms) */
+/* A fix older than 10 min is not "live", and a vehicle with no fix
+   timestamp can never be shown live — it could be hours old. (The old
+   20-min window, plus accepting missing timestamps, is how buses kept
+   showing as live after service ended.) Small future skew is allowed
+   for clock differences between the feed and this device. */
+var LIVE_MAX_AGE_S=600;
+function freshBusAt(b,nowSec){
+  var t=Number(b&&b.t);
+  return !!b&&b.lat!=null&&b.lon!=null&&isFinite(b.lat)&&isFinite(b.lon)&&
+    isFinite(t)&&t>0&&nowSec-t<=LIVE_MAX_AGE_S&&t-nowSec<=120;
+}
+function freshBus(b){return freshBusAt(b,Date.now()/1000)}
 function parseFeed(d){
   var cols=d.cols||[];
   return (d.buses||[]).map(function(r){var o={};cols.forEach(function(c,i){o[c]=r[i]});return o});
@@ -1188,20 +1213,19 @@ function fetchJson(url){
     return r.json();
   }).catch(function(){return null});
 }
-function freshBus(b){
-  return b.lat!=null&&b.lon!=null&&!isNaN(b.lat)&&!isNaN(b.lon)&&
-    (!b.t||Date.now()/1000-Number(b.t)<=LIVE_MAX_AGE_S);
-}
 /* eBus feed has no CORS-open mirror; direct fetch first (works if the
    feed ever opens up), then a CORS reader proxy, throttled so its
    per-IP rate limit isn't hit by the 15 s refresh. Only the public
-   feed URL goes to the proxy — no user data. */
+   feed URL goes to the proxy — no user data. Between proxy attempts
+   the last read list may be kept briefly (see liveFeedState), but it
+   is re-pruned for stale fixes every refresh and dropped entirely
+   once it is 2 min old — never presented as live from cache. */
 var ebusProxyAt=0;
 function fetchEbusFeed(){
   return fetchJson("https://maps.reclaim.city/gsrtc/live/vehicles.json")
   .then(function(d){
     if(d&&d.buses)return d;
-    if(Date.now()-ebusProxyAt<45000)return liveOk.ebus?{buses:null,keep:true}:null;
+    if(Date.now()-ebusProxyAt<45000)return {buses:null,keep:true};
     ebusProxyAt=Date.now();
     return fetch("https://r.jina.ai/https://maps.reclaim.city/gsrtc/live/vehicles.json")
       .then(function(r){return r.ok?r.text():""})
@@ -1213,45 +1237,115 @@ function fetchEbusFeed(){
       }).catch(function(){return null});
   });
 }
+/* Turn the three feed responses into the live state. Pure, so the
+   empty-feed case can be simulated in tests.
+   Reliability rules, learned from the 00:45 mismatch (feed empty,
+   site still showing 2 live):
+   - vehicle_positions.json OMITS "entity" entirely when no vehicles
+     are running — that is a valid empty feed (service ended), not an
+     unreachable one. The old code required entity, so at close of
+     service it kept the previous buses on the map/list indefinitely.
+   - Any feed that cannot be read, or whose own timestamp is stale,
+     clears its list: counts are never carried over from cache.
+   - Vehicles with a fix older than 10 min (or no fix time) drop out. */
+function liveFeedState(pos,info,ebus,prevEbus,prevEbusAt,nowMs){
+  var nowSec=nowMs/1000;
+  var out={brts:[],amts:[],ebus:[],ok:{brts:false,ebus:false,amts:false},
+    feedAt:{brts:0,ebus:0},ebusAt:0};
+  var entities=pos?(pos.entity||[]):null;
+  var brtsFeedAt=pos&&pos.header?Number(pos.header.timestamp||0)*1000:0;
+  if(pos&&pos.header&&Array.isArray(entities)&&info&&info.v&&
+      typeof info.v==="object"&&brtsFeedAt&&
+      nowMs-brtsFeedAt<=LIVE_MAX_AGE_S*1000&&brtsFeedAt-nowMs<=120000){
+    var all=entities.map(function(e){
+      var v=e.vehicle||{},p=v.position||{},meta=info.v[e.id]||{};
+      return {veh:(v.vehicle&&(v.vehicle.label||v.vehicle.id))||e.id,
+        lat:p.latitude,lon:p.longitude,
+        spd:p.speed!=null?Math.round(p.speed*3.6*10)/10:0, /* m/s → km/h */
+        t:Number(v.timestamp||0),type:meta.service||"",
+        oprs:meta.route||"",next:meta.next_stop||""};
+    }).filter(function(b){return freshBusAt(b,nowSec)});
+    out.brts=all.filter(function(b){return b.type==="Janmarg BRTS"});
+    out.amts=all.filter(function(b){return b.type!=="Janmarg BRTS"});
+    out.ok.brts=true;out.ok.amts=true; /* same feed carries both */
+    out.feedAt.brts=brtsFeedAt;
+  }
+  if(ebus&&ebus.keep){
+    /* Throttled proxy window: keep the last read list only while it is
+       under 2 min old, re-pruned so aged-out fixes drop from the count. */
+    if(prevEbusAt&&nowMs-prevEbusAt<=120000){
+      out.ebus=(prevEbus||[]).filter(function(b){return freshBusAt(b,nowSec)});
+      out.ok.ebus=true;out.ebusAt=prevEbusAt;out.feedAt.ebus=prevEbusAt;
+    }
+  }else if(ebus&&Array.isArray(ebus.buses)){
+    var ebusFeedAt=Number(ebus.t||0)*1000||nowMs;
+    if(nowMs-ebusFeedAt<=LIVE_MAX_AGE_S*1000&&ebusFeedAt-nowMs<=120000){
+      out.ebus=parseFeed(ebus)
+        .filter(function(b){return b.depot==="Gandhinagar"})
+        .filter(function(b){return freshBusAt(b,nowSec)});
+      out.ok.ebus=true;out.ebusAt=nowMs;out.feedAt.ebus=ebusFeedAt;
+    }
+  }
+  return out;
+}
+function istHour(nowMs){
+  try{return Number(new Intl.DateTimeFormat("en-GB",
+    {timeZone:"Asia/Kolkata",hour:"numeric",hour12:false}).format(new Date(nowMs)))%24}
+  catch(e){return new Date(nowMs).getHours()}
+}
+/* Late night / early morning an empty feed means service has ended,
+   and buses still reporting GPS at speed 0 are parked, not running —
+   say so instead of counting them as "live now". */
+function livePillText(st,nowMs){
+  var h=istHour(nowMs),night=h>=23||h<5;
+  var brtsPart=!st.ok.brts?"BRTS feed unreachable — retrying"
+    :st.brts.length?st.brts.length+" BRTS live now"
+    :night?"BRTS service ended for tonight":"0 BRTS in the feed right now";
+  var ebusMoving=st.ebus.some(function(b){return Number(b.spd)>0});
+  var ebusPart=!st.ok.ebus?"eBus feed unreachable — retrying"
+    :st.ebus.length?(night&&!ebusMoving
+        ?st.ebus.length+" eBus stopped (not moving)"
+        :st.ebus.length+" eBus live now")
+    :night?"eBus service ended for tonight":"0 eBus in the feed right now";
+  return brtsPart+" · "+ebusPart;
+}
+function fmtFeedTime(ms){
+  if(!ms)return "";
+  try{return new Intl.DateTimeFormat("en-IN",
+    {timeZone:"Asia/Kolkata",hour:"numeric",minute:"2-digit",hour12:true})
+    .format(new Date(ms)).toLowerCase()}
+  catch(e){return new Date(ms).toLocaleTimeString()}
+}
+var liveSeq=0;
 function fetchLive(){
+  var seq=++liveSeq;
   return Promise.all([
     fetchJson("https://maps.reclaim.city/amts/rt/vehicle_positions.json"),
     fetchJson("https://maps.reclaim.city/amts/rt/vehicles_info.json"),
     fetchEbusFeed()
   ]).then(function(res){
-    var pos=res[0],info=res[1];
-    if(pos&&pos.entity&&info&&info.v){
-      var all=pos.entity.map(function(e){
-        var v=e.vehicle||{},p=v.position||{},meta=info.v[e.id]||{};
-        return {veh:(v.vehicle&&(v.vehicle.label||v.vehicle.id))||e.id,
-          lat:p.latitude,lon:p.longitude,
-          spd:p.speed!=null?Math.round(p.speed*3.6*10)/10:0, /* m/s → km/h */
-          t:Number(v.timestamp||0),type:meta.service||"",
-          oprs:meta.route||"",next:meta.next_stop||""};
-      }).filter(freshBus);
-      liveBrts=all.filter(function(b){return b.type==="Janmarg BRTS"});
-      liveAmts=all.filter(function(b){return b.type!=="Janmarg BRTS"});
-      liveOk.brts=true;liveOk.amts=true; /* same feed carries both */
-    }else{liveOk.brts=false;liveOk.amts=false;}
-    if(res[2]&&res[2].keep){
-      /* throttled proxy window: keep last good eBus list */
-    }else if(res[2]&&res[2].buses){
-      liveEbus=parseFeed(res[2])
-        .filter(function(b){return b.depot==="Gandhinagar"})
-        .filter(freshBus);
-      liveOk.ebus=true;
-    }else liveOk.ebus=false;
+    /* A slow earlier refresh must not resurrect buses a newer empty
+       feed already cleared. */
+    if(seq!==liveSeq)
+      return {brts:liveBrts,ebus:liveEbus,amts:liveAmts,ok:liveOk,feedAt:liveFeedAt};
+    var st=liveFeedState(res[0],res[1],res[2],liveEbus,liveEbusAt,Date.now());
+    liveBrts=st.brts;liveAmts=st.amts;liveEbus=st.ebus;
+    liveOk=st.ok;liveFeedAt=st.feedAt;liveEbusAt=st.ebusAt;
     liveAt=Date.now();
     if(liveOk.brts)trackStopped(liveBrts,"brts");
     if(liveOk.amts)trackStopped(liveAmts,"amts");
     if(liveOk.ebus)trackStopped(liveEbus,"ebus");
-    $("livePill").textContent=
-      liveOk.brts&&liveOk.ebus
-        ?liveBrts.length+" BRTS · "+liveEbus.length+" eBus live now"
-      :liveOk.brts?liveBrts.length+" BRTS live now · eBus feed blocked here"
-      :liveOk.ebus?liveEbus.length+" eBus live now · BRTS feed unreachable — retrying"
-      :"live feed unreachable — retrying";
-    return {brts:liveBrts,ebus:liveEbus,amts:liveAmts,ok:liveOk};
+    $("livePill").textContent=livePillText(st,liveAt);
+    var anyMoving=liveBrts.concat(liveEbus)
+      .some(function(b){return Number(b.spd)>0});
+    $("livePillWrap").classList.toggle("ended",!anyMoving);
+    var upd=[];
+    if(liveFeedAt.brts)upd.push("BRTS feed updated "+fmtFeedTime(liveFeedAt.brts));
+    if(liveFeedAt.ebus)upd.push("eBus feed updated "+fmtFeedTime(liveFeedAt.ebus));
+    $("liveUpdated").textContent=upd.length
+      ?upd.join(" · ")+" IST · fixes older than 10 min are dropped"
+      :"Live feed not read yet — retrying every 15 seconds.";
+    return {brts:liveBrts,ebus:liveEbus,amts:liveAmts,ok:liveOk,feedAt:liveFeedAt};
   });
 }
 fetchLive();
@@ -3176,25 +3270,48 @@ function refreshLive(){
     $("statEbus").textContent=live.ok.ebus?live.ebus.length:"–";
     $("statAmts").textContent=live.ok.amts?live.amts.length:"–";
     var fn=$("liveFeedNote");
-    if(!live.ok.brts&&!live.ok.ebus){
-      fn.textContent="Live feed unreachable right now — retrying every 15 seconds.";
-      fn.classList.remove("hidden");
-    }else if(!live.ok.brts){
+    var nowMs=Date.now(),hour=istHour(nowMs),night=hour>=23||hour<5;
+    var feedBits=[];
+    if(live.feedAt&&live.feedAt.brts)
+      feedBits.push("BRTS/AMTS feed updated "+fmtFeedTime(live.feedAt.brts)+" IST");
+    if(live.feedAt&&live.feedAt.ebus)
+      feedBits.push("eBus feed updated "+fmtFeedTime(live.feedAt.ebus)+" IST");
+    var stateBits=[];
+    if(live.ok.brts&&!live.brts.length&&!live.amts.length)
+      stateBits.push(night
+        ?"The BRTS/AMTS feed is empty — service has ended for tonight, so no BRTS or AMTS buses are shown."
+        :"The BRTS/AMTS feed currently lists no buses.");
+    if(live.ok.ebus&&live.ebus.length&&
+        !live.ebus.some(function(b){return Number(b.spd)>0}))
+      stateBits.push(live.ebus.length+" Gandhinagar eBus"+
+        (live.ebus.length===1?" is":"es are")+
+        " still reporting GPS at speed 0 (stopped/parked) — shown on the map, but not running a trip.");
+    if(live.ok.ebus&&!live.ebus.length)
+      stateBits.push(night
+        ?"The eBus feed lists no Gandhinagar buses — eBus service has ended for tonight."
+        :"The eBus feed currently lists no Gandhinagar buses.");
+    if(!live.ok.brts&&!live.ok.ebus)
+      fn.textContent="Live feed unreachable right now — retrying every 15 seconds. "+
+        "Counts are cleared rather than showing stale buses.";
+    else if(!live.ok.brts)
       fn.textContent="BRTS and AMTS positions are unreachable right now — "+
-        "retrying every 15 seconds.";
-      fn.classList.remove("hidden");
-    }else if(!live.ok.ebus){
+        "retrying every 15 seconds. Their counts are cleared, not cached. "+
+        feedBits.join(" · ")+". "+stateBits.join(" ");
+    else if(!live.ok.ebus)
       fn.innerHTML="BRTS and AMTS positions are live. Gandhinagar eBus positions are "+
-        "unreachable right now — retrying every 15 seconds. See them on the "+
+        "unreachable right now — retrying every 15 seconds, count cleared rather than cached. "+
+        esc(feedBits.join(" · "))+". "+esc(stateBits.join(" "))+" See eBuses on the "+
         '<a href="https://maps.reclaim.city/gsrtc/" target="_blank" rel="noopener">live eBus map</a>.';
-      fn.classList.remove("hidden");
-    }else fn.classList.add("hidden");
+    else
+      fn.textContent=feedBits.join(" · ")+
+        ". Fixes older than 10 min are dropped. "+stateBits.join(" ");
+    fn.classList.remove("hidden");
     var items=[];
-    if(liveFilter==="all"||liveFilter==="brts")
+    if(live.ok.brts&&(liveFilter==="all"||liveFilter==="brts"))
       live.brts.forEach(function(b){items.push({b:b,kind:"brts"})});
-    if(liveFilter==="all"||liveFilter==="ebus")
+    if(live.ok.ebus&&(liveFilter==="all"||liveFilter==="ebus"))
       live.ebus.forEach(function(b){items.push({b:b,kind:"ebus"})});
-    if(liveFilter==="amts")
+    if(live.ok.amts&&liveFilter==="amts")
       live.amts.forEach(function(b){items.push({b:b,kind:"amts"})});
     /* Moving counts what the current filter shows. */
     $("statMoving").textContent=items
@@ -3287,7 +3404,9 @@ function refreshLive(){
         :(liveFilter==="amts"||liveFilter==="brts")&&!live.ok.brts
         ?"BRTS and AMTS positions are unreachable right now — retrying."
         :liveFilter==="amts"
-        ?"No live AMTS buses in the feed right now (unreliable feed)."
+        ?(night?"No AMTS buses in the feed — service has ended for tonight (unreliable feed)."
+                :"No live AMTS buses in the feed right now (unreliable feed).")
+        :night?"No buses running in the feed — service has ended for tonight."
         :"No live buses in the feed right now.")+'</p>';
     Array.prototype.forEach.call($("busList").querySelectorAll("[data-bus]"),function(row){
       row.addEventListener("click",function(){
