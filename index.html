@@ -41,6 +41,8 @@ h1 .plus{color:var(--teal)}
 .field label{display:block;font-size:.8rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);margin-bottom:5px}
 .field input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);min-height:3rem;font-size:16px}
 .field:focus-within{z-index:40}
+/* Open dropdown pushes following buttons down instead of overlapping them */
+.field:has(.suggest:not(.hidden)){margin-bottom:292px}
 .suggest{position:absolute;left:0;right:0;top:100%;z-index:50;background:var(--card);border:1px solid var(--line);
   border-radius:12px;margin-top:4px;max-height:280px;overflow:auto;-webkit-overflow-scrolling:touch;box-shadow:0 12px 32px rgba(0,0,0,.18)}
 .suggest button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;background:none;
@@ -170,7 +172,7 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
         <button class="btn" id="amtsToggle" aria-pressed="false">Include AMTS (unreliable)</button>
       </div>
       <button class="btn primary" id="planBtn">Go</button>
-      <p class="gmaps-status" id="gmapsStatus">Place search: Google Maps places first — type any apartment, mall, landmark or address; stations and OpenStreetMap places follow below.</p>
+      <p class="gmaps-status" id="gmapsStatus">Place search: stations first, then Google Maps places — type any apartment, mall, landmark or address.</p>
       <p class="note" style="margin:8px 0 0">Start typing a place, apartment, mall,
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
@@ -573,6 +575,7 @@ function isBRTS(route){return /^\d{1,3}[UDES](-[A-Z]{1,3})?$/.test(route||"")||/
 var tabs=["plan","stations","live"];
 tabs.forEach(function(t){$("tab-"+t).addEventListener("click",function(){activate(t)})});
 function activate(t){
+  window.scrollTo(0,0);
   tabs.forEach(function(x){$("tab-"+x).setAttribute("aria-selected",x===t?"true":"false");
     $("panel-"+x).classList.toggle("hidden",x!==t)});
   if(t==="live"){initLiveMap();refreshLive();
@@ -587,10 +590,10 @@ function activate(t){
   },60);
 }
 
-/* ---------- pickers: Google Places first, stations below ----------
+/* ---------- pickers: stations first, Google Places below ----------
    From/To suggestions are real Google Maps places (Places API New,
-   biased to Ahmedabad+Gandhinagar) shown first with their address;
-   local metro/BRTS/eBus stations follow in their own labelled group.
+   restricted to Ahmedabad+Gandhinagar) shown below stations with
+   their address, so late results never shift station rows.
    OpenStreetMap is only a fallback when Google returns nothing or is
    blocked. Pasted Google Maps links / raw coordinates also set an
    exact point for routing. No saved/hardcoded places. */
@@ -703,17 +706,20 @@ function updateGmapsStatus(){
     el.innerHTML="Google place search isn't available here yet (error "+esc(placesError)+") — "+
       "station and OpenStreetMap search below still work."+blockedDiagHtml();
   }else if(placesOk){
-    el.textContent="✓ Google Maps place search on — type any apartment, mall, landmark or address and pick it from the top of the list.";
+    el.textContent="✓ Google Maps place search on — stations first, Google places below; type any apartment, mall, landmark or address.";
   }else if(!googleConfigured){
     el.classList.add("fallback");
     el.textContent="Place search: OpenStreetMap places and stations — type a place or station and pick it from the list.";
   }else{
-    el.textContent="Place search: Google Maps places first — type any apartment, mall, landmark or address; stations and OpenStreetMap places follow below.";
+    el.textContent="Place search: stations first, then Google Maps places — type any apartment, mall, landmark or address.";
   }
   var ln=$("liveMapNote");
   if(ln)ln.textContent="Map: OpenStreetMap.";
 }
-var GOOGLE_BIAS={circle:{center:{latitude:23.07,longitude:72.60},radius:45000}};
+/* Strict Ahmedabad-Gandhinagar bounding box: Places outside it
+   (e.g. Palladium Mall, Lower Parel Mumbai) are excluded, not biased. */
+var GOOGLE_RESTRICTION={rectangle:{low:{latitude:22.82,longitude:72.35},
+  high:{latitude:23.38,longitude:72.88}}};
 /* One Places REST call as a CORS simple request (see above): key and
    optional field mask in the query string, JSON body as text/plain,
    no custom headers — so no preflight. Resolves with parsed JSON;
@@ -765,7 +771,7 @@ function googleSuggestions(raw,which){
   return placesFetch("places:autocomplete",{body:{
       input:raw,
       includedRegionCodes:["in"],
-      locationBias:GOOGLE_BIAS,
+      locationRestriction:GOOGLE_RESTRICTION,
       sessionToken:placesSessions[which]
     }}).then(function(data){
     placesSucceeded();
@@ -811,7 +817,7 @@ function googlePlaceByText(query){
     fields:"places.id,places.displayName,places.formattedAddress,places.location",
     body:{
       textQuery:query+" Ahmedabad Gandhinagar",
-      locationBias:GOOGLE_BIAS,
+      locationRestriction:GOOGLE_RESTRICTION,
       regionCode:"in",
       maxResultCount:1
     }}).then(function(data){
@@ -846,6 +852,10 @@ function wirePicker(which){
           '</span><span>'+it.tags+"</span></button>";
       });
     }
+    /* Stations render first and never move: Google/OSM results load
+       below them, so a late arrival cannot shift a station row under
+       the user's finger (GIFT City station vs Gift City Club). */
+    group("Stations",state.stations||[]);
     if(state.searching)
       html+='<div class="suggest-note" role="status">Searching '+
         (googleConfigured?"Google Maps places":"places")+'…</div>';
@@ -857,7 +867,6 @@ function wirePicker(which){
       html+='<div class="suggest-head">Google Maps places</div>'+
         '<div class="suggest-note">No Google Maps match for that — try a fuller name or address.</div>';
     group("Google Maps places",state.google||[]);
-    group("Stations",state.stations||[]);
     group(googleConfigured?"Other places (OpenStreetMap)":"Places (OpenStreetMap)",state.other||[]);
     if(!items.length&&state.done&&!state.searching&&state.googleState!=="empty")
       html+='<div class="suggest-note warn-note">No match for “'+
@@ -2167,10 +2176,10 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
   }).join("");
   return '<div class="card'+(opts.highlight?" highlight":"")+'"><div class="plan-head"><h3>'+esc(label)+
     (opts.summary?' <span class="note" style="font-weight:600">· '+esc(opts.summary)+'</span>':"")+'</h3>'+
-    '<span class="eta">arrive ~'+fmtClock(plan.elapsed)+'</span></div>'+
+    '<span class="eta">arrive ~'+fmtClock(t)+'</span></div>'+
     (opts.tradeoff?'<p class="live-on" style="margin:4px 0 0">'+esc(opts.tradeoff)+'</p>':"")+
     '<p class="note" style="margin:4px 0 8px">'+esc(fromPoint.name)+' → '+esc(toPoint.name)+
-    ' · ~'+Math.round(plan.elapsed)+' min total · '+
+    ' · ~'+Math.round(t)+' min total · '+
     (plan.changes?plan.changes+' change'+(plan.changes>1?'s':''):'no changes')+
     (walkM>=40?' · walk '+fmtDist(walkM):'')+' · fare ≈ ₹'+fare+
     ' · times are estimates from now</p>'+html+'</div>';
@@ -2346,6 +2355,15 @@ function apiOptionUsable(opt){
 }
 function busPlanCard(opt,label,from,to){
   var fare=0;
+  /* Header arrival = final leg's arrival (+ egress walk), so it can
+     never differ by a rounding minute from the last leg shown. */
+  var headerArrive=opt.arrive,lastBus=null,egressWalk=0;
+  (opt.legs||[]).forEach(function(leg){
+    if(leg.bus){lastBus=leg;egressWalk=0}
+    else if(lastBus&&leg.walk_m!=null)egressWalk+=leg.walk_min||0;});
+  if(lastBus&&lastBus.arrive_at){
+    var am=parseClockMin(lastBus.arrive_at);
+    if(am!=null)headerArrive=fmtMinOfDay(am+egressWalk);}
   var html=(opt.legs||[]).map(function(leg){
     if(leg.walk_m!=null&&!leg.bus){
       if(leg.walk_m<40)return "";
@@ -2388,7 +2406,7 @@ function busPlanCard(opt,label,from,to){
       warn+apiLegCheck(leg).warn+liveNote+"</div></div>";
   }).join("");
   return '<div class="card"><div class="plan-head"><h3>'+esc(label)+'</h3>'+
-    '<span class="eta">arrive ~'+esc(opt.arrive)+'</span></div>'+
+    '<span class="eta">arrive ~'+esc(headerArrive)+'</span></div>'+
     '<p class="note" style="margin:4px 0 8px">'+esc(from.name)+' → '+esc(to.name)+
     ' · ~'+opt.total_min+' min total · '+
     (opt.changes?opt.changes+' change'+(opt.changes>1?'s':''):'no changes')+
@@ -2525,7 +2543,7 @@ function salvageBusCard(opt,from,to){
    7. Infocity → a Sargasan apartment picked from Google Maps places:
       walk ~1.1 km to Infocity (Gh-0), eBus towards Chandkheda to
       Sargasan Chokdi, walk to the door — eBus leg + live count.
-      Google suggestions appear first in From/To, stations below;
+      Stations appear first in From/To and never shift; Google suggestions load below them;
       no saved-place chips.
    8. Ahmedabad Domestic Airport (Terminal 1, Hansol) -> Maninagar:
       direct BRTS 18U, no changes; -> Kalupur direct 18U; -> ISKCON
@@ -2570,7 +2588,8 @@ function salvageBusCard(opt,from,to){
 $("planBtn").addEventListener("click",function(){
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
   var box=$("planResults");
-  if(!fromText||!toText){box.innerHTML='<div class="warn">Pick both ends first.</div>';return}
+  if(!fromText||!toText){box.innerHTML='<div class="warn">Pick both ends first.</div>';
+    box.scrollIntoView({behavior:"smooth",block:"start"});return}
   var btn=$("planBtn");btn.disabled=true;btn.textContent="Planning…";
   Promise.all([resolveEndpoint(fromText,"from"),resolveEndpoint(toText,"to"),fetchLive()])
   .then(function(res){
@@ -2933,10 +2952,13 @@ $("planBtn").addEventListener("click",function(){
          ' — it may be outside the network. Nearest stations are on the Stations tab, '+
          'or switch on AMTS above.</div>';
       box.innerHTML=notes+walkBanner+(all.length?all.join(""):noService);
+      box.scrollIntoView({behavior:"smooth",block:"start"});
     });
   }).catch(function(){
     box.innerHTML='<div class="warn">Planning hit a snag — try again in a moment.</div>';
-  }).then(function(){btn.disabled=false;btn.textContent="Go"});
+    box.scrollIntoView({behavior:"smooth",block:"start"});
+  }).then(function(){btn.disabled=false;btn.textContent="Go";
+    if(box.innerHTML)box.scrollIntoView({behavior:"smooth",block:"start"});});
 });
 
 /* ---------- stations tab ---------- */
