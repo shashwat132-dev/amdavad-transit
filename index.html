@@ -293,7 +293,9 @@ footer{color:var(--mut);font-size:.85rem;margin-top:26px}
   </section>
 
   <footer>
-    Live positions, BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
+    Live bus data: Janmarg BRTS (AJL), AMTS &amp; GGTSL, via <a href="https://reclaim.city" target="_blank" rel="noopener">reclaim.city</a>.
+    BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
+    Independent prototype, not affiliated with AMC/AJL/GMRC/GGTSL.
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.
     Metro first/last trains follow GMRC's 18 May 2026 timetable (Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min) and fares are estimates (no live trains are published); BRTS/eBus ride times and frequencies come from the weekday timetable, walking at 5 km/h. Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).
@@ -1140,6 +1142,12 @@ $("locBtn").addEventListener("click",function(){
    exists in gsrtc/live/vehicles.json (no CORS, no GTFS-RT mirror), so
    it is still attempted and reported honestly when blocked. */
 var liveBrts=[],liveEbus=[],liveAmts=[],liveAt=0;
+/* reclaim.city live-data terms: one poll every 15–30 s from your server,
+   cached for your users. Set LIVE_PROXY to the deployed Cloudflare
+   Worker origin (see cloudflare-worker/) so all visitors share one
+   upstream poll per ~20 s; empty = direct fetch (small-scale fallback). */
+var LIVE_PROXY="";
+function liveUrl(path){return (LIVE_PROXY||"https://maps.reclaim.city")+path}
 /* How long has a stopped bus been standing there? The feed only gives
    current speed + fix time, and fix age alone is NOT stopped time.
    So track each bus across the 15 s refreshes: when a bus is first
@@ -1231,7 +1239,7 @@ function fetchJson(url){
    once it is 2 min old — never presented as live from cache. */
 var ebusProxyAt=0;
 function fetchEbusFeed(){
-  return fetchJson("https://maps.reclaim.city/gsrtc/live/vehicles.json")
+  return fetchJson(liveUrl("/gsrtc/live/vehicles.json"))
   .then(function(d){
     if(d&&d.buses)return d;
     if(Date.now()-ebusProxyAt<45000)return {buses:null,keep:true};
@@ -1329,8 +1337,8 @@ var liveSeq=0;
 function fetchLive(){
   var seq=++liveSeq;
   return Promise.all([
-    fetchJson("https://maps.reclaim.city/amts/rt/vehicle_positions.json"),
-    fetchJson("https://maps.reclaim.city/amts/rt/vehicles_info.json"),
+    fetchJson(liveUrl("/amts/rt/vehicle_positions.json")),
+    fetchJson(liveUrl("/amts/rt/vehicles_info.json")),
     fetchEbusFeed()
   ]).then(function(res){
     /* A slow earlier refresh must not resurrect buses a newer empty
@@ -1358,7 +1366,16 @@ function fetchLive(){
   });
 }
 fetchLive();
-setInterval(function(){if(!$("panel-live").classList.contains("hidden"))refreshLive();else fetchLive()},15000);
+/* Pause polling while the tab is hidden (reclaim.city terms + battery);
+   refresh immediately when the user comes back. */
+setInterval(function(){
+  if(document.hidden)return;
+  if(!$("panel-live").classList.contains("hidden"))refreshLive();else fetchLive();
+},15000);
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden)return;
+  if(!$("panel-live").classList.contains("hidden"))refreshLive();else fetchLive();
+});
 /* Which live buses are on a plan leg's route? AMTS feed routes look like
    "102-D", "66/3-U", "130sh-D-LI" — the base is everything before the
    first hyphen, and matching needs the hyphen so AMTS 15 does not claim
