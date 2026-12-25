@@ -549,9 +549,9 @@ ol.line-stops li{position:relative}
 #amtsOutput.amts-inline .amts-results:not(:empty){background:var(--card);
   border:1px solid var(--line);border-radius:16px;padding:6px 16px 14px;
   margin:0 0 10px}
-#st-amts button.amts-selected{color:#8a5a12;font-weight:800}
+#st-amts button.amts-selected,.st-results button.amts-selected{color:#8a5a12;font-weight:800}
 @media (prefers-color-scheme:dark){
-  #st-amts button.amts-selected{color:var(--amber)}}
+  #st-amts button.amts-selected,.st-results button.amts-selected{color:var(--amber)}}
 .amts-variant-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));
   gap:8px;margin-top:10px}
 .amts-variant-grid button{border:1px solid var(--line);background:var(--bg);
@@ -715,14 +715,14 @@ details.fold .fold-title .ls-main{flex:1}
         <button class="hero-chip" id="amtsToggle" aria-pressed="false">Include AMTS (beta / partial GPS)</button>
       </div>
       <button class="btn primary" id="planBtn">Go</button>
-      <p class="gmaps-status" id="gmapsStatus">Place search: stations first, then Google Maps places — type any apartment, mall, landmark or address.</p>
+      <p class="gmaps-status" id="gmapsStatus">Place search: stations and AMTS stops first, then Google Maps places — type any apartment, mall, landmark or address.</p>
       <details>
         <summary>How routes &amp; service hours work</summary>
       <p>Start typing a place, apartment, mall,
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
       Routes use Metro + Janmarg BRTS + Gandhinagar eBus + GSRTC (Pathikashram ↔ Ahmedabad, timetable estimate) + walking;
-      AMTS is off unless you switch it on. First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks are estimates: GMRC publishes first/last trains and the gap between trains (Yellow ~24 min after 8 am), not exact departures or live trains, so “next train approx ~5:38 pm” means average wait — the real train can be earlier or later. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1).</p>
+      AMTS is off unless you switch it on or pick an AMTS stop as From/To. First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks are estimates: GMRC publishes first/last trains and the gap between trains (Yellow ~24 min after 8 am), not exact departures or live trains, so “next train approx ~5:38 pm” means average wait — the real train can be earlier or later. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1).</p>
       </details>
     </div>
     <section id="followView" class="hidden" aria-label="Selected route: map and instructions">
@@ -1076,7 +1076,7 @@ details.fold .fold-title .ls-main{flex:1}
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations and track paths: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, and a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut, so that walk reads as the short crossing, not the loop), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -1645,14 +1645,14 @@ function updateGmapsStatus(){
   if(placesError){
     el.classList.add("fallback");
     el.innerHTML="Google place search isn't available here yet (error "+esc(placesError)+") — "+
-      "station and OpenStreetMap search below still work."+blockedDiagHtml();
+      "station, AMTS stop and OpenStreetMap search below still work."+blockedDiagHtml();
   }else if(placesOk){
-    el.textContent="✓ Google Maps place search on — stations first, Google places below; type any apartment, mall, landmark or address.";
+    el.textContent="✓ Google Maps place search on — stations and AMTS stops first, Google places below; type any apartment, mall, landmark or address.";
   }else if(!googleConfigured){
     el.classList.add("fallback");
-    el.textContent="Place search: OpenStreetMap places and stations — type a place or station and pick it from the list.";
+    el.textContent="Place search: stations, AMTS stops and OpenStreetMap places — type a place or station and pick it from the list.";
   }else{
-    el.textContent="Place search: stations first, then Google Maps places — type any apartment, mall, landmark or address.";
+    el.textContent="Place search: stations and AMTS stops first, then Google Maps places — type any apartment, mall, landmark or address.";
   }
   var ln=$("liveMapNote");
   if(ln)ln.textContent="Map: OpenStreetMap.";
@@ -1777,10 +1777,45 @@ function makeGoogleMap(elId,lat,lon,zoom){
     mapTypeControl:false,streetViewControl:false,fullscreenControl:false,
     clickableIcons:false,gestureHandling:"greedy"});
 }
+/* AMTS stops matching a search, for the From/To list and the Stations
+   search. The reclaim.city "amts" system is the combined feed, so
+   Gandhinagar eBus-only stops (GTSL ids) are dropped; shared BRTS
+   stops stay, as in the AMTS section, where their departures are
+   filtered to AMTS. Prefix matches first, then busiest stop. */
+function amtsStopMatches(raw,limit){
+  var q=norm(raw);
+  return api("stops",{system:"amts",q:raw,limit:25}).then(function(d){
+    var seen={},out=[];
+    ((d&&d.places)||[]).forEach(function(pl){
+      if(!pl||!pl.name||!inArea(Number(pl.lat),Number(pl.lon)))return;
+      var ids=pl.stop_ids||[];
+      if(ids.length&&ids.every(function(id){return /^GTSL_/i.test(id)}))return;
+      var k=norm(pl.name)+"|"+Number(pl.lat).toFixed(3)+"|"+
+        Number(pl.lon).toFixed(3);
+      if(seen[k])return;seen[k]=true;
+      out.push({name:pl.name,lat:Number(pl.lat),lon:Number(pl.lon),
+        trips:pl.trips_a_day||0,source:"amts",
+        sub:"AMTS bus stop"+(pl.trips_a_day
+          ?" · "+pl.trips_a_day+" buses/day":""),
+        tags:'<span class="tag amts">AMTS</span>'});
+    });
+    out.sort(function(a,b){
+      var ap=norm(a.name).indexOf(q)===0?0:1;
+      var bp=norm(b.name).indexOf(q)===0?0:1;
+      if(ap!==bp)return ap-bp;
+      return b.trips-a.trips;
+    });
+    return out.slice(0,limit||6);
+  }).catch(function(){return []});
+}
 function wirePicker(which){
   var input=$(which+"Input"),box=$(which+"Suggest"),timer=null,seq=0;
-  /* Grouped dropdown: Google Maps places first (with address), then
-     stations, then any OpenStreetMap/bus-stop fallback. */
+  /* Grouped dropdown: stations, AMTS stops, Google Maps places, then
+     any OpenStreetMap fallback. Stations render instantly and never
+     move. Google/OSM rows are held until the AMTS answer lands (or
+     1.5 s passes) so the AMTS group never inserts above rows already
+     on screen and shifts them under the user's finger; only a slower
+     AMTS answer than that can still move the Google rows. */
   function render(state){
     var html="",items=[];
     function group(title,list){
@@ -1793,25 +1828,33 @@ function wirePicker(which){
           '</span><span>'+it.tags+"</span></button>";
       });
     }
-    /* Stations render first and never move: Google/OSM results load
-       below them, so a late arrival cannot shift a station row under
-       the user's finger (GIFT City station vs Gift City Club). */
     group("Stations",state.stations||[]);
-    if(state.searching)
+    if(state.amts&&state.amts.length)group("AMTS stops",state.amts);
+    var amtsReady=state.amts!==null||state.amtsExpired;
+    if(state.google===null||!amtsReady)
       html+='<div class="suggest-note" role="status">Searching '+
-        (googleConfigured?"Google Maps places":"places")+'…</div>';
-    else if(state.googleState==="blocked"&&googleConfigured)
-      html+='<div class="suggest-head">Google Maps places</div>'+
-        '<div class="suggest-note warn-note">Google place search isn\'t available here yet — '+
-        'showing stations and OpenStreetMap places instead.'+blockedDiagHtml()+'</div>';
-    else if(state.googleState==="empty")
-      html+='<div class="suggest-head">Google Maps places</div>'+
-        '<div class="suggest-note">No Google Maps match for that — try a fuller name or address.</div>';
-    group("Google Maps places",state.google||[]);
-    group(googleConfigured?"Other places (OpenStreetMap)":"Places (OpenStreetMap)",state.other||[]);
-    if(!items.length&&state.done&&!state.searching&&state.googleState!=="empty")
+        (googleConfigured?"Google Maps places and AMTS stops"
+                         :"places and AMTS stops")+'…</div>';
+    else{
+      if(state.googleState==="blocked"&&googleConfigured)
+        html+='<div class="suggest-head">Google Maps places</div>'+
+          '<div class="suggest-note warn-note">Google place search isn\'t available here yet — '+
+          'showing stations, AMTS stops and OpenStreetMap places instead.'+blockedDiagHtml()+'</div>';
+      else if(state.googleState==="empty")
+        html+='<div class="suggest-head">Google Maps places</div>'+
+          '<div class="suggest-note">No Google Maps match for that — try a fuller name or address.</div>';
+      group("Google Maps places",state.google||[]);
+      var amtsNames={};
+      (state.amts||[]).forEach(function(it){amtsNames[norm(it.name)]=true});
+      group(googleConfigured?"Other places (OpenStreetMap)":"Places (OpenStreetMap)",
+        (state.other||[]).filter(function(it){
+          return !amtsNames[norm(it.name)]}));
+    }
+    var settled=state.amts!==null&&state.google!==null&&
+      (state.google.length>0||state.other!==null);
+    if(!items.length&&settled&&state.googleState!=="empty")
       html+='<div class="suggest-note warn-note">No match for “'+
-        esc(state.query||"")+'” in stations or OpenStreetMap places. '+
+        esc(state.query||"")+'” in stations, AMTS stops or OpenStreetMap places. '+
         'Try a fuller name or a nearby landmark — or paste a Google Maps '+
         'link, or coordinates like <i>23.04, 72.51</i>, into the box.</div>';
     if(!html){box.classList.add("hidden");box.innerHTML="";return}
@@ -1834,8 +1877,17 @@ function wirePicker(which){
             box.classList.remove("hidden");
           });
         }
-        else if(it.lat!=null)setPoint(which,{name:it.name,lat:it.lat,lon:it.lon,
-          label:it.name,source:it.source||"search",sub:it.sub||""});
+        else if(it.lat!=null){
+          /* Picking an AMTS stop is picking AMTS: switch the planner
+             toggle on (it visibly flips) instead of routing away
+             from the stop by metro/BRTS only. */
+          if(it.source==="amts"&&!includeAmts){
+            includeAmts=true;paintAmtsToggles();}
+          setPoint(which,{
+            name:it.source==="amts"?it.name+" AMTS stop":it.name,
+            lat:it.lat,lon:it.lon,
+            label:it.name,source:it.source||"search",sub:it.sub||""});
+        }
         else{selectedPoint[which]=null;setPoint(which,null);input.value=it.name;}
       })});
   }
@@ -1859,15 +1911,14 @@ function wirePicker(which){
                (st.ebus?' <span class="tag ebus">eBus</span>':"")+
                (st.gsrtc?' <span class="tag gsrtc">GSRTC</span>':"")}});
   }
-  /* OpenStreetMap + bus stops, only when Google gave nothing. */
-  function fallbackPlaces(raw,stations,mySeq,googleState){
-    Promise.all([nominatimSearch(raw),
-      api("stops",{system:"amts",q:raw}).catch(function(){return null})])
-    .then(function(res){
+  /* OpenStreetMap places, only when Google gave nothing. AMTS stops
+     are fetched separately above, so they show either way. */
+  function fallbackPlaces(raw,state,mySeq){
+    nominatimSearch(raw).then(function(res){
       if(mySeq!==seq||input.value.trim()!==raw)return;
       var seen={},other=[];
-      stations.forEach(function(it){seen[norm(it.name)]=true});
-      (res[0]||[]).forEach(function(pl){
+      state.stations.forEach(function(it){seen[norm(it.name)]=true});
+      (res||[]).forEach(function(pl){
         var la=parseFloat(pl.lat),lo=parseFloat(pl.lon);
         var nm=pl.name||pl.display_name.split(",")[0];
         if(!inArea(la,lo)||seen[norm(nm)])return;
@@ -1876,19 +1927,8 @@ function wirePicker(which){
           sub:pl.display_name.split(",").slice(1,4).join(","),
           tags:'<span class="tag place">Place</span>'});
       });
-      ((res[1]||{}).places||[]).slice(0,4).forEach(function(pl){
-        if(!inArea(pl.lat,pl.lon)||seen[norm(pl.name)])return;
-        seen[norm(pl.name)]=true;
-        var gtsl=(pl.stop_ids||[]).some(function(id){return /^GTSL_/.test(id)});
-        other.push({name:pl.name,lat:pl.lat,lon:pl.lon,source:"stop",
-          sub:(pl.trips_a_day?pl.trips_a_day+" buses/day":""),
-          tags:gtsl?'<span class="tag ebus">eBus stop</span>'
-                    :'<span class="tag stop">Bus stop</span>'});
-      });
-      /* Keep the real Google state: a blocked search must not turn
-         into a misleading "no Google Maps match" once OSM returns. */
-      render({google:[],googleState:googleState||"empty",done:true,query:raw,
-        stations:stations,other:other.slice(0,6)});
+      state.other=other.slice(0,6);
+      render(state);
     });
   }
   input.addEventListener("input",function(){
@@ -1904,30 +1944,43 @@ function wirePicker(which){
       box.classList.remove("hidden");return}
     clearTimeout(timer);seq++;
     if(raw.length<2){box.classList.add("hidden");return}
-    var stations=stationMatches(q);
-    /* Show stations instantly with a Google "searching" row on top,
-       then swap in the real Google places the moment they arrive —
-       they never wait on the slower fallback searches. */
-    render({google:[],searching:true,stations:stations,other:[]});
+    /* Show stations instantly, then AMTS stops and Google places as
+       they land — they never wait on the slower fallback search. */
+    var state={query:raw,stations:stationMatches(q),amts:null,
+      amtsExpired:false,google:null,googleState:null,other:null};
+    render(state);
     var mySeq=seq,retries=0;
+    function fresh(){return mySeq===seq&&input.value.trim()===raw}
     function askGoogle(){
       googleSuggestions(raw,which).then(function(res){
-        if(mySeq!==seq||input.value.trim()!==raw)return;
+        if(!fresh())return;
         if(res.state==="loading"&&retries<6){
           retries++;timer=setTimeout(askGoogle,700);return;
         }
-        if(res.items.length){
-          render({google:res.items,googleState:"ok",done:true,query:raw,
-            stations:stations,other:[]});
-        }else{
-          /* keep the dropdown visibly searching while OSM/stops load */
-          render({google:[],googleState:res.state,searching:true,
-            stations:stations,other:[]});
-          fallbackPlaces(raw,stations,mySeq,res.state);
-        }
+        state.google=res.items;state.googleState=res.state;
+        if(res.items.length){state.other=[];render(state);}
+        else{render(state);fallbackPlaces(raw,state,mySeq);}
       });
     }
-    timer=setTimeout(askGoogle,250); /* debounce */
+    timer=setTimeout(function(){ /* debounce */
+      askGoogle();
+      amtsStopMatches(raw,6).then(function(list){
+        if(!fresh())return;
+        /* A same-name AMTS row on top of the station row already
+           shown (same place, within 100 m) is a duplicate; a
+           same-name stop further away keeps its own row and pin. */
+        state.amts=list.filter(function(it){
+          return !state.stations.some(function(st){
+            return norm(st.name)===norm(it.name)&&
+              hav(st.lat,st.lon,it.lat,it.lon)<100;});
+        });
+        render(state);
+      });
+      setTimeout(function(){
+        if(!fresh()||state.amts!==null)return;
+        state.amtsExpired=true;render(state);
+      },1500);
+    },250);
   });
   input.addEventListener("focus",function(){
     if(input.value.trim().length>=2&&!selectedPoint[which])
@@ -4853,7 +4906,15 @@ function registerFollow(opt){
    canal or a housing block — nobody can walk it). When an option is
    selected, each walk stretch is replaced with a pedestrian route
    that follows roads and paths, from the free OpenStreetMap routers:
-   Valhalla first, then FOSSGIS OSRM foot routing. If both fail,
+   Valhalla and FOSSGIS OSRM foot routing are both asked and the
+   shorter sensible route wins (Valhalla kept on a near-tie, its
+   turn text is better). A there-and-back loop either router makes
+   around a divided road with no crossing mapped in OpenStreetMap
+   (Talavdi, Sardarnagar, 25 Dec 2026: a point 40 m across Airport
+   Road routed 920 m west round Airport Circle and back along the
+   other carriageway, in both routers) is cut out, so the walk
+   shown is the short crossing people actually make, not the loop.
+   If both fail,
    the dotted line stays but is labelled straight-line-only in
    the step text. The routed distance/time/turns also replace the
    card's straight-line walk estimate in the follow steps, so the
@@ -4899,16 +4960,83 @@ function valhallaWalk(a,b){
 function osrmWalk(a,b){
   var url="https://routing.openstreetmap.de/routed-foot/route/v1/driving/"+
     a[1]+","+a[0]+";"+b[1]+","+b[0]+
-    "?overview=full&geometries=geojson&steps=false";
+    "?overview=full&geometries=geojson&steps=true";
   return fetchTimeout(url,{},9000).then(function(r){
     if(!r.ok)throw new Error("osrm "+r.status);
     return r.json();
   }).then(function(d){
     var route=d&&d.routes&&d.routes[0];
     if(!route||!route.geometry)throw new Error("osrm: no route");
+    var dirs=[];
+    ((route.legs&&route.legs[0]&&route.legs[0].steps)||[])
+      .forEach(function(st){
+        if(!st.distance||st.distance<5)return;
+        var m=st.maneuver||{},name=st.name||"";
+        var text;
+        if(m.type==="depart")
+          text="Walk"+(name?" on "+name:"");
+        else if(m.type==="arrive")return;
+        else if(m.type==="turn"||m.type==="end of road")
+          text="Turn "+(m.modifier||"")+(name?" onto "+name:"");
+        else if(m.type==="continue"||m.type==="new name")
+          text="Continue"+(name?" on "+name:"");
+        else if(m.type==="fork")
+          text="Keep "+(m.modifier||"")+(name?" on "+name:"");
+        else text=(m.modifier?m.modifier+" ":"")+
+          (name?"on "+name:"");
+        text=text.replace(/\s+/g," ").trim();
+        if(text)dirs.push({text:text.charAt(0).toUpperCase()+
+          text.slice(1),distM:Math.round(st.distance)});
+      });
     return {pts:route.geometry.coordinates.map(function(c){return [c[1],c[0]]}),
-      distM:route.distance,mins:route.distance/83,directions:[]};
+      distM:route.distance,mins:route.distance/83,directions:dirs};
   });
+}
+/* Cut a there-and-back loop out of a routed walk: the path comes
+   back within a road's width (<=45 m) of a point it passed earlier,
+   after an excursion of 300 m+ that gained almost nothing. That is
+   the signature of a divided road whose crossing is not mapped in
+   OpenStreetMap — out along one carriageway to the nearest mapped
+   junction and back along the other — not a walk anyone makes to
+   cross the road at the junction in front of them. A genuine detour
+   (round a lake, over a bridge, round a housing block) does not
+   retrace itself within 45 m, so it is left alone. Returns the
+   trimmed point list; distance/time are recomputed from it and the
+   router's turn text (which describes the loop) is dropped. */
+function trimWalkLoop(pts){
+  var out=pts.slice();
+  for(var cut=0;cut<3;cut++){
+    var cum=[0],i,j;
+    for(i=1;i<out.length;i++)
+      cum.push(cum[i-1]+hav(out[i-1][0],out[i-1][1],out[i][0],out[i][1]));
+    var total=cum[cum.length-1],best=null;
+    for(i=0;i<out.length;i++)for(j=i+1;j<out.length;j++){
+      var excursion=cum[j]-cum[i];
+      if(excursion<300)continue;
+      var gap=hav(out[i][0],out[i][1],out[j][0],out[j][1]);
+      if(gap>45)continue;
+      var gain=excursion-gap;
+      if(gain>250&&(!best||gain>best.gain))
+        best={gain:gain,i:i,j:j};
+    }
+    if(!best||best.gain<total*0.3)break;
+    out=out.slice(0,best.i+1).concat(out.slice(best.j));
+  }
+  return out;
+}
+function finishWalkRoute(res,a,b){
+  var full=[a].concat(res.pts).concat([b]);
+  var trimmed=trimWalkLoop(full);
+  if(trimmed.length<full.length){
+    var distM=0;
+    for(var i=1;i<trimmed.length;i++)
+      distM+=hav(trimmed[i-1][0],trimmed[i-1][1],
+        trimmed[i][0],trimmed[i][1]);
+    if(distM<res.distM*0.7)
+      return {pts:trimmed.slice(1,-1),distM:distM,mins:distM/83,
+        directions:[],loopTrimmed:true};
+  }
+  return res;
 }
 function routeWalkSegment(seg){
   if(seg.routed||seg.routeFailed)return Promise.resolve(seg);
@@ -4928,19 +5056,34 @@ function routeWalkSegment(seg){
     walkRouteCache[key]=res;
     return seg;
   }
-  /* A "route" more than twice the straight line (and 800 m+ longer)
-     is a router detouring around a highway it will not let you walk
-     beside — worse than the next router, so reject and fall through. */
+  /* A "route" more than twice the straight line (and 800 m+ longer),
+     even after any there-and-back loop is cut, is a router detouring
+     around a barrier it will not let you cross — not a walk to
+     present as fact, so it is rejected. */
   function plausible(res){
-    if((res.distM>straight*2.2&&res.distM-straight>800)||res.distM>4000)
-      throw new Error("implausible detour");
-    return apply(res);
+    return res&&!((res.distM>straight*2.2&&res.distM-straight>800)||
+      res.distM>4000);
   }
   if(walkRouteCache[key])return Promise.resolve(apply(walkRouteCache[key]));
-  /* OpenStreetMap pedestrian routing: Valhalla, then OSRM. */
-  return valhallaWalk(a,b).then(plausible).catch(function(){
-    return osrmWalk(a,b).then(plausible);
-  }).catch(function(){seg.routeFailed=true;return seg});
+  /* Ask both OpenStreetMap pedestrian routers: either one alone can
+     loop round a divided road or a one-way system the other crosses
+     sensibly, and the first answer used to be accepted unchecked.
+     Cut any there-and-back loop from each, then take the shorter
+     plausible route — keeping Valhalla unless OSRM is clearly
+     shorter (>15% and >80 m), as its turn text reads better. */
+  function attempt(fn){
+    return fn().then(function(res){return finishWalkRoute(res,a,b)})
+      .catch(function(){return null});
+  }
+  return Promise.all([attempt(function(){return valhallaWalk(a,b)}),
+                      attempt(function(){return osrmWalk(a,b)})])
+    .then(function(res){
+      var v=plausible(res[0])?res[0]:null,
+          o=plausible(res[1])?res[1]:null,best=v||o;
+      if(v&&o&&o.distM<v.distM*0.85&&v.distM-o.distM>80)best=o;
+      if(!best){seg.routeFailed=true;return seg}
+      return apply(best);
+    });
 }
 /* ---------- bus/auto legs follow the road, not stop-to-stop chords ----------
    A ride leg used to be drawn as straight lines between stop points,
@@ -7344,7 +7487,7 @@ function revealAmtsOutput(){
 }
 function markAmtsSelected(anchor){
   Array.prototype.forEach.call(
-    document.querySelectorAll("#st-amts .amts-selected"),function(b){
+    document.querySelectorAll("button.amts-selected"),function(b){
       b.classList.remove("amts-selected");b.removeAttribute("aria-current");});
   if(anchor&&!$("amtsOutput").contains(anchor)){
     anchor.classList.add("amts-selected");
@@ -7729,6 +7872,7 @@ document.addEventListener("click",function(e){
   }
   var setBtn=e.target.closest?e.target.closest("[data-amts-set]"):null;
   if(setBtn&&amtsCurrentStop&&isFinite(amtsCurrentStop.lat)&&isFinite(amtsCurrentStop.lon)){
+    if(!includeAmts){includeAmts=true;paintAmtsToggles();}
     setPoint(setBtn.getAttribute("data-amts-set"),
       {name:amtsCurrentStop.name+" AMTS stop",lat:amtsCurrentStop.lat,
        lon:amtsCurrentStop.lon,label:amtsCurrentStop.name,source:"amts"});
@@ -7736,24 +7880,42 @@ document.addEventListener("click",function(e){
   }
 });
 
-/* Station search: every mode, tap a result for its detail card above. */
+/* Station search: every mode, tap a result for its detail card above.
+   Station hits are instant and local; matching AMTS stops are fetched
+   and appended below them (tap one for its AMTS departures), and one
+   compact row still hands the query to the AMTS section for routes
+   and the full stop list. */
+var stationSearchSeq=0,stationSearchTimer=null;
 $("stationSearch").addEventListener("input",function(){
-  var q=norm(this.value),box=$("stationSearchResults");
+  var raw=this.value.trim(),q=norm(raw),box=$("stationSearchResults");
+  var seq=++stationSearchSeq;
+  clearTimeout(stationSearchTimer);
   if(q.length<2){box.innerHTML="";return}
   var hits=STATION_LIST.filter(function(st){
     return norm(st.name).indexOf(q)>-1}).slice(0,12);
-  /* AMTS stops/routes are not dumped into this list — one compact row
-     hands the same query to the AMTS selection instead. */
   var amtsRow='<button type="button" class="st-result" data-amts-query="'+
-    esc(this.value.trim())+'"><span>Search AMTS stops/routes for “'+
-    esc(this.value.trim())+'”</span><span class="tags">'+
+    esc(raw)+'"><span>Search AMTS stops/routes for “'+
+    esc(raw)+'”</span><span class="tags">'+
     '<span class="tag amts">AMTS</span></span></button>';
-  box.innerHTML=(hits.length?hits.map(function(st){
-    return '<button type="button" class="st-result" data-station="'+esc(st.name)+'">'+
-      "<span>"+esc(st.name)+'</span><span class="tags">'+
-      stationTags(st.name,null)+"</span></button>"}).join("")
-    :'<p class="note" style="margin:4px 0">No station matches “'+esc(this.value)+'”.</p>')
-    +amtsRow;
+  function paint(amtsStops){
+    if(seq!==stationSearchSeq||$("stationSearch").value.trim()!==raw)return;
+    box.innerHTML=(hits.length?hits.map(function(st){
+      return '<button type="button" class="st-result" data-station="'+esc(st.name)+'">'+
+        "<span>"+esc(st.name)+'</span><span class="tags">'+
+        stationTags(st.name,null)+"</span></button>"}).join("")
+      :'<p class="note" style="margin:4px 0">No station matches “'+esc(raw)+'”.</p>')
+      +(amtsStops||[]).map(function(pl){
+        return '<button type="button" class="st-result" data-amts-stop="'+
+          esc(pl.name)+'"><span>'+esc(pl.name)+
+          (pl.trips?' <span class="note">· '+pl.trips+' trips/day</span>':"")+
+          '</span><span class="tags"><span class="tag amts">AMTS stop</span></span></button>';
+      }).join("")
+      +amtsRow;
+  }
+  paint([]);
+  stationSearchTimer=setTimeout(function(){
+    amtsStopMatches(raw,6).then(function(list){paint(list)});
+  },300);
 });
 var stationMap=null,stationMarker=null,stationBackend=null,lastStationName=null;
 function showStation(name){
