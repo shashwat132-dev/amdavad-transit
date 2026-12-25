@@ -855,7 +855,7 @@ details.fold .fold-title .ls-main{flex:1}
         <button type="button" class="hero-chip check-toggle" id="amtsToggle" aria-pressed="false"><span class="check-box" aria-hidden="true"></span><span class="check-label">Include AMTS (beta / partial GPS)</span></button>
       </div>
       <button class="btn primary" id="planBtn">Go</button>
-      <p class="gmaps-status" id="gmapsStatus">Place search: stations and AMTS stops first, then Google Maps places — type any apartment, mall, landmark or address.</p>
+      <p class="gmaps-status" id="gmapsStatus">Place search: best match first across stations, AMTS stops and Google Maps places — type any apartment, mall, landmark or address.</p>
       <details>
         <summary>How routes &amp; service hours work</summary>
       <p>Start typing a place, apartment, mall,
@@ -1675,10 +1675,11 @@ function activate(t){
   },60);
 }
 
-/* ---------- pickers: stations first, Google Places below ----------
+/* ---------- pickers: best match first, Google Places included ----------
    From/To suggestions are real Google Maps places (Places API New,
-   restricted to Ahmedabad+Gandhinagar) shown below stations with
-   their address, so late results never shift station rows.
+   restricted to Ahmedabad+Gandhinagar) shown with their address;
+   a whole-phrase Google match ("Vijay Char Rasta") ranks above
+   station rows matching only part of the query.
    OpenStreetMap is only a fallback when Google returns nothing or is
    blocked. Pasted Google Maps links / raw coordinates also set an
    exact point for routing. No saved/hardcoded places. */
@@ -1863,12 +1864,12 @@ function updateGmapsStatus(){
     el.innerHTML="Google place search isn't available here yet (error "+esc(placesError)+") — "+
       "station, AMTS stop and OpenStreetMap search below still work."+blockedDiagHtml();
   }else if(placesOk){
-    el.textContent="✓ Google Maps place search on — stations and AMTS stops first, Google places below; type any apartment, mall, landmark or address.";
+    el.textContent="✓ Google Maps place search on — best match first across stations, AMTS stops and Google places; type any apartment, mall, landmark or address.";
   }else if(!googleConfigured){
     el.classList.add("fallback");
     el.textContent="Place search: stations, AMTS stops and OpenStreetMap places — type a place or station and pick it from the list.";
   }else{
-    el.textContent="Place search: stations and AMTS stops first, then Google Maps places — type any apartment, mall, landmark or address.";
+    el.textContent="Place search: best match first across stations, AMTS stops and Google Maps places — type any apartment, mall, landmark or address.";
   }
   var ln=$("liveMapNote");
   if(ln)ln.textContent="Map: OpenStreetMap.";
@@ -2038,24 +2039,48 @@ function editDist(a,b){
 function nameMatchScore(raw,name){
   var qts=queryTokens(raw),nts=queryTokens(name);
   var score=0,rareMatched=0,rareTotal=0;
-  if(norm(name).indexOf(norm(raw))>-1&&norm(raw).length>=3)score+=20;
+  var phrase=norm(raw).length>=3&&norm(name).indexOf(norm(raw))>-1;
+  if(phrase)score+=20;
   var initials=nts.filter(function(nt){return !COMMON_TOKENS[nt]})
     .map(function(nt){return nt[0]}).join("");
-  qts.forEach(function(qt){
+  /* The anchor is the first non-common query token ("vijay" in
+     "vijay ch", "iim" in "iim ahmedabad"). A multi-word match must
+     hit the anchor — or another substantial token — not just a
+     later fragment: "vijay ch" used to surface Camp Hanuman
+     (initials C+H) and Ch-3/Ch-5 (exact "ch") above Vijay Nagar
+     and the Google "Vijay Char Rasta" result, because matching
+     only the second, 2-letter token scored the same 3 points as
+     matching "vijay" and alphabetical order did the rest. */
+  var anchorIdx=-1;
+  qts.forEach(function(qt,i){
+    if(anchorIdx<0&&!COMMON_TOKENS[qt])anchorIdx=i;});
+  if(anchorIdx<0&&qts.length)anchorIdx=0;
+  var anchorMatched=false,strongMatched=false;
+  qts.forEach(function(qt,qi){
     var common=!!COMMON_TOKENS[qt],best=0;
-    if(qt.length>=2&&initials.indexOf(qt)===0)best=3; /* IIM = Indian Institute of Management */
+    /* Acronyms only as the opening token (IIM, SG highway): a
+       later fragment like "ch" in "vijay ch" is the start of the
+       next word being typed, not an acronym. */
+    /* 2.5, under an exact token (3): typing just "ch" lists Ch-3 /
+       Ch-5 before Camp Hanuman's C+H initials. */
+    if(qi===0&&qt.length>=2&&initials.indexOf(qt)===0)best=2.5;
     nts.forEach(function(nt){
       var v=0;
       if(nt===qt)v=3;
-      else if(qt.length>=3&&(nt.indexOf(qt)===0||qt.indexOf(nt)===0))v=2;
+      else if(qt.length>=2&&nt.indexOf(qt)===0)v=2; /* ch → char */
+      else if(qt.length>=3&&qt.indexOf(nt)===0)v=2;
       else if(qt.length>=5&&editDist(qt,nt)<=1)v=2; /* prahlad~prahalad */
       else if(qt.length>=4&&nt.indexOf(qt)>-1)v=1;
       if(v>best)best=v;
     });
     if(!common){rareTotal++;if(best>0)rareMatched++}
+    if(qi===anchorIdx&&best>0)anchorMatched=true;
+    if(!common&&qt.length>=4&&best>0)strongMatched=true;
     score+=best*(common?0.3:1);
   });
   return {score:score,rareMatched:rareMatched,rareTotal:rareTotal,
+    phrase:phrase,
+    anchored:qts.length<=1||anchorMatched||strongMatched,
     weak:qts.length>1&&rareTotal>0&&rareMatched===0};
 }
 function sameStopName(a,b){
@@ -2071,7 +2096,9 @@ function amtsStopMatches(raw,limit){
       var ids=pl.stop_ids||[];
       if(ids.length&&ids.every(function(id){return /^GTSL_/i.test(id)}))return;
       var m=nameMatchScore(raw,pl.name);
-      if(m.weak)return; /* matched only "Ahmedabad" etc. — not this place */
+      /* Matched only "Ahmedabad" etc., or only a later fragment
+         ("ch" in "vijay ch") — not this place. */
+      if(m.weak||!m.anchored)return;
       out.push({name:pl.name,lat:Number(pl.lat),lon:Number(pl.lon),
         trips:pl.trips_a_day||0,source:"amts",_score:m.score,
         sub:"AMTS bus stop"+(pl.trips_a_day
@@ -2111,11 +2138,21 @@ function wirePicker(which){
     var field=input.closest?input.closest(".field"):null;
     if(!field)return;
     var vv=window.visualViewport;
-    var viewTop=vv?vv.offsetTop:0;
-    var viewBottom=vv?vv.offsetTop+vv.height:window.innerHeight;
+    /* getBoundingClientRect is in visual-viewport coordinates, so
+       the visible bottom edge is vv.height — adding vv.offsetTop
+       (the visual viewport's offset in the layout viewport, which
+       grows as iOS scrolls the page up for the keyboard) counted
+       that scroll twice and sized the list ~offsetTop too tall,
+       leaving its lower rows behind the keypad. */
+    var viewBottom=vv?vv.height:window.innerHeight;
+    /* Keyboard up: iOS Safari also floats its form-accessory bar
+       (^ v ✓) over the page just above the keys, inside the
+       visual viewport — reserve room for it so the last visible
+       row is not underneath it. */
+    if(vv&&vv.height<window.innerHeight-80)viewBottom-=56;
     var r=field.getBoundingClientRect();
     var below=viewBottom-(r.bottom+4)-8;
-    var above=r.top-viewTop-12;
+    var above=r.top-12;
     var up=below<170&&above>below+60;
     box.classList.toggle("up",up);
     box.style.maxHeight=
@@ -2145,19 +2182,25 @@ function wirePicker(which){
       });
     }
     var multiWord=queryTokens(state.query||"").length>1;
-    group("Stations",state.stations||[]);
-    /* Multi-word place queries ("IIM Ahmedabad"): Google places come
-       before AMTS stops, and are not held back waiting for the AMTS
-       answer — AMTS rows then insert below, shifting nothing above.
-       Single-word stop searches keep AMTS stops above Google. */
-    if(!multiWord&&state.amts&&state.amts.length)
-      group("AMTS stops",state.amts);
     var amtsReady=state.amts!==null||state.amtsExpired;
-    if(state.google===null||(!amtsReady&&!multiWord))
-      html+='<div class="suggest-note" role="status">Searching '+
-        (googleConfigured?"Google Maps places and AMTS stops"
-                         :"places and AMTS stops")+'…</div>';
-    else{
+    /* A Google place matching the whole typed phrase ("Vijay Char
+       Rasta" for "vijay ch" / "vijay char") outranks station rows
+       matching only part of it (Vijay Nagar / Vijay Park): it goes
+       first, so it is on screen above the keypad instead of below
+       the station group. A station matching the whole phrase
+       ("old high court", "gift city") keeps the top spot. */
+    function phraseHit(list){
+      return (list||[]).some(function(it){
+        return nameMatchScore(state.query||"",it.name).phrase});}
+    var googleFirst=multiWord&&state.google&&state.google.length&&
+      phraseHit(state.google)&&!phraseHit(state.stations);
+    function googleBlock(){
+      if(state.google===null||(!amtsReady&&!multiWord)){
+        html+='<div class="suggest-note" role="status">Searching '+
+          (googleConfigured?"Google Maps places and AMTS stops"
+                           :"places and AMTS stops")+'…</div>';
+        return;
+      }
       if(state.googleState==="blocked"&&googleConfigured)
         html+='<div class="suggest-head">Google Maps places</div>'+
           '<div class="suggest-note warn-note">Google place search isn\'t available here yet — '+
@@ -2166,13 +2209,34 @@ function wirePicker(which){
         html+='<div class="suggest-head">Google Maps places</div>'+
           '<div class="suggest-note">No Google Maps match for that — try a fuller name or address.</div>';
       group("Google Maps places",state.google||[]);
-      if(multiWord&&state.amts&&state.amts.length)
+    }
+    function amtsAndOther(){
+      /* Held until the Google answer lands (as before), so AMTS
+         rows never insert above rows already on screen. */
+      if(multiWord&&state.google!==null&&state.amts&&state.amts.length)
         group("AMTS stops",state.amts);
+      if(state.google===null||(!amtsReady&&!multiWord))return;
       var amtsNames={};
       (state.amts||[]).forEach(function(it){amtsNames[norm(it.name)]=true});
       group(googleConfigured?"Other places (OpenStreetMap)":"Places (OpenStreetMap)",
         (state.other||[]).filter(function(it){
           return !amtsNames[norm(it.name)]}));
+    }
+    if(googleFirst){
+      googleBlock();
+      group("Stations",state.stations||[]);
+      amtsAndOther();
+    }else{
+      group("Stations",state.stations||[]);
+      /* Multi-word place queries ("IIM Ahmedabad"): Google places
+         come before AMTS stops, and are not held back waiting for
+         the AMTS answer — AMTS rows then insert below, shifting
+         nothing above. Single-word stop searches keep AMTS stops
+         above Google. */
+      if(!multiWord&&state.amts&&state.amts.length)
+        group("AMTS stops",state.amts);
+      googleBlock();
+      amtsAndOther();
     }
     var settled=state.amts!==null&&state.google!==null&&
       (state.google.length>0||state.other!==null);
@@ -2226,7 +2290,11 @@ function wirePicker(which){
     var list=STATION_LIST.map(function(st){
         return {st:st,m:nameMatchScore(raw,st.name)}})
       .filter(function(x){
-        return !x.m.weak&&(norm(x.st.name).indexOf(q)>-1||x.m.score>=3)})
+        /* anchored: "vijay ch" must not list Camp Hanuman / Ch-3 /
+           Ch-5 (matching only "ch") and push Vijay Nagar/Park —
+           and the Google result below — off the list. */
+        return !x.m.weak&&x.m.anchored&&
+          (norm(x.st.name).indexOf(q)>-1||x.m.score>=3)})
       .sort(function(a,b){
         return b.m.score-a.m.score||a.st.name.localeCompare(b.st.name)})
       .map(function(x){return x.st});
@@ -2331,7 +2399,8 @@ function wirePicker(which){
       var field=input.closest?input.closest(".field"):null;
       if(!field)return;
       var vv=window.visualViewport;
-      var viewBottom=vv?vv.offsetTop+vv.height:window.innerHeight;
+      /* Visual-viewport coordinates, as in fitSuggest above. */
+      var viewBottom=vv?vv.height:window.innerHeight;
       var r=field.getBoundingClientRect();
       if(viewBottom-r.bottom<250&&r.top>70)
         field.scrollIntoView({behavior:"smooth",block:"start"});
