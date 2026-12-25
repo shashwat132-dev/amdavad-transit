@@ -1066,7 +1066,7 @@ details.fold .fold-title .ls-main{flex:1}
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, a bus step also shows its full route with its stops as points on the map, board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, a bus step also shows its full route with its stops as points on the map, board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs join stations directly, as trains follow the track. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -4805,6 +4805,207 @@ function routeWalkSegment(seg){
     return osrmWalk(a,b).then(plausible);
   }).catch(function(){seg.routeFailed=true;return seg});
 }
+/* ---------- bus/auto legs follow the road, not stop-to-stop chords ----------
+   A ride leg used to be drawn as straight lines between stop points,
+   which cuts across the river, blocks and the cantonment (BRTS 15
+   airport run, 25 Dec 2026 screenshots). Buses follow roads, so each
+   ride segment — and the purple full-route line of a selected bus —
+   is now routed stop to stop on OpenStreetMap: Valhalla bus costing
+   first (it may use the BRTS median busway), then Valhalla auto,
+   then FOSSGIS OSRM car routing. Three things keep it honest:
+   - every stop is sent with the heading of travel and an 80 m snap
+     radius, so a median-corridor station snaps to the carriageway
+     going the bus's way instead of looping round the block;
+   - a hop whose routed path still loops back on itself (station
+     point on the wrong carriageway) is trimmed at its closest
+     approach to the stop it was heading for;
+   - a hop that remains implausible against its straight-line
+     distance keeps the straight hop — along a straight corridor
+     that is the road anyway — while a long hop (river crossing,
+     highway) accepts the longer road path, because there the
+     chord is certainly wrong.
+   Metro legs are not road-routed: trains follow the track, and the
+   station-to-station line is the honest approximation. Geometry
+   only: ride times/distances stay the timetable's. Cached in
+   memory per stop list; nothing is stored. */
+var roadRouteCache={};
+function roadKey(pts){
+  return pts.map(function(p){
+    return p[0].toFixed(5)+","+p[1].toFixed(5)}).join(";");
+}
+function bearingDeg(a,b){
+  var p=Math.PI/180,y=Math.sin((b[1]-a[1])*p)*Math.cos(b[0]*p),
+    x=Math.cos(a[0]*p)*Math.sin(b[0]*p)-
+      Math.sin(a[0]*p)*Math.cos(b[0]*p)*Math.cos((b[1]-a[1])*p);
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function pathLenM(pts){
+  var t=0;
+  for(var i=1;i<pts.length;i++)
+    t+=hav(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]);
+  return t;
+}
+/* Cut a loop at either end of a hop: if the path already came
+   within 300 m of the stop it is heading for (or leaving) and then
+   wandered 500 m+ more, the wander is a carriageway artifact. */
+function trimHopLoop(pts,a,b){
+  function cut(target,head){
+    var bi=0,bd=Infinity;
+    pts.forEach(function(p,i){
+      var d=hav(p[0],p[1],target[0],target[1]);
+      if(d<bd){bd=d;bi=i}
+    });
+    if(bd>=300)return;
+    if(head){if(pathLenM(pts.slice(0,bi+1))>500)
+      pts=[a].concat(pts.slice(bi))}
+    else if(pathLenM(pts.slice(bi))>500)
+      pts=pts.slice(0,bi+1).concat([b]);
+  }
+  cut(b,false);cut(a,true);
+  return pts;
+}
+function hopPlausible(straight,routed){
+  if(routed<=Math.max(straight*1.6,straight+600))return true;
+  /* long hop: the road really can be 2-3x the chord (bridge detour
+     across the Sabarmati), and the chord is certainly wrong */
+  return straight>=1500&&routed<=Math.max(straight*3,straight+4000);
+}
+function valhallaRoadChunk(stops,headings,costing){
+  return fetchTimeout("https://valhalla1.openstreetmap.de/route",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({
+      locations:stops.map(function(s,i){
+        return {lat:s[0],lon:s[1],radius:80,
+          heading:Math.round(headings[i]),heading_tolerance:60}}),
+      costing:costing,directions_options:{units:"kilometers"}})
+  },12000).then(function(r){
+    if(!r.ok)throw new Error("valhalla "+r.status);
+    return r.json();
+  }).then(function(d){
+    var legs=d&&d.trip&&d.trip.legs;
+    if(!legs||legs.length!==stops.length-1)
+      throw new Error("valhalla: no route");
+    return legs.map(function(l){return decodePolyline6(l.shape)});
+  });
+}
+function osrmRoadChunk(stops){
+  var url="https://routing.openstreetmap.de/routed-car/route/v1/driving/"+
+    stops.map(function(s){return s[1]+","+s[0]}).join(";")+
+    "?overview=false&geometries=geojson&steps=true";
+  return fetchTimeout(url,{},12000).then(function(r){
+    if(!r.ok)throw new Error("osrm "+r.status);
+    return r.json();
+  }).then(function(d){
+    var route=d&&d.routes&&d.routes[0];
+    if(!route||!route.legs||route.legs.length!==stops.length-1)
+      throw new Error("osrm: no route");
+    return route.legs.map(function(leg){
+      var pts=[];
+      (leg.steps||[]).forEach(function(st){
+        ((st.geometry&&st.geometry.coordinates)||[]).forEach(function(c){
+          pts.push([c[1],c[0]])});
+      });
+      if(pts.length<2)throw new Error("osrm: empty leg");
+      return pts;
+    });
+  });
+}
+/* Route one chunk of at most 10 stops (the public Valhalla's
+   location limit); resolves to one point list per hop, or nulls
+   when every router failed for this chunk. */
+function roadChunkHops(stops,headings,costing){
+  function attempt(fn){return fn().catch(function(){return null})}
+  var tries=[function(){return valhallaRoadChunk(stops,headings,costing)}];
+  if(costing==="bus")
+    tries.push(function(){return valhallaRoadChunk(stops,headings,"auto")});
+  tries.push(function(){return osrmRoadChunk(stops)});
+  var chain=Promise.resolve(null);
+  tries.forEach(function(t){
+    chain=chain.then(function(res){return res||attempt(t)});
+  });
+  return chain;
+}
+/* stopPts: [[lat,lon],...] in travel order. Resolves (never
+   rejects) to {pts,routedHops,failedHops}: pts is the road path
+   through the stops, with any unroutable hop left straight. */
+function routeRoadStops(stopPts,costing){
+  var stops=[];
+  stopPts.forEach(function(p){
+    if(!p||p[0]==null||p[1]==null||isNaN(p[0])||isNaN(p[1]))return;
+    var prev=stops[stops.length-1];
+    if(prev&&hav(prev[0],prev[1],p[0],p[1])<15)return;
+    stops.push(p);
+  });
+  if(stops.length<2)
+    return Promise.resolve({pts:stopPts,routedHops:0,failedHops:1});
+  var key=costing+"|"+roadKey(stops);
+  if(roadRouteCache[key])return roadRouteCache[key];
+  var headings=stops.map(function(s,i){
+    var a=stops[Math.max(0,i-1)],b=stops[Math.min(stops.length-1,i+1)];
+    return bearingDeg(a,b);
+  });
+  var chunks=[];
+  for(var i=0;i<stops.length-1;i+=9)
+    chunks.push({from:i,stops:stops.slice(i,i+10),
+      headings:headings.slice(i,i+10)});
+  var promise=Promise.all(chunks.map(function(c){
+    return roadChunkHops(c.stops,c.headings,costing);
+  })).then(function(chunkHops){
+    var pts=[stops[0]],routedHops=0,failedHops=0;
+    chunks.forEach(function(c,ci){
+      var hops=chunkHops[ci];
+      for(var j=0;j<c.stops.length-1;j++){
+        var a=c.stops[j],b=c.stops[j+1];
+        var straight=hav(a[0],a[1],b[0],b[1]),hop=null;
+        if(hops&&hops[j]&&straight>=120){
+          var cand=trimHopLoop(hops[j].slice(),a,b);
+          if(hopPlausible(straight,pathLenM(cand)))hop=cand;
+        }
+        if(hop){routedHops++;pts=pts.concat(hop)}
+        else{failedHops++}
+        pts.push(b);
+      }
+    });
+    /* thin the dense router shape; the line still follows the road */
+    var thin=[pts[0]];
+    pts.forEach(function(p){
+      var last=thin[thin.length-1];
+      if(hav(last[0],last[1],p[0],p[1])>=7)thin.push(p);
+    });
+    var end=stops[stops.length-1];
+    if(thin[thin.length-1]!==end)thin.push(end);
+    return {pts:thin,routedHops:routedHops,failedHops:failedHops};
+  });
+  roadRouteCache[key]=promise;
+  return promise;
+}
+/* Route one follow segment (bus or auto) along the road. The
+   segment's pts start as its stop points; they are replaced by
+   the road path. _roadFrom remembers which stop list the geometry
+   belongs to, so AMTS enrichment (stops arriving later) re-routes
+   through the real stops instead of keeping a board-to-alight
+   shortcut. */
+function routeRideSegment(seg){
+  if(seg.roadRouted||seg.roadFailed)return Promise.resolve(seg);
+  if(seg._roadPromise)return seg._roadPromise;
+  var stopPts=seg.pts.slice(),from=roadKey(stopPts);
+  seg._roadPromise=routeRoadStops(stopPts,
+    seg.mode==="auto"?"auto":"bus").then(function(res){
+    seg._roadPromise=null;
+    /* superseded: enrichment replaced the stop list mid-routing */
+    if(roadKey(seg.pts)!==from&&seg._roadFrom!==from)return seg;
+    if(res.routedHops>0){
+      seg.pts=res.pts;seg.roadRouted=true;seg._roadFrom=from;
+      seg.roadPartial=res.failedHops>0;
+    }else seg.roadFailed=true;
+    return seg;
+  });
+  return seg._roadPromise;
+}
+function isRoadSeg(s){
+  return (s.mode==="brts"||s.mode==="ebus"||s.mode==="amts"||
+    s.mode==="gsrtc"||s.mode==="auto")&&s.pts&&s.pts.length>1;
+}
 /* Push each routed walk's true distance/time/turns into its step. */
 function applyWalkRoutesToSteps(opt){
   opt.segments.forEach(function(seg){
@@ -4901,11 +5102,16 @@ function syncRoutedWalkTotals(opt){
     $("followStops").innerHTML=followStopsHtml(opt);
   }
 }
-function walkNoteText(opt){
-  var failed=opt.segments.some(function(s){
-    return s.mode==="walk"&&s.routeFailed});
-  return failed?"One walking stretch couldn't be routed along roads "+
-    "just now — its dotted line is a straight-line guide only.":"";
+function routeNoteText(opt){
+  var bits=[];
+  if(opt.segments.some(function(s){
+      return s.mode==="walk"&&s.routeFailed}))
+    bits.push("One walking stretch couldn't be routed along roads "+
+      "just now — its dotted line is a straight-line guide only.");
+  if(opt.segments.some(function(s){return isRoadSeg(s)&&s.roadFailed}))
+    bits.push("One ride stretch couldn't be routed along roads "+
+      "just now — its line joins the stops directly.");
+  return bits.join(" ");
 }
 /* External walking directions appear only for a stretch the map
    could not route; when the dotted line follows roads, the map and
@@ -4925,22 +5131,32 @@ function updateWalkFallback(st){
   link.textContent="Walking directions"+(name?" to "+name:"")+" ↗";
   link.classList.remove("hidden");
 }
-function enhanceFollowWalks(st){
+function enhanceFollowRoutes(st){
   var walks=st.opt.segments.filter(function(s){
     return s.mode==="walk"&&s.pts&&s.pts.length>1});
+  var rides=st.opt.segments.filter(isRoadSeg);
   var note=$("followWalkNote");
-  if(!walks.length){note.textContent="";updateWalkFallback(st);return}
-  var pending=walks.filter(function(s){return !s.routed&&!s.routeFailed});
-  if(pending.length)
+  if(!walks.length&&!rides.length){
+    note.textContent="";updateWalkFallback(st);return}
+  var pendingWalks=walks.filter(function(s){
+    return !s.routed&&!s.routeFailed});
+  var pendingRides=rides.filter(function(s){
+    return !s.roadRouted&&!s.roadFailed});
+  if(pendingWalks.length&&pendingRides.length)
+    note.textContent="Finding the road routes for this trip…";
+  else if(pendingWalks.length)
     note.textContent="Finding the walking route along roads & paths…";
-  else{applyWalkRoutesToSteps(st.opt);syncRoutedWalkTotals(st.opt);note.textContent=walkNoteText(st.opt)}
+  else if(pendingRides.length)
+    note.textContent="Drawing the ride along the road…";
+  else{applyWalkRoutesToSteps(st.opt);syncRoutedWalkTotals(st.opt);note.textContent=routeNoteText(st.opt)}
   updateWalkFallback(st);
-  if(!pending.length)return;
-  Promise.all(pending.map(routeWalkSegment)).then(function(){
+  if(!pendingWalks.length&&!pendingRides.length)return;
+  Promise.all(pendingWalks.map(routeWalkSegment)
+    .concat(pendingRides.map(routeRideSegment))).then(function(){
     if(followState!==st)return; /* user moved on / closed it */
     applyWalkRoutesToSteps(st.opt);
     syncRoutedWalkTotals(st.opt);
-    note.textContent=walkNoteText(st.opt);
+    note.textContent=routeNoteText(st.opt);
     updateWalkFallback(st);
     /* rebuild with the routed geometry, staying on the same leg:
        keep the fraction travelled within that leg */
@@ -5290,9 +5506,17 @@ function rebuildStepSegment(opt,i){
   var s=opt.steps[i],seg=opt.segments[i];
   if(!s||!seg)return;
   seg.mode=s.mode;seg.color=followColor(s.mode);seg.stepIndex=i;
-  if(s.mode!=="walk"&&s.stops&&s.stops.length>1)
-    seg.pts=s.stops.map(function(x){return [x.lat,x.lon]});
-  else if(s.boardLat!=null&&s.alightLat!=null&&!seg.routed)
+  if(s.mode!=="walk"&&s.stops&&s.stops.length>1){
+    var stopPts=s.stops.map(function(x){return [x.lat,x.lon]});
+    /* keep the road geometry when it already belongs to this stop
+       list; a changed list (AMTS stops just arrived) re-routes */
+    if(!(seg.roadRouted&&seg._roadFrom===roadKey(stopPts))){
+      seg.pts=stopPts;seg.roadRouted=false;seg.roadFailed=false;
+      seg._roadFrom=null;seg._roadPromise=null;
+    }
+  }
+  else if(s.boardLat!=null&&s.alightLat!=null&&!seg.routed&&
+          !seg.roadRouted)
     seg.pts=[[s.boardLat,s.boardLon],[s.alightLat,s.alightLon]];
 }
 function enrichAmtsSteps(st){
@@ -5362,7 +5586,7 @@ function enrichAmtsSteps(st){
       if(st.lastPos)placeFollowYou(st.lastPos);
     }
     $("followStops").innerHTML=followStopsHtml(opt);
-    enhanceFollowWalks(st);
+    enhanceFollowRoutes(st);
     followHud();
   });
 }
@@ -5584,16 +5808,40 @@ function updateSelBusBar(){
   bar.innerHTML=html;
   bar.classList.toggle("hidden",!html);
 }
+/* Route the selected bus's full route along the road, stop to
+   stop; until that lands the stop-to-stop line shows faded, as a
+   placeholder rather than the path the bus takes. */
+function routeSelBus(sel){
+  if(!sel||!sel.stops||sel.stops.length<2||sel.roadPts||
+     sel._roadPending)return;
+  sel._roadPending=true;
+  var stopPts=sel.stops.map(function(s){return [s.lat,s.lon]});
+  routeRoadStops(stopPts,"bus").then(function(res){
+    sel._roadPending=false;
+    if(res.routedHops>0)sel.roadPts=res.pts;
+    if(!followState||followState.selBus!==sel)return;
+    drawSelectedBusRoute();
+    /* the road path can detour wider than the stops (bridge
+       crossing): re-fit once, if this selection asked for a fit */
+    if(sel._fitRoad){
+      sel._fitRoad=false;
+      if(followState.selStep!=null)fitStep(followState.selStep);
+      else fitSelBusRoute();
+    }
+  });
+}
 function drawSelectedBusRoute(){
   if(!followMap||!window.L)return;
   if(followSelLayer)followSelLayer.clearLayers();
   else followSelLayer=L.layerGroup().addTo(followMap);
   var sel=followState&&followState.selBus;
   if(!sel||!sel.stops||sel.stops.length<2)return;
-  var pts=sel.stops.map(function(s){return [s.lat,s.lon]});
-  L.polyline(pts,{color:"#ffffff",weight:10,opacity:.85})
-    .addTo(followSelLayer);
-  L.polyline(pts,{color:SEL_BUS_COLOR,weight:5,opacity:.95,
+  var pts=sel.roadPts||sel.stops.map(function(s){return [s.lat,s.lon]});
+  var placeholder=!sel.roadPts;
+  L.polyline(pts,{color:"#ffffff",weight:10,
+    opacity:placeholder?.4:.85}).addTo(followSelLayer);
+  L.polyline(pts,{color:SEL_BUS_COLOR,weight:5,
+    opacity:placeholder?.55:.95,
     lineCap:"round",lineJoin:"round"}).addTo(followSelLayer);
   sel.stops.forEach(function(s,i){
     var term=i===0||i===sel.stops.length-1;
@@ -5610,8 +5858,12 @@ function drawSelectedBusRoute(){
            ?" · get down here":""))
       .addTo(followSelLayer);
   });
-  /* direction arrow at the route's midpoint */
-  var mid=Math.floor(pts.length/2),a=pts[Math.max(0,mid-1)],b=pts[mid];
+  /* direction arrow at the route's midpoint (by distance, since
+     the road path's points are far denser than the stops) */
+  var half=pathLenM(pts)/2,acc=0,mid=1;
+  while(mid<pts.length-1&&acc<half){
+    acc+=hav(pts[mid-1][0],pts[mid-1][1],pts[mid][0],pts[mid][1]);mid++}
+  var a=pts[Math.max(0,mid-1)],b=pts[mid];
   var bearing=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   L.marker([(a[0]+b[0])/2,(a[1]+b[1])/2],{interactive:false,
     icon:L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
@@ -5622,7 +5874,7 @@ function drawSelectedBusRoute(){
 function fitSelBusRoute(){
   var sel=followState&&followState.selBus;
   if(!sel||!sel.stops||!followMap||!window.L)return;
-  var pts=sel.stops.map(function(s){return [s.lat,s.lon]});
+  var pts=sel.roadPts||sel.stops.map(function(s){return [s.lat,s.lon]});
   if(sel.lat!=null)pts.push([sel.lat,sel.lon]);
   /* AMTS route still loading: no stops yet. fitBounds on empty
      bounds throws, which used to kill the selection before the
@@ -5637,8 +5889,10 @@ function setSelBus(sel,fit){
   if(!followState)return;
   followState.selBus=sel;
   if(sel)setFollowMe(false); /* GPS must not pan away from the route */
+  if(sel&&fit)sel._fitRoad=true;
   updateSelBusBar();
   drawSelectedBusRoute();
+  routeSelBus(sel);
   drawFollowBuses();
   renderFollowSteps();
   if(sel&&fit)fitSelBusRoute();
@@ -5721,6 +5975,7 @@ function loadAmtsSelRoute(sel){
       sel.note="beta · partial GPS";
     }
     updateSelBusBar();drawSelectedBusRoute();
+    sel._fitRoad=true;routeSelBus(sel);
     if(followState&&followState.selStep!=null)fitStep(followState.selStep);
     else fitSelBusRoute();
   }
@@ -5809,6 +6064,8 @@ function reanchorFirstWalk(st){
   if(seg&&step.alightLat!=null){
     seg.pts=[[lat,lon],[step.alightLat,step.alightLon]];
     seg.routed=false;seg.routeFailed=false;seg.directions=[];
+    seg.roadRouted=false;seg.roadFailed=false;seg._roadFrom=null;
+    seg._roadPromise=null;
     step.routedWalk=false;step.directions=[];
     step.dist=hav(lat,lon,step.alightLat,step.alightLon);
     step.origDist=step.dist;
@@ -5823,7 +6080,7 @@ function reanchorFirstWalk(st){
   }
   st.path=buildFollowPath(st.opt);
   if(followMap&&window.L){drawFollowRoute(false);fitStep(0)}
-  enhanceFollowWalks(st);
+  enhanceFollowRoutes(st);
   renderFollowSteps();
   $("followStops").innerHTML=followStopsHtml(st.opt);
   return true;
@@ -5951,11 +6208,13 @@ function drawFollowRoute(fit){
   else followLayer=L.layerGroup().addTo(followMap);
   st.opt.segments.forEach(function(s,segIdx){
     if(!s.pts||s.pts.length<2)return;
-    /* a walk stretch not yet replaced by its road-by-road route is
-       drawn faint — it is a placeholder, not a path to follow.
-       When a step is selected, every other leg dims so the chosen
-       walk/ride is the one highlighted line on the map. */
-    var placeholder=s.mode==="walk"&&!s.routed;
+    /* a stretch not yet replaced by its road-by-road route (walk
+       or ride) is drawn faint — it is a placeholder joining the
+       endpoints, not the path taken. When a step is selected,
+       every other leg dims so the chosen walk/ride is the one
+       highlighted line on the map. */
+    var placeholder=(s.mode==="walk"&&!s.routed)||
+      (isRoadSeg(s)&&!s.roadRouted&&!s.roadFailed);
     var stepIdx=s.stepIndex!=null?s.stepIndex:segIdx;
     var dimmed=st.selStep!=null&&st.selStep!==stepIdx;
     var chosen=st.selStep!=null&&st.selStep===stepIdx;
@@ -6228,7 +6487,7 @@ function openFollow(idx){
   setFollowMe(true);
   $("followView").classList.remove("hidden");
   document.body.classList.add("sheet-open");
-  enhanceFollowWalks(followState);
+  enhanceFollowRoutes(followState);
   enrichAmtsSteps(followState);
   followHud();
   ensureFollowMap(0);
