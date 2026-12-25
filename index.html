@@ -5474,7 +5474,22 @@ function salvageBusCard(opt,from,to,wasMixed){
       the 58-D route list truncates before Bhaikakanagar — board
       coords come from the route list, alight coords from the stop
       lookup, and every walk to/from a stop of any mode gets both
-      endpoints that way. */
+      endpoints that way.
+   21. One line per bus leg (25 Dec 2026): Vijay Char Rasta ->
+      Thaltej on AMTS 58-D drew two divergent paths — the leg's
+      direct board->get-down road shortcut (south, along Drive-in
+      Road) under the bus's real stop-by-stop route (north, via
+      Memnagar/Subhash Chowk) — because the 58-D stop list truncates
+      at Shantinath Mahadev, before Bhaikakanagar, so the leg never
+      got its intermediate stops, and selecting the step left the
+      thick shortcut drawn under the whole-route overlay. A
+      truncated AMTS list now still supplies the leg's stops from
+      boarding to the last listed stop plus the get-down stop
+      (when it sits within 2 km past the truncation), so the leg
+      follows the bus; and a selected bus step's segment is not
+      drawn at all under its whole-route overlay (the overlay's
+      purple stretch, or its fallback, is the one line), with the
+      journey layer redrawn when the route stops/road path land. */
 $("planBtn").addEventListener("click",function(){
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
@@ -7676,7 +7691,32 @@ function enrichAmtsSteps(st){
            nothing at all. Fill whichever endpoint the route does
            list; the stop lookup below fills the rest, and the
            neighbouring walk segments inherit both. Not marked
-           enriched, so reopening retries the full match. */
+           enriched, so reopening retries the full match.
+           The truncated direction is still stashed as a partial:
+           its stops from boarding to the last listed stop are the
+           path the bus really takes, and once the get-down stop's
+           coordinates land (below) the leg is drawn through them
+           plus that stop — instead of a direct board->get-down
+           road shortcut that diverges from the bus (58-D south
+           along Drive-in Road while the bus loops north via
+           Memnagar, 25 Dec 2026). */
+        s._amtsPartial=null;
+        var partials=[];
+        (dirs||[]).forEach(function(dir){
+          var stops=(dir.stops||[]).filter(function(x){
+            return x.lat!=null&&x.lon!=null});
+          var names=stops.map(function(x){return norm(x.name)});
+          var bi=names.indexOf(norm(s.board));
+          if(bi<0||names.indexOf(norm(s.alight))>-1)return;
+          if(s.towards&&norm(dir.towards||"")!==norm(s.towards))
+            return;
+          partials.push({stops:stops,bi:bi});
+        });
+        /* with no towards to disambiguate, only a lone candidate
+           direction is trusted */
+        if(partials.length&&(s.towards||partials.length===1))
+          s._amtsPartial=partials.sort(function(a,b){
+            return b.stops.length-a.stops.length})[0];
         (dirs||[]).forEach(function(dir){
           (dir.stops||[]).forEach(function(x){
             if(x.lat==null||x.lon==null)return;
@@ -7747,6 +7787,28 @@ function enrichAmtsSteps(st){
   jobs.push(coordJobs);
   Promise.all(jobs).then(function(){
     if(followState!==st)return;
+    /* truncated AMTS list (see _amtsPartial above): the leg's stops
+       are the listed stops from boarding on, plus the get-down
+       stop the list never reaches — but only when that stop sits
+       plausibly just past the truncation (Bhaikakanagar is ~0.5 km
+       past Shantinath Mahadev on 58-D); farther away it is some
+       other working and the direct line stays. fullStops is left
+       unset: the whole route beyond the get-down is still unknown,
+       so first/last-from-here stays hidden for this leg. */
+    opt.steps.forEach(function(s){
+      var p=s._amtsPartial;
+      if(!p||s.mode!=="amts"||(s.stops&&s.stops.length>1))return;
+      if(s.boardLat==null||s.alightLat==null)return;
+      var last=p.stops[p.stops.length-1];
+      if(hav(last.lat,last.lon,s.alightLat,s.alightLon)>2000)return;
+      s.stops=p.stops.slice(p.bi).map(function(x){
+        return {name:x.name,lat:x.lat,lon:x.lon,
+          min:x.min_from_start}});
+      s.stops.push({name:s.alight,lat:s.alightLat,lon:s.alightLon,
+        min:null});
+      s.dist=stopPathM(s.stops);
+      s._amtsPartial=null;
+    });
     /* neighbouring walk steps gain their missing endpoint coords */
     opt.steps.forEach(function(s,i){
       if(s.mode!=="walk"&&s.mode!=="auto")return;
@@ -7998,7 +8060,12 @@ function routeSelBus(sel){
     sel._roadPending=false;
     if(res.routedHops>0)sel.roadPts=res.pts;
     if(!followState||followState.selBus!==sel)return;
-    drawSelectedBusRoute();
+    /* redraw the journey layer too, not just the overlay: the
+       selected step's segment is suppressed only on a follow-layer
+       redraw, so overlay-only redraws left its thick shortcut
+       under the whole route (58-D, 25 Dec 2026) */
+    if(followMap&&window.L)drawFollowRoute(false);
+    else drawSelectedBusRoute();
     /* the road path can detour wider than the stops (bridge
        crossing): re-fit once, if this selection asked for a fit */
     if(sel._fitRoad){
@@ -8256,7 +8323,8 @@ function setSelBus(sel,fit){
   followState.selBus=sel;
   if(sel)setFollowMe(false); /* GPS must not pan away from the route */
   if(sel&&fit)sel._fitRoad=true;
-  drawSelectedBusRoute();
+  if(followMap&&window.L)drawFollowRoute(false);
+  else drawSelectedBusRoute();
   routeSelBus(sel);
   drawFollowBuses();
   renderFollowSteps();
@@ -8339,7 +8407,10 @@ function loadAmtsSelRoute(sel){
         return {name:x.name,lat:x.lat,lon:x.lon}});
       sel.note="beta · partial GPS";
     }
-    drawSelectedBusRoute();
+    /* journey layer too: suppresses the selected segment under
+       the overlay once the route stops land (see routeSelBus) */
+    if(followMap&&window.L)drawFollowRoute(false);
+    else drawSelectedBusRoute();
     sel._fitRoad=true;routeSelBus(sel);
     if(followState)refitSelection();
   }
@@ -8617,24 +8688,28 @@ function drawFollowRoute(fit){
     var chosen=st.selStep!=null&&st.selStep===stepIdx;
     /* a selected bus step's stretch is drawn again by
        drawSelectedBusRoute — thin purple over the thick whole
-       route — so here it goes thin with no casing; at full weight
-       it would leave a thick purple fringe beside that line. Its
-       path is kept as the fallback stretch if the board/drop
-       cannot be cut out of the route's own geometry. */
+       route — so the segment itself is not drawn at all here:
+       even thinned, a segment whose geometry is a direct
+       board->get-down shortcut (AMTS leg whose stop list
+       truncated) shows as a second, divergent path beside the
+       bus's real route (58-D, 25 Dec 2026). Its path is kept as
+       the fallback stretch if the board/drop cannot be cut out
+       of the route's own geometry; the overlay draws that. */
     var covered=chosen&&st.selBus&&st.selBus.stops&&
       st.selBus.stops.length>1;
     if(covered)st.selBus._fallbackPts=s.pts;
     var isWalk=s.mode==="walk";
-    if(!covered)
+    if(!covered){
       L.polyline(s.pts,{color:"#ffffff",weight:chosen?13:10,
         opacity:dimmed?.15:placeholder?(isWalk?.55:.35):.8}).addTo(followLayer);
-    /* walk = fat round dots, not a 1px dash: a short access walk
-       (70 m to an AMTS stop) was a few grey specks on grey roads */
-    L.polyline(s.pts,{color:chosen?"#9333ea":s.color,
-      weight:covered?3.5:chosen?(isWalk?8:7):(isWalk?6:5),
-      opacity:dimmed?.18:placeholder?(isWalk?.85:.45):.95,
-      dashArray:isWalk?"0.1 11":null,lineCap:"round",
-      lineJoin:"round"}).addTo(followLayer);
+      /* walk = fat round dots, not a 1px dash: a short access walk
+         (70 m to an AMTS stop) was a few grey specks on grey roads */
+      L.polyline(s.pts,{color:chosen?"#9333ea":s.color,
+        weight:chosen?(isWalk?8:7):(isWalk?6:5),
+        opacity:dimmed?.18:placeholder?(isWalk?.85:.45):.95,
+        dashArray:isWalk?"0.1 11":null,lineCap:"round",
+        lineJoin:"round"}).addTo(followLayer);
+    }
     if(isWalk&&!dimmed)
       [s.pts[0],s.pts[s.pts.length-1]].forEach(function(p){
         L.circleMarker(p,{radius:chosen?7:5.5,color:"#fff",weight:2,
