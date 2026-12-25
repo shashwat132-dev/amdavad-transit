@@ -1401,7 +1401,7 @@ var BRTS_ROUTES=[
  ["17","South Bopal ↔ Nehrunagar"],
  ["18","Maninagar ↔ Ahmedabad Domestic Airport, Terminal 1 Hansol (via Geeta Mandir, Kalupur, Camp Hanuman · 06:03–22:45 from Maninagar, every ~10–15 min at peak)"],
  ["18S","Pragatinagar → Airport Terminal 1 (limited airport trips via RTO Circle, last ~14:47)"],
- ["18E","Airport Terminal 1 → Shastrinagar (limited airport trips via RTO Circle, from ~11:48)"],
+ ["18E","Airport Terminal 1 → Shastrinagar (limited airport trips via RTO Circle, from ~11:48 am)"],
  ["101","RTO circular, clockwise (via Kalupur, Geeta Mandir, Anjali)"],
  ["201","RTO circular, anticlockwise (via Anjali, Geeta Mandir, Kalupur · 07:05–21:00, every ~16 min)"]
 ];
@@ -1430,7 +1430,7 @@ BRTS_SEQ.push.apply(BRTS_SEQ,[{"id":"12D-OR","towards":"R.T.O. Circle","trips":1
    06:00-22:45, every ~15-30 min, Rs50 airport fare (Janmarg BRTS-Udan
    post 7 Dec 2026; open GTFS stop times via amdavad-bus);
    18S Pragatinagar -> Airport via RTO (only ~8 trips, last ~14:47) and
-   18E Airport -> Shastrinagar via RTO (limited, from ~11:48) — both carry
+   18E Airport -> Shastrinagar via RTO (limited, from ~11:48 am) — both carry
    a long wait and a limited-service note so plans don't oversell them.
    Stop coordinates: open GTFS / reclaim.city stops / OSM (Airport Circle,
    Gayatri Mandir, Domestic Airport stop 23.07177,72.62108 by Terminal 1).
@@ -1493,7 +1493,7 @@ BRTS_SEQ.push(
   ["Camp Hanuman",23.0665,72.60056,10],["Airport Circle",23.08132,72.6164,12],
   ["Ahmedabad Domestic Airport",23.07177,72.62108,14]]},
  {id:"18E",towards:"Shastrinagar",trips:8,waitMin:40,airport:true,mPerMin:550,limited:true,
-  hours:"limited trips from ~11:48 from the airport",stops:[
+  hours:"limited trips from ~11:48 am from the airport",stops:[
   ["Ahmedabad Domestic Airport",23.07177,72.62108,0],["Airport Circle",23.08132,72.6164,1],
   ["Camp Hanuman",23.0665,72.60056,3],["Naranghat",23.05912,72.58689,5],
   ["R.T.O. Circle",23.06822,72.58144,7],["Ranip Cross Road",23.06775,72.57571,9],
@@ -3369,8 +3369,9 @@ function metroStatusNotes(from,to){
       ' GIFT City has ended for today</b> — last GNLU → GIFT City train '+
       '~6:57 pm, last GIFT City → APMC train ~7:13 pm; trains resume '+
       'tomorrow ~7:36 am (GNLU → GIFT City). The midday GMRC bus '+
-      '(10:18 am–4:06 pm) has also finished, so no plan below invents '+
-      'a GIFT City leg tonight.</div>';
+      '(10:18 am–4:06 pm) has also finished and no BRTS/AMTS/eBus '+
+      'serves GIFT City tonight, so no plan below invents a GIFT City '+
+      'leg — use an auto/cab, or travel tomorrow morning.</div>';
   else if(giftTrip&&now>=376&&now<456)
     out+='<div class="warn"><b>GIFT City trains have not started yet</b> — '+
       'first GNLU → GIFT City train ~7:36 am (first from GIFT City '+
@@ -5680,14 +5681,10 @@ $("planBtn").addEventListener("click",function(){
       var giftFrom=/gift/.test(norm(from.name))||
         hav(from.lat,from.lon,23.15336,72.68555)<2500;
       var nearTo=nearestStations(to.lat,to.lon)[0];
+      /* GIFT City after hours: metroStatusNotes already shows the
+         ended-for-today box above, so no second box here. */
       var noService=(giftDest||giftFrom)&&planNowMin()>1153
-        ?'<div class="warn"><b>Service '+(giftDest?'to':'from')+
-         ' GIFT City has ended for today</b> — last GNLU → GIFT City '+
-         'train was ~6:57 pm, last GIFT City → APMC train ~7:13 pm; '+
-         'trains resume tomorrow ~7:36 am (GNLU → GIFT City). No '+
-         'BRTS/AMTS/eBus serves GIFT City tonight, so no plan is '+
-         'shown rather than inventing one — use an auto/cab, or '+
-         'travel tomorrow morning.</div>'
+        ?''
         :(planNowMin()>=1260||planNowMin()<360||
           (nearTo&&nearTo.dist<=2500&&planNowMin()>=1200))
         ?'<div class="warn"><b>No service is running for this trip right now</b> — '+
