@@ -100,6 +100,12 @@ h1 .plus{color:var(--teal)}
   padding:0 7px;border-radius:999px;border:2px solid #fff;color:#fff;white-space:nowrap;
   font:700 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%)}
+/* Zoomed-out Live map: compact dots instead of route pills, so the
+   city stays readable under 400+ buses. The 28px wrap is the tap
+   target; the visible dot is 11-13px. */
+.bus-dot-wrap{width:28px;height:28px;display:flex;align-items:center;
+  justify-content:center;transform:translate(-50%,-50%)}
+.bus-dot{display:block;border-radius:50%;box-sizing:border-box}
 .point-note{color:var(--teal);font-size:.87rem;font-weight:600;margin:5px 0 0}
 .suggest .sub2{display:block;color:var(--mut);font-size:.8rem;font-weight:400}
 .suggest-head{padding:9px 14px 5px;font-size:.72rem;font-weight:800;letter-spacing:.06em;
@@ -1094,6 +1100,8 @@ details.fold .fold-title .ls-main{flex:1}
     </div>
     <div class="row live-controls" style="margin-bottom:10px">
       <button type="button" class="btn" id="liveLocBtn">◎ Location</button>
+      <button type="button" class="btn" id="liveStaleBtn" aria-pressed="true"
+        title="Show or hide last-known buses (GPS 10–45 min old) on the map">Last-known</button>
       <button type="button" class="btn" id="liveRefreshBtn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg> Refresh</button>
     </div>
     <p class="live-updated" id="liveUpdated" role="status" aria-live="polite"></p>
@@ -1103,8 +1111,8 @@ details.fold .fold-title .ls-main{flex:1}
     </div>
     <p class="loc-note hidden" id="liveLocNote" role="status" aria-live="polite"></p>
     <div class="map" id="liveMap"></div>
-    <p class="legend"><span class="legend-swatch solid" aria-hidden="true"></span><b>Solid = moving</b><span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)<span class="legend-swatch dashed" aria-hidden="true"></span><b>Dashed = last known</b> (GPS 10–45 min old, not live)</p>
-    <p class="note" style="margin-top:2px">Teal = BRTS · Green = eBus · Brown = AMTS. GSRTC buses aren't in the live feed.</p>
+    <p class="legend"><span class="legend-swatch solid" aria-hidden="true"></span><b>Solid = moving</b><span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)<span class="legend-swatch dashed" aria-hidden="true"></span><b>Hollow/dashed = last known</b> (GPS 10–45 min old, not live)</p>
+    <p class="note" style="margin-top:2px">Teal = BRTS · Green = eBus · Brown = AMTS. Zoom in for route numbers. GSRTC buses aren't in the live feed.</p>
     <p class="note" id="liveMapNote"></p>
     <p class="note hidden" id="liveFeedNote"></p>
     <p class="moving-note hidden" id="movingNote" role="status" aria-live="polite"></p>
@@ -2689,7 +2697,7 @@ function paintLiveUpdated(){
     ?upd.join(" · ")+" · fetched direct from the source, no cache · "+
       "live = GPS ≤10 min old"+
       ((show.brts||show.amts)
-        ?"; older fixes show dashed as last known.":".")
+        ?"; older fixes show hollow as last known.":".")
     :liveAt?upd[0]+" · feed for the selected services not read yet — "+
       "retrying every 15 seconds."
     :"Live feed not read yet — retrying every 15 seconds.";
@@ -2813,7 +2821,7 @@ function liveRouteLine(kind,base,label,opts){
     :n?"● "+n+" bus"+(n>1?"es":"")+" live on "+label+" now"+(opts.extraLive||"")
     :last.length?"● "+last.length+" bus"+(last.length>1?"es":"")+
       " on "+label+" in the feed · "+gpsAgeRangeText(last)+
-      " — last known (dashed on the map), not live"+(opts.extraNone||"")
+      " — last known (hollow on the map), not live"+(opts.extraNone||"")
     :"No live bus on "+label+" in the feed right now"+(opts.extraNone||"");
   return '<button type="button" class="live-link '+
     (n||last.length?"live-on":"small")+
@@ -9349,6 +9357,16 @@ try{var savedShow=localStorage.getItem("liveFilter");
 function saveLiveShow(){
   try{localStorage.setItem("liveFilter",JSON.stringify(liveShow))}catch(e){}
 }
+/* Last-known buses (GPS 10-45 min old) show as small hollow dots
+   under the live markers; the Last-known button hides them from the
+   map entirely (counts and the list still include them, and a
+   highlighted route's last-known buses always show). */
+var showStale=true;
+try{if(localStorage.getItem("liveShowStale")==="0")showStale=false}catch(e){}
+function paintStaleBtn(){
+  var b=$("liveStaleBtn");
+  if(b)b.setAttribute("aria-pressed",showStale?"true":"false");
+}
 /* Moving notice from the last refresh: how many of the fresh (live)
    buses in the selected services are moving, out of that selection's
    live total. Counts are null until a refresh for the current
@@ -9388,6 +9406,7 @@ function paintLiveFilter(){
   Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function(b){
     b.setAttribute("aria-pressed",liveShow[b.getAttribute("data-filter")]?"true":"false")});
   paintMovingNote();
+  paintStaleBtn();
   paintLiveUpdated(); /* checked line follows the selected boxes at once */
 }
 /* Show one service only (route-focus jumps, Stations AMTS button). */
@@ -9455,10 +9474,12 @@ function initLiveMap(){
   if(want==="google"){
     liveMap=makeGoogleMap("liveMap",23.05,72.60,11);
     liveInfo=new google.maps.InfoWindow({zIndex:10000});
+    liveMap.addListener("zoom_changed",liveZoomChanged);
   }else{
     liveMap=L.map("liveMap").setView([23.05,72.60],11);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       {attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(liveMap);
+    liveMap.on("zoomend",liveZoomChanged);
     setTimeout(function(){if(liveMap&&liveMap.invalidateSize)
       liveMap.invalidateSize({pan:false})},60);
   }
@@ -9473,6 +9494,7 @@ function liveOpenMarker(key){
   var m=markers[key];if(!m||!liveMap)return;
   liveSelected=key;
   liveSetView(m.lat,m.lon,16);
+  if(lastLiveItems)renderLiveMarkers(lastLiveItems,lastLiveFocused);
   if(liveBackend==="google"){liveInfo.setContent(m.popup);liveInfo.open(liveMap,m.obj);}
   else m.obj.openPopup();
 }
@@ -9494,6 +9516,27 @@ function busPillIcon(label,color,stopped,dy,selected,dimmed,stale){
     html:'<div class="bus-marker" style="'+fill+ring+dim+
       'transform:translate(-50%,-50%) translateY('+(dy||0)+'px)">'+
       esc(label)+"</div>"});
+}
+/* Compact dot for the zoomed-out map and for last-known buses at
+   any zoom below street level: hollow + faded when last-known, so
+   stale buses never bury fresh ones. */
+function busDotIcon(color,stopped,dimmed,stale){
+  var size=stale?11:13;
+  var fill=stale?"background:#fff;border:2px solid "+color+";"
+    :stopped?"background:"+color+"59;border:2px solid #fff;"
+    :"background:"+color+";border:2px solid #fff;";
+  var op=dimmed?"opacity:.3;":stale?"opacity:.6;":"";
+  return L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
+    html:'<div class="bus-dot-wrap"><span class="bus-dot" style="width:'+
+      size+"px;height:"+size+"px;"+fill+op+
+      'box-shadow:0 1px 3px rgba(0,0,0,.35)"></span></div>'});
+}
+/* Tapping a bus makes it the selected one: it expands to a route
+   pill (even zoomed out) so its number reads beside the popup. */
+function liveMarkerTapped(key){
+  if(key==="you"||liveSelected===key)return;
+  liveSelected=key;
+  if(lastLiveItems)renderLiveMarkers(lastLiveItems,lastLiveFocused);
 }
 function labelOffsets(places,zoom,selectedKey){
   var offsets=places.map(function(){return 0});
@@ -9519,39 +9562,54 @@ function labelOffsets(places,zoom,selectedKey){
   });
   return offsets;
 }
-function liveUpsertMarker(key,lat,lon,color,opacity,popup,label,stopped,dy,highlighted,dimmed,stale){
+function liveUpsertMarker(key,lat,lon,color,opacity,popup,label,stopped,dy,highlighted,dimmed,stale,dot){
   var m=markers[key];
   label=label||key;
   if(liveBackend==="google"){
-    var icon={path:google.maps.SymbolPath.CIRCLE,
-      scale:highlighted?11:8,fillColor:color,
-      fillOpacity:opacity,
-      strokeColor:highlighted?"#14201c":"#ffffff",
-      strokeWeight:highlighted?3:2,
-      labelOrigin:new google.maps.Point(0,-2.2)};
-    var glabel={text:label,color:stopped||stale?"#10201a":"#ffffff",
+    var icon=dot
+      ?{path:google.maps.SymbolPath.CIRCLE,
+        scale:stale?4.5:6,
+        fillColor:stale?"#ffffff":color,
+        fillOpacity:stale?(dimmed?0.25:0.55):opacity,
+        strokeColor:stale?color:"#ffffff",
+        strokeWeight:stale?2:1.5}
+      :{path:google.maps.SymbolPath.CIRCLE,
+        scale:highlighted?11:8,fillColor:color,
+        fillOpacity:opacity,
+        strokeColor:highlighted?"#14201c":"#ffffff",
+        strokeWeight:highlighted?3:2,
+        labelOrigin:new google.maps.Point(0,-2.2)};
+    var glabel=dot?null:{text:label,color:stopped||stale?"#10201a":"#ffffff",
       fontSize:"11px",fontWeight:"700"};
     if(m){m.obj.setPosition({lat:lat,lng:lon});m.obj.setIcon(icon);
       m.obj.setLabel(glabel);m.lat=lat;m.lon=lon;m.popup=popup;}
     else{
-      var marker=new google.maps.Marker({position:{lat:lat,lng:lon},
-        map:liveMap,icon:icon,label:glabel});
+      var opts={position:{lat:lat,lng:lon},map:liveMap,icon:icon};
+      if(glabel)opts.label=glabel;
+      var marker=new google.maps.Marker(opts);
       markers[key]={obj:marker,lat:lat,lon:lon,popup:popup};
       (function(k){marker.addListener("click",function(){
         var mm=markers[k];if(!mm)return;
+        liveMarkerTapped(k);
         liveInfo.setContent(mm.popup);liveInfo.open(liveMap,mm.obj);});})(key);
     }
     if(markers[key].obj.setZIndex)
-      markers[key].obj.setZIndex(highlighted?1000:dimmed?1:10);
+      markers[key].obj.setZIndex(highlighted||key===liveSelected?1000
+        :dimmed&&stale?1:stale?2:dimmed?5:10);
   }else{
-    var pill=busPillIcon(label,color,stopped,dy,
-      highlighted||key===liveSelected,dimmed,stale);
+    var pill=dot?busDotIcon(color,stopped,dimmed,stale)
+      :busPillIcon(label,color,stopped,dy,
+        highlighted||key===liveSelected,dimmed,stale);
     if(m){m.obj.setLatLng([lat,lon]);m.obj.setPopupContent(popup);
       m.obj.setIcon(pill);m.lat=lat;m.lon=lon;m.popup=popup;}
-    else markers[key]={lat:lat,lon:lon,popup:popup,
-      obj:L.marker([lat,lon],{icon:pill}).addTo(liveMap).bindPopup(popup)};
+    else{
+      var lm=L.marker([lat,lon],{icon:pill}).addTo(liveMap).bindPopup(popup);
+      markers[key]={lat:lat,lon:lon,popup:popup,obj:lm};
+      (function(k){lm.on("click",function(){liveMarkerTapped(k)})})(key);
+    }
     if(markers[key].obj.setZIndexOffset)
-      markers[key].obj.setZIndexOffset(highlighted?1000:dimmed?-100:0);
+      markers[key].obj.setZIndexOffset(highlighted||key===liveSelected?1000
+        :dimmed&&stale?-300:stale?-200:dimmed?-100:0);
   }
 }
 function liveRemoveMarker(key){
@@ -9574,6 +9632,70 @@ function busMapLabel(b,kind){
   if(kind==="amts")return amtsRouteBase(b.oprs||b.veh); /* "66/3", not "66/3-U" */
   if(kind==="brts")return busLabel(b,kind);
   return String(b.veh||"").replace(/^Gandhinagar\s+/i,"").replace(/^(Bus)(\d)/,"$1 $2");
+}
+/* Marker rendering, shared by the 15 s refresh and zoom changes
+   (zoom re-renders from the cached items, no refetch). Zoomed out
+   (below 14) with many buses, fresh buses are compact colour dots
+   and last-known buses smaller hollow dots underneath them; route
+   pills return at zoom 14+, at street level (15+) last-known buses
+   get dashed pills too, and a highlighted route's buses and the
+   tapped bus are always pills. With few buses (night) pills stay
+   at every zoom. */
+var lastLiveItems=null,lastLiveFocused=null;
+function renderLiveMarkers(items,focused){
+  if(!liveMap)return;
+  var zoom=liveMap.getZoom()||11;
+  var visible=items.filter(function(it){
+    return showStale||!it.stale||isFocusBus(it)});
+  var dotMode=zoom<14&&visible.length>40;
+  function isPill(it){
+    if(isFocusBus(it)||it.kind+":"+it.b.veh===liveSelected)return true;
+    return it.stale?zoom>=15:!dotMode;
+  }
+  var places=[],placeIdx=[];
+  visible.forEach(function(it,idx){
+    if(isPill(it)){placeIdx.push(idx);
+      places.push({key:it.kind+":"+it.b.veh,
+        label:busMapLabel(it.b,it.kind),lat:it.b.lat,lon:it.b.lon});}});
+  var pillOffsets=labelOffsets(places,zoom,
+    focused.length&&items.length&&isFocusBus(items[0])
+      ?items[0].kind+":"+items[0].b.veh:liveSelected);
+  var offsets=visible.map(function(){return 0});
+  placeIdx.forEach(function(vi,i){offsets[vi]=pillOffsets[i]});
+  var seen={};
+  visible.forEach(function(it,idx){
+    var b=it.b,key=it.kind+":"+b.veh;seen[key]=true;
+    var moving=Number(b.spd)>0;
+    var isFocus=isFocusBus(it);
+    var dimmed=!!liveFocus&&focused.length>0&&!isFocus;
+    var color=it.kind==="brts"?"#0b7a5c"
+      :it.kind==="amts"?"#8a5a12":"#15803d";
+    var popup="<b>"+esc(busLabel(b,it.kind))+"</b>"+
+      (it.kind==="brts"?" · Janmarg BRTS"
+       :it.kind==="amts"?" · AMTS (beta / partial GPS)"
+       :" · Gandhinagar eBus")+"<br>"+
+      (b.next?(it.stale?"Was heading to: ":"Next stop: ")+
+        esc(b.next)+"<br>":"")+
+      busStatusText(b,it.kind)+
+      (it.stale?"":" · fix "+fixAge(b))+
+      '<br><a target="_blank" rel="noopener" href="'+gmaps(b.veh,b.lat,b.lon)+'">Open in Google Maps</a>';
+    liveUpsertMarker(key,b.lat,b.lon,color,
+      dimmed?0.22:it.stale?0.35:moving?0.95:0.35,popup,
+      busMapLabel(b,it.kind),!moving,offsets[idx],isFocus,dimmed,
+      !!it.stale,!isPill(it));
+  });
+  if(markers.you)seen.you=true;
+  Object.keys(markers).forEach(function(k){
+    if(!seen[k])liveRemoveMarker(k)});
+}
+/* Crossing the dot/pill zoom thresholds re-renders from cache.
+   Debounced: Google fires zoom_changed continuously while pinching. */
+var liveZoomTimer=null;
+function liveZoomChanged(){
+  clearTimeout(liveZoomTimer);
+  liveZoomTimer=setTimeout(function(){
+    if(lastLiveItems)renderLiveMarkers(lastLiveItems,lastLiveFocused);
+  },180);
 }
 /* Zoom the Live map to a set of buses: one bus opens its popup, several
    fit in view (capped so a tight cluster does not zoom to street level). */
@@ -9647,6 +9769,13 @@ function renderBusList(){
       var key=row.getAttribute("data-bus");
       if(markers[key]&&liveMap){liveOpenMarker(key);
         $("liveMap").scrollIntoView({behavior:"smooth",block:"center"});}
+      else if(liveMap&&!showStale){ /* a hidden last-known bus: show, then open */
+        showStale=true;paintStaleBtn();
+        try{localStorage.setItem("liveShowStale","1")}catch(e){}
+        if(lastLiveItems)renderLiveMarkers(lastLiveItems,lastLiveFocused);
+        if(markers[key]){liveOpenMarker(key);
+          $("liveMap").scrollIntoView({behavior:"smooth",block:"center"});}
+      }
     })});
   var moreBtn=$("busMoreBtn"),lessBtn=$("busLessBtn");
   if(moreBtn)moreBtn.addEventListener("click",function(){
@@ -9683,7 +9812,7 @@ function refreshLive(){
           ?", while AMTS fixes are still arriving, so the BRTS side "+
             "of the feed looks paused"
           :" — the feed refreshes route by route")+
-        ". "+live.lastBrts.length+" BRTS buses show dashed as last "+
+        ". "+live.lastBrts.length+" BRTS buses show hollow as last "+
         "known (where they were when last reported), and plan ETAs "+
         "fall back to the timetable until fresh BRTS fixes return.");
     }
@@ -9696,7 +9825,7 @@ function refreshLive(){
           ?", while BRTS fixes are still arriving, so the AMTS side "+
             "of the feed looks paused"
           :" — the feed refreshes route by route")+
-        ". "+live.lastAmts.length+" AMTS buses show dashed as last known.");
+        ". "+live.lastAmts.length+" AMTS buses show hollow as last known.");
     }
     if(live.ok.ebus&&live.ebus.length&&
         !live.ebus.some(function(b){return Number(b.spd)>0}))
@@ -9788,47 +9917,15 @@ function refreshLive(){
             (lastFocused.length
               ?" · "+lastFocused.length+" last-known ("+
                 gpsAgeRangeText(lastFocused.map(function(it){return it.b}))+
-                ", dashed)":"")+
+                ", hollow)":"")+
             ", highlighted on the map · "+
             kindTotal+" "+kindName+" live overall"
           :"no buses on this route in the feed right now · "+
             kindTotal+" "+kindName+" live overall")+". ";
       focusNote.classList.remove("hidden");
     }else focusNote.classList.add("hidden");
-    if(liveMap){
-      var seen={};
-      var zoom=liveBackend==="google"?liveMap.getZoom():liveMap.getZoom();
-      var places=items.map(function(it){
-        return {key:it.kind+":"+it.b.veh,label:busMapLabel(it.b,it.kind),
-          lat:it.b.lat,lon:it.b.lon};});
-      var offsets=labelOffsets(places,zoom||11,
-        focused.length&&items.length&&isFocusBus(items[0])
-          ?items[0].kind+":"+items[0].b.veh:liveSelected);
-      items.forEach(function(it,idx){
-        var b=it.b,key=it.kind+":"+b.veh;seen[key]=true;
-        var moving=Number(b.spd)>0;
-        var isFocus=isFocusBus(it);
-        var dimmed=!!liveFocus&&focused.length>0&&!isFocus;
-        var color=it.kind==="brts"?"#0b7a5c"
-          :it.kind==="amts"?"#8a5a12":"#15803d";
-        var popup="<b>"+esc(busLabel(b,it.kind))+"</b>"+
-          (it.kind==="brts"?" · Janmarg BRTS"
-           :it.kind==="amts"?" · AMTS (beta / partial GPS)"
-           :" · Gandhinagar eBus")+"<br>"+
-          (b.next?(it.stale?"Was heading to: ":"Next stop: ")+
-            esc(b.next)+"<br>":"")+
-          busStatusText(b,it.kind)+
-          (it.stale?"":" · fix "+fixAge(b))+
-          '<br><a target="_blank" rel="noopener" href="'+gmaps(b.veh,b.lat,b.lon)+'">Open in Google Maps</a>';
-        liveUpsertMarker(key,b.lat,b.lon,color,
-          dimmed?0.22:it.stale?0.35:moving?0.95:0.35,popup,
-          busMapLabel(b,it.kind),!moving,offsets[idx],isFocus,dimmed,
-          !!it.stale);
-      });
-      if(markers.you)seen.you=true;
-      Object.keys(markers).forEach(function(k){
-        if(!seen[k])liveRemoveMarker(k)});
-    }
+    lastLiveItems=items;lastLiveFocused=focused;
+    renderLiveMarkers(items,focused);
     lastBusList={items:items,focused:focused,live:live,night:night};
     renderBusList();
     /* Zoom once on arrival from a plan leg. If the map library has not
@@ -9847,6 +9944,12 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function
     if(!toggleLiveShow(b.getAttribute("data-filter")))return;
     liveFocus=null;pendingFocusZoom=false; /* hand-picked boxes = no route highlight */
     refreshLive()})});
+$("liveStaleBtn").addEventListener("click",function(){
+  showStale=!showStale;
+  try{localStorage.setItem("liveShowStale",showStale?"1":"0")}catch(e){}
+  paintStaleBtn();
+  if(lastLiveItems)renderLiveMarkers(lastLiveItems,lastLiveFocused);
+});
 var REFRESH_SVG='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>';
 $("liveRefreshBtn").addEventListener("click",function(){
   var btn=this;btn.disabled=true;btn.innerHTML=REFRESH_SVG+" Refreshing…";
