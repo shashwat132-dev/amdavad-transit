@@ -194,6 +194,15 @@ footer details p{margin-top:6px}
 .end-pin{background:var(--ink);color:var(--bg);font-weight:700;font-size:.78rem;
   padding:4px 9px;border-radius:999px;white-space:nowrap;
   transform:translate(-50%,-140%);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+/* Your own board / get-down stops on a selected step: labelled pins,
+   not just a dot — the purple line runs to the bus route's terminus,
+   so where *you* get down must read at a glance. */
+.mine-pin{font-weight:800;font-size:.78rem;line-height:1.25;
+  padding:5px 10px;border-radius:999px;width:max-content;max-width:190px;
+  text-align:center;transform:translate(-50%,-145%);
+  box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
+.mine-pin.board{background:#0b7a5c;color:#fff;border:2px solid #fff}
+.mine-pin.drop{background:#e88b00;color:#231600;border:2px solid #fff}
 @media (prefers-reduced-motion:reduce){.follow-bar i{transition:none}}
 
 /* ===== AmdavadGo journey flow =====
@@ -5788,11 +5797,16 @@ function selBusBarHtml(){
       'Tap any step below — walk or bus — to highlight it on the '+
       'map; a bus step also shows its full route &amp; stops</span>';
   }
+  /* the route's own ends are not your ends: always name where you
+     board and where you get down, even while stops load / on error */
+  var mine=(sel.markBoard||sel.markAlight)
+    ?" · you: board <b>"+esc(sel.markBoard||"")+"</b> → get down at <b>"+
+     esc(sel.markAlight||"")+"</b>":"";
   var text;
-  if(sel.loading)text="Loading <b>"+esc(sel.label)+"</b> route &amp; stops…";
-  else if(sel.error)text="<b>"+esc(sel.label)+"</b> — "+esc(sel.error);
+  if(sel.loading)text="Loading <b>"+esc(sel.label)+"</b> route &amp; stops…"+mine;
+  else if(sel.error)text="<b>"+esc(sel.label)+"</b> — "+esc(sel.error)+mine;
   else text='<b>'+esc(sel.label)+"</b> · "+esc(sel.origin)+" → "+
-    esc(sel.towards)+" · "+sel.stops.length+" stops"+
+    esc(sel.towards)+" · "+sel.stops.length+" stops"+mine+
     (sel.gone?" · that bus has left the live feed"
       :sel.t&&isLastKnown(sel)
         ?" · bus GPS ~"+Math.round(busAgeS(sel)/60)+
@@ -5830,12 +5844,29 @@ function routeSelBus(sel){
     }
   });
 }
+/* Labelled pin for the user's own board / get-down stop. */
+function minePin(layer,lat,lon,kind,label){
+  if(lat==null||lon==null)return;
+  L.marker([lat,lon],{interactive:false,zIndexOffset:900,
+    icon:L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
+      html:'<div class="mine-pin '+kind+'">'+esc(label)+"</div>"})})
+    .addTo(layer);
+}
 function drawSelectedBusRoute(){
   if(!followMap||!window.L)return;
   if(followSelLayer)followSelLayer.clearLayers();
   else followSelLayer=L.layerGroup().addTo(followMap);
   var sel=followState&&followState.selBus;
-  if(!sel||!sel.stops||sel.stops.length<2)return;
+  if(!sel)return;
+  /* your board/drop pins show even before the route stops load
+     (AMTS) or if they never do — from the leg's own coordinates */
+  if(!sel.stops||sel.stops.length<2){
+    minePin(followSelLayer,sel.markBoardLat,sel.markBoardLon,"board",
+      "Board · "+(sel.markBoard||""));
+    minePin(followSelLayer,sel.markAlightLat,sel.markAlightLon,"drop",
+      "Get down · "+(sel.markAlight||""));
+    return;
+  }
   var pts=sel.roadPts||sel.stops.map(function(s){return [s.lat,s.lon]});
   var placeholder=!sel.roadPts;
   L.polyline(pts,{color:"#ffffff",weight:10,
@@ -5847,16 +5878,29 @@ function drawSelectedBusRoute(){
     var term=i===0||i===sel.stops.length-1;
     var mine=(sel.markBoard&&norm(s.name)===norm(sel.markBoard))||
              (sel.markAlight&&norm(s.name)===norm(sel.markAlight));
-    L.circleMarker([s.lat,s.lon],{radius:term||mine?8:5.5,
+    var isBoard=sel.markBoard&&norm(s.name)===norm(sel.markBoard);
+    var isDrop=sel.markAlight&&norm(s.name)===norm(sel.markAlight);
+    L.circleMarker([s.lat,s.lon],{radius:term||mine?9:5.5,
       color:"#fff",weight:2,
-      fillColor:mine?"#e88b00":SEL_BUS_COLOR,fillOpacity:1})
+      fillColor:isDrop?"#e88b00":isBoard?"#0b7a5c":SEL_BUS_COLOR,
+      fillOpacity:1})
       .bindPopup("<b>"+esc(s.name)+"</b><br>"+esc(sel.label)+
-        (i===0?" · starts here":term?" · last stop":
-         sel.markBoard&&norm(s.name)===norm(sel.markBoard)
-           ?" · board here":
-         sel.markAlight&&norm(s.name)===norm(sel.markAlight)
-           ?" · get down here":""))
+        (isBoard?" · board here":isDrop?" · get down here":
+         i===0?" · starts here":term?" · last stop":""))
       .addTo(followSelLayer);
+  });
+  /* labelled board / get-down pins: by stop name when the route
+     lists it, else the leg's coordinates (name variants differ
+     between feeds, and the drop must show either way) */
+  [["markBoard","markBoardLat","markBoardLon","board","Board · "],
+   ["markAlight","markAlightLat","markAlightLon","drop","Get down · "]
+  ].forEach(function(m){
+    if(!sel[m[0]])return;
+    var hit=null;
+    sel.stops.forEach(function(x){
+      if(!hit&&norm(x.name)===norm(sel[m[0]]))hit=x});
+    minePin(followSelLayer,hit?hit.lat:sel[m[1]],
+      hit?hit.lon:sel[m[2]],m[3],m[4]+sel[m[0]]);
   });
   /* direction arrow at the route's midpoint (by distance, since
      the road path's points are far denser than the stops) */
@@ -5882,8 +5926,11 @@ function fitSelBusRoute(){
      the step was tapped again. */
   if(!pts.length)return;
   if(pts.length===1){followMap.setView(pts[0],15);return}
+  if(sel.markBoardLat!=null)pts.push([sel.markBoardLat,sel.markBoardLon]);
+  if(sel.markAlightLat!=null)
+    pts.push([sel.markAlightLat,sel.markAlightLon]);
   followMap.fitBounds(L.latLngBounds(pts),
-    {padding:[40,40],maxZoom:15});
+    {paddingTopLeft:[44,44],paddingBottomRight:[44,120],maxZoom:15});
 }
 function setSelBus(sel,fit){
   if(!followState)return;
@@ -5989,7 +6036,11 @@ function selectLiveBus(kind,b,step,stepIdx){
   if(st.selBus&&st.selBus.key===key){clearSelBus(true);return}
   var extra={key:key,veh:b.veh,lat:b.lat,lon:b.lon,t:b.t,source:"live",
     legIndex:stepIdx,markBoard:step?step.board:null,
-    markAlight:step?step.alight:null};
+    markAlight:step?step.alight:null,
+    markBoardLat:step?step.boardLat:null,
+    markBoardLon:step?step.boardLon:null,
+    markAlightLat:step?step.alightLat:null,
+    markAlightLon:step?step.alightLon:null};
   var sel=null;
   if(kind==="brts"){
     var base=(String(b.oprs||"").match(/^\d+/)||[""])[0]||
@@ -6040,7 +6091,10 @@ function fitStep(i){
   if(s.boardLat!=null)pts.push([s.boardLat,s.boardLon]);
   if(s.alightLat!=null)pts.push([s.alightLat,s.alightLon]);
   if(pts.length>1)
-    followMap.fitBounds(L.latLngBounds(pts),{padding:[44,44],maxZoom:16});
+    /* bottom padding clears the selected-bus bar, so the get-down
+       pin at the leg's end is never hidden under it */
+    followMap.fitBounds(L.latLngBounds(pts),
+      {paddingTopLeft:[44,44],paddingBottomRight:[44,120],maxZoom:16});
   else if(pts.length===1)followMap.setView(pts[0],15);
 }
 /* Origin was "Your location": the first walk must start where you
@@ -6112,7 +6166,9 @@ function selectLegBus(stepIdx){
   var step=st.opt.steps[stepIdx];if(!step)return;
   /* toggling off is selectStep's job (it owns selStep) */
   var extra={source:"leg",legIndex:stepIdx,markBoard:step.board,
-    markAlight:step.alight};
+    markAlight:step.alight,markBoardLat:step.boardLat,
+    markBoardLon:step.boardLon,markAlightLat:step.alightLat,
+    markAlightLon:step.alightLon};
   var sel=null;
   if(step.mode==="amts"){
     sel={kind:"amts",label:"AMTS "+(step.routeCode||step.liveBase),
@@ -6256,6 +6312,23 @@ function drawFollowRoute(fit){
           (i===0?"<br>Board here":end?"<br>Get down here":""))
         .addTo(followLayer);
     });
+  /* selected step with no bus route drawn (metro, walk, auto):
+     label its board and get-down ends here; bus steps get theirs
+     from drawSelectedBusRoute, loaded or not */
+  if(st.selStep!=null&&cur&&!st.selBus){
+    if(cur.mode==="walk"||cur.mode==="auto"){
+      var dest=pts[pts.length-1];
+      if(cur.alightLat!=null&&!(dest&&
+           hav(cur.alightLat,cur.alightLon,dest[0],dest[1])<50))
+        minePin(followLayer,cur.alightLat,cur.alightLon,"drop",
+          (cur.mode==="auto"?"Auto to · ":"Walk to · ")+cur.alight);
+    }else{
+      minePin(followLayer,cur.boardLat,cur.boardLon,"board",
+        "Board · "+cur.board);
+      minePin(followLayer,cur.alightLat,cur.alightLon,"drop",
+        "Get down · "+cur.alight);
+    }
+  }
   drawSelectedBusRoute();
   if(fit!==false&&pts.length>1&&st.selStep==null&&
      !(followState.selBus&&followState.selBus.stops&&
@@ -6584,7 +6657,8 @@ $("followMeBtn").addEventListener("click",function(){
 });
 $("followRecenter").addEventListener("click",function(){
   if(!followState||!followMap||!window.L)return;
-  if(followState.selBus&&followState.selBus.stops&&
+  if(followState.selStep!=null)fitStep(followState.selStep);
+  else if(followState.selBus&&followState.selBus.stops&&
      followState.selBus.stops.length)fitSelBusRoute();
   else if(followState.lastPos)
     followMap.setView([followState.lastPos.lat,followState.lastPos.lon],
