@@ -195,14 +195,20 @@ footer details p{margin-top:6px}
   padding:4px 9px;border-radius:999px;white-space:nowrap;
   transform:translate(-50%,-140%);box-shadow:0 2px 8px rgba(0,0,0,.3)}
 /* Your own board / get-down stops on a selected step: labelled pins,
-   not just a dot — the purple line runs to the bus route's terminus,
-   so where *you* get down must read at a glance. */
+   not just a dot — the route line runs on to the bus's terminus
+   (thick, mode colour) past your board -> get-down stretch,
+   which a thinner purple line marks over it, so where *you* get
+   down must read at a glance. */
 .mine-pin{font-weight:800;font-size:.78rem;line-height:1.25;
   padding:5px 10px;border-radius:999px;width:max-content;max-width:190px;
   text-align:center;transform:translate(-50%,-145%);
   box-shadow:0 2px 10px rgba(0,0,0,.35);pointer-events:none}
 .mine-pin.board{background:#0b7a5c;color:#fff;border:2px solid #fff}
 .mine-pin.drop{background:#e88b00;color:#231600;border:2px solid #fff}
+.mine-pin.stop{background:#9333ea;color:#fff;border:2px solid #fff}
+/* near another label at almost the same point: sit above it instead
+   of covering it */
+.mine-pin.stack{transform:translate(-50%,calc(-145% - 46px))}
 @media (prefers-reduced-motion:reduce){.follow-bar i{transition:none}}
 
 /* ===== AmdavadGo journey flow =====
@@ -359,22 +365,11 @@ body.sheet-open{overflow:hidden}
    element fullscreen, and this works in the in-app browser too). */
 #followView.map-full .follow-mapwrap{flex:1;height:auto;min-height:0}
 #followView.map-full .follow-sheet{display:none}
-#followView.map-full .sel-bus-bar{
-  bottom:calc(14px + max(env(safe-area-inset-bottom,0px),
-    var(--bottom-padding,0px)))}
-/* Selected-bus bar on the result map: hint, then the chosen bus's
-   full route (purple, unlike the trip's own colours) with a clear x. */
-.sel-bus-bar{position:absolute;z-index:650;left:12px;right:12px;bottom:28px;
-  display:flex;align-items:center;gap:9px;background:var(--card);
-  color:var(--ink);border:1px solid var(--line);border-radius:14px;
-  padding:9px 10px 9px 13px;font-size:.88rem;line-height:1.35;
-  box-shadow:0 4px 18px rgba(16,42,69,.25)}
-.sel-bus-bar .sel-dot{flex:none;width:12px;height:12px;border-radius:50%;
-  background:#9333ea;border:2px solid #fff;box-shadow:0 0 0 1px #9333ea}
-.sel-bus-bar .sel-text{flex:1;min-width:0}
-.sel-bus-bar button{flex:none;width:34px;height:34px;border:0;border-radius:10px;
-  background:var(--bg);color:var(--ink);font-size:1.05rem;font-weight:700;
-  display:flex;align-items:center;justify-content:center}
+/* No overlay box on the result map: selecting a step/bus only draws
+   the route (whole route thick in its mode colour, your stretch a
+   thinner purple line over it) + board/get-down pins; the
+   instructions live in the Steps tab below, once. Tap the
+   step/bus again to clear. */
 .follow-steps li.selectable{cursor:pointer}
 .follow-steps li.sel-step{background:rgba(147,51,234,.13);
   box-shadow:inset 0 0 0 1.5px #9333ea;border-radius:12px}
@@ -432,6 +427,14 @@ body.sheet-open{overflow:hidden}
 .stops-list li.alight .stop-dot{background:var(--marigold);border-color:var(--marigold);
   border-radius:2px;transform:rotate(45deg)}
 .stops-list .stop-kind{color:var(--mut);font-size:.85rem}
+.stops-list li.selectable{cursor:pointer;border-radius:10px}
+.stops-list li.selectable:active{background:rgba(147,51,234,.08)}
+.stops-list li.sel-stop{background:rgba(147,51,234,.13);
+  box-shadow:inset 0 0 0 1.5px #9333ea;border-bottom-color:transparent}
+.stops-list li.sel-stop .stop-dot{background:#9333ea;
+  border-color:#9333ea;border-radius:50%;transform:none}
+.stops-list li.selectable:focus-visible{outline:2px solid #9333ea;
+  outline-offset:-2px}
 @media (min-width:860px){
   #followView{border-left:1px solid var(--line);border-right:1px solid var(--line)}
 }
@@ -734,8 +737,6 @@ details.fold .fold-title .ls-main{flex:1}
         <button type="button" class="map-round" id="followFullBtn"
           aria-pressed="false" aria-label="Make the map full screen"
           title="Full-screen map"></button>
-        <div class="sel-bus-bar hidden" id="selBusBar" role="status"
-          aria-live="polite"></div>
       </div>
       <div class="follow-sheet">
         <div class="sheet-handle" aria-hidden="true"></div>
@@ -1072,10 +1073,10 @@ details.fold .fold-title .ls-main{flex:1}
     <p>Live bus data: Janmarg BRTS (AJL), AMTS &amp; GGTSL, via <a href="https://reclaim.city" target="_blank" rel="noopener">reclaim.city</a>.
     AMTS/BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
     Independent prototype, not affiliated with AMC/AJL/GMRC/GGTSL.
-    Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations: OpenStreetMap.</p>
+    Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations and track paths: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, a bus step also shows its full route with its stops as points on the map, board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs join stations directly, as trains follow the track. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -1147,6 +1148,56 @@ var METRO_LINES=[
  {name:"Violet Line",route:"GNLU ↔ GIFT City",color:"#7c3aed",cls:"violet",hours:"GNLU → GIFT City 07:36–18:57 · last GIFT City → APMC ~19:13 · morning & evening only — no midday trains, a bus runs GNLU ↔ GIFT City in the gap",stations:[
   ["GNLU",23.15447,72.64747],["PDEU",23.15486,72.66121],["GIFT City",23.15336,72.68555]]}
 ];
+/* Metro track paths, from OpenStreetMap route relations (fetched
+   25 Dec 2026; OSM base 22 Dec 2026): Blue 9521935, Red 8312443
+   extended Motera Stadium -> Koteshwar Road along Yellow 18391195
+   (the Red relation still ends at Motera), Yellow 18391195 from
+   Koteshwar Road, Violet 18084556. One direction's track per line,
+   simplified to ~6 m, in station order. A metro leg is drawn along
+   this track between its stations, not as station-to-station chords
+   (which cut across the Sabarmati bend at Sabarmati/Motera). */
+var METRO_TRACK={
+ blue:[
+  [23.05018,72.50702],[23.05044,72.50865],[23.05038,72.51017],[23.05004,72.51136],[23.05008,72.5127],[23.04999,72.51418],
+  [23.04971,72.51507],[23.04988,72.51838],[23.04984,72.51889],[23.04958,72.52005],[23.04856,72.52262],[23.04763,72.52691],
+  [23.04648,72.52903],[23.04615,72.53003],[23.04586,72.53288],[23.04591,72.53658],[23.04579,72.54041],[23.0451,72.54208],
+  [23.04436,72.54611],[23.04411,72.5468],[23.0425,72.54939],[23.0414,72.55174],[23.03998,72.55428],[23.03993,72.55545],
+  [23.04002,72.55791],[23.03975,72.56281],[23.03945,72.56368],[23.03799,72.5654],[23.03765,72.56625],[23.03734,72.56892],
+  [23.03764,72.57125],[23.03787,72.57566],[23.03823,72.57646],[23.03899,72.57738],[23.03923,72.5781],[23.03935,72.57904],
+  [23.03908,72.58194],[23.03895,72.58244],[23.03844,72.58304],[23.03807,72.5832],[23.03353,72.58483],[23.02878,72.58675],
+  [23.0279,72.58719],[23.02777,72.58749],[23.02776,72.58855],[23.03022,72.59578],[23.03021,72.59987],[23.03012,72.60168],
+  [23.02998,72.60209],[23.02967,72.60242],[23.02923,72.60271],[23.02786,72.60305],[23.02349,72.6031],[23.02234,72.60322],
+  [23.02197,72.60341],[23.021,72.60424],[23.02008,72.60588],[23.01971,72.60632],[23.01926,72.60666],[23.01834,72.60685],
+  [23.01369,72.60696],[23.01209,72.60717],[23.01157,72.60729],[23.01108,72.60754],[23.01063,72.60782],[23.01029,72.60825],
+  [23.01024,72.60876],[23.01036,72.61091],[23.0107,72.61447],[23.01062,72.61962],[23.01018,72.62101],[23.009,72.62415],
+  [23.0088,72.6258],[23.00862,72.62652],[23.00705,72.63024],[23.00576,72.6346],[23.00479,72.63733],[23.00468,72.63829],
+  [23.00489,72.64043],[23.00491,72.64194],[23.0042,72.64391],[23.00398,72.6456],[23.00349,72.64769],[23.00116,72.6554],
+  [23.00028,72.65764],[22.99893,72.66071],[22.99775,72.66575],[22.99713,72.66745]],
+ red:[
+  [22.9978,72.5371],[23.00314,72.53466],[23.00783,72.5323],[23.00814,72.53225],[23.00857,72.53231],[23.00918,72.53276],
+  [23.00939,72.53316],[23.00947,72.53355],[23.00992,72.53821],[23.01026,72.53999],[23.01758,72.55998],[23.0183,72.56159],
+  [23.01989,72.56629],[23.02044,72.56721],[23.02109,72.56787],[23.0222,72.56848],[23.02313,72.56867],[23.02466,72.56879],
+  [23.02798,72.56887],[23.0305,72.56879],[23.03368,72.568],[23.03679,72.56703],[23.03962,72.56651],[23.06177,72.56094],
+  [23.06255,72.5609],[23.06394,72.56108],[23.06502,72.56146],[23.06694,72.56232],[23.06728,72.56265],[23.06745,72.56294],
+  [23.06767,72.56422],[23.06771,72.56777],[23.06764,72.5713],[23.06774,72.57655],[23.0684,72.57963],[23.06925,72.58221],
+  [23.06961,72.58483],[23.0699,72.58841],[23.07013,72.58898],[23.07046,72.58943],[23.07154,72.59019],[23.07512,72.59327],
+  [23.07717,72.59485],[23.07786,72.59519],[23.07833,72.5952],[23.07877,72.59507],[23.08037,72.59401],[23.08109,72.59366],
+  [23.0879,72.59142],[23.08857,72.59135],[23.08901,72.59148],[23.09067,72.59269],[23.09749,72.59712],[23.09785,72.59741],
+  [23.0987,72.5985],[23.10082,72.60082],[23.10128,72.60122],[23.10312,72.60211]],
+ yellow:[
+  [23.10312,72.60211],[23.10979,72.60528],[23.11288,72.60687],[23.11336,72.60727],[23.13382,72.633],[23.13587,72.63596],
+  [23.13621,72.63614],[23.14065,72.63721],[23.14122,72.63767],[23.14538,72.64257],[23.15195,72.64635],[23.15737,72.64859],
+  [23.15842,72.64875],[23.16779,72.64824],[23.16975,72.64821],[23.18141,72.64702],[23.18509,72.64732],[23.1856,72.6471],
+  [23.18583,72.64686],[23.186,72.64647],[23.18582,72.64052],[23.186,72.63977],[23.18658,72.63925],[23.18713,72.63916],
+  [23.19563,72.64013],[23.19875,72.6403],[23.19979,72.64044],[23.20128,72.64093],[23.20199,72.64133],[23.21195,72.64763],
+  [23.21223,72.64832],[23.21216,72.6489],[23.20942,72.65404],[23.20935,72.65445],[23.20957,72.65528],[23.22465,72.66478],
+  [23.22532,72.66507],[23.22556,72.66504],[23.22577,72.66496],[23.22611,72.66463],[23.22727,72.66256],[23.2398,72.63904],
+  [23.23998,72.63857],[23.23997,72.63793],[23.23986,72.63763],[23.23971,72.63751],[23.23393,72.63389]],
+ violet:[
+  [23.15448,72.64745],[23.15617,72.64812],[23.15702,72.64861],[23.15754,72.64918],[23.15776,72.65005],[23.15757,72.65113],
+  [23.15552,72.65956],[23.15445,72.66269],[23.15233,72.67094],[23.15173,72.67287],[23.15156,72.67363],[23.1502,72.68301],
+  [23.15031,72.6837],[23.15063,72.68414],[23.15337,72.68552]]
+};
 /* ---------- data: BRTS stations (coords from reclaim.city stops data) ---------- */
 var BRTS_STATIONS=[
  ["RTO Circle",23.06835,72.58108],["Ranip Cross Road",23.06766,72.57572],["Bhavsar Hostel",23.06761,72.56877],
@@ -4523,6 +4574,78 @@ function sequenceStops(kind,board,alight,towards){
   return best.stops.map(function(s){
     return {name:s[0],lat:s[1],lon:s[2],min:s[3]}});
 }
+/* ---------- metro legs follow the track ---------- */
+/* Project a station onto a line's track polyline: nearest point on
+   the nearest segment, with its distance along the track. */
+function metroTrackProj(track,lat,lon){
+  var kx=111320*Math.cos(lat*Math.PI/180),ky=110540;
+  var best=null,along=0;
+  for(var i=0;i<track.length-1;i++){
+    var a=track[i],b=track[i+1];
+    var ax=(a[1]-lon)*kx,ay=(a[0]-lat)*ky;
+    var dx=(b[1]-a[1])*kx,dy=(b[0]-a[0])*ky;
+    var L2=dx*dx+dy*dy;
+    var t=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0;
+    var q=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+    var d=hav(lat,lon,q[0],q[1]);
+    if(!best||d<best.d)
+      best={d:d,along:along+hav(a[0],a[1],q[0],q[1]),pt:q};
+    along+=hav(a[0],a[1],b[0],b[1]);
+  }
+  return best;
+}
+/* Track points between two stations of one line, in travel order,
+   station pins included at both ends so the line meets its board /
+   get-down markers and the neighbouring walk. */
+function metroTrackSlice(cls,a,b){
+  var track=METRO_TRACK[cls];
+  if(!track||track.length<2)return null;
+  var pa=metroTrackProj(track,a.lat,a.lon);
+  var pb=metroTrackProj(track,b.lat,b.lon);
+  if(!pa||!pb||pa.d>400||pb.d>400)return null;
+  var lo=Math.min(pa.along,pb.along),hi=Math.max(pa.along,pb.along);
+  var mid=[],along=0;
+  for(var i=0;i<track.length;i++){
+    if(i>0)along+=hav(track[i-1][0],track[i-1][1],
+      track[i][0],track[i][1]);
+    if(along>lo&&along<hi)mid.push(track[i]);
+  }
+  var pts=pa.along<=pb.along
+    ?[pa.pt].concat(mid,[pb.pt])
+    :[pa.pt].concat(mid.reverse(),[pb.pt]);
+  return [[a.lat,a.lon]].concat(pts,[[b.lat,b.lon]]);
+}
+/* Which line runs between each adjacent station pair (a through
+   leg's stop list crosses Red<->Yellow at Koteshwar Road, so the
+   line is chosen per hop, not per leg). */
+var metroHopLine=null;
+function metroLegPts(stopList){
+  if(!metroHopLine){
+    metroHopLine={};
+    METRO_LINES.forEach(function(L){
+      for(var i=0;i<L.stations.length-1;i++){
+        var a=norm(L.stations[i][0]),b=norm(L.stations[i+1][0]);
+        metroHopLine[a+"|"+b]=L.cls;
+        metroHopLine[b+"|"+a]=L.cls;
+      }
+    });
+  }
+  var pts=[];
+  for(var i=0;i<stopList.length-1;i++){
+    var a=stopList[i],b=stopList[i+1];
+    var cls=metroHopLine[norm(a.name)+"|"+norm(b.name)];
+    var hop=cls?metroTrackSlice(cls,a,b):null;
+    if(!hop)hop=[[a.lat,a.lon],[b.lat,b.lon]];
+    hop.forEach(function(p){
+      var last=pts[pts.length-1];
+      if(!last||hav(last[0],last[1],p[0],p[1])>=2)pts.push(p);
+    });
+  }
+  var end=stopList[stopList.length-1];
+  if(pts.length&&hav(pts[pts.length-1][0],pts[pts.length-1][1],
+      end.lat,end.lon)>=2)pts.push([end.lat,end.lon]);
+  return pts.length>1?pts:null;
+}
 function followFromLocal(label,summary,plan,legs,from,to,totalMin){
   /* One segment per leg/step, so selecting a step can highlight
      exactly its stretch of the map (walk included). */
@@ -4530,6 +4653,11 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
     var pts=(l.mode!=="walk"&&l.stopList&&l.stopList.length>1)
       ?l.stopList.map(function(x){return [x.lat,x.lon]})
       :[[l.boardLat,l.boardLon],[l.alightLat,l.alightLon]];
+    /* metro: along the actual track, not station-to-station chords */
+    if(l.mode==="metro"&&l.stopList&&l.stopList.length>1){
+      var trackPts=metroLegPts(l.stopList);
+      if(trackPts)pts=trackPts;
+    }
     return {mode:l.mode,color:followColor(l.mode,l.line),pts:pts,stepIndex:i};
   });
   var steps=legs.map(function(l){
@@ -4818,7 +4946,7 @@ function routeWalkSegment(seg){
    A ride leg used to be drawn as straight lines between stop points,
    which cuts across the river, blocks and the cantonment (BRTS 15
    airport run, 25 Dec 2026 screenshots). Buses follow roads, so each
-   ride segment — and the purple full-route line of a selected bus —
+   ride segment — and the full-route line of a selected bus —
    is now routed stop to stop on OpenStreetMap: Valhalla bus costing
    first (it may use the BRTS median busway), then Valhalla auto,
    then FOSSGIS OSRM car routing. Three things keep it honest:
@@ -4833,8 +4961,8 @@ function routeWalkSegment(seg){
      that is the road anyway — while a long hop (river crossing,
      highway) accepts the longer road path, because there the
      chord is certainly wrong.
-   Metro legs are not road-routed: trains follow the track, and the
-   station-to-station line is the honest approximation. Geometry
+   Metro legs are not road-routed either: they are drawn along the
+   actual track from OpenStreetMap (METRO_TRACK above). Geometry
    only: ride times/distances stay the timetable's. Cached in
    memory per stop list; nothing is stored. */
 var roadRouteCache={};
@@ -5388,11 +5516,11 @@ function stepLiveHtml(s){
       etaMinsText(etas)+' min</span> (GPS approx)';
     var n=liveOk.brts?routeBuses("brts",s.liveBase).length:0;
     var last=liveOk.brts?lastRouteBuses("brts",s.liveBase):[];
-    if(n)return "No live bus heading to "+esc(s.board)+" yet — timetable above";
+    if(n)return "No live bus heading to "+esc(s.board)+" yet";
     if(last.length)return last.length+" bus"+(last.length>1?"es":"")+
-      " in feed, "+gpsAgeRangeText(last)+" — last known, timetable above";
-    return liveOk.brts?"No live bus in the feed right now — timetable above"
-      :"Live feed unreachable — timetable above";
+      " in feed, "+gpsAgeRangeText(last)+" — last known";
+    return liveOk.brts?"No live bus in the feed right now"
+      :"Live feed unreachable";
   }
   if(s.mode==="amts"&&s.liveBase){
     var aetas=amtsLiveEtas(s);
@@ -5401,11 +5529,11 @@ function stepLiveHtml(s){
     var an=liveOk.brts?routeBuses("amts",s.liveBase).length:0;
     var alast=liveOk.brts?lastRouteBuses("amts",s.liveBase):[];
     if(an)return "No live bus heading to "+esc(s.board)+
-      " yet — timetable above (beta / partial GPS)";
+      " yet (beta / partial GPS)";
     if(alast.length)return alast.length+" bus"+(alast.length>1?"es":"")+
-      " in feed, "+gpsAgeRangeText(alast)+" — last known, timetable above";
-    return liveOk.brts?"No live bus in the feed right now — timetable above"
-      :"Live feed unreachable — timetable above";
+      " in feed, "+gpsAgeRangeText(alast)+" — last known";
+    return liveOk.brts?"No live bus in the feed right now"
+      :"Live feed unreachable";
   }
   if(s.mode==="ebus"){
     if(liveOk.ebus&&liveEbus.length&&s.boardLat!=null){
@@ -5414,8 +5542,8 @@ function stepLiveHtml(s){
         ' e-buses live</span> · nearest '+fmtDist(near.dist)+
         ' from '+esc(s.board)+' (feed has no route labels)';
     }
-    return liveOk.ebus?"No live e-bus in the feed right now — timetable above"
-      :"Live eBus feed unreachable — timetable above";
+    return liveOk.ebus?"No live e-bus in the feed right now"
+      :"Live eBus feed unreachable";
   }
   if(s.mode==="metro")return "No live trains — GMRC headway estimate, check station board";
   if(s.mode==="gsrtc")return "No live GPS for GSRTC here — timetable estimate, check bus board";
@@ -5591,7 +5719,7 @@ function enrichAmtsSteps(st){
     st.path=buildFollowPath(opt);
     if(followMap&&window.L){
       drawFollowRoute(false);
-      if(st.selStep!=null)fitStep(st.selStep);
+      if(st.selStep!=null||st.selStop)refitSelection();
       if(st.lastPos)placeFollowYou(st.lastPos);
     }
     $("followStops").innerHTML=followStopsHtml(opt);
@@ -5688,12 +5816,17 @@ function followHud(){
   $("followMeta").textContent=meta;
   renderFollowSteps();
 }
-/* ---------- selected bus: its full route + stops, in purple ----------
+/* ---------- selected bus: full route, your stretch in purple ----------
    On the result map only. Tap a live bus pill, or a bus step below,
    and that bus's whole route (terminus to terminus, every stop) is
-   drawn in purple — a colour none of the trip's own legs use — with
-   the bus pill turned purple too. Tap the bus/step again, or the x
-   on the bar, to clear it and go back to the trip view. BRTS/eBus
+   drawn thick in its mode colour, with your own board ->
+   get-down stretch over it as a thinner purple line. The two
+   share one line,
+   so where you ride vs where the bus merely goes reads at a
+   glance; the bus pill turns purple too. Tap the bus/step again
+   to clear
+   it and go back to the trip view — no overlay box on the map; the
+   board/get-down instructions stay in the Steps tab only. BRTS/eBus
    routes come from the embedded stop sequences; AMTS stop
    coordinates are fetched for that variant (they are not embedded).
    The live feed's variant codes (8D-NG) do not always match the
@@ -5752,76 +5885,6 @@ function seqForLiveBrts(b,base){
   if(best.off>1500&&best.seq.id!==b.oprs)return null;
   return best.seq;
 }
-function selBusBarHtml(){
-  var st=followState;
-  if(!st)return "";
-  var sel=st.selBus;
-  if(!sel&&st.selStep!=null&&st.opt.steps[st.selStep]){
-    var ss=st.opt.steps[st.selStep];
-    var sTxt=ss.mode==="walk"||ss.mode==="auto"
-      ?"<b>"+esc(ss.text)+"</b>"+
-       (ss.mins!=null?" · ~"+Math.max(1,Math.round(ss.mins))+" min":"")+
-       " · dotted line highlighted on the map"
-      :"<b>"+esc(ss.svc||ss.pill)+"</b> · "+esc(ss.board)+" → "+
-       esc(ss.alight)+
-       (ss.boardClockMin!=null?" · board ~"+fmtMinOfDay(ss.boardClockMin):"")+
-       (ss.alightClockMin!=null?" · get down ~"+fmtMinOfDay(ss.alightClockMin):"")+
-       " · this leg highlighted, its stops marked";
-    return '<span class="sel-dot" aria-hidden="true"></span>'+
-      '<span class="sel-text">'+sTxt+"</span>"+
-      '<button type="button" id="selBusClear" '+
-      'aria-label="Clear highlighted step" title="Clear">×</button>';
-  }
-  if(!sel){
-    var hasBus=st.opt.steps.length>0;
-    if(!hasBus)return "";
-    /* Say plainly whether this trip's buses are live, last-known
-       (dashed — the feed sweeps route by route, so a running bus's
-       fix is often 10–45 min old) or absent, instead of leaving an
-       empty-looking map unexplained. */
-    var bits=[],seenLabel={};
-    st.opt.steps.forEach(function(s){
-      if((s.liveKind!=="brts"&&s.liveKind!=="amts")||!s.liveBase)return;
-      var label=(s.liveKind==="brts"?"BRTS ":"AMTS ")+s.liveBase;
-      if(seenLabel[label])return;seenLabel[label]=true;
-      if(!liveOk.brts){bits.push(label+": live feed unreachable");return}
-      var fresh=routeBuses(s.liveKind,s.liveBase).length;
-      var last=lastRouteBuses(s.liveKind,s.liveBase);
-      bits.push(label+": "+(fresh?fresh+" live now"
-        :last.length?last.length+" in feed, "+gpsAgeRangeText(last)+
-          " (dashed = last known)"
-        :"no bus in the feed right now"));
-    });
-    return '<span class="sel-dot" aria-hidden="true"></span>'+
-      '<span class="sel-text">'+(bits.length?esc(bits.join(" · "))+" · ":"")+
-      'Tap any step below — walk or bus — to highlight it on the '+
-      'map; a bus step also shows its full route &amp; stops</span>';
-  }
-  /* the route's own ends are not your ends: always name where you
-     board and where you get down, even while stops load / on error */
-  var mine=(sel.markBoard||sel.markAlight)
-    ?" · you: board <b>"+esc(sel.markBoard||"")+"</b> → get down at <b>"+
-     esc(sel.markAlight||"")+"</b>":"";
-  var text;
-  if(sel.loading)text="Loading <b>"+esc(sel.label)+"</b> route &amp; stops…"+mine;
-  else if(sel.error)text="<b>"+esc(sel.label)+"</b> — "+esc(sel.error)+mine;
-  else text='<b>'+esc(sel.label)+"</b> · "+esc(sel.origin)+" → "+
-    esc(sel.towards)+" · "+sel.stops.length+" stops"+mine+
-    (sel.gone?" · that bus has left the live feed"
-      :sel.t&&isLastKnown(sel)
-        ?" · bus GPS ~"+Math.round(busAgeS(sel)/60)+
-          " min old (dashed = last known)":"")+
-    (sel.note?" · "+esc(sel.note):"");
-  return '<span class="sel-dot" aria-hidden="true"></span>'+
-    '<span class="sel-text">'+text+"</span>"+
-    '<button type="button" id="selBusClear" '+
-    'aria-label="Clear selected bus route" title="Clear">×</button>';
-}
-function updateSelBusBar(){
-  var bar=$("selBusBar"),html=selBusBarHtml();
-  bar.innerHTML=html;
-  bar.classList.toggle("hidden",!html);
-}
 /* Route the selected bus's full route along the road, stop to
    stop; until that lands the stop-to-stop line shows faded, as a
    placeholder rather than the path the bus takes. */
@@ -5839,18 +5902,138 @@ function routeSelBus(sel){
        crossing): re-fit once, if this selection asked for a fit */
     if(sel._fitRoad){
       sel._fitRoad=false;
-      if(followState.selStep!=null)fitStep(followState.selStep);
-      else fitSelBusRoute();
+      refitSelection();
     }
   });
 }
 /* Labelled pin for the user's own board / get-down stop. */
-function minePin(layer,lat,lon,kind,label){
+function minePin(layer,lat,lon,kind,label,extra){
   if(lat==null||lon==null)return;
   L.marker([lat,lon],{interactive:false,zIndexOffset:900,
     icon:L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
-      html:'<div class="mine-pin '+kind+'">'+esc(label)+"</div>"})})
+      html:'<div class="mine-pin '+kind+(extra||"")+'">'+
+        esc(label)+"</div>"})})
     .addTo(layer);
+}
+/* When the stop you get down at IS your destination (or you board at
+   your start), the orange/green pill and the black journey-end pill
+   land on the exact same point and cover each other. Same name:
+   merge into one pill ("★ Get down · …") and drop the end pill.
+   Near but a different place: keep both, stacked. */
+function pinEnd(kind){
+  var st=followState;
+  if(!st||!st.path||!st.path.pts.length)return null;
+  var pts=st.path.pts;
+  return kind==="board"
+    ?{p:pts[0],name:st.opt.from.name,tag:"Start · "}
+    :{p:pts[pts.length-1],name:st.opt.to.name,tag:"★ "};
+}
+function pinSameEnd(kind,name){
+  var e=pinEnd(kind);
+  return !!(e&&name&&norm(name)===norm(e.name));
+}
+function pinNearEnd(kind,name,lat,lon){
+  var e=pinEnd(kind);
+  return !!(e&&lat!=null&&!pinSameEnd(kind,name)&&
+    hav(lat,lon,e.p[0],e.p[1])<90);
+}
+function mineLabel(kind,name){
+  var base=(kind==="board"?"Board · ":"Get down · ")+name;
+  return pinSameEnd(kind,name)?pinEnd(kind).tag+base:base;
+}
+function mineCls(kind,name,lat,lon){
+  return pinNearEnd(kind,name,lat,lon)?" stack":"";
+}
+/* Is this journey end already named by a board/get-down pill? Then
+   the black end pill would only duplicate it, on top of it. */
+function endCarried(which){
+  var st=followState;if(!st)return false;
+  var kind=which==="start"?"board":"drop",pins=[];
+  if(st.selBus){
+    if(st.selBus.markBoard&&st.selBus.markBoardLat!=null)
+      pins.push(["board",st.selBus.markBoard]);
+    if(st.selBus.markAlight&&st.selBus.markAlightLat!=null)
+      pins.push(["drop",st.selBus.markAlight]);
+  }else if(st.selStep!=null){
+    var cur=st.opt.steps[st.selStep];
+    if(cur&&cur.mode!=="walk"&&cur.mode!=="auto"){
+      if(cur.board&&cur.boardLat!=null)pins.push(["board",cur.board]);
+      if(cur.alight&&cur.alightLat!=null)pins.push(["drop",cur.alight]);
+    }
+  }
+  return pins.some(function(p){
+    return p[0]===kind&&pinSameEnd(p[0],p[1])});
+}
+/* Your board -> get-down stretch of the selected route, cut out of
+   the full route's own geometry so the two colours share one line:
+   a thinner purple line where you ride, over the thick mode-colour
+   line that runs the whole route, before your boarding stop and
+   after your drop alike. */
+function selStopHit(sel,name){
+  if(!name)return null;
+  var hit=null;
+  sel.stops.forEach(function(x,i){
+    if(!hit&&norm(x.name)===norm(name))hit={stop:x,idx:i}});
+  return hit;
+}
+function projectOnPts(pts,lat,lon,expectedFrac){
+  var cum=[0],i;
+  for(i=1;i<pts.length;i++)
+    cum.push(cum[i-1]+hav(pts[i-1][0],pts[i-1][1],pts[i][0],pts[i][1]));
+  var total=cum[cum.length-1]||1,best=null;
+  var kx=Math.cos(lat*Math.PI/180);
+  for(i=0;i<pts.length-1;i++){
+    var ax=pts[i][1]*kx,ay=pts[i][0],bx=pts[i+1][1]*kx,by=pts[i+1][0];
+    var dx=bx-ax,dy=by-ay,len2=dx*dx+dy*dy;
+    var t=len2?((lon*kx-ax)*dx+(lat-ay)*dy)/len2:0;
+    t=Math.max(0,Math.min(1,t));
+    var plat=pts[i][0]+(pts[i+1][0]-pts[i][0])*t;
+    var plon=pts[i][1]+(pts[i+1][1]-pts[i][1])*t;
+    var off=hav(lat,lon,plat,plon);
+    var along=cum[i]+(cum[i+1]-cum[i])*t;
+    /* a route can pass near the same stop twice (ring/loop): the
+       stop's place in the sequence says roughly how far along the
+       line its own pass sits, so a far-away pass is penalised */
+    var score=off+(expectedFrac==null?0:
+      Math.abs(along/total-expectedFrac)*total*0.25);
+    if(!best||score<best.score)
+      best={score:score,off:off,along:along,seg:i,pt:[plat,plon]};
+  }
+  return best;
+}
+function mineSlice(sel,pts){
+  if(!sel.markBoard||!sel.markAlight)return null;
+  var bh=selStopHit(sel,sel.markBoard),ah=selStopHit(sel,sel.markAlight);
+  if(bh&&ah&&ah.idx<=bh.idx)return null;
+  var blat=bh?bh.stop.lat:sel.markBoardLat,
+      blon=bh?bh.stop.lon:sel.markBoardLon,
+      alat=ah?ah.stop.lat:sel.markAlightLat,
+      alon=ah?ah.stop.lon:sel.markAlightLon;
+  if(blat==null||blon==null||alat==null||alon==null)return null;
+  var out={boardIdx:bh?bh.idx:-1,alightIdx:ah?ah.idx:-1};
+  if(!sel.roadPts&&bh&&ah){
+    out.pts=sel.stops.slice(bh.idx,ah.idx+1)
+      .map(function(x){return [x.lat,x.lon]});
+    return out;
+  }
+  function expected(hit){
+    if(!hit)return null;
+    var cum=[0];
+    for(var i=1;i<sel.stops.length;i++)
+      cum.push(cum[i-1]+hav(sel.stops[i-1].lat,sel.stops[i-1].lon,
+        sel.stops[i].lat,sel.stops[i].lon));
+    return cum[cum.length-1]?cum[hit.idx]/cum[cum.length-1]:null;
+  }
+  var bp=projectOnPts(pts,blat,blon,expected(bh));
+  var ap=projectOnPts(pts,alat,alon,expected(ah));
+  /* board/drop not really on this variant (a short working ending
+     before your drop): no purple stretch rather than a wrong one;
+     the labelled pins still mark your stops */
+  if(!bp||!ap||bp.off>500||ap.off>500||ap.along<=bp.along)return null;
+  out.pts=[bp.pt];
+  for(var i=bp.seg+1;i<=ap.seg;i++)out.pts.push(pts[i]);
+  out.pts.push(ap.pt);
+  return out;
 }
 function drawSelectedBusRoute(){
   if(!followMap||!window.L)return;
@@ -5862,31 +6045,58 @@ function drawSelectedBusRoute(){
      (AMTS) or if they never do — from the leg's own coordinates */
   if(!sel.stops||sel.stops.length<2){
     minePin(followSelLayer,sel.markBoardLat,sel.markBoardLon,"board",
-      "Board · "+(sel.markBoard||""));
+      mineLabel("board",sel.markBoard||""),
+      mineCls("board",sel.markBoard,sel.markBoardLat,sel.markBoardLon));
     minePin(followSelLayer,sel.markAlightLat,sel.markAlightLon,"drop",
-      "Get down · "+(sel.markAlight||""));
+      mineLabel("drop",sel.markAlight||""),
+      mineCls("drop",sel.markAlight,sel.markAlightLat,sel.markAlightLon)||
+      (sel.markBoardLat!=null&&sel.markAlightLat!=null&&
+       hav(sel.markBoardLat,sel.markBoardLon,
+           sel.markAlightLat,sel.markAlightLon)<90?" stack":""));
     return;
   }
   var pts=sel.roadPts||sel.stops.map(function(s){return [s.lat,s.lon]});
   var placeholder=!sel.roadPts;
-  L.polyline(pts,{color:"#ffffff",weight:10,
-    opacity:placeholder?.4:.85}).addTo(followSelLayer);
-  L.polyline(pts,{color:SEL_BUS_COLOR,weight:5,
-    opacity:placeholder?.55:.95,
+  /* whole route first, thick in its mode colour; your stretch
+     over it as a thinner purple line (mineSlice), with no white
+     casing of its own — a casing would cut the thick line under
+     it. Where you ride reads as a purple stripe inside the route,
+     starting exactly where you board and ending where you get
+     down; the rest of the route stays plain mode colour. */
+  var wholeColor=followColor(sel.kind);
+  var mine=mineSlice(sel,pts);
+  L.polyline(pts,{color:"#ffffff",weight:11,
+    opacity:placeholder?.35:.85}).addTo(followSelLayer);
+  L.polyline(pts,{color:wholeColor,weight:7,
+    opacity:placeholder?.5:.92,
     lineCap:"round",lineJoin:"round"}).addTo(followSelLayer);
+  if(mine&&mine.pts.length>1){
+    L.polyline(mine.pts,{color:SEL_BUS_COLOR,weight:3.5,
+      opacity:placeholder?.65:.97,
+      lineCap:"round",lineJoin:"round"}).addTo(followSelLayer);
+  }else if(sel._fallbackPts&&sel._fallbackPts.length>1){
+    /* board/drop could not be cut out of this variant's geometry:
+       your leg's own path, still thin purple over the whole route */
+    L.polyline(sel._fallbackPts,{color:SEL_BUS_COLOR,weight:3.5,
+      opacity:.97,lineCap:"round",lineJoin:"round"})
+      .addTo(followSelLayer);
+  }
   sel.stops.forEach(function(s,i){
     var term=i===0||i===sel.stops.length-1;
-    var mine=(sel.markBoard&&norm(s.name)===norm(sel.markBoard))||
-             (sel.markAlight&&norm(s.name)===norm(sel.markAlight));
     var isBoard=sel.markBoard&&norm(s.name)===norm(sel.markBoard);
     var isDrop=sel.markAlight&&norm(s.name)===norm(sel.markAlight);
-    L.circleMarker([s.lat,s.lon],{radius:term||mine?9:5.5,
+    var inMine=!!(mine&&mine.boardIdx>-1&&
+      i>=mine.boardIdx&&i<=mine.alightIdx);
+    L.circleMarker([s.lat,s.lon],
+      {radius:term||isBoard||isDrop?9:inMine?6.5:5,
       color:"#fff",weight:2,
-      fillColor:isDrop?"#e88b00":isBoard?"#0b7a5c":SEL_BUS_COLOR,
+      fillColor:isDrop?"#e88b00":isBoard?"#0b7a5c":
+        inMine?SEL_BUS_COLOR:wholeColor,
       fillOpacity:1})
       .bindPopup("<b>"+esc(s.name)+"</b><br>"+esc(sel.label)+
         (isBoard?" · board here":isDrop?" · get down here":
-         i===0?" · starts here":term?" · last stop":""))
+         i===0?" · starts here":term?" · last stop":
+         inMine?" · on your stretch":""))
       .addTo(followSelLayer);
   });
   /* labelled board / get-down pins: by stop name when the route
@@ -5899,15 +6109,23 @@ function drawSelectedBusRoute(){
     var hit=null;
     sel.stops.forEach(function(x){
       if(!hit&&norm(x.name)===norm(sel[m[0]]))hit=x});
-    minePin(followSelLayer,hit?hit.lat:sel[m[1]],
-      hit?hit.lon:sel[m[2]],m[3],m[4]+sel[m[0]]);
+    var plat=hit?hit.lat:sel[m[1]],plon=hit?hit.lon:sel[m[2]];
+    minePin(followSelLayer,plat,plon,m[3],
+      mineLabel(m[3],sel[m[0]]),
+      mineCls(m[3],sel[m[0]],plat,plon)||
+      (m[3]==="drop"&&sel.markBoardLat!=null&&plat!=null&&
+       hav(sel.markBoardLat,sel.markBoardLon,plat,plon)<90
+        ?" stack":""));
   });
-  /* direction arrow at the route's midpoint (by distance, since
-     the road path's points are far denser than the stops) */
-  var half=pathLenM(pts)/2,acc=0,mid=1;
-  while(mid<pts.length-1&&acc<half){
-    acc+=hav(pts[mid-1][0],pts[mid-1][1],pts[mid][0],pts[mid][1]);mid++}
-  var a=pts[Math.max(0,mid-1)],b=pts[mid];
+  /* direction arrow at the midpoint of your stretch (the whole
+     route's, when no stretch could be cut), by distance since the
+     road path's points are far denser than the stops */
+  var arrowPts=(mine&&mine.pts.length>1)?mine.pts:pts;
+  var half=pathLenM(arrowPts)/2,acc=0,mid=1;
+  while(mid<arrowPts.length-1&&acc<half){
+    acc+=hav(arrowPts[mid-1][0],arrowPts[mid-1][1],
+      arrowPts[mid][0],arrowPts[mid][1]);mid++}
+  var a=arrowPts[Math.max(0,mid-1)],b=arrowPts[mid];
   var bearing=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;
   L.marker([(a[0]+b[0])/2,(a[1]+b[1])/2],{interactive:false,
     icon:L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
@@ -5922,22 +6140,20 @@ function fitSelBusRoute(){
   if(sel.lat!=null)pts.push([sel.lat,sel.lon]);
   /* AMTS route still loading: no stops yet. fitBounds on empty
      bounds throws, which used to kill the selection before the
-     route fetch even started — the bar sat on "Loading…" until
-     the step was tapped again. */
+     route fetch even started. */
   if(!pts.length)return;
   if(pts.length===1){followMap.setView(pts[0],15);return}
   if(sel.markBoardLat!=null)pts.push([sel.markBoardLat,sel.markBoardLon]);
   if(sel.markAlightLat!=null)
     pts.push([sel.markAlightLat,sel.markAlightLon]);
   followMap.fitBounds(L.latLngBounds(pts),
-    {paddingTopLeft:[44,44],paddingBottomRight:[44,120],maxZoom:15});
+    {paddingTopLeft:[44,44],paddingBottomRight:[44,44],maxZoom:15});
 }
 function setSelBus(sel,fit){
   if(!followState)return;
   followState.selBus=sel;
   if(sel)setFollowMe(false); /* GPS must not pan away from the route */
   if(sel&&fit)sel._fitRoad=true;
-  updateSelBusBar();
   drawSelectedBusRoute();
   routeSelBus(sel);
   drawFollowBuses();
@@ -5948,8 +6164,8 @@ function clearSelBus(fitBack){
   if(!followState||(!followState.selBus&&followState.selStep==null))return;
   followState.selBus=null;
   followState.selStep=null;
+  followState.selStop=null;
   followState._wantGpsAnchor=false;
-  updateSelBusBar();
   drawSelectedBusRoute();
   if(followMap&&window.L)drawFollowRoute(false);
   drawFollowBuses();
@@ -6021,10 +6237,9 @@ function loadAmtsSelRoute(sel){
         return {name:x.name,lat:x.lat,lon:x.lon}});
       sel.note="beta · partial GPS";
     }
-    updateSelBusBar();drawSelectedBusRoute();
+    drawSelectedBusRoute();
     sel._fitRoad=true;routeSelBus(sel);
-    if(followState&&followState.selStep!=null)fitStep(followState.selStep);
-    else fitSelBusRoute();
+    if(followState)refitSelection();
   }
   /* shared with leg enrichment: if that fetch is already running,
      this selection resolves with it on the first tap */
@@ -6034,6 +6249,7 @@ function selectLiveBus(kind,b,step,stepIdx){
   var st=followState;if(!st)return;
   var key=kind+":"+b.veh;
   if(st.selBus&&st.selBus.key===key){clearSelBus(true);return}
+  st.selStop=null;
   var extra={key:key,veh:b.veh,lat:b.lat,lon:b.lon,t:b.t,source:"live",
     legIndex:stepIdx,markBoard:step?step.board:null,
     markAlight:step?step.alight:null,
@@ -6091,10 +6307,8 @@ function fitStep(i){
   if(s.boardLat!=null)pts.push([s.boardLat,s.boardLon]);
   if(s.alightLat!=null)pts.push([s.alightLat,s.alightLon]);
   if(pts.length>1)
-    /* bottom padding clears the selected-bus bar, so the get-down
-       pin at the leg's end is never hidden under it */
     followMap.fitBounds(L.latLngBounds(pts),
-      {paddingTopLeft:[44,44],paddingBottomRight:[44,120],maxZoom:16});
+      {paddingTopLeft:[44,44],paddingBottomRight:[44,44],maxZoom:16});
   else if(pts.length===1)followMap.setView(pts[0],15);
 }
 /* Origin was "Your location": the first walk must start where you
@@ -6139,29 +6353,30 @@ function reanchorFirstWalk(st){
   $("followStops").innerHTML=followStopsHtml(st.opt);
   return true;
 }
-function selectStep(stepIdx){
+function selectStep(stepIdx,fromStop){
   var st=followState;if(!st)return;
   var step=st.opt.steps[stepIdx];if(!step)return;
+  if(!fromStop)st.selStop=null;
   if(st.selStep===stepIdx){clearSelBus(true);return}
   st.selStep=stepIdx;
   if(stepIdx===0)reanchorFirstWalk(st);
   setFollowMe(false);
   if(step.mode==="brts"||step.mode==="ebus"||step.mode==="amts"){
-    selectLegBus(stepIdx); /* full route + stops in purple */
+    selectLegBus(stepIdx,fromStop); /* full route, your stretch purple */
     st.selStep=stepIdx;
   }else{
     st.selBus=null;
-    updateSelBusBar();
     drawSelectedBusRoute();
   }
-  if(followMap&&window.L){drawFollowRoute(false);fitStep(stepIdx)}
+  if(followMap&&window.L){drawFollowRoute(false);
+    if(!fromStop)fitStep(stepIdx)}
   drawFollowBuses();
   renderFollowSteps();
   $("followStops").innerHTML=followStopsHtml(st.opt);
   var wrap=document.querySelector(".follow-mapwrap");
   if(wrap)wrap.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function selectLegBus(stepIdx){
+function selectLegBus(stepIdx,fromStop){
   var st=followState;if(!st)return;
   var step=st.opt.steps[stepIdx];if(!step)return;
   /* toggling off is selectStep's job (it owns selStep) */
@@ -6197,7 +6412,7 @@ function selectLegBus(stepIdx){
       Object.keys(extra).forEach(function(k){sel[k]=extra[k]});
     }
   }
-  setSelBus(sel,true);
+  setSelBus(sel,!fromStop);
   if(sel.loading)loadAmtsSelRoute(sel);
   /* bring the map back into view if the step was tapped far down */
   var wrap=document.querySelector(".follow-mapwrap");
@@ -6208,19 +6423,20 @@ function drawFollowBuses(){
   if(followBusLayer)followBusLayer.clearLayers();
   else followBusLayer=L.layerGroup().addTo(followMap);
   followBusMarkers={};
-  var seen={},sel=followState.selBus,selSeen=false;
+  var seen={},sel=followState.selBus;
   function addBus(kind,b,step,stepIdx,color,popup){
     var key=kind+":"+b.veh;
     if(seen[key])return;seen[key]=true;
     var isSel=!!(sel&&sel.key===key);
-    if(isSel){selSeen=true;sel.lat=b.lat;sel.lon=b.lon;sel.t=b.t}
+    if(isSel){sel.lat=b.lat;sel.lon=b.lon;sel.t=b.t}
     var marker=L.marker([b.lat,b.lon],{zIndexOffset:isSel?1000:0,
       icon:busPillIcon(busMapLabel(b,kind),
         isSel?SEL_BUS_COLOR:color,Number(b.spd)<=0,0,isSel,false,
         isLastKnown(b))})
       .bindPopup(popup+(isSel
-        ?'<br><b style="color:'+SEL_BUS_COLOR+'">Full route shown '+
-         "in purple</b> · tap this bus again to clear"
+        ?'<br><b style="color:'+SEL_BUS_COLOR+'">Thin purple '+
+         "line = your board → get-down stretch</b> · thick line = "+
+         "its whole route · tap this bus again to clear"
         :"<br>Tap to see its full route &amp; stops"))
       .addTo(followBusLayer);
     marker.on("click",function(){selectLiveBus(kind,b,step,stepIdx)});
@@ -6246,14 +6462,9 @@ function drawFollowBuses(){
         "<br>nearest to "+esc(s.board)+" · "+fmtDist(n.dist));
     }
   });
-  /* selected live bus vanished from the feed: keep its route line,
-     but say so on the bar instead of pretending it is still there */
-  if(sel&&sel.source==="live"&&sel.key){
-    var feedOk=sel.kind==="ebus"?liveOk.ebus:liveOk.brts;
-    sel.gone=feedOk&&!selSeen;
-  }
-  /* counts and GPS ages on the bar stay current with the 15 s redraw */
-  updateSelBusBar();
+  /* selected live bus vanished from the feed: its route line and
+     board/get-down pins stay; the step's live line below says the
+     current feed state */
   /* step + stop timings/ETA refresh from the same feed */
   renderFollowSteps();
   $("followStops").innerHTML=followStopsHtml(followState.opt);
@@ -6274,9 +6485,20 @@ function drawFollowRoute(fit){
     var stepIdx=s.stepIndex!=null?s.stepIndex:segIdx;
     var dimmed=st.selStep!=null&&st.selStep!==stepIdx;
     var chosen=st.selStep!=null&&st.selStep===stepIdx;
-    L.polyline(s.pts,{color:"#ffffff",weight:chosen?12:9,
-      opacity:dimmed?.15:placeholder?.35:.75}).addTo(followLayer);
-    L.polyline(s.pts,{color:chosen?"#9333ea":s.color,weight:chosen?7:5,
+    /* a selected bus step's stretch is drawn again by
+       drawSelectedBusRoute — thin purple over the thick whole
+       route — so here it goes thin with no casing; at full weight
+       it would leave a thick purple fringe beside that line. Its
+       path is kept as the fallback stretch if the board/drop
+       cannot be cut out of the route's own geometry. */
+    var covered=chosen&&st.selBus&&st.selBus.stops&&
+      st.selBus.stops.length>1;
+    if(covered)st.selBus._fallbackPts=s.pts;
+    if(!covered)
+      L.polyline(s.pts,{color:"#ffffff",weight:chosen?12:9,
+        opacity:dimmed?.15:placeholder?.35:.75}).addTo(followLayer);
+    L.polyline(s.pts,{color:chosen?"#9333ea":s.color,
+      weight:covered?3.5:chosen?7:5,
       opacity:dimmed?.18:placeholder?.45:.95,
       dashArray:s.mode==="walk"?"1 9":null,lineCap:"round"}).addTo(followLayer);
   });
@@ -6286,8 +6508,8 @@ function drawFollowRoute(fit){
   }
   var pts=st.path.pts;
   if(pts.length){
-    endPin(pts[0],"Start · "+st.opt.from.name);
-    endPin(pts[pts.length-1],"★ "+st.opt.to.name);
+    if(!endCarried("start"))endPin(pts[0],"Start · "+st.opt.from.name);
+    if(!endCarried("dest"))endPin(pts[pts.length-1],"★ "+st.opt.to.name);
   }
   st.opt.steps.forEach(function(s){
     if(s.mode==="walk"||s.boardLat==null)return;
@@ -6302,34 +6524,65 @@ function drawFollowRoute(fit){
   /* intermediate stops of the leg you are on (or the selected leg),
      so a ride leg reads as its route and stops, not one long line */
   var cur=st.selStep!=null?st.opt.steps[st.selStep]:currentLeg(st);
+  var curIdx=st.selStep!=null?st.selStep:st.opt.steps.indexOf(cur);
   if(cur&&cur.mode!=="walk"&&cur.stops)
     cur.stops.forEach(function(s,i){
       var end=i===0||i===cur.stops.length-1;
-      L.circleMarker([s.lat,s.lon],{radius:end?6:4,color:"#fff",weight:1.5,
+      var dot=L.circleMarker([s.lat,s.lon],{radius:end?6:4,color:"#fff",
+        weight:1.5,
         fillColor:st.selStep!=null?"#9333ea":followColor(cur.mode),
         fillOpacity:.95})
         .bindPopup("<b>"+esc(s.name)+"</b>"+
           (i===0?"<br>Board here":end?"<br>Get down here":""))
         .addTo(followLayer);
+      dot.on("click",function(){selectStop(curIdx,i)});
     });
   /* selected step with no bus route drawn (metro, walk, auto):
      label its board and get-down ends here; bus steps get theirs
      from drawSelectedBusRoute, loaded or not */
   if(st.selStep!=null&&cur&&!st.selBus){
     if(cur.mode==="walk"||cur.mode==="auto"){
-      var dest=pts[pts.length-1];
-      if(cur.alightLat!=null&&!(dest&&
-           hav(cur.alightLat,cur.alightLon,dest[0],dest[1])<50))
+      /* walking to the destination itself: the ★ pill already
+         says it; near it but a different place: stack above it */
+      if(cur.alightLat!=null&&!pinSameEnd("drop",cur.alight))
         minePin(followLayer,cur.alightLat,cur.alightLon,"drop",
-          (cur.mode==="auto"?"Auto to · ":"Walk to · ")+cur.alight);
+          (cur.mode==="auto"?"Auto to · ":"Walk to · ")+cur.alight,
+          mineCls("drop",cur.alight,cur.alightLat,cur.alightLon));
     }else{
       minePin(followLayer,cur.boardLat,cur.boardLon,"board",
-        "Board · "+cur.board);
+        mineLabel("board",cur.board),
+        mineCls("board",cur.board,cur.boardLat,cur.boardLon));
       minePin(followLayer,cur.alightLat,cur.alightLon,"drop",
-        "Get down · "+cur.alight);
+        mineLabel("drop",cur.alight),
+        mineCls("drop",cur.alight,cur.alightLat,cur.alightLon)||
+        (cur.boardLat!=null&&cur.alightLat!=null&&
+         hav(cur.boardLat,cur.boardLon,
+             cur.alightLat,cur.alightLon)<90?" stack":""));
     }
   }
   drawSelectedBusRoute();
+  /* selected stop: ring it and label it (board/get-down already carry
+     their own pill, so those get the ring only — no stacked labels) */
+  var sInfo=selStopInfo();
+  if(sInfo&&sInfo.stop.lat!=null){
+    L.circleMarker([sInfo.stop.lat,sInfo.stop.lon],{radius:14,
+      color:SEL_BUS_COLOR,weight:3,fillColor:"#ffffff",fillOpacity:.25,
+      interactive:false}).addTo(followLayer);
+    L.circleMarker([sInfo.stop.lat,sInfo.stop.lon],{radius:6,
+      color:"#fff",weight:2,fillColor:SEL_BUS_COLOR,fillOpacity:1,
+      interactive:false}).addTo(followLayer);
+    if(sInfo.idx>0&&sInfo.idx<sInfo.stops.length-1)
+      minePin(followLayer,sInfo.stop.lat,sInfo.stop.lon,"stop",
+        sInfo.stop.name+(sInfo.clockMin!=null
+          ?" · ~"+fmtMinOfDay(sInfo.clockMin):""),
+        ((sInfo.step.boardLat!=null&&
+          hav(sInfo.stop.lat,sInfo.stop.lon,
+              sInfo.step.boardLat,sInfo.step.boardLon)<90)||
+         (sInfo.step.alightLat!=null&&
+          hav(sInfo.stop.lat,sInfo.stop.lon,
+              sInfo.step.alightLat,sInfo.step.alightLon)<90))
+          ?" stack":"");
+  }
   if(fit!==false&&pts.length>1&&st.selStep==null&&
      !(followState.selBus&&followState.selBus.stops&&
       followState.selBus.stops.length))
@@ -6450,7 +6703,80 @@ function setFollowMe(on){
   b.setAttribute("aria-pressed",on?"true":"false");
   b.title=on?"Following your location — tap to stop":"Follow my location";
 }
-/* Stops-passed tab: every stop on every ride leg, board/alight marked. */
+/* Selectable stops (Stops tab, and the stop dots on the map):
+   tapping a stop selects its leg, centres the map on that stop and
+   rings it; tapping it again deselects the stop, keeping the leg. */
+function legStops(step){
+  return (step.stops&&step.stops.length)?step.stops:
+    [{name:step.board,lat:step.boardLat,lon:step.boardLon},
+     {name:step.alight,lat:step.alightLat,lon:step.alightLon}];
+}
+/* clock at a stop: timetable minute offsets when the sequence
+   carries them, else distance-proportioned ride minutes */
+function stopClockMin(step,stops,i){
+  if(step.boardClockMin==null)return null;
+  var ride=(step.alightClockMin!=null
+    ?step.alightClockMin-step.boardClockMin:step.mins||0);
+  var stop=stops[i];
+  if(stop.min!=null&&stops[0].min!=null&&
+     stops[stops.length-1].min>stops[0].min)
+    return step.boardClockMin+ride*(stop.min-stops[0].min)/
+      (stops[stops.length-1].min-stops[0].min);
+  var cum=0,total=0;
+  for(var k=1;k<stops.length;k++){
+    var a=stops[k-1],b=stops[k];
+    var d=(a.lat!=null&&b.lat!=null)?hav(a.lat,a.lon,b.lat,b.lon):1;
+    total+=d;if(k<=i)cum+=d;
+  }
+  return step.boardClockMin+ride*(total?cum/total:0);
+}
+function selStopInfo(){
+  var st=followState;if(!st||!st.selStop)return null;
+  var step=st.opt.steps[st.selStop.step];if(!step)return null;
+  var stops=legStops(step),idx=st.selStop.idx;
+  /* the stop list can grow under us (AMTS enrichment): follow the
+     name, not just the index, so the ring stays on the tapped stop */
+  if(!stops[idx]||norm(stops[idx].name)!==norm(st.selStop.name)){
+    idx=-1;
+    stops.forEach(function(x,i){
+      if(idx<0&&norm(x.name)===norm(st.selStop.name))idx=i});
+    if(idx<0)return null;
+  }
+  return {stepIdx:st.selStop.step,step:step,stops:stops,idx:idx,
+    stop:stops[idx],clockMin:stopClockMin(step,stops,idx)};
+}
+function centerSelStop(){
+  var info=selStopInfo();
+  if(!info||info.stop.lat==null||!followMap||!window.L)return;
+  followMap.setView([info.stop.lat,info.stop.lon],
+    Math.max(followMap.getZoom(),16));
+}
+function refitSelection(){
+  if(followState&&followState.selStop){centerSelStop();return}
+  if(followState&&followState.selStep!=null)fitStep(followState.selStep);
+  else fitSelBusRoute();
+}
+function selectStop(stepIdx,stopIdx){
+  var st=followState;if(!st)return;
+  var step=st.opt.steps[stepIdx];if(!step)return;
+  var stop=legStops(step)[stopIdx];
+  if(!stop||stop.lat==null)return;
+  var cur=selStopInfo();
+  if(cur&&cur.stepIdx===stepIdx&&cur.idx===stopIdx){
+    st.selStop=null;
+    if(followMap&&window.L){drawFollowRoute(false);fitStep(stepIdx)}
+    $("followStops").innerHTML=followStopsHtml(st.opt);
+    return;
+  }
+  st.selStop={step:stepIdx,idx:stopIdx,name:stop.name};
+  setFollowMe(false); /* GPS must not pan away from the stop */
+  if(st.selStep!==stepIdx)selectStep(stepIdx,true);
+  if(followMap&&window.L){drawFollowRoute(false);centerSelStop()}
+  $("followStops").innerHTML=followStopsHtml(st.opt);
+  var wrap=document.querySelector(".follow-mapwrap");
+  if(wrap)wrap.scrollIntoView({behavior:"smooth",block:"start"});
+}
+/* Stops-passed tab: every stop on every ride leg, board/alight marked; each stop row is tappable to centre the map on it. */
 function followStopsHtml(opt){
   var st=followState;
   var html="";
@@ -6470,33 +6796,21 @@ function followStopsHtml(opt){
       '<span class="pill '+s.pillCls+'">'+esc(s.pill)+
       '</span> towards '+esc(s.towards||s.alight)+
       stepTimingHtml(s)+'</h3>';
-    var stops=(s.stops&&s.stops.length)?s.stops:
-      [{name:s.board},{name:s.alight}];
-    /* clock at each stop: timetable minute offsets when the sequence
-       carries them, else distance-proportioned ride minutes */
-    var cum=[0];
-    for(var i=1;i<stops.length;i++){
-      var a=stops[i-1],b=stops[i];
-      cum.push(cum[i-1]+((a.lat!=null&&b.lat!=null)
-        ?hav(a.lat,a.lon,b.lat,b.lon):1));
-    }
-    var total=cum[cum.length-1]||1;
+    var stops=legStops(s);
+    var sInfo=selStopInfo();
     html+='<ol class="stops-list">'+stops.map(function(stop,i){
       var kind=i===0?"board":i===stops.length-1?"alight":"";
       var tag=i===0?"Board here":i===stops.length-1?"Get down here":"";
-      var clock="";
-      if(s.boardClockMin!=null){
-        var ride=(s.alightClockMin!=null?s.alightClockMin-s.boardClockMin
-          :s.mins||0);
-        var mins;
-        if(stop.min!=null&&stops[0].min!=null&&
-           stops[stops.length-1].min>stops[0].min)
-          mins=s.boardClockMin+ride*(stop.min-stops[0].min)/
-            (stops[stops.length-1].min-stops[0].min);
-        else mins=s.boardClockMin+ride*(cum[i]/total);
-        clock='<span class="stop-clock">~'+fmtMinOfDay(mins)+'</span>';
-      }
-      return '<li class="'+kind+'"><span class="stop-dot"></span><span>'+
+      var mins=stopClockMin(s,stops,i);
+      var clock=mins!=null
+        ?'<span class="stop-clock">~'+fmtMinOfDay(mins)+'</span>':"";
+      var sel=!!(sInfo&&sInfo.stepIdx===stepIdx&&sInfo.idx===i);
+      var cls=kind+(stop.lat!=null?" selectable":"")+(sel?" sel-stop":"");
+      var attrs=stop.lat!=null
+        ?' data-sel-stop="'+stepIdx+":"+i+'" tabindex="0" role="button"'+
+         ' aria-pressed="'+(sel?"true":"false")+'"'+
+         ' title="Show this stop on the map"':"";
+      return '<li class="'+cls+'"'+attrs+'><span class="stop-dot"></span><span>'+
         esc(stop.name)+(tag?' <span class="stop-kind">· '+tag+'</span>':"")+
         '</span>'+clock+'</li>';
     }).join("")+'</ol>';
@@ -6513,7 +6827,7 @@ function openFollow(idx){
   var opt=followOptions[idx];if(!opt)return;
   stopFollowWatch();
   followState={idx:idx,opt:opt,path:buildFollowPath(opt),along:0,selBus:null,
-    selStep:null,
+    selStep:null,selStop:null,
     legIndex:0,phase:legPhaseFor(opt.steps[0]),
     offRoute:null,lastPos:null,followMe:true,demo:false,arrived:false,
     watchId:null,demoTimer:null,busTimer:null};
@@ -6554,7 +6868,6 @@ function openFollow(idx){
   $("followStops").innerHTML=followStopsHtml(opt);
   showSheetTab(false);
   setFollowMapFull(false);
-  updateSelBusBar();
   if(followSelLayer)followSelLayer.clearLayers();
   document.querySelector(".follow-sheet").scrollTop=0;
   setFollowMe(true);
@@ -6571,8 +6884,6 @@ function closeFollow(silent){
   setFollowMapFull(false);
   stopFollowWatch();
   if(followSelLayer)followSelLayer.clearLayers();
-  $("selBusBar").innerHTML="";
-  $("selBusBar").classList.add("hidden");
   var idx=followState?followState.idx:-1;
   followState=null;
   $("followView").classList.add("hidden");
@@ -6619,9 +6930,6 @@ setFollowMapFull(false);
 $("followFullBtn").addEventListener("click",function(){
   setFollowMapFull(!$("followView").classList.contains("map-full"));
 });
-$("selBusBar").addEventListener("click",function(e){
-  if(e.target.closest&&e.target.closest("#selBusClear"))clearSelBus(true);
-});
 $("followSteps").addEventListener("click",function(e){
   var li=e.target.closest?e.target.closest("[data-sel-step]"):null;
   if(li)selectStep(Number(li.getAttribute("data-sel-step")));
@@ -6633,11 +6941,18 @@ $("followSteps").addEventListener("keydown",function(e){
     selectStep(Number(li.getAttribute("data-sel-step")))}
 });
 $("followStops").addEventListener("click",function(e){
+  var li=e.target.closest?e.target.closest("[data-sel-stop]"):null;
+  if(li){var p=li.getAttribute("data-sel-stop").split(":");
+    selectStop(Number(p[0]),Number(p[1]));return}
   var h=e.target.closest?e.target.closest("[data-sel-step]"):null;
   if(h)selectStep(Number(h.getAttribute("data-sel-step")));
 });
 $("followStops").addEventListener("keydown",function(e){
   if(e.key!=="Enter"&&e.key!==" ")return;
+  var li=e.target.closest?e.target.closest("[data-sel-stop]"):null;
+  if(li){e.preventDefault();
+    var p=li.getAttribute("data-sel-stop").split(":");
+    selectStop(Number(p[0]),Number(p[1]));return}
   var h=e.target.closest?e.target.closest("[data-sel-step]"):null;
   if(h){e.preventDefault();
     selectStep(Number(h.getAttribute("data-sel-step")))}
@@ -6657,7 +6972,8 @@ $("followMeBtn").addEventListener("click",function(){
 });
 $("followRecenter").addEventListener("click",function(){
   if(!followState||!followMap||!window.L)return;
-  if(followState.selStep!=null)fitStep(followState.selStep);
+  if(followState.selStop)centerSelStop();
+  else if(followState.selStep!=null)fitStep(followState.selStep);
   else if(followState.selBus&&followState.selBus.stops&&
      followState.selBus.stops.length)fitSelBusRoute();
   else if(followState.lastPos)
