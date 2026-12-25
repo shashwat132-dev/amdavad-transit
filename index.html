@@ -2055,7 +2055,12 @@ function nameMatchScore(raw,name){
   qts.forEach(function(qt,i){
     if(anchorIdx<0&&!COMMON_TOKENS[qt])anchorIdx=i;});
   if(anchorIdx<0&&qts.length)anchorIdx=0;
-  var anchorMatched=false,strongMatched=false;
+  var anchorMatched=false,matched=0,matchable=0;
+  /* Generic type words don't have to appear in the name for a full
+     match ("kalupur station" is Kalupur); place words do — "char"
+     and "rasta" in "vijay char rasta" are part of the place, so
+     Vijay Nagar is only a partial match for it. */
+  var GENERIC={station:1,bus:1,stop:1,metro:1,the:1,of:1,and:1,near:1};
   qts.forEach(function(qt,qi){
     var common=!!COMMON_TOKENS[qt],best=0;
     /* Acronyms only as the opening token (IIM, SG highway): a
@@ -2075,12 +2080,19 @@ function nameMatchScore(raw,name){
     });
     if(!common){rareTotal++;if(best>0)rareMatched++}
     if(qi===anchorIdx&&best>0)anchorMatched=true;
-    if(!common&&qt.length>=4&&best>0)strongMatched=true;
+    if(!GENERIC[qt]){matchable++;if(best>0)matched++}
     score+=best*(common?0.3:1);
   });
   return {score:score,rareMatched:rareMatched,rareTotal:rareTotal,
     phrase:phrase,
-    anchored:qts.length<=1||anchorMatched||strongMatched,
+    /* AND match: every typed place word hit this name. Only an
+       allMatched local station/stop may sit above Google places
+       for a multi-word query; partial matches go below them. */
+    allMatched:phrase||(matchable>0&&matched===matchable),
+    /* The anchor word itself must hit: matching only a later word
+       ("park" in "vijay park" -> Science Park, "ch" -> Camp
+       Hanuman) is a different place, not a partial match. */
+    anchored:qts.length<=1||anchorMatched,
     weak:qts.length>1&&rareTotal>0&&rareMatched===0};
 }
 function sameStopName(a,b){
@@ -2101,11 +2113,13 @@ function amtsStopMatches(raw,limit){
       if(m.weak||!m.anchored)return;
       out.push({name:pl.name,lat:Number(pl.lat),lon:Number(pl.lon),
         trips:pl.trips_a_day||0,source:"amts",_score:m.score,
+        _all:m.allMatched?1:0,
         sub:"AMTS bus stop"+(pl.trips_a_day
           ?" · "+pl.trips_a_day+" buses/day":""),
         tags:'<span class="tag amts">AMTS</span>'});
     });
     out.sort(function(a,b){
+      if(b._all!==a._all)return b._all-a._all;
       if(b._score!==a._score)return b._score-a._score;
       var ap=norm(a.name).indexOf(q)===0?0:1;
       var bp=norm(b.name).indexOf(q)===0?0:1;
@@ -2183,17 +2197,19 @@ function wirePicker(which){
     }
     var multiWord=queryTokens(state.query||"").length>1;
     var amtsReady=state.amts!==null||state.amtsExpired;
-    /* A Google place matching the whole typed phrase ("Vijay Char
-       Rasta" for "vijay ch" / "vijay char") outranks station rows
-       matching only part of it (Vijay Nagar / Vijay Park): it goes
-       first, so it is on screen above the keypad instead of below
-       the station group. A station matching the whole phrase
-       ("old high court", "gift city") keeps the top spot. */
-    function phraseHit(list){
-      return (list||[]).some(function(it){
-        return nameMatchScore(state.query||"",it.name).phrase});}
+    /* Multi-word query ("vijay ch", "vijay char"): a local
+       station/stop only keeps the top spot when it matches ALL
+       typed place words (AND match — "old high court", "vijay
+       nagar"). Otherwise the Google places are the real match
+       ("Vijay Char Rasta") and render at the very top, above any
+       partial station matches (Vijay Nagar / Vijay Park), so they
+       are on screen above the keypad instead of buried under it.
+       A full-match AMTS stop likewise leads. */
+    var stationFull=(state.stations||[]).some(function(it){return it._all});
+    var amtsFull=multiWord&&state.amts&&
+      state.amts.some(function(it){return it._all});
     var googleFirst=multiWord&&state.google&&state.google.length&&
-      phraseHit(state.google)&&!phraseHit(state.stations);
+      !stationFull&&!amtsFull;
     function googleBlock(){
       if(state.google===null||(!amtsReady&&!multiWord)){
         html+='<div class="suggest-note" role="status">Searching '+
@@ -2226,6 +2242,20 @@ function wirePicker(which){
       googleBlock();
       group("Stations",state.stations||[]);
       amtsAndOther();
+    }else if(amtsFull&&!stationFull){
+      group("AMTS stops",state.amts);
+      group("Stations",state.stations||[]);
+      googleBlock();
+      /* other places only — AMTS already shown at the top */
+      if(state.google!==null&&(amtsReady||multiWord)){
+        var shownNames={};
+        (state.amts||[]).forEach(function(it){
+          shownNames[norm(it.name)]=true});
+        group(googleConfigured?"Other places (OpenStreetMap)"
+                               :"Places (OpenStreetMap)",
+          (state.other||[]).filter(function(it){
+            return !shownNames[norm(it.name)]}));
+      }
     }else{
       group("Stations",state.stations||[]);
       /* Multi-word place queries ("IIM Ahmedabad"): Google places
@@ -2296,8 +2326,9 @@ function wirePicker(which){
         return !x.m.weak&&x.m.anchored&&
           (norm(x.st.name).indexOf(q)>-1||x.m.score>=3)})
       .sort(function(a,b){
-        return b.m.score-a.m.score||a.st.name.localeCompare(b.st.name)})
-      .map(function(x){return x.st});
+        return (b.m.allMatched?1:0)-(a.m.allMatched?1:0)||
+          b.m.score-a.m.score||a.st.name.localeCompare(b.st.name)})
+      .map(function(x){x.st._allMatched=x.m.allMatched;return x.st});
     if(alias&&list.indexOf(alias)===-1)list.unshift(alias);
     else if(alias){list.splice(list.indexOf(alias),1);list.unshift(alias)}
     return list
@@ -2308,6 +2339,7 @@ function wirePicker(which){
         if(st.ebus)modes.push("eBus");
         if(st.gsrtc)modes.push("GSRTC");
         return {name:st.name,lat:st.lat,lon:st.lon,source:"station",
+          _all:st._allMatched?1:0,
           sub:modes.join(" · ")+" station",
           tags:(st.metro.length?'<span class="tag metro">Metro</span>':"")+
                (st.brts?' <span class="tag brts">BRTS</span>':"")+
@@ -6494,6 +6526,10 @@ function routeWalkSegmentInner(seg){
   var a=seg.pts[0],b=seg.pts[seg.pts.length-1];
   var straight=hav(a[0],a[1],b[0],b[1]);
   seg.straightM=straight;
+  /* Identical ends are missing coordinates, not a 0 m walk: leave
+     the step's own distance standing; rebuildStepSegment redraws
+     the line once the real endpoints land. */
+  if(straight<1){seg.routeFailed=true;return Promise.resolve(seg)}
   if(straight<40){seg.routed=true;seg.distM=straight;seg.mins=straight/83;
     return Promise.resolve(seg)}
   /* A verified walk (Kalupur through-station, skywalks, barrier
@@ -6531,6 +6567,18 @@ function routeWalkSegmentInner(seg){
   }
   var key=a[0].toFixed(5)+","+a[1].toFixed(5)+">"+b[0].toFixed(5)+","+b[1].toFixed(5);
   function apply(res){
+    /* A router that snapped both ends to the same road point
+       returns ~0 m / empty geometry for a real 50-150 m walk
+       (AMTS stop across the road): that must not overwrite the
+       step's distance or collapse the line. Fall back to the
+       dashed straight line between the exact endpoints. */
+    if(straight>15&&(!res.pts||res.pts.length<2||
+        !(res.distM>=Math.max(10,straight*0.35)))){
+      seg.pts=[a,b];seg.routed=true;seg.distM=straight;
+      seg.mins=straight/83;seg.directions=[];
+      seg.routeSource="straight";
+      return seg;
+    }
     /* keep the exact ends (station door / destination pin) and join
        them to the routed line, which starts at the nearest path */
     seg.pts=[a].concat(res.pts).concat([b]);
@@ -6553,7 +6601,13 @@ function routeWalkSegmentInner(seg){
      agreed absurdity
      still fails: at most ~4x the straight line, at most 4 km. */
   function plausible(res){
-    return res&&!((res.distM>straight*2.2&&res.distM-straight>800)||
+    if(!res||!res.pts||res.pts.length<2)return false;
+    /* ~0 m for a walk whose ends are >15 m apart is a snap
+       failure, not a route — reject it so the other router (or
+       the straight-line fallback) wins instead. */
+    if(straight>15&&!(res.distM>=Math.max(10,straight*0.35)))
+      return false;
+    return !((res.distM>straight*2.2&&res.distM-straight>800)||
       res.distM>4000);
   }
   function agreedDetour(v,o){
@@ -7537,10 +7591,23 @@ function rebuildStepSegment(opt,i){
       seg._roadFrom=null;seg._roadPromise=null;
     }
   }
-  else if(s.boardLat!=null&&s.alightLat!=null&&!seg.routed&&
-          !seg.roadRouted){
-    seg.pts=[[s.boardLat,s.boardLon],[s.alightLat,s.alightLon]];
-    seg.routeFailed=false; /* endpoints just landed: route it now */
+  else if(s.boardLat!=null&&s.alightLat!=null&&!seg.roadRouted){
+    /* A walk/auto segment must always carry its two exact
+       endpoints so the dashed line draws — including short
+       50-150 m AMTS access walks whose stop coordinates only
+       landed after the segment was first built (or whose routed
+       geometry collapsed to one point). A routed line whose ends
+       still match the step's endpoints is kept as-is. */
+    var endsOk=seg.pts&&seg.pts.length>1&&
+      hav(seg.pts[0][0],seg.pts[0][1],s.boardLat,s.boardLon)<30&&
+      hav(seg.pts[seg.pts.length-1][0],
+          seg.pts[seg.pts.length-1][1],
+          s.alightLat,s.alightLon)<30;
+    if(!endsOk){
+      seg.pts=[[s.boardLat,s.boardLon],[s.alightLat,s.alightLon]];
+      seg.routed=false;seg.routeFailed=false;
+      seg.directions=[]; /* endpoints just landed: route it now */
+    }
   }
 }
 /* Coordinates for one named stop from the stops API, for a leg
@@ -7800,6 +7867,15 @@ function followHud(){
   var legLeftM=step.dist!=null
     ?step.dist*Math.max(0,Math.min(1,prog.remainingM/spanM))
     :prog.remainingM;
+  /* Before live tracking has engaged this leg, the banner quotes
+     the step card's own distance: a "Walk 70 m" step must never
+     read "0 m of walking left" because its drawn geometry is
+     still loading or collapsed to a point. */
+  var engBanner=!!(st._eng&&st._eng.leg===st.legIndex&&
+    st._eng.engaged);
+  if((step.mode==="walk"||step.mode==="auto")&&step.dist>0&&
+     legLeftM<1&&!engBanner&&!st._hasProgressed&&!st.demo)
+    legLeftM=step.dist;
   var cardMeta=opt.cardMeta||{};
   var totalDistM=(cardMeta.walkM!=null&&cardMeta.rideM!=null)
     ?cardMeta.walkM+cardMeta.rideM:st.path.total;
@@ -8518,7 +8594,17 @@ function drawFollowRoute(fit){
   if(followLayer)followLayer.clearLayers();
   else followLayer=L.layerGroup().addTo(followMap);
   st.opt.segments.forEach(function(s,segIdx){
-    if(!s.pts||s.pts.length<2)return;
+    if(!s.pts||s.pts.length<2){
+      /* Never leave a walk undrawn when its endpoints are known:
+         dashed straight line origin -> boarding stop (or alighting
+         stop -> destination) until/unless road routing replaces it. */
+      var wst=st.opt.steps[s.stepIndex!=null?s.stepIndex:segIdx];
+      if(s.mode==="walk"&&wst&&wst.boardLat!=null&&
+         wst.alightLat!=null)
+        s.pts=[[wst.boardLat,wst.boardLon],
+               [wst.alightLat,wst.alightLon]];
+      else return;
+    }
     /* a stretch not yet replaced by its road-by-road route (walk
        or ride) is drawn faint — it is a placeholder joining the
        endpoints, not the path taken. When a step is selected,
