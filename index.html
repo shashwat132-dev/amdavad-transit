@@ -247,7 +247,7 @@ footer details p{margin-top:6px}
 
 /* ===== AmdavadGo journey flow =====
    Own identity, not the reference screenshot: a white planner card
-   with a dotted journey line (ring = start, diamond = destination),
+   with a dotted journey line (solid dot = start, diamond = destination),
    navy + marigold instead of the green panel, result cards led by a
    time rail on the left, and a segmented Steps / Stops sheet.
    The flow the user liked stays: options first, tap one, map +
@@ -274,7 +274,7 @@ h1 .plus{color:var(--marigold)}
   border-radius:14px;padding:4px 14px 4px 40px;margin-bottom:10px}
 .plan-hero .field::before{content:"";position:absolute;left:15px;top:50%;
   width:11px;height:11px;transform:translateY(-50%);background:var(--card)}
-.plan-hero .field-from::before{border:3px solid var(--navy);border-radius:50%}
+.plan-hero .field-from::before{background:var(--navy);border-radius:50%;width:13px;height:13px;left:14px}
 .plan-hero .field-to::before{background:var(--marigold);
   transform:translateY(-50%) rotate(45deg);border-radius:2px}
 .plan-hero .field:focus-within{border-color:var(--navy);
@@ -305,6 +305,17 @@ h1 .plus{color:var(--marigold)}
   text-underline-offset:3px;text-decoration-color:var(--rail)}
 .hero-chip[aria-pressed="true"]{background:var(--marigold-soft);color:var(--ink);
   text-decoration:none;padding:8px 12px}
+/* Include-AMTS is a real on/off choice, so it carries a checkbox in
+   front: empty square = off, ticked square = on. */
+.check-toggle{display:inline-flex;align-items:center;gap:10px;text-align:left}
+#amtsToggle{text-decoration:none;min-height:44px}
+.amts-actions .check-toggle{justify-content:center}
+.check-box{flex:none;width:22px;height:22px;border:2px solid var(--navy);
+  border-radius:6px;background:var(--card);display:inline-flex;
+  align-items:center;justify-content:center;color:var(--card);
+  font-size:.95rem;font-weight:900;line-height:1}
+.check-toggle[aria-pressed="true"] .check-box{background:var(--navy)}
+.check-toggle[aria-pressed="true"] .check-box::after{content:"\2713"}
 #swapBtn{margin-left:auto;background:var(--navy-ink);border:0;color:#fff;
   width:44px;height:44px;border-radius:50%;padding:0;font-size:1.2rem;font-weight:800;
   text-decoration:none;box-shadow:0 3px 10px rgba(16,42,69,.3)}
@@ -544,12 +555,15 @@ ol.line-stops li{position:relative}
    The badge must not grow — the generic .route-row span{flex:1}
    rule above once stretched it into a half-row green slab. */
 .route-list{padding:2px 14px}
-.route-list .route-row{display:grid;grid-template-columns:64px minmax(0,1fr);
+.route-list .route-row{display:grid;grid-template-columns:82px minmax(0,1fr);
   gap:12px;align-items:start;padding:11px 0}
 .route-num{flex:none;min-width:44px;text-align:center;background:var(--teal);
   color:#fff;font-weight:800;font-size:.92rem;padding:4px 8px;border-radius:8px}
-.route-list .route-num{width:64px;min-width:0;padding:5px 4px;margin-top:1px;
-  font-size:.84rem;line-height:1.25;white-space:nowrap}
+/* 82px: the longest codes (GTS-05A / GTS-05B) clipped at 64px —
+   the last letter sat half outside the green pill (25 Dec 2026) */
+.route-list .route-num{width:82px;min-width:0;padding:5px 2px;margin-top:1px;
+  font-size:.85rem;line-height:1.25;white-space:nowrap;
+  letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .route-num.ebus-num{background:var(--green)}
 .route-num.amts-num{background:#8a5a12}
 .route-num.air-num{background:var(--navy-ink)}
@@ -660,7 +674,7 @@ details.amts-base>summary .route-num{width:64px;min-width:0;padding:5px 4px;
    route per list stays open (JS accordion), so it never becomes a wall. */
 details.route-item{border-bottom:1px solid var(--line)}
 details.route-item:last-child{border-bottom:0}
-.route-list summary.route-row{grid-template-columns:64px minmax(0,1fr) 26px;
+.route-list summary.route-row{grid-template-columns:82px minmax(0,1fr) 26px;
   cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
 .route-list summary.route-row::-webkit-details-marker{display:none}
 .route-list summary.route-row .chev{margin-top:2px}
@@ -744,7 +758,7 @@ details.fold .fold-title .ls-main{flex:1}
         <p class="point-note hidden" id="toPoint"></p>
       </div>
       <div class="hero-row">
-        <button class="hero-chip" id="amtsToggle" aria-pressed="false">Include AMTS (beta / partial GPS)</button>
+        <button type="button" class="hero-chip check-toggle" id="amtsToggle" aria-pressed="false"><span class="check-box" aria-hidden="true"></span><span class="check-label">Include AMTS (beta / partial GPS)</span></button>
       </div>
       <button class="btn primary" id="planBtn">Go</button>
       <p class="gmaps-status" id="gmapsStatus">Place search: stations and AMTS stops first, then Google Maps places — type any apartment, mall, landmark or address.</p>
@@ -862,7 +876,7 @@ details.fold .fold-title .ls-main{flex:1}
         <button type="button" class="clear-btn hidden" id="amtsClear" aria-label="Clear AMTS search" title="Clear">×</button>
         <div class="amts-actions">
           <button type="button" class="btn" id="amtsLiveBtn">Live AMTS buses</button>
-          <button type="button" class="btn" id="amtsPlanToggle" aria-pressed="false">Include AMTS in planner</button>
+          <button type="button" class="btn check-toggle" id="amtsPlanToggle" aria-pressed="false"><span class="check-box" aria-hidden="true"></span><span class="check-label">Include AMTS in planner</span></button>
         </div>
         <p class="amts-status" id="amtsLiveStatus" role="status" aria-live="polite">Checking live AMTS buses…</p>
         <p class="amts-status" id="amtsStatus" role="status" aria-live="polite">Type at least 2 characters (or one bus-number digit). A stop shows its AMTS departures; a bus number shows every variant of it — tap one for first/last bus and all its stops, in order.</p>
@@ -1133,7 +1147,7 @@ details.fold .fold-title .ls-main{flex:1}
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations and track paths: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18–16:06, every ~12 min via PDEU per Moovit BUS-3, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS stops west of the tracks the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18–16:06, every ~12 min via PDEU per Moovit BUS-3, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS and AMTS stops west of the tracks (Kalupur Railway Station, Kalupur Terminus and Kalupur AMTS stops included) the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -2234,10 +2248,11 @@ syncClearBtns();
 function paintAmtsToggles(){
   var plan=$("amtsToggle"),stations=$("amtsPlanToggle");
   if(plan){plan.setAttribute("aria-pressed",includeAmts?"true":"false");
-    plan.textContent=includeAmts?"AMTS included (beta / partial GPS) ✓":"Include AMTS (beta / partial GPS)";}
+    plan.querySelector(".check-label").textContent=includeAmts
+      ?"AMTS included (beta / partial GPS)":"Include AMTS (beta / partial GPS)";}
   if(stations){stations.setAttribute("aria-pressed",includeAmts?"true":"false");
-    stations.textContent=includeAmts?"AMTS in planner ✓"
-      :"Include AMTS in planner";}
+    stations.querySelector(".check-label").textContent=includeAmts
+      ?"AMTS in planner":"Include AMTS in planner";}
 }
 $("amtsToggle").addEventListener("click",function(){
   includeAmts=!includeAmts;paintAmtsToggles();maybeReplan();
@@ -3459,6 +3474,18 @@ var VERIFIED_WALKS=[
   {ids:["B:ranipcrossroad","G:ranip"],pts:[[23.06757,72.57572],[23.06841,72.5757]],dist:205,via:[[23.06757,72.57497],[23.06802,72.57498],[23.06793,72.5757]],toNote:"Ranip GSRTC terminal is opposite Ranip Cross Road BRTS."},
   {ids:["B:sarangpurdarwaja","G:kalupur"],pts:[[23.02172,72.59912],[23.02402,72.59944]],dist:270,via:[[23.02288,72.5989],[23.02395,72.59957]],toNote:"The GSRTC Kalupur / Sarangpur dropping point is south of Ahmedabad Junction, near Sarangpur Darwaja BRTS."},
   {ids:["M:kalupur","G:kalupur"],pts:[[23.02469,72.60314],[23.02402,72.59944]],dist:750,via:[[23.02667,72.60262],[23.02666,72.60116],[23.0266,72.60036]],toNote:"Exit Kalupur metro up the subway to Platform 12 (Saraspur side), cross through Ahmedabad Junction to the main entrance, then walk south to the GSRTC Kalupur / Sarangpur dropping point. Station entry check / platform ticket may be needed.",fromNote:"Walk north to Ahmedabad Junction main entrance, cross through the station towards Platform 12 (Saraspur side), then follow the signs down the subway into Kalupur metro. Station entry check / platform ticket may be needed."},
+  /* Kalupur metro -> the AMTS stops west of the tracks. These are
+     bare points (AMTS stops are not planner nodes), so without
+     entries here the walk fell back to a straight dotted line
+     across the platforms at the timetable's 360 m (25 Dec 2026
+     screenshot: Kalupur -> AMTS 127 at Kalupur Railway Station),
+     or the road routers' long way round via the overbridges.
+     Same through-station path as the BRTS entries above: ~430 m
+     metro concourse -> subway -> Platform 12 -> main entrance,
+     plus the short west-side stretch to each stop. */
+  {ids:["M:kalupur",null],pts:[[23.02469,72.60314],[23.02582,72.60072]],dist:540,via:[[23.02667,72.60262],[23.02666,72.60116],[23.0266,72.60036]],toNote:"Do not walk straight across the tracks. Exit Kalupur metro up the subway to Platform 12 (Saraspur side), cross through Ahmedabad Junction to the main entrance (Platform 1 side) — the AMTS Kalupur Railway Station stop is just outside. Station entry check / platform ticket may be needed.",fromNote:"Do not walk straight across the tracks. From the AMTS stop go into Ahmedabad Junction main entrance (Platform 1 side), cross through the station towards Platform 12 (Saraspur side), then follow the signs down the subway into Kalupur metro. Station entry check / platform ticket may be needed."},
+  {ids:["M:kalupur",null],pts:[[23.02469,72.60314],[23.02903,72.59975]],dist:750,via:[[23.02667,72.60262],[23.02666,72.60116],[23.0266,72.60036]],toNote:"Do not walk straight across the tracks. Exit Kalupur metro up the subway to Platform 12 (Saraspur side), cross through Ahmedabad Junction to the main entrance (Platform 1 side), then walk north on Station Road to the AMTS stop. Station entry check / platform ticket may be needed.",fromNote:"Do not walk straight across the tracks. Walk south on Station Road to Ahmedabad Junction main entrance (Platform 1 side), cross through the station towards Platform 12 (Saraspur side), then follow the signs down the subway into Kalupur metro. Station entry check / platform ticket may be needed."},
+  {ids:["M:kalupur",null],pts:[[23.02469,72.60314],[23.02972,72.59935]],dist:840,via:[[23.02667,72.60262],[23.02666,72.60116],[23.0266,72.60036]],toNote:"Do not walk straight across the tracks. Exit Kalupur metro up the subway to Platform 12 (Saraspur side), cross through Ahmedabad Junction to the main entrance (Platform 1 side), then walk north on Station Road to the AMTS stop. Station entry check / platform ticket may be needed.",fromNote:"Do not walk straight across the tracks. Walk south on Station Road to Ahmedabad Junction main entrance (Platform 1 side), cross through the station towards Platform 12 (Saraspur side), then follow the signs down the subway into Kalupur metro. Station entry check / platform ticket may be needed."},
   {ids:["E:pathikashram","G:pathikashram"],pts:[[23.21606,72.63977],[23.21696,72.6424]],dist:510,via:[[23.2154,72.64031],[23.21774,72.64187]],toNote:"The Pathikashram GSRTC terminal is ~500 m east of the eBus Pathikashram stop."},
   {ids:["M:sector10a","G:pathikashram"],pts:[[23.21148,72.65019],[23.21696,72.6424]],dist:1180,via:[[23.2134,72.64662],[23.21479,72.64744]],toNote:"Pathikashram GSRTC terminal is ~1.2 km on foot from Sector-10A metro — an eBus or auto is usually better for this stretch."},
   {ids:["M:sector1","G:pathikashram"],pts:[[23.20491,72.64315],[23.21696,72.6424]],dist:1910,via:[[23.21277,72.64791],[23.2134,72.64662],[23.21479,72.64744]],toNote:"Pathikashram GSRTC terminal is ~1.9 km on foot from Sector-1 metro — use eBus (Gh-2) or an auto instead."},
@@ -4675,6 +4702,16 @@ function fetchBusPlans(from,to){
    is never silently dropped just because its connector leg was AMTS. */
 function busStopCoord(name){
   var e=EBUS_STOPS[norm(name)];if(e)return e;
+  /* The two AMTS stops west of Ahmedabad Junction: embedded so a
+     Kalupur-metro walk to them matches its verified through-
+     station entry at card-build time (segment, distance, note),
+     instead of starting coord-less and drawing straight across
+     the tracks until the AMTS route fetch lands. Coordinates:
+     reclaim.city stops lookup, 25 Dec 2026. ("Kalupur" itself is
+     left to STATIONS — that name is also the BRTS stop.) */
+  var amtsKalupur={"kalupurrailwaystation":[23.02582,72.60072],
+    "kalupurterminus":[23.02903,72.59975]}[norm(name)];
+  if(amtsKalupur)return {name:name,lat:amtsKalupur[0],lon:amtsKalupur[1]};
   var st=STATIONS[norm(name)];
   if(st)return {name:st.name,lat:st.brtsLat!=null?st.brtsLat:st.lat,
     lon:st.brtsLon!=null?st.brtsLon:st.lon};
@@ -5318,12 +5355,9 @@ $("planBtn").addEventListener("click",function(){
       box.innerHTML=notes+walkBanner+(all.length
         ?'<div class="results-head"><h2>Ways to get there</h2>'+
          '<p>'+esc(from.name)+' → '+esc(to.name)+
-         ' · tap one for the map, live buses and step-by-step instructions</p>'+
-         '<p>Times are estimates: bus ride from the published timetable, '+
-         'wait = about half the gap between buses unless a live bus is '+
-         'matched, walking at 5 km/h. Walk distances start as '+
-         'straight-line estimates and are checked along roads — if '+
-         'that changes the times, the order and labels update.</p>'+
+         ' · tap one for the map and step-by-step instructions</p>'+
+         '<p>Times are estimates — timetable ride time plus about half '+
+         'the gap between buses, unless a live bus is matched.</p>'+
          '<p id="refineNote" role="status"></p></div>'+
          all.join("")
         :noService);
@@ -5625,6 +5659,15 @@ function followFromApi(opt,from,to,label){
       boardLat:cursor.lat,boardLon:cursor.lon,
       alightLat:toCoord?toCoord.lat:null,alightLon:toCoord?toCoord.lon:null,
       dist:d,mins:mins,stops:[],liveKind:null,liveBase:null,
+      /* a verified walk overrides the timetable's walk figure in
+         the step (Kalupur through-station 540 m vs its 360 m);
+         keep the timetable figure as the base so the routed-walk
+         sync shifts the card header/total by the real delta
+         instead of seeing no change */
+      _apiDist:(vwApi&&apiWalk&&apiWalk.walk_m!=null)
+        ?apiWalk.walk_m:null,
+      _apiMins:(vwApi&&apiWalk&&apiWalk.walk_min!=null)
+        ?apiWalk.walk_min:null,
       directions:(vwApi&&verifiedWalkNote(vwApi))?
         [{text:verifiedWalkNote(vwApi),distM:0}]:[],
       startClockMin:clock,
@@ -6214,7 +6257,9 @@ function applyWalkRoutesToSteps(opt){
       if(d<bd){bd=d;best=s}
     });
     if(best&&bd<400){
-      if(!best.routedWalk){best.origDist=best.dist;best.origMins=best.mins}
+      if(!best.routedWalk){
+        best.origDist=best._apiDist!=null?best._apiDist:best.dist;
+        best.origMins=best._apiMins!=null?best._apiMins:best.mins}
       best.routedWalk=true;
       best.dist=seg.distM;best.mins=Math.max(1,seg.mins);
       best.text=(best.transfer?"Transfer — walk ":"Walk ")+
@@ -6477,15 +6522,14 @@ function refineOptionCards(){
   var note=$("refineNote");
   if(!jobs.length){if(note)note.textContent="";
     resortOptionCards();return}
-  if(note)note.textContent="Checking the walking stretches along roads…";
+  if(note)note.textContent="Checking walking routes…";
   Promise.all(jobs).then(function(){
     opts.forEach(function(opt){
       applyWalkRoutesToSteps(opt);
       syncRoutedWalkTotals(opt);
     });
     resortOptionCards();
-    if(note)note.textContent=
-      "Walking stretches checked along roads — times, order and labels above use those distances.";
+    if(note)note.textContent="";
     if(followState)followHud();
   }).catch(function(){
     if(note)note.textContent="";
@@ -7430,8 +7474,9 @@ function fitSelBusRoute(){
   if(sel.markBoardLat!=null)pts.push([sel.markBoardLat,sel.markBoardLon]);
   if(sel.markAlightLat!=null)
     pts.push([sel.markAlightLat,sel.markAlightLon]);
+  followMap.invalidateSize();
   followMap.fitBounds(L.latLngBounds(pts),
-    {paddingTopLeft:[64,124],paddingBottomRight:[64,56],maxZoom:15});
+    {paddingTopLeft:[56,72],paddingBottomRight:[56,28],maxZoom:15});
 }
 function setSelBus(sel,fit){
   if(!followState)return;
@@ -7590,9 +7635,21 @@ function fitStep(i){
   (s.stops||[]).forEach(function(x){pts.push([x.lat,x.lon])});
   if(s.boardLat!=null)pts.push([s.boardLat,s.boardLon]);
   if(s.alightLat!=null)pts.push([s.alightLat,s.alightLon]);
+  /* Fill the map window with this step, board point to get-down
+     point. The old whole-journey padding ([64,124]/[64,56]) ate
+     over half the ~320 px-tall phone map, so a long leg
+     (Gandhigram -> Narmada Canal, 25 Dec 2026) sat tiny in the
+     middle at a whole zoom level too far out. Board/get-down
+     pills sit above their points, so the top needs ~64 px and
+     the bottom only a margin; fractional zoom (zoomSnap on the
+     map) lets the leg reach those edges instead of dropping to
+     the next whole zoom. invalidateSize first: the sheet layout
+     may have settled since Leaflet last measured the container,
+     and fitting against a stale size zooms wrong. */
+  followMap.invalidateSize();
   if(pts.length>1)
     followMap.fitBounds(L.latLngBounds(pts),
-      {paddingTopLeft:[64,124],paddingBottomRight:[64,56],maxZoom:16});
+      {paddingTopLeft:[56,64],paddingBottomRight:[56,24],maxZoom:16});
   else if(pts.length===1)followMap.setView(pts[0],15);
 }
 /* Origin was "Your location": the first walk must start where you
@@ -7878,7 +7935,10 @@ function ensureFollowMap(tries){
   if(!followState)return;
   if(window.L){
     if(!followMap){
-      followMap=L.map("followMap",{zoomControl:false}).setView([23.05,72.60],11); /* pinch/scroll zoom; Leaflet +/- would sit under the back button */
+      /* zoomSnap 0.25: fitBounds can land between whole zooms, so a
+         selected step fills the map window board-to-get-down instead
+         of shrinking to the next whole zoom out */
+      followMap=L.map("followMap",{zoomControl:false,zoomSnap:0.25}).setView([23.05,72.60],11); /* pinch/scroll zoom; Leaflet +/- would sit under the back button */
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         {attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(followMap);
       followMap.on("dragstart",function(){
@@ -8165,12 +8225,21 @@ function openFollow(idx){
   showSheetTab(false);
   setFollowMapFull(false);
   if(followSelLayer)followSelLayer.clearLayers();
-  document.querySelector(".follow-sheet").scrollTop=0;
   setFollowMe(false);
   $("followNote").textContent=
     "Tap ◎ (top right) to follow your location along this route.";
   $("followView").classList.remove("hidden");
   document.body.classList.add("sheet-open");
+  /* Start every opened option at the top of its sheet. This must run
+     after unhiding: while #followView is display:none the browser
+     ignores scrollTop, so the previous option's scrolled-to-bottom
+     position carried over into the next one. The rAF repeat covers
+     layout settling (map/summary sizing) on the first frame. */
+  var sheet=document.querySelector(".follow-sheet");
+  sheet.scrollTop=0;
+  requestAnimationFrame(function(){
+    if(followState&&followState.idx===idx)sheet.scrollTop=0;
+  });
   enhanceFollowRoutes(followState);
   enrichAmtsSteps(followState);
   followHud();
