@@ -106,6 +106,13 @@ h1 .plus{color:var(--teal)}
 .bus-dot-wrap{width:28px;height:28px;display:flex;align-items:center;
   justify-content:center;transform:translate(-50%,-50%)}
 .bus-dot{display:block;border-radius:50%;box-sizing:border-box}
+/* Zoomed out, nearby buses merge into one numbered circle (tap to
+   zoom in) instead of a clump of overlapping dots/pills. */
+.bus-cluster{display:flex;align-items:center;justify-content:center;
+  border-radius:50%;box-sizing:border-box;border:2px solid #fff;color:#fff;
+  font:800 12px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  box-shadow:0 1px 5px rgba(0,0,0,.4);transform:translate(-50%,-50%);
+  cursor:pointer}
 .point-note{color:var(--teal);font-size:.87rem;font-weight:600;margin:5px 0 0}
 .suggest .sub2{display:block;color:var(--mut);font-size:.8rem;font-weight:400}
 .suggest-head{padding:9px 14px 5px;font-size:.72rem;font-weight:800;letter-spacing:.06em;
@@ -1112,7 +1119,7 @@ details.fold .fold-title .ls-main{flex:1}
     <p class="loc-note hidden" id="liveLocNote" role="status" aria-live="polite"></p>
     <div class="map" id="liveMap"></div>
     <p class="legend"><span class="legend-swatch solid" aria-hidden="true"></span><b>Solid = moving</b><span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)<span class="legend-swatch dashed" aria-hidden="true"></span><b>Hollow/dashed = last known</b> (GPS 10–45 min old, not live)</p>
-    <p class="note" style="margin-top:2px">Teal = BRTS · Green = eBus · Brown = AMTS. Zoom in for route numbers. GSRTC buses aren't in the live feed.</p>
+    <p class="note" style="margin-top:2px">Teal = BRTS · Green = eBus · Brown = AMTS. Numbered circles are groups of nearby buses — tap one to zoom in; route numbers appear as you zoom closer. GSRTC buses aren't in the live feed.</p>
     <p class="note" id="liveMapNote"></p>
     <p class="note hidden" id="liveFeedNote"></p>
     <p class="moving-note hidden" id="movingNote" role="status" aria-live="polite"></p>
@@ -9531,6 +9538,61 @@ function busDotIcon(color,stopped,dimmed,stale){
       size+"px;height:"+size+"px;"+fill+op+
       'box-shadow:0 1px 3px rgba(0,0,0,.35)"></span></div>'});
 }
+/* Numbered circle for a group of nearby buses on the zoomed-out
+   map. Solid in the service colour (navy when services are mixed);
+   hollow when every bus in it is last-known, so a stale-only group
+   never reads as live. Tapping zooms in two levels, where the group
+   splits into smaller groups, dots, then route pills. */
+function busClusterIcon(count,color,allStale,dimmed){
+  var size=count<10?30:count<50?36:42;
+  var fill=allStale
+    ?"background:#fff;color:"+color+";border:2px dashed "+color+";"
+    :"background:"+color+";";
+  var op=dimmed?"opacity:.35;":allStale?"opacity:.75;":"";
+  return L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
+    html:'<div class="bus-cluster" style="width:'+size+"px;height:"+size+
+      "px;"+fill+op+'" title="'+count+' buses — tap to zoom in">'+
+      count+"</div>"});
+}
+function liveClusterTapped(key){
+  var m=markers[key];if(!m||!liveMap)return;
+  var z=liveMap.getZoom()||11;
+  liveSetView(m.lat,m.lon,Math.min(z+2,15));
+}
+function liveUpsertCluster(key,lat,lon,count,color,allStale,dimmed){
+  var m=markers[key];
+  if(liveBackend==="google"){
+    var icon={path:google.maps.SymbolPath.CIRCLE,
+      scale:count<10?15:count<50?18:21,
+      fillColor:allStale?"#ffffff":color,
+      fillOpacity:dimmed?0.35:allStale?0.85:0.95,
+      strokeColor:allStale?color:"#ffffff",strokeWeight:2};
+    var glabel={text:String(count),
+      color:allStale?color:"#ffffff",fontSize:"12px",fontWeight:"800"};
+    if(m){m.obj.setPosition({lat:lat,lng:lon});m.obj.setIcon(icon);
+      m.obj.setLabel(glabel);m.lat=lat;m.lon=lon;}
+    else{
+      var marker=new google.maps.Marker({position:{lat:lat,lng:lon},
+        map:liveMap,icon:icon,label:glabel,
+        title:count+" buses — tap to zoom in"});
+      markers[key]={obj:marker,lat:lat,lon:lon,popup:""};
+      (function(k){marker.addListener("click",function(){
+        liveClusterTapped(k)})})(key);
+    }
+    if(markers[key].obj.setZIndex)markers[key].obj.setZIndex(500);
+  }else{
+    var icon2=busClusterIcon(count,color,allStale,dimmed);
+    if(m){m.obj.setLatLng([lat,lon]);m.obj.setIcon(icon2);
+      m.lat=lat;m.lon=lon;}
+    else{
+      var lm=L.marker([lat,lon],{icon:icon2}).addTo(liveMap);
+      markers[key]={lat:lat,lon:lon,popup:"",obj:lm};
+      (function(k){lm.on("click",function(){liveClusterTapped(k)})})(key);
+    }
+    if(markers[key].obj.setZIndexOffset)
+      markers[key].obj.setZIndexOffset(400);
+  }
+}
 /* Tapping a bus makes it the selected one: it expands to a route
    pill (even zoomed out) so its number reads beside the popup. */
 function liveMarkerTapped(key){
@@ -9633,21 +9695,27 @@ function busMapLabel(b,kind){
   if(kind==="brts")return busLabel(b,kind);
   return String(b.veh||"").replace(/^Gandhinagar\s+/i,"").replace(/^(Bus)(\d)/,"$1 $2");
 }
+function busKindColor(kind){
+  return kind==="brts"?"#0b7a5c":kind==="amts"?"#8a5a12":"#15803d";
+}
 /* Marker rendering, shared by the 15 s refresh and zoom changes
    (zoom re-renders from the cached items, no refetch). Zoomed out
-   (below 14) with many buses, fresh buses are compact colour dots
-   and last-known buses smaller hollow dots underneath them; route
+   (below 14) buses are compact colour dots, and dots that would
+   pile up merge into numbered cluster circles (tap to zoom in) —
+   in every service combination, not just AMTS-heavy ones: BRTS +
+   eBus alone is ~30 buses, which as full route pills at city zoom
+   is already a wall of overlapping labels, so zoomed-out pills
+   stay only when a handful of buses are showing (night). Route
    pills return at zoom 14+, at street level (15+) last-known buses
    get dashed pills too, and a highlighted route's buses and the
-   tapped bus are always pills. With few buses (night) pills stay
-   at every zoom. */
+   tapped bus are always pills, never clustered. */
 var lastLiveItems=null,lastLiveFocused=null;
 function renderLiveMarkers(items,focused){
   if(!liveMap)return;
   var zoom=liveMap.getZoom()||11;
   var visible=items.filter(function(it){
     return showStale||!it.stale||isFocusBus(it)});
-  var dotMode=zoom<14&&visible.length>40;
+  var dotMode=zoom<14&&(visible.length>12||zoom<11);
   function isPill(it){
     if(isFocusBus(it)||it.kind+":"+it.b.veh===liveSelected)return true;
     return it.stale?zoom>=15:!dotMode;
@@ -9663,13 +9731,49 @@ function renderLiveMarkers(items,focused){
   var offsets=visible.map(function(){return 0});
   placeIdx.forEach(function(vi,i){offsets[vi]=pillOffsets[i]});
   var seen={};
+  /* Merge non-pill buses that fall in the same screen-space grid
+     cell into one numbered cluster circle at their mean position.
+     The cell shrinks as zoom rises, so clusters split apart as the
+     user zooms in; a lone bus in its cell stays an individual dot.
+     Clustered buses get no marker of their own this render — the
+     unseen-marker sweep below removes any they had. */
+  var clustered={};
+  if(dotMode){
+    var cell=zoom<=10?64:zoom===11?60:zoom===12?56:52;
+    var world=256*Math.pow(2,zoom),cells={};
+    visible.forEach(function(it,idx){
+      if(isPill(it))return;
+      var x=(it.b.lon+180)/360*world;
+      var s=Math.sin(it.b.lat*Math.PI/180);
+      var y=(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))*world;
+      var ck=Math.floor(x/cell)+":"+Math.floor(y/cell);
+      (cells[ck]=cells[ck]||[]).push(idx);
+    });
+    var clusterNo=0;
+    Object.keys(cells).sort().forEach(function(ck){
+      var idxs=cells[ck];
+      if(idxs.length<2)return;
+      var lat=0,lon=0,kinds={},allStale=true;
+      idxs.forEach(function(idx){
+        var it=visible[idx];clustered[idx]=true;
+        lat+=it.b.lat;lon+=it.b.lon;kinds[it.kind]=true;
+        if(!it.stale)allStale=false;});
+      var kindList=Object.keys(kinds);
+      var ckey="cluster:"+(clusterNo++);
+      seen[ckey]=true;
+      liveUpsertCluster(ckey,lat/idxs.length,lon/idxs.length,
+        idxs.length,
+        kindList.length>1?"#16324a":busKindColor(kindList[0]),
+        allStale,!!liveFocus&&focused.length>0);
+    });
+  }
   visible.forEach(function(it,idx){
+    if(clustered[idx])return;
     var b=it.b,key=it.kind+":"+b.veh;seen[key]=true;
     var moving=Number(b.spd)>0;
     var isFocus=isFocusBus(it);
     var dimmed=!!liveFocus&&focused.length>0&&!isFocus;
-    var color=it.kind==="brts"?"#0b7a5c"
-      :it.kind==="amts"?"#8a5a12":"#15803d";
+    var color=busKindColor(it.kind);
     var popup="<b>"+esc(busLabel(b,it.kind))+"</b>"+
       (it.kind==="brts"?" · Janmarg BRTS"
        :it.kind==="amts"?" · AMTS (beta / partial GPS)"
@@ -9769,10 +9873,22 @@ function renderBusList(){
       var key=row.getAttribute("data-bus");
       if(markers[key]&&liveMap){liveOpenMarker(key);
         $("liveMap").scrollIntoView({behavior:"smooth",block:"center"});}
-      else if(liveMap&&!showStale){ /* a hidden last-known bus: show, then open */
-        showStale=true;paintStaleBtn();
-        try{localStorage.setItem("liveShowStale","1")}catch(e){}
-        if(lastLiveItems)renderLiveMarkers(lastLiveItems,lastLiveFocused);
+      else if(liveMap&&lastLiveItems){
+        /* No marker of its own: the bus is merged into a zoomed-out
+           cluster, or it is last-known while those are hidden.
+           Reveal last-known if needed, zoom to street level (where
+           nothing is clustered), then open it. */
+        var it=null;
+        lastLiveItems.forEach(function(x){
+          if(x.kind+":"+x.b.veh===key)it=x});
+        if(!it)return;
+        if(it.stale&&!showStale){
+          showStale=true;paintStaleBtn();
+          try{localStorage.setItem("liveShowStale","1")}catch(e){}
+        }
+        liveSelected=key;
+        liveSetView(it.b.lat,it.b.lon,16);
+        renderLiveMarkers(lastLiveItems,lastLiveFocused);
         if(markers[key]){liveOpenMarker(key);
           $("liveMap").scrollIntoView({behavior:"smooth",block:"center"});}
       }
