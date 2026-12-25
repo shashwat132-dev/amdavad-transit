@@ -1086,11 +1086,11 @@ details.fold .fold-title .ls-main{flex:1}
   <section id="panel-live" class="hidden">
     <div class="stats" role="group" aria-label="Live buses to show — tap a box to switch it on or off">
       <button type="button" class="stat" data-filter="brts" aria-pressed="true"
-        aria-label="Show or hide BRTS live buses"><b id="statBrts">–</b><span>BRTS live</span></button>
+        aria-label="Show or hide BRTS live buses"><b id="statBrts">–</b><span id="statBrtsLabel">BRTS live</span></button>
       <button type="button" class="stat" data-filter="ebus" aria-pressed="true"
-        aria-label="Show or hide eBus live buses"><b id="statEbus">–</b><span>eBus live</span></button>
+        aria-label="Show or hide eBus live buses"><b id="statEbus">–</b><span id="statEbusLabel">eBus live</span></button>
       <button type="button" class="stat" data-filter="amts" aria-pressed="false"
-        aria-label="Show or hide AMTS live buses"><b id="statAmts">–</b><span>AMTS live</span></button>
+        aria-label="Show or hide AMTS live buses"><b id="statAmts">–</b><span id="statAmtsLabel">AMTS live</span></button>
     </div>
     <div class="row live-controls" style="margin-bottom:10px">
       <button type="button" class="btn" id="liveLocBtn">◎ Location</button>
@@ -2576,15 +2576,42 @@ function istHour(nowMs){
     {timeZone:"Asia/Kolkata",hour:"numeric",hour12:false}).format(new Date(nowMs)))%24}
   catch(e){return new Date(nowMs).getHours()}
 }
+/* Age (whole minutes) of the newest GPS fix in a bus list, or null. */
+function newestFixAgeMin(list,nowMs){
+  if(!list||!list.length)return null;
+  var newest=0;
+  list.forEach(function(b){
+    var t=Number(b&&b.t);if(isFinite(t)&&t>newest)newest=t;});
+  return newest?Math.max(0,Math.round((nowMs/1000-newest)/60)):null;
+}
 /* Late night / early morning an empty feed means service has ended,
    and buses still reporting GPS at speed 0 are parked, not running —
-   say so instead of counting them as "live now". */
+   say so instead of counting them as "live now".
+   When a service has buses in the feed but none fresh, name the
+   newest fix's age so it reads as what it is — that side of the
+   feed has gone stale — not as this page losing the buses. (25 Dec
+   2026 ~13:00 IST: newest BRTS fix 12:46, median ~17 min, 0 fresh,
+   while AMTS fixes were seconds old; the GTFS-RT JSON and the raw
+   live/vehicles.json agreed, so the pause was upstream, and the
+   bare "0 BRTS with fresh GPS" pill looked like an app bug. Fresh
+   BRTS fixes resumed 13:02, route by route — 11 fresh of 80 by
+   13:05, median fix still ~20 min old — so a small fresh count
+   beside a large last-known count is this feed's normal state, and
+   the pill shows both counts whenever both exist.) The ≤10-min
+   fresh rule itself stays: a 16-min-old position is not live,
+   however the feed got that way. */
 function livePillText(st,nowMs){
   var h=istHour(nowMs),night=h>=23||h<5;
+  var brtsAge=newestFixAgeMin(st.lastBrts,nowMs);
+  var amtsAge=newestFixAgeMin(st.lastAmts,nowMs);
   var brtsPart=!st.ok.brts?"BRTS feed unreachable — retrying"
-    :st.brts.length?st.brts.length+" BRTS live now"
+    :st.brts.length?st.brts.length+" BRTS live now"+
+      ((st.lastBrts&&st.lastBrts.length)
+        ?" · "+st.lastBrts.length+" last-known":"")
     :(st.lastBrts&&st.lastBrts.length)
-      ?"0 BRTS with fresh GPS · "+st.lastBrts.length+" last-known"
+      ?"No fresh BRTS GPS in feed"+
+        (brtsAge!=null?" (newest fix ~"+brtsAge+" min ago)":"")+
+        " · "+st.lastBrts.length+" last-known"
     :night?"BRTS service ended for tonight":"0 BRTS in the feed right now";
   var ebusMoving=st.ebus.some(function(b){return Number(b.spd)>0});
   var ebusPart=!st.ok.ebus?"eBus feed unreachable — retrying"
@@ -2593,9 +2620,13 @@ function livePillText(st,nowMs){
         :st.ebus.length+" eBus live now")
     :night?"eBus service ended for tonight":"0 eBus in the feed right now";
   var amtsPart=!st.ok.amts?"AMTS feed unreachable — retrying"
-    :st.amts.length?st.amts.length+" AMTS live now"
+    :st.amts.length?st.amts.length+" AMTS live now"+
+      ((st.lastAmts&&st.lastAmts.length)
+        ?" · "+st.lastAmts.length+" last-known":"")
     :(st.lastAmts&&st.lastAmts.length)
-      ?"0 AMTS with fresh GPS · "+st.lastAmts.length+" last-known"
+      ?"No fresh AMTS GPS in feed"+
+        (amtsAge!=null?" (newest fix ~"+amtsAge+" min ago)":"")+
+        " · "+st.lastAmts.length+" last-known"
     :night?"AMTS service ended for tonight":"0 AMTS in the feed right now";
   return brtsPart+" · "+ebusPart+" · "+amtsPart;
 }
@@ -2667,10 +2698,25 @@ function paintLiveUpdated(){
    painted on every feed read — switching to Live buses shows the
    counts at once instead of dashes until Refresh is tapped. */
 function paintLiveStats(){
-  var b=$("statBrts"),e=$("statEbus"),a=$("statAmts");
-  if(b)b.textContent=liveOk.brts?liveBrts.length:"–";
-  if(e)e.textContent=liveOk.ebus?liveEbus.length:"–";
-  if(a)a.textContent=liveOk.amts?liveAmts.length:"–";
+  /* A box counts what tapping it shows: fresh buses normally, but
+     when a service has none fresh and only last-known buses are on
+     the map, count those and say so — a bare "0 BRTS live" above a
+     map full of dashed BRTS buses reads as a bug. */
+  function paint(el,labelEl,ok,fresh,last,name){
+    if(!el)return;
+    if(!ok){el.textContent="–";
+      if(labelEl)labelEl.textContent=name+" live";return;}
+    if(fresh.length||!(last&&last.length)){
+      el.textContent=fresh.length;
+      if(labelEl)labelEl.textContent=name+" live";
+    }else{
+      el.textContent=last.length;
+      if(labelEl)labelEl.textContent=name+" last-known";
+    }
+  }
+  paint($("statBrts"),$("statBrtsLabel"),liveOk.brts,liveBrts,lastBrts,"BRTS");
+  paint($("statEbus"),$("statEbusLabel"),liveOk.ebus,liveEbus,null,"eBus");
+  paint($("statAmts"),$("statAmtsLabel"),liveOk.amts,liveAmts,lastAmts,"AMTS");
 }
 var liveSeq=0;
 function fetchLive(){
@@ -9628,10 +9674,30 @@ function refreshLive(){
       stateBits.push(night
         ?"The BRTS/AMTS feed is empty — service has ended for tonight, so no BRTS or AMTS buses are shown."
         :"The BRTS/AMTS feed currently lists no buses.");
-    if(live.ok.brts&&!live.brts.length&&(live.lastBrts||[]).length)
-      stateBits.push("No BRTS bus has a fresh (≤10 min) GPS fix right "+
-        "now — the feed refreshes route by route, so "+live.lastBrts.length+
-        " buses show dashed as last known until their route is swept again.");
+    if(live.ok.brts&&!live.brts.length&&(live.lastBrts||[]).length){
+      var brtsAge=newestFixAgeMin(live.lastBrts,nowMs);
+      stateBits.push("No BRTS bus has a fresh (≤10 min) GPS fix right now"+
+        (brtsAge!=null?" — the newest BRTS fix in the feed is ~"+
+          brtsAge+" min old":"")+
+        (live.amts.length
+          ?", while AMTS fixes are still arriving, so the BRTS side "+
+            "of the feed looks paused"
+          :" — the feed refreshes route by route")+
+        ". "+live.lastBrts.length+" BRTS buses show dashed as last "+
+        "known (where they were when last reported), and plan ETAs "+
+        "fall back to the timetable until fresh BRTS fixes return.");
+    }
+    if(live.ok.amts&&!live.amts.length&&(live.lastAmts||[]).length){
+      var amtsAge=newestFixAgeMin(live.lastAmts,nowMs);
+      stateBits.push("No AMTS bus has a fresh (≤10 min) GPS fix right now"+
+        (amtsAge!=null?" — the newest AMTS fix in the feed is ~"+
+          amtsAge+" min old":"")+
+        (live.brts.length
+          ?", while BRTS fixes are still arriving, so the AMTS side "+
+            "of the feed looks paused"
+          :" — the feed refreshes route by route")+
+        ". "+live.lastAmts.length+" AMTS buses show dashed as last known.");
+    }
     if(live.ok.ebus&&live.ebus.length&&
         !live.ebus.some(function(b){return Number(b.spd)>0}))
       stateBits.push(live.ebus.length+" Gandhinagar eBus"+
