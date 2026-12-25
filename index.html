@@ -3177,7 +3177,14 @@ var VERIFIED_WALKS=[
      FOB, Maninagar and Gandhigram railway footbridges).
      dist = real walk metres (router average, or the designed
      path incl. station circulation); via = simplified real path
-     so the dotted line follows it. toNote reads ids[0]->ids[1],
+     so the dotted line follows roads/paths instead of cutting
+     diagonally between the station pins (Gujarat University ->
+     Memnagar drew a straight line across the plot, 25 Dec 2026:
+     the walk is west along Drive-in Road, then north). Long
+     stretches between via points are densified along roads when
+     drawn (routeWalkChord); the one entry left without via,
+     Mahatma Mandir, is the straight foot-overbridge itself.
+     toNote reads ids[0]->ids[1],
      fromNote the reverse; no note = costing only. A null id is a
      bare place pin (railway station / terminal / temple). */
   {ids:["B:astodiyadarwaja","G:geetamandir"],pts:[[23.01685,72.59219],[23.0154,72.59184]],dist:340,via:[[23.01694,72.59277],[23.01541,72.59269]],toNote:"Astodiya Darwaja is about the same walk (~340 m round to the entrance), not the 165 m shortcut its straight line suggests — the Geeta Mandir terminus entrance is on the Geeta Mandir BRTS (south) side, so if your bus stops there, get down at Geeta Mandir BRTS instead."},
@@ -3194,19 +3201,19 @@ var VERIFIED_WALKS=[
   {ids:["M:kalupur","B:karnamukteshwarmahadev"],pts:[[23.02469,72.60314],[23.01912,72.59894]],dist:2310,via:[[23.02572,72.60428],[23.02529,72.60604],[23.02069,72.60705],[23.02032,72.60596],[23.02075,72.60211],[23.02234,72.59911],[23.02299,72.59893],[23.02007,72.59925]],toNote:"Not the Kalupur metro interchange — the tracks are between this stop and the metro. Use Sarangpur Darwaja or Kalupur BRTS and walk through Ahmedabad Junction (~1.0–1.1 km) instead of this long way round."},
   {ids:["M:kalupur","B:raipurdarwaja"],pts:[[23.02469,72.60314],[23.01745,72.59605]],dist:2670,via:[[23.02572,72.60428],[23.02529,72.60604],[23.02069,72.60705],[23.02032,72.60596],[23.02075,72.60211],[23.02234,72.59911],[23.02299,72.59893],[23.02258,72.59885],[23.02241,72.59816],[23.02037,72.59829],[23.01884,72.59776],[23.01775,72.59697]],toNote:"Not the Kalupur metro interchange — the tracks are between this stop and the metro. Use Sarangpur Darwaja or Kalupur BRTS and walk through Ahmedabad Junction (~1.0–1.1 km) instead of this long way round."},
   {ids:["M:gheekanta","B:kalupur"],pts:[[23.02879,72.58678],[23.03142,72.59795]],dist:1870,via:[[23.02905,72.58529],[23.03034,72.58584],[23.03005,72.58897],[23.03113,72.5896],[23.03097,72.59148],[23.032,72.59272],[23.03162,72.59368],[23.0295,72.59501],[23.03078,72.59791]],toNote:"For Kalupur metro / Ahmedabad Junction, Gheekanta is one metro stop away — ride to Kalupur metro, or use Sarangpur Darwaja / Kalupur BRTS through the station, instead of this ~1.9 km walk."},
-  {ids:["M:gujaratuniversity","B:memnagar"],pts:[[23.04485,72.54353],[23.04557,72.54249]],dist:230,toNote:"Use Gujarat University metro Entry-Exit 1 — its footpath goes straight to Memnagar BRTS. Road routers send you ~725 m round the block; that is not the interchange."},
-  {ids:["M:vadaj","B:akhbarnagar"],pts:[[23.06767,72.56576],[23.06752,72.56376]],dist:240,toNote:"Use Vadaj metro Entry-Exit 5 — lift and skywalk to Akhbarnagar BRTS, not the road loop round."},
-  {ids:["M:aec","B:sabarmatipowerhouse"],pts:[[23.07511,72.59329],[23.07394,72.59258]],dist:260,toNote:"Use AEC metro Entry-Exit 5 — lift and skywalk to Sabarmati Power House BRTS. AEC is also the metro for Delhi-side Sabarmati BG station via foot overbridge."},
-  {ids:["M:ranip","B:ranipcrossroad"],pts:[[23.06767,72.57408],[23.06757,72.57572]],dist:190,toNote:"Use Ranip metro Entry-Exit 3 — lift and skywalk to Ranip Cross Road BRTS."},
-  {ids:["M:sabarmati","B:sabarmatipolicestation"],pts:[[23.08563,72.59221],[23.08604,72.5919]],dist:120,toNote:"Use Sabarmati metro Entry-Exit 3 — lift and skywalk to Sabarmati Police Station BRTS. (Sabarmati, AEC and Sabarmati Railway Station are three different metro stations.)"},
+  {ids:["M:gujaratuniversity","B:memnagar"],pts:[[23.04485,72.54353],[23.04557,72.54249]],dist:230,via:[[23.045,72.5427],[23.04502,72.5426],[23.04506,72.54239],[23.04508,72.54233],[23.04513,72.54237],[23.04537,72.54251]],toNote:"Use Gujarat University metro Entry-Exit 1, walk west along Drive-in Road to Helmet Cross Roads, then north to Memnagar BRTS.",fromNote:"Walk south from Memnagar BRTS to Helmet Cross Roads, then east along Drive-in Road to Gujarat University metro Entry-Exit 1."},
+  {ids:["M:vadaj","B:akhbarnagar"],pts:[[23.06767,72.56576],[23.06752,72.56376]],dist:240,via:[[23.06757,72.56554],[23.06759,72.56467],[23.06754,72.56436]],toNote:"Use Vadaj metro Entry-Exit 5 — lift and skywalk west to Akhbarnagar BRTS.",fromNote:"Take the skywalk east from Akhbarnagar BRTS to Vadaj metro Entry-Exit 5."},
+  {ids:["M:aec","B:sabarmatipowerhouse"],pts:[[23.07511,72.59329],[23.07394,72.59258]],dist:260,via:[[23.07438,72.59313],[23.07403,72.59286]],toNote:"Use AEC metro Entry-Exit 5 — lift and skywalk to Sabarmati Power House BRTS. AEC is also the metro for Delhi-side Sabarmati BG station via foot overbridge."},
+  {ids:["M:ranip","B:ranipcrossroad"],pts:[[23.06767,72.57408],[23.06757,72.57572]],dist:190,via:[[23.06757,72.57408],[23.06754,72.57555]],toNote:"Use Ranip metro Entry-Exit 3 — lift and skywalk to Ranip Cross Road BRTS."},
+  {ids:["M:sabarmati","B:sabarmatipolicestation"],pts:[[23.08563,72.59221],[23.08604,72.5919]],dist:120,via:[[23.08561,72.59213],[23.08585,72.59206],[23.08606,72.592]],toNote:"Use Sabarmati metro Entry-Exit 3 — lift and skywalk to Sabarmati Police Station BRTS. (Sabarmati, AEC and Sabarmati Railway Station are three different metro stations.)"},
   {ids:["M:mahatmamandir","E:gandhinagarrailwaystation"],pts:[[23.23394,72.63387],[23.23484,72.63033]],dist:430,toNote:"Use the 335 m foot overbridge with travellators from Mahatma Mandir metro straight to Gandhinagar Capital railway platform — do not walk round by road."},
-  {ids:["B:maninagar",null],pts:[[22.99782,72.61148],[22.99865,72.61155]],dist:170,toNote:"Use the direct footbridge between Maninagar BRTS and Maninagar railway station — road routing round the tracks (~875 m) is not the interchange."},
-  {ids:["M:gandhigram",null],pts:[[23.0271,72.56902],[23.02638,72.56889]],dist:140,toNote:"Use Gandhigram metro Entry-Exit 3 for Gandhigram railway station."},
+  {ids:["B:maninagar",null],pts:[[22.99782,72.61148],[22.99865,72.61155]],dist:170,via:[[22.99785,72.61138],[22.99813,72.61207],[22.99833,72.61184]],toNote:"Use the direct footbridge between Maninagar BRTS and Maninagar railway station."},
+  {ids:["M:gandhigram",null],pts:[[23.0271,72.56902],[23.02638,72.56889]],dist:140,via:[[23.02711,72.56936],[23.02641,72.56939]],toNote:"Use Gandhigram metro Entry-Exit 3 for Gandhigram railway station."},
   {ids:["B:ahmedabaddomesticairport",null],pts:[[23.07177,72.62108],[23.07472,72.6242]],dist:1440,via:[[23.07241,72.62044],[23.07382,72.62196],[23.07507,72.62064],[23.0754,72.62083],[23.07592,72.62138],[23.07496,72.62255],[23.07432,72.6219],[23.07385,72.62246],[23.07584,72.62471]],toNote:"BRTS stops at Terminal 1 (domestic). For Terminal 2 (international), take the free inter-terminal shuttle from Terminal 1 instead of this ~1.4 km road walk.",fromNote:"For the BRTS stop, take the free inter-terminal shuttle from Terminal 2 to Terminal 1 — BRTS 15/18 board there. Walking is ~1.4 km by road."},
   {ids:["B:airportcircle",null],pts:[[23.08132,72.6164],[23.07472,72.6242]],dist:1650,via:[[23.07728,72.61916],[23.0773,72.62611]],toNote:"Airport Circle is not a shortcut to Terminal 2 (~1.65 km walk). Stay on the bus to Terminal 1 and take the free inter-terminal shuttle to Terminal 2.",fromNote:"For BRTS, take the free inter-terminal shuttle to Terminal 1 and board there — Airport Circle is ~1.65 km on foot."},
-  {ids:["M:ranip","G:ranip"],pts:[[23.06767,72.57408],[23.06841,72.5757]],dist:220,toNote:"Use Ranip metro Entry-Exit 2 — footpath to Ranip GSRTC terminal, opposite Ranip Cross Road BRTS."},
-  {ids:["B:ranipcrossroad","G:ranip"],pts:[[23.06757,72.57572],[23.06841,72.5757]],dist:205,toNote:"Ranip GSRTC terminal is opposite Ranip Cross Road BRTS."},
-  {ids:["B:sarangpurdarwaja","G:kalupur"],pts:[[23.02172,72.59912],[23.02402,72.59944]],dist:270,toNote:"The GSRTC Kalupur / Sarangpur dropping point is south of Ahmedabad Junction, near Sarangpur Darwaja BRTS."},
+  {ids:["M:ranip","G:ranip"],pts:[[23.06767,72.57408],[23.06841,72.5757]],dist:220,via:[[23.06757,72.57497],[23.06802,72.57498],[23.06793,72.5757]],toNote:"Use Ranip metro Entry-Exit 2 — footpath to Ranip GSRTC terminal, opposite Ranip Cross Road BRTS."},
+  {ids:["B:ranipcrossroad","G:ranip"],pts:[[23.06757,72.57572],[23.06841,72.5757]],dist:205,via:[[23.06757,72.57497],[23.06802,72.57498],[23.06793,72.5757]],toNote:"Ranip GSRTC terminal is opposite Ranip Cross Road BRTS."},
+  {ids:["B:sarangpurdarwaja","G:kalupur"],pts:[[23.02172,72.59912],[23.02402,72.59944]],dist:270,via:[[23.02288,72.5989],[23.02395,72.59957]],toNote:"The GSRTC Kalupur / Sarangpur dropping point is south of Ahmedabad Junction, near Sarangpur Darwaja BRTS."},
   {ids:["M:kalupur","G:kalupur"],pts:[[23.02469,72.60314],[23.02402,72.59944]],dist:750,via:[[23.02667,72.60262],[23.02666,72.60116],[23.0266,72.60036]],toNote:"Exit Kalupur metro up the subway to Platform 12 (Saraspur side), cross through Ahmedabad Junction to the main entrance, then walk south to the GSRTC Kalupur / Sarangpur dropping point. Station entry check / platform ticket may be needed.",fromNote:"Walk north to Ahmedabad Junction main entrance, cross through the station towards Platform 12 (Saraspur side), then follow the signs down the subway into Kalupur metro. Station entry check / platform ticket may be needed."},
   {ids:["E:pathikashram","G:pathikashram"],pts:[[23.21606,72.63977],[23.21696,72.6424]],dist:510,via:[[23.2154,72.64031],[23.21774,72.64187]],toNote:"The Pathikashram GSRTC terminal is ~500 m east of the eBus Pathikashram stop."},
   {ids:["M:sector10a","G:pathikashram"],pts:[[23.21148,72.65019],[23.21696,72.6424]],dist:1180,via:[[23.2134,72.64662],[23.21479,72.64744]],toNote:"Pathikashram GSRTC terminal is ~1.2 km on foot from Sector-10A metro — an eBus or auto is usually better for this stretch."},
@@ -3237,7 +3244,7 @@ var VERIFIED_WALKS=[
   {ids:["M:gheekanta","B:delhidarwaja"],pts:[[23.02879,72.58678],[23.03766,72.5899]],dist:1440,via:[[23.02905,72.58529],[23.03216,72.58645],[23.03237,72.58711],[23.03305,72.58724],[23.03363,72.58865],[23.0352,72.58852],[23.03637,72.58954]]},
   {ids:["M:gheekanta","B:astodiyachakala"],pts:[[23.02879,72.58678],[23.01865,72.58864]],dist:1600,via:[[23.02896,72.58524],[23.02837,72.58529],[23.02836,72.58581],[23.02716,72.58631],[23.02601,72.58637],[23.0255,72.58601],[23.02039,72.58612],[23.02029,72.58694],[23.01927,72.58694]]},
   {ids:["M:apmc","B:maktampurawardoffice"],pts:[[22.99774,72.53712],[22.99608,72.53477]],dist:490,via:[[22.99648,72.53772]]},
-  {ids:["M:infocity","E:infocitygh0"],pts:[[23.19226,72.63971],[23.19726,72.63099]],dist:1700,toNote:"Long walk: Infocity (Gh-0) eBus stop is well west of Infocity metro. GTS eBus routes stop at Infocity Metro itself; for Pathikashram-corridor buses, metro to Sector-1 for Gh-2 is usually better."},
+  {ids:["M:infocity","E:infocitygh0"],pts:[[23.19226,72.63971],[23.19726,72.63099]],dist:1700,via:[[23.19404,72.63994],[23.19513,72.64008],[23.19605,72.64085],[23.19554,72.63958],[23.19617,72.63838],[23.19676,72.63516],[23.19705,72.63337],[23.1972,72.6317]],toNote:"Long walk: Infocity (Gh-0) eBus stop is well west of Infocity metro. GTS eBus routes stop at Infocity Metro itself; for Pathikashram-corridor buses, metro to Sector-1 for Gh-2 is usually better."},
   {ids:["M:infocity","E:dholakuvacircle"],pts:[[23.19226,72.63971],[23.18594,72.64332]],dist:1070,via:[[23.18883,72.63938],[23.18882,72.64237],[23.18708,72.64319],[23.18601,72.64291]]},
   {ids:["M:sector1","E:gh2"],pts:[[23.20491,72.64315],[23.20886,72.63632]],dist:940,via:[[23.20457,72.64306],[23.20472,72.64259],[23.20647,72.63932],[23.20823,72.63654]]},
   {ids:["M:sector1","E:gh1"],pts:[[23.20491,72.64315],[23.20186,72.63221]],dist:1690,via:[[23.20028,72.64071],[23.20163,72.63633],[23.20172,72.63418],[23.2011,72.63397],[23.20152,72.63218]]},
@@ -5374,6 +5381,43 @@ function finishWalkRoute(res,a,b){
   }
   return res;
 }
+/* Densify one straight stretch of a verified walk along roads.
+   The table via points are simplified, so a long stretch between
+   two of them is still a chord that can cut across a block where
+   the road bends. Ask the pedestrian routers for that stretch
+   only, and accept their geometry only when it is recognisably
+   this stretch: a road bend is at most about a third longer than
+   the chord, while a router that cannot see the skywalk, subway
+   or foot overbridge loops far round (Mahatma Mandir FOB 664 m
+   for a 375 m chord, Maninagar footbridge ~875 m) — that geometry
+   is refused and the table line stands. Short stretches already
+   hug the road/bridge and are left alone. Cached per stretch;
+   a refusal is cached too, so a hub is not re-asked. */
+function routeWalkChord(p,q){
+  var chord=hav(p[0],p[1],q[0],q[1]);
+  if(chord<=220)return Promise.resolve(null);
+  var key="chord:"+p[0].toFixed(5)+","+p[1].toFixed(5)+">"+
+    q[0].toFixed(5)+","+q[1].toFixed(5);
+  if(walkRouteCache[key]!==undefined)
+    return Promise.resolve(walkRouteCache[key]);
+  function check(res){
+    if(!res)return null;
+    var trimmed=trimWalkLoop([p].concat(res.pts).concat([q]));
+    var len=0;
+    for(var i=1;i<trimmed.length;i++)
+      len+=hav(trimmed[i-1][0],trimmed[i-1][1],
+        trimmed[i][0],trimmed[i][1]);
+    return (len<=chord*1.35+60&&len>=chord*0.85)?trimmed:null;
+  }
+  function attempt(fn){
+    return fn().then(check).catch(function(){return null});
+  }
+  return attempt(function(){return osrmWalk(p,q)})
+    .then(function(pts){
+      return pts||attempt(function(){return valhallaWalk(p,q)});
+    })
+    .then(function(pts){walkRouteCache[key]=pts;return pts});
+}
 function routeWalkSegment(seg){
   if(seg.routed||seg.routeFailed)return Promise.resolve(seg);
   var a=seg.pts[0],b=seg.pts[seg.pts.length-1];
@@ -5382,19 +5426,37 @@ function routeWalkSegment(seg){
   if(straight<40){seg.routed=true;seg.distM=straight;seg.mins=straight/83;
     return Promise.resolve(seg)}
   /* A verified walk (Kalupur through-station, skywalks, barrier
-     detours above) must not be re-routed by the road routers:
-     they cannot see station entrances/subways/skywalks, and for
-     barrier pairs they would redraw the long way round without
-     the checked distance/note. The table path is the walk. */
+     detours above) must not be re-routed end to end by the road
+     routers: they cannot see station entrances/subways/skywalks,
+     and for barrier pairs they would redraw the long way round
+     without the checked distance/note. The table path is the
+     walk, and its distance/note stand — but each long stretch of
+     it is densified along the road (routeWalkChord) so the dotted
+     line follows the road instead of cutting across blocks. */
   var vwRoute=verifiedWalkInfo(a[0],a[1],b[0],b[1]);
   if(vwRoute){
-    seg.pts=verifiedWalkPts(vwRoute,a,b);
+    var basePts=verifiedWalkPts(vwRoute,a,b);
+    seg.pts=basePts;
     seg.routed=true;seg.distM=vwRoute.w.dist;
     seg.mins=vwRoute.w.dist/83;
     seg.directions=verifiedWalkNote(vwRoute)?
       [{text:verifiedWalkNote(vwRoute),distM:0}]:[];
     seg.routeSource="verified";
-    return Promise.resolve(seg);
+    var jobs=[];
+    for(var ci=0;ci<basePts.length-1;ci++)
+      jobs.push(routeWalkChord(basePts[ci],basePts[ci+1]));
+    return Promise.all(jobs).then(function(parts){
+      var pts=[];
+      parts.forEach(function(part,i){
+        var stretch=part||[basePts[i],basePts[i+1]];
+        stretch.forEach(function(pt){
+          var last=pts[pts.length-1];
+          if(!last||hav(last[0],last[1],pt[0],pt[1])>=3)pts.push(pt);
+        });
+      });
+      if(pts.length>1)seg.pts=pts;
+      return seg;
+    });
   }
   var key=a[0].toFixed(5)+","+a[1].toFixed(5)+">"+b[0].toFixed(5)+","+b[1].toFixed(5);
   function apply(res){
