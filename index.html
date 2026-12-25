@@ -160,6 +160,26 @@ footer details{margin-top:10px}
 footer summary{cursor:pointer;font-weight:700;color:var(--teal);padding:4px 0}
 footer details p{margin-top:6px}
 .leaflet-popup-content{font:14px/1.4 -apple-system,sans-serif}
+/* Bus pills live in the marker pane; a popup must always read above
+   neighbouring pills in a dense corridor, never under them. */
+.leaflet-popup-pane{z-index:1000!important}
+.leaflet-popup{z-index:1000}
+/* Editing From/To dims the previous trip's cards until Go is tapped,
+   so an old route is never misread as the new one. */
+#planResults{transition:opacity .18s ease}
+#planResults.stale-results{opacity:.45;filter:saturate(.55)}
+@media (prefers-reduced-motion:reduce){#planResults{transition:none}}
+/* Station departures placeholder reserves the block's height while
+   the async answer loads, so controls below do not jump. */
+.deps-loading{min-height:168px}
+.deps-skeleton{height:14px;border-radius:7px;background:var(--bg);margin:12px 0}
+.deps-skeleton.short{width:62%}
+/* GSRTC stops are tappable chips, like Metro/BRTS stations. */
+.gsrtc-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 2px}
+.gsrtc-chips button{border:1px solid var(--line);background:var(--bg);
+  border-radius:999px;padding:9px 13px;font-weight:700;color:var(--navy-ink);
+  display:inline-flex;gap:7px;align-items:center}
+.gsrtc-chips button:active{background:var(--blue-soft)}
 .hidden{display:none!important}
 .mini-btn{border:1px solid var(--line);background:var(--card);border-radius:999px;
   padding:6px 12px;font-weight:600;font-size:.85rem;margin-top:6px;color:var(--teal)}
@@ -1029,9 +1049,20 @@ details.fold .fold-title .ls-main{flex:1}
           <div class="fact"><b>No live GPS here</b><span>timetable estimate in plans</span></div>
         </div>
         <div class="air-card">
-          <h3>Ahmedabad stops in the planner</h3>
-          <p>Geeta Mandir (main GSRTC terminus) · Paldi · Income Tax Circle · Kalupur ·
-            Ranip · ISKCON Cross Road (SG Highway side)</p>
+          <h3>Stops in the planner</h3>
+          <p class="via">Tap a stop for its map and Set as From / To
+            (the GSRTC stop pin is used).</p>
+          <div class="gsrtc-chips">
+            <button type="button" data-station-gsrtc="Pathikashram">Pathikashram <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="Geeta Mandir">Geeta Mandir <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="Paldi">Paldi <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="Income Tax Circle">Income Tax Circle <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="Kalupur">Kalupur <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="Ranip">Ranip <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="ISKCON Cross Road">ISKCON Cross Road <span class="tag gsrtc">GSRTC</span></button>
+          </div>
+          <p class="via">Geeta Mandir is the main Ahmedabad terminus;
+            ISKCON Cross Road is on the SG Highway side.</p>
           <p class="via">Paldi, Income Tax, Kalupur and ISKCON are via-points on
             <i>some</i> services only — check the bus board / ask the conductor
             before boarding; not every Ahmedabad bus stops at each of them.
@@ -1492,7 +1523,7 @@ function activate(t){
   window.scrollTo(0,0);
   tabs.forEach(function(x){$("tab-"+x).setAttribute("aria-selected",x===t?"true":"false");
     $("panel-"+x).classList.toggle("hidden",x!==t)});
-  if(t==="live"){initLiveMap();refreshLive();
+  if(t==="live"){paintLiveStats();initLiveMap();refreshLive();
     /* The map may have been sized while this panel was hidden (grey
        border, partial tile patch); re-measure once the panel is
        actually laid out, and again after fonts/controls settle. */
@@ -1515,6 +1546,15 @@ function activate(t){
    exact point for routing. No saved/hardcoded places. */
 var selectedPoint={from:null,to:null}; /* {name,lat,lon,label,source} */
 var includeAmts=false;
+var lastPlannedQuery=null; /* From/To text the shown cards belong to */
+function markStaleResults(){
+  var box=$("planResults");
+  if(!box||!box.querySelector(".opt-card"))return;
+  var stale=!lastPlannedQuery||
+    $("fromInput").value.trim()!==lastPlannedQuery.from||
+    $("toInput").value.trim()!==lastPlannedQuery.to;
+  box.classList.toggle("stale-results",stale);
+}
 function inArea(lat,lon){return lat>22.7&&lat<23.5&&lon>72.2&&lon<72.95}
 function setPoint(which,pt){
   selectedPoint[which]=pt;
@@ -1525,6 +1565,7 @@ function setPoint(which,pt){
       (n?" · nearest station "+n.station.name+" ("+n.mode+") "+fmtDist(n.dist):"");
     note.classList.remove("hidden");
   }else note.classList.add("hidden");
+  markStaleResults();
 }
 /* Parse a pasted Google Maps URL or "lat, lon". Returns
    {name,lat,lon} | {shortLink:true} | {gname:"..."} | null */
@@ -1835,7 +1876,11 @@ function makeGoogleMap(elId,lat,lon,zoom){
    (Prahladnagar vs Prahalad Nagar Cross Road) dedupe to one row. */
 var COMMON_TOKENS={ahmedabad:1,gandhinagar:1,india:1,gujarat:1,station:1,
   bus:1,stop:1,road:1,circle:1,cross:1,chowk:1,near:1,the:1,of:1,and:1,
-  char:1,rasta:1,approach:1};
+  char:1,rasta:1,approach:1,
+  /* locality suffixes: "Prahlad Nagar" must not surface every
+     Bapu/Rajiv/Krishna Nagar station above the real place — a match
+     on the suffix alone is a weak match and is dropped */
+  nagar:1,gam:1};
 function queryTokens(raw){
   return String(raw||"").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 }
@@ -2056,6 +2101,7 @@ function wirePicker(which){
   }
   input.addEventListener("input",function(){
     var raw=input.value.trim(),q=norm(raw);
+    markStaleResults(); /* old cards dim as soon as the trip is edited */
     if(selectedPoint[which]&&raw!==selectedPoint[which].label)setPoint(which,null);
     var parsed=parsePointText(raw);
     if(parsed&&parsed.lat!=null){setPoint(which,{name:parsed.name,lat:parsed.lat,
@@ -2162,6 +2208,7 @@ CLEAR_FIELDS.forEach(function(pair){
     }else{
       input.dispatchEvent(new Event("input",{bubbles:true}));
     }
+    markStaleResults();
     syncClearBtns();
     input.focus();
   });
@@ -2616,6 +2663,15 @@ function paintLiveUpdated(){
       "retrying every 15 seconds."
     :"Live feed not read yet — retrying every 15 seconds.";
 }
+/* The three Live KPI boxes read the same state as the header pill,
+   painted on every feed read — switching to Live buses shows the
+   counts at once instead of dashes until Refresh is tapped. */
+function paintLiveStats(){
+  var b=$("statBrts"),e=$("statEbus"),a=$("statAmts");
+  if(b)b.textContent=liveOk.brts?liveBrts.length:"–";
+  if(e)e.textContent=liveOk.ebus?liveEbus.length:"–";
+  if(a)a.textContent=liveOk.amts?liveAmts.length:"–";
+}
 var liveSeq=0;
 function fetchLive(){
   var seq=++liveSeq;
@@ -2638,6 +2694,7 @@ function fetchLive(){
     if(liveOk.brts)trackStopped(liveBrts,"brts");
     if(liveOk.amts)trackStopped(liveAmts,"amts");
     if(liveOk.ebus)trackStopped(liveEbus,"ebus");
+    paintLiveStats();
     $("livePill").textContent=livePillText(st,liveAt);
     var amtsLiveStatus=$("amtsLiveStatus");
     if(amtsLiveStatus)amtsLiveStatus.textContent=!liveOk.amts
@@ -4307,6 +4364,104 @@ function canonicalEvery(kind,code,board,alight,towards,fallback){
   }
   return fallback||null;
 }
+function apiClockMin(t,ref){
+  var m=parseClockMin(t);if(m==null)return null;
+  while(m<ref-720)m+=1440;
+  while(m>ref+720)m-=1440;
+  return m;
+}
+/* Elapsed minutes for a timetable option, derived from its own leg
+   clocks — never the API's total_min alone. That figure can omit
+   the wait for the first/transfer bus: a BRTS 101 + AMTS 89/3 card
+   read ~40 min yet arrived ~79 min after the search, because the
+   duration and the arrival clock came from different sums. Start =
+   now (or earlier, when the access walk must begin before now to
+   catch the first bus, matching the follow view's anchoring);
+   end = last bus arrival + egress walk. Every comparison, label
+   and sort uses this, so duration, arrival and order agree. */
+function apiElapsedMin(opt){
+  if(opt._elapsedMin!=null)return opt._elapsedMin;
+  var legs=apiBusLegs(opt),now=planNowMin(),elapsed=null;
+  if(legs.length){
+    var first=legs[0],last=legs[legs.length-1];
+    var board=apiClockMin(first.board_at,now);
+    var arrive=apiClockMin(last.arrive_at,board!=null?board:now);
+    var preWalk=0,egress=0,seenBus=false,seenLast=false;
+    (opt.legs||[]).forEach(function(l){
+      if(l.bus){seenBus=true;if(l===last)seenLast=true}
+      else if(!seenBus)preWalk+=l.walk_min||0;
+      else if(seenLast)egress+=l.walk_min||0;});
+    if(arrive!=null){
+      var start=board!=null?Math.min(now,board-preWalk):now;
+      elapsed=arrive+egress-start;
+    }
+  }
+  if(elapsed==null||elapsed<1||elapsed>600)elapsed=opt.total_min||999;
+  opt._elapsedMin=Math.round(elapsed);
+  return opt._elapsedMin;
+}
+function stopPathM(stops){
+  var d=0;
+  for(var i=1;i<stops.length;i++)
+    d+=hav(stops[i-1].lat,stops[i-1].lon,stops[i].lat,stops[i].lon);
+  return d;
+}
+/* Ride distance for one timetable leg. BRTS/eBus: stop-to-stop path
+   from the embedded sequence (the same sum local cards use).
+   AMTS stop coordinates are not embedded, so an AMTS-only card
+   used to show no km figure at all — estimate from the timetable
+   ride minutes (~16 km/h including stops) and replace it with the
+   real stop path once the route stops load (enrichApiCardRide). */
+function apiLegRideM(leg){
+  var kind=legKind(leg);
+  var stops=sequenceStops(kind,leg.board,leg.alight,leg.towards);
+  if(stops&&stops.length>1)return stopPathM(stops);
+  var a=busStopCoord(leg.board),b=busStopCoord(leg.alight);
+  if(a&&b)return hav(a.lat,a.lon,b.lat,b.lon)*1.15;
+  var rideMin=clockDiffMin(leg.board_at,leg.arrive_at);
+  if(rideMin>0)return rideMin*270;
+  return (leg.stops||1)*400;
+}
+function enrichApiCardRide(opt,meta,fo){
+  var amtsLegs=apiBusLegs(opt).filter(function(l){
+    return legKind(l)==="amts"});
+  if(!amtsLegs.length||typeof amtsRouteDirs!=="function")return;
+  Promise.all(amtsLegs.map(function(leg){
+    return amtsRouteDirs(leg.bus).then(function(dirs){
+      var best=null;
+      (dirs||[]).forEach(function(dir){
+        var stops=(dir.stops||[]).filter(function(x){
+          return x.lat!=null&&x.lon!=null});
+        var names=stops.map(function(x){return norm(x.name)});
+        var bi=names.indexOf(norm(leg.board)),
+            ai=names.indexOf(norm(leg.alight));
+        if(bi<0||ai<=bi)return;
+        var score=(norm(dir.towards||"")===norm(leg.towards||""))
+          ?-1000:0;
+        if(!best||score<best.score)
+          best={score:score,stops:stops.slice(bi,ai+1)};
+      });
+      return best?stopPathM(best.stops):null;
+    });
+  })).then(function(real){
+    if(followOptions[meta.idx]!==fo)return;
+    var rideM=0,changed=false,ai=0;
+    apiBusLegs(opt).forEach(function(leg){
+      if(legKind(leg)==="amts"){
+        var r=real[ai++];
+        if(r!=null){rideM+=r;changed=true}
+        else rideM+=apiLegRideM(leg);
+      }else rideM+=apiLegRideM(leg);
+    });
+    if(changed&&rideM>0){
+      meta.rideM=rideM;
+      patchOptHeader(
+        document.querySelector('[data-follow="'+meta.idx+'"]'),meta);
+      if(followState&&followState.opt===fo)
+        patchOptHeader($("followSummary"),meta);
+    }
+  }).catch(function(){});
+}
 function busPlanCard(opt,label,from,to){
   var fare=0;
   /* Header arrival = final leg's arrival (+ egress walk), so it can
@@ -4369,10 +4524,7 @@ function busPlanCard(opt,label,from,to){
       warn+apiLegCheck(leg).warn+liveNote+"</div></div>";
   }).join("");
   var rideM2=0;
-  apiBusLegs(opt).forEach(function(l){
-    var a=busStopCoord(l.board),b=busStopCoord(l.alight);
-    if(a&&b)rideM2+=hav(a.lat,a.lon,b.lat,b.lon);
-  });
+  apiBusLegs(opt).forEach(function(l){rideM2+=apiLegRideM(l)});
   var firstBus=apiBusLegs(opt)[0],strip2="",liveInfo2=null;
   if(firstBus){
     var fk=legKind(firstBus),fbase=busRouteBase(firstBus.bus,fk);
@@ -4407,7 +4559,7 @@ function busPlanCard(opt,label,from,to){
         :k==="brts"?"BRTS "+busRouteBase(l.bus,k)
         :"AMTS "+busRouteBase(l.bus,k),cls:k,icon:"bus"};
     }),
-    fare:fare,totalMin:opt.total_min,arrive:headerArrive,
+    fare:fare,totalMin:apiElapsedMin(opt),arrive:headerArrive,
     walkM:apiWalkM(opt),rideM:rideM2,
     changes:opt.changes!=null?opt.changes:Math.max(0,apiBusLegs(opt).length-1),
     strip:strip2,liveInfo:liveInfo2,
@@ -4415,6 +4567,7 @@ function busPlanCard(opt,label,from,to){
   var fo2=followFromApi(opt,from,to,label);
   fo2.detailHtml=html;fo2.cardMeta=meta2;
   meta2.idx=registerFollow(fo2);
+  enrichApiCardRide(opt,meta2,fo2);
   return optionCardHtml(meta2);
 }
 /* Merge reclaim.city plan results queried BOTH by coordinates and by
@@ -4449,7 +4602,7 @@ function fetchBusPlans(from,to){
        estimate of it. */
     var all=[];
     lists.forEach(function(opts){opts.forEach(function(o){all.push(o)})});
-    all.sort(function(a,b){return (a.total_min||999)-(b.total_min||999)});
+    all.sort(function(a,b){return apiElapsedMin(a)-apiElapsedMin(b)});
     var seen={},out=[];
     all.forEach(function(o){
       var sig=apiPlanSig(o);
@@ -4548,10 +4701,7 @@ function salvageBusCard(opt,from,to,wasMixed){
         ?' · reliable part only — its AMTS connector is hidden while AMTS is off, '+
          (usedAuto?'auto':'walk')+' instead'
         :' · bus part only — the walk to it was too long, auto instead')+'</span>'};
-  kept.forEach(function(l){
-    var a=busStopCoord(l.board),b=busStopCoord(l.alight);
-    if(a&&b)meta3.rideM+=hav(a.lat,a.lon,b.lat,b.lon);
-  });
+  kept.forEach(function(l){meta3.rideM+=apiLegRideM(l)});
   var fo3=followFromApi({legs:kept,total_min:Math.round(total)},
     from,to,apiSummary({legs:kept})+" · timetable");
   fo3.detailHtml=html;fo3.cardMeta=meta3;
@@ -4654,11 +4804,30 @@ function salvageBusCard(opt,from,to,wasMixed){
       (~9:16 pm from Motera, not 11:45 pm); one canonical headway
       per route/stop across local and timetable cards; Swap / AMTS
       toggle with results showing re-plans at once; same-station
-      changes (ISKCON 15U-AI -> 16) carry change guidance. */
+      changes (ISKCON 15U-AI -> 16) carry change guidance.
+   18. Round-2 commuter fixes (25 Dec 2026): timetable-card minutes
+      are derived from the leg clocks (wait included), so duration,
+      arrival, labels and order agree (BRTS 101 + AMTS 89/3 no
+      longer reads ~40 min arriving 79 min later); AMTS-only cards
+      show a ride km (estimate, then the real stop path); locality
+      suffixes (nagar, gam) are autocomplete stop-words, so
+      "Prahlad Nagar" is not hijacked by Bapu/Rajiv Nagar; route
+      map top fit padding clears the destination label and refits
+      after road geometry settles; station departures are badged
+      BRTS/eBus under a "Bus departures" heading with a reserved
+      loading block and a re-measured mini-map; cards order by the
+      clock from first paint (a slower, longer-walk card never sits
+      above a faster, shorter-walk one); Live KPI boxes hydrate
+      from the header-pill state; Leaflet/Google popups sit above
+      bus pills; editing From/To dims stale cards; GSRTC stops are
+      tappable chips opening the station card with Set as From/To
+      on the GSRTC pin. */
 $("planBtn").addEventListener("click",function(){
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
   var box=$("planResults");
+  lastPlannedQuery={from:fromText,to:toText};
+  box.classList.remove("stale-results");box.style.opacity="";
   if(!fromText||!toText){box.innerHTML='<div class="warn">Pick both ends first.</div>';
     box.scrollIntoView({behavior:"smooth",block:"start"});return}
   var btn=$("planBtn");btn.disabled=true;btn.textContent="Planning…";
@@ -4911,6 +5080,13 @@ $("planBtn").addEventListener("click",function(){
           });
         }
       }
+      /* Order by the clock, not profile order: a card that is both
+         slower and walks more than the one below it (Less walking
+         ~59 min / 859 m above Least walking ~58 min / 230 m,
+         Kankariya Lake -> Thaltej) must not sit above it. */
+      localCards.sort(function(a,b){
+        return a.elapsed-b.elapsed||a.walkM-b.walkM||
+          a.changes-b.changes});
       /* A timetable-API card below can also beat every local card;
          then the local winner must not claim Fastest — the API card
          gets the label instead (apiLabel), or no card does if that
@@ -4920,7 +5096,7 @@ $("planBtn").addEventListener("click",function(){
         busOpts.forEach(function(o){
           var k=optKinds(o);
           if(!k.length||(k.indexOf("amts")>-1&&!includeAmts))return;
-          if(o.total_min&&o.total_min<apiMin)apiMin=o.total_min;
+          var em=apiElapsedMin(o);if(em<apiMin)apiMin=em;
         });
         if(apiMin<localCards[0].elapsed-2)
           localCards[0].label="Recommended";
@@ -4986,7 +5162,7 @@ $("planBtn").addEventListener("click",function(){
         if(!legs.length)return false;
         if(!apiOptionUsable(opt))return false; /* first/last-bus check */
         var cand={sig:apiPlanSig(opt),modeKinds:apiModeKinds(opt),
-          elapsed:opt.total_min||999,walkM:apiWalkM(opt),
+          elapsed:apiElapsedMin(opt),walkM:apiWalkM(opt),
           changes:opt.changes!=null?opt.changes:legs.length-1,
           fare:apiFare(opt),busSigs:legs.map(apiLegSig)};
         var dup=keptPlans.some(function(k){
@@ -5002,7 +5178,7 @@ $("planBtn").addEventListener("click",function(){
       }
       function apiLabel(opt){
         var summary=apiSummary(opt),f=localCards[0];
-        if(f&&opt.total_min&&opt.total_min<f.elapsed-2)
+        if(f&&apiElapsedMin(opt)<f.elapsed-2)
           return "Fastest · "+summary+" (timetable)";
         if(f&&f.walkM-apiWalkM(opt)>=250)
           return "Less walking · "+summary+" (timetable)";
@@ -5023,7 +5199,7 @@ $("planBtn").addEventListener("click",function(){
       }).sort(function(a,b){
         var ae=optKinds(a).indexOf("ebus")>-1?0:1;
         var be=optKinds(b).indexOf("ebus")>-1?0:1;
-        return ae-be||(a.total_min||999)-(b.total_min||999);
+        return ae-be||apiElapsedMin(a)-apiElapsedMin(b);
       });
       var busCards=collectApi(pureOpts,2,apiLabel);
       var localHasBus=localCards.some(function(c){return c.busSigs.length});
@@ -5094,6 +5270,7 @@ $("planBtn").addEventListener("click",function(){
          all.join("")
         :noService);
       box.scrollIntoView({behavior:"smooth",block:"start"});
+      resortOptionCards(); /* clock order from the first paint */
       refineOptionCards();
     });
   }).catch(function(){
@@ -5477,7 +5654,8 @@ function followFromApi(opt,from,to,label){
       liveKind:null,liveBase:null},[[from.lat,from.lon],[to.lat,to.lon]]);
   }
   return {title:label,from:from,to:to,segments:segments,
-    steps:markTransfers(steps),totalMin:opt.total_min||null};
+    steps:markTransfers(steps),
+    totalMin:opt._elapsedMin!=null?opt._elapsedMin:(opt.total_min||null)};
 }
 function registerFollow(opt){
   if(!opt||!opt.segments||!opt.segments.length)return -1;
@@ -6153,6 +6331,7 @@ function resortOptionCards(){
   function total(e){return e.meta.totalMin!=null?e.meta.totalMin:1e9}
   var sorted=entries.slice().sort(function(a,b){
     return total(a)-total(b)||
+      (a.meta.walkM||0)-(b.meta.walkM||0)||
       (a.meta.changes||0)-(b.meta.changes||0)||
       (a.meta.fare||0)-(b.meta.fare||0)});
   var fastest=sorted[0];
@@ -6193,7 +6372,7 @@ function resortOptionCards(){
         fmtDist(saved)+" less than Fastest"+
         (extra>0?", ~"+extra+" min longer":
          extra<0?", and ~"+(-extra)+" min faster":", same time");
-    }else if(e===fastest)e.meta.tradeoff="";
+    }else e.meta.tradeoff="";
     e.el.classList.toggle("highlight",
       e===leastWalk&&e!==fastest&&
       fastest.meta.walkM-e.meta.walkM>=250);
@@ -6238,7 +6417,8 @@ function refineOptionCards(){
     });
   });
   var note=$("refineNote");
-  if(!jobs.length){if(note)note.textContent="";return}
+  if(!jobs.length){if(note)note.textContent="";
+    resortOptionCards();return}
   if(note)note.textContent="Checking the walking stretches along roads…";
   Promise.all(jobs).then(function(){
     opts.forEach(function(opt){
@@ -6251,6 +6431,7 @@ function refineOptionCards(){
     if(followState)followHud();
   }).catch(function(){
     if(note)note.textContent="";
+    resortOptionCards(); /* order stays true even if routing failed */
   });
 }
 function routeNoteText(opt){
@@ -6327,7 +6508,10 @@ function enhanceFollowRoutes(st){
       st.offRoute=snap.off;
     }
     if(followMap&&window.L){
-      drawFollowRoute(st.followMe);
+      /* refit with the routed geometry (the destination label sits
+         above its pin, so the top padding must clear it) unless
+         the user is following GPS or has panned the map by hand */
+      drawFollowRoute(!st.followMe&&!st._panned);
       if(st.lastPos)placeFollowYou(st.lastPos);
       /* a selected walk (incl. one re-anchored to your current
          location) re-fits once its road route replaces the
@@ -6701,7 +6885,7 @@ function enrichAmtsSteps(st){
       s.stops=full.slice(best.bi,best.ai+1);
       s.boardLat=full[best.bi].lat;s.boardLon=full[best.bi].lon;
       s.alightLat=full[best.ai].lat;s.alightLon=full[best.ai].lon;
-      if(s.dist==null)s.dist=hav(s.boardLat,s.boardLon,s.alightLat,s.alightLon);
+      s.dist=stopPathM(s.stops); /* stop-to-stop, like local cards */
       var off=full[best.bi].min||0;
       var first=parseClockMin(best.dir.first),last=parseClockMin(best.dir.last);
       if(first!=null)s.firstClockMin=first+off;
@@ -6733,10 +6917,20 @@ function enrichAmtsSteps(st){
           " to "+s.alight;
       }
     });
+    if(opt.cardMeta&&opt.steps.every(function(s){
+        return s.mode==="walk"||s.mode==="auto"||s.dist!=null})){
+      opt.cardMeta.rideM=opt.steps.reduce(function(sum,s){
+        return sum+((s.mode==="walk"||s.mode==="auto")
+          ?0:(s.dist||0))},0);
+      patchOptHeader(document.querySelector(
+        '[data-follow="'+followOptions.indexOf(opt)+'"]'),
+        opt.cardMeta);
+      patchOptHeader($("followSummary"),opt.cardMeta);
+    }
     opt.steps.forEach(function(s,i){rebuildStepSegment(opt,i)});
     st.path=buildFollowPath(opt);
     if(followMap&&window.L){
-      drawFollowRoute(false);
+      drawFollowRoute(!st.followMe&&!st._panned);
       if(st.selStep!=null||st.selStop)refitSelection();
       if(st.lastPos)placeFollowYou(st.lastPos);
     }
@@ -7179,7 +7373,7 @@ function fitSelBusRoute(){
   if(sel.markAlightLat!=null)
     pts.push([sel.markAlightLat,sel.markAlightLon]);
   followMap.fitBounds(L.latLngBounds(pts),
-    {paddingTopLeft:[64,92],paddingBottomRight:[64,56],maxZoom:15});
+    {paddingTopLeft:[64,124],paddingBottomRight:[64,56],maxZoom:15});
 }
 function setSelBus(sel,fit){
   if(!followState)return;
@@ -7205,7 +7399,7 @@ function clearSelBus(fitBack){
   $("followStops").innerHTML=followStopsHtml(followState.opt);
   if(fitBack&&followMap&&window.L)
     followMap.fitBounds(L.latLngBounds(followState.path.pts),
-      {paddingTopLeft:[64,92],paddingBottomRight:[64,56]});
+      {paddingTopLeft:[64,124],paddingBottomRight:[64,56]});
 }
 function selFromSeq(kind,label,seq,extra){
   var sel={kind:kind,label:label,seqId:seq.id,
@@ -7340,7 +7534,7 @@ function fitStep(i){
   if(s.alightLat!=null)pts.push([s.alightLat,s.alightLon]);
   if(pts.length>1)
     followMap.fitBounds(L.latLngBounds(pts),
-      {paddingTopLeft:[64,92],paddingBottomRight:[64,56],maxZoom:16});
+      {paddingTopLeft:[64,124],paddingBottomRight:[64,56],maxZoom:16});
   else if(pts.length===1)followMap.setView(pts[0],15);
 }
 /* Origin was "Your location": the first walk must start where you
@@ -7619,7 +7813,7 @@ function drawFollowRoute(fit){
      !(followState.selBus&&followState.selBus.stops&&
       followState.selBus.stops.length))
     followMap.fitBounds(L.latLngBounds(pts),
-      {paddingTopLeft:[64,92],paddingBottomRight:[64,56]});
+      {paddingTopLeft:[64,124],paddingBottomRight:[64,56]});
   drawFollowBuses();
 }
 function ensureFollowMap(tries){
@@ -7629,7 +7823,9 @@ function ensureFollowMap(tries){
       followMap=L.map("followMap",{zoomControl:false}).setView([23.05,72.60],11); /* pinch/scroll zoom; Leaflet +/- would sit under the back button */
       L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
         {attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(followMap);
-      followMap.on("dragstart",function(){setFollowMe(false)});
+      followMap.on("dragstart",function(){
+        if(followState)followState._panned=true;
+        setFollowMe(false)});
     }
     setTimeout(function(){
       if(!followState)return;
@@ -7637,6 +7833,15 @@ function ensureFollowMap(tries){
       drawFollowRoute();
       if(followState.lastPos)placeFollowYou(followState.lastPos);
     },60);
+    /* the sheet layout can still settle after that first measure;
+       re-measure and refit once so the destination label is not
+       left clipped at the top edge (GIFT City) */
+    setTimeout(function(){
+      if(!followState||followState._panned||followState.followMe||
+         followState.selStep!=null||followState.selBus)return;
+      followMap.invalidateSize();
+      drawFollowRoute();
+    },400);
     return;
   }
   if((tries||0)<40){setTimeout(function(){ensureFollowMap((tries||0)+1)},300);return}
@@ -8034,7 +8239,7 @@ $("followRecenter").addEventListener("click",function(){
   else if(followState.lastPos)
     followMap.setView([followState.lastPos.lat,followState.lastPos.lon],
       Math.max(followMap.getZoom(),15));
-  else followMap.fitBounds(L.latLngBounds(followState.path.pts),{paddingTopLeft:[64,92],paddingBottomRight:[64,56]});
+  else followMap.fitBounds(L.latLngBounds(followState.path.pts),{paddingTopLeft:[64,124],paddingBottomRight:[64,56]});
 });
 /* ---------- stations tab ---------- */
 /* The six selections in the boxed line are a single choice: only
@@ -8830,7 +9035,8 @@ $("stationSearch").addEventListener("input",function(){
   },300);
 });
 var stationMap=null,stationMarker=null,stationBackend=null,lastStationName=null;
-function showStation(name){
+function showStation(name,opts){
+  opts=opts||{};
   var s=STATIONS[norm(name)];if(!s)return;
   lastStationName=name;
   var tags=(s.metro.length?'<span class="tag metro">Metro · '+esc(s.metro.join(", "))+"</span>":"")+
@@ -8858,14 +9064,23 @@ function showStation(name){
         gmaps(s.name+" "+pin.mode+" station",pin.lat,pin.lon)+'">'+
         (bothFar?pin.mode+" in Google Maps":"Open in Google Maps")+"</a>"}).join("")+
     '</div><div id="stationDeps"></div></div>';
+  /* Reserve the departures block's height while it loads, so the
+     controls below never jump when the answer lands. */
+  var depsPlaceholder='<div class="deps-loading" role="status">'+
+    '<h2 style="font-size:1rem">Bus departures (next hour, timetable)</h2>'+
+    '<p class="note">Loading departures…</p>'+
+    '<div class="deps-skeleton"></div>'+
+    '<div class="deps-skeleton short"></div></div>';
+  $("stationDeps").innerHTML=depsPlaceholder;
   var pins=pinList.map(function(pin){
     return {lat:pin.lat,lon:pin.lon,label:"<b>"+esc(s.name)+"</b> · "+
       (pin.mode==="Metro"?"Metro ("+esc(s.metro.join(", "))+")"
        :pin.mode==="BRTS"?"Janmarg BRTS":pin.mode==="GSRTC"?"GSRTC bus stop (timetable estimate, no live GPS here)":"Gandhinagar eBus stop")};});
+  var applyStationView=null;
   if(googleUsable()){
     stationBackend="google";
     stationMap=makeGoogleMap("stationMap",pins[0].lat,pins[0].lon,16);
-    var info=new google.maps.InfoWindow();
+    var info=new google.maps.InfoWindow({zIndex:10000});
     pins.forEach(function(p){
       stationMarker=new google.maps.Marker({
         position:{lat:p.lat,lng:p.lon},map:stationMap,title:s.name});
@@ -8874,13 +9089,18 @@ function showStation(name){
           info.setContent(label);info.open(stationMap,marker);});
       })(stationMarker,p.label);
     });
-    if(bothFar){
-      var bounds=new google.maps.LatLngBounds();
-      pins.forEach(function(p){bounds.extend({lat:p.lat,lng:p.lon})});
-      stationMap.fitBounds(bounds,36);
-    }else{
-      info.setContent(pins[0].label);info.open(stationMap,stationMarker);
-    }
+    applyStationView=function(){
+      if(bothFar){
+        var bounds=new google.maps.LatLngBounds();
+        pins.forEach(function(p){bounds.extend({lat:p.lat,lng:p.lon})});
+        stationMap.fitBounds(bounds,{top:72,bottom:36,left:36,right:36});
+      }else{
+        stationMap.setCenter({lat:pins[0].lat,lng:pins[0].lon});
+        stationMap.setZoom(16);
+        info.setContent(pins[0].label);
+        info.open(stationMap,stationMarker);
+      }
+    };
   }else if(window.L){
     stationBackend="osm";
     stationMap=L.map("stationMap");
@@ -8888,11 +9108,47 @@ function showStation(name){
       {attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(stationMap);
     pins.forEach(function(p){
       stationMarker=L.marker([p.lat,p.lon]).addTo(stationMap).bindPopup(p.label);});
-    if(bothFar)stationMap.fitBounds(pins.map(function(p){return [p.lat,p.lon]}),{padding:[36,36]});
-    else{stationMap.setView([pins[0].lat,pins[0].lon],16);stationMarker.openPopup();}
+    applyStationView=function(){
+      if(bothFar)stationMap.fitBounds(
+        pins.map(function(p){return [p.lat,p.lon]}),
+        {paddingTopLeft:[36,72],paddingBottomRight:[36,36]});
+      else{stationMap.setView([pins[0].lat,pins[0].lon],16);
+        stationMarker.openPopup();}
+    };
   }
-  $("setFrom").addEventListener("click",function(){setPoint("from",null);$("fromInput").value=s.name;activate("plan")});
-  $("setTo").addEventListener("click",function(){setPoint("to",null);$("toInput").value=s.name;activate("plan")});
+  if(applyStationView){
+    applyStationView();
+    /* The mini-map is created inside a card that is still laying
+       out; without a re-measure it briefly shows grey tiles on one
+       side. Invalidate and re-apply the view once it settles. */
+    [60,350].forEach(function(ms){setTimeout(function(){
+      if(lastStationName!==name||!stationMap)return;
+      if(stationBackend==="osm"&&stationMap.invalidateSize)
+        stationMap.invalidateSize({pan:false});
+      else if(stationBackend==="google"&&window.google)
+        google.maps.event.trigger(stationMap,"resize");
+      applyStationView();
+    },ms)});
+  }
+  function setStationPoint(which){
+    if(opts.fromGsrtc&&s.gsrtc){
+      /* opened from a GSRTC chip: plan from the GSRTC stop pin
+         itself, not the same-name metro/BRTS station */
+      setPoint(which,{name:s.name+" GSRTC",lat:s.gsrtcLat,
+        lon:s.gsrtcLon,label:s.name+" GSRTC",source:"gsrtc"});
+    }else{
+      setPoint(which,null);$(which+"Input").value=s.name;
+    }
+    activate("plan");markStaleResults();
+  }
+  $("setFrom").addEventListener("click",function(){
+    setStationPoint("from")});
+  $("setTo").addEventListener("click",function(){
+    setStationPoint("to")});
+  if(opts.fromGsrtc&&s.gsrtc)
+    $("stationDeps").insertAdjacentHTML("beforebegin",
+      '<p class="note" style="margin:10px 0 0">Set as From / To uses '+
+      'the GSRTC stop pin for '+esc(s.name)+'.</p>');
   $("stationDetail").scrollIntoView({behavior:"smooth",block:"start"});
   var airportRoutes=BRTS_SEQ.filter(function(r){return r.airport&&
     r.stops.some(function(x){return norm(x[0])===norm(s.name)})});
@@ -8904,7 +9160,7 @@ function showStation(name){
         (r.limited?' · limited trips':' · every ~'+r.every+' min')+"</span></div>"}).join("")+
     '<p class="note">Airport shuttles are not in the open timetable feed — times above are from published Janmarg timings; check the bus board.</p>'
     :"";
-  if(airportHtml)$("stationDeps").innerHTML=airportHtml;
+  if(airportHtml)$("stationDeps").innerHTML=airportHtml+depsPlaceholder;
   /* One departures call serves BRTS/eBus (shown) and AMTS (folded
      away, top routes only, so a shared station never becomes a wall
      of AMTS rows). The AMTS block is dropped if the feed matched a
@@ -8935,16 +9191,33 @@ function showStation(name){
           'use the AMTS selection above for the full stop.</p>':"")+
         "</div></details>";
     }
-    if(!routes.length&&!amtsHtml)return;
+    if(!routes.length&&!amtsHtml){
+      $("stationDeps").innerHTML=airportHtml||(
+        '<h2 style="font-size:1rem">Bus departures (next hour, timetable)</h2>'+
+        '<p class="note">No BRTS/eBus departures listed for this stop '+
+        'in the next hour.</p>');
+      return;
+    }
     $("stationDeps").innerHTML=airportHtml+
-      (routes.length?'<h2 style="font-size:1rem">Departures (next hour, timetable)</h2>'+
+      (routes.length?'<h2 style="font-size:1rem">Bus departures (next hour, timetable)</h2>'+
         routes.map(function(r){
-          return '<div class="route-row"><b>'+esc(r.route)+'</b><span>towards '+esc(r.towards)+
+          /* badge the mode: BRTS buses under a Metro station card
+             must not read as metro trains */
+          var isEbus=!isBRTS(r.route);
+          return '<div class="route-row"><b>'+esc(r.route)+
+            ' <span class="tag '+(isEbus?"ebus":"brts")+'">'+
+            (isEbus?"eBus":"BRTS")+'</span></b><span>towards '+esc(r.towards)+
             " · first "+esc(r.first)+(r.every_min?" · every ~"+r.every_min+" min":"")+"</span></div>"}).join("")
         :"")+amtsHtml;
-  }).catch(function(){});
+  }).catch(function(){
+    if(lastStationName===name&&$("stationDeps"))
+      $("stationDeps").innerHTML=airportHtml;
+  });
 }
 document.addEventListener("click",function(e){
+  var g=e.target.closest?e.target.closest("[data-station-gsrtc]"):null;
+  if(g){showStation(g.getAttribute("data-station-gsrtc"),
+    {fromGsrtc:true});return}
   var b=e.target.closest?e.target.closest("[data-station]"):null;
   if(b)showStation(b.getAttribute("data-station"));
 });
@@ -9135,7 +9408,7 @@ function initLiveMap(){
   destroyLiveMap();liveBackend=want;
   if(want==="google"){
     liveMap=makeGoogleMap("liveMap",23.05,72.60,11);
-    liveInfo=new google.maps.InfoWindow();
+    liveInfo=new google.maps.InfoWindow({zIndex:10000});
   }else{
     liveMap=L.map("liveMap").setView([23.05,72.60],11);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -9340,9 +9613,7 @@ function refreshLive(){
   paintLiveFilter();
   if(!liveMap)initLiveMap();
   return fetchLive().then(function(live){
-    $("statBrts").textContent=live.ok.brts?live.brts.length:"–";
-    $("statEbus").textContent=live.ok.ebus?live.ebus.length:"–";
-    $("statAmts").textContent=live.ok.amts?live.amts.length:"–";
+    paintLiveStats();
     var fn=$("liveFeedNote");
     var nowMs=Date.now(),hour=istHour(nowMs),night=hour>=23||hour<5;
     /* Checked/feed times sit in the line above the map (paintLiveUpdated,
