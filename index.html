@@ -1107,8 +1107,8 @@ details.fold .fold-title .ls-main{flex:1}
     </div>
     <div class="row live-controls" style="margin-bottom:10px">
       <button type="button" class="btn" id="liveLocBtn">◎ Location</button>
-      <button type="button" class="btn" id="liveStaleBtn" aria-pressed="true"
-        title="Show or hide last-known buses (GPS 10–45 min old) on the map">Last-known</button>
+      <button type="button" class="btn" id="liveStaleBtn" aria-pressed="false"
+        title="Show or hide buses with delayed GPS (10–45 min old) on the map — off by default, so every bus on the map is live">Delayed GPS</button>
       <button type="button" class="btn" id="liveRefreshBtn"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg> Refresh</button>
     </div>
     <p class="live-updated" id="liveUpdated" role="status" aria-live="polite"></p>
@@ -1118,7 +1118,7 @@ details.fold .fold-title .ls-main{flex:1}
     </div>
     <p class="loc-note hidden" id="liveLocNote" role="status" aria-live="polite"></p>
     <div class="map" id="liveMap"></div>
-    <p class="legend"><span class="legend-swatch solid" aria-hidden="true"></span><b>Solid = moving</b><span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)<span class="legend-swatch dashed" aria-hidden="true"></span><b>Hollow/dashed = last known</b> (GPS 10–45 min old, not live)</p>
+    <p class="legend"><span class="legend-swatch solid" aria-hidden="true"></span><b>Solid = moving</b><span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)<span class="legend-swatch dashed" aria-hidden="true"></span><b>Hollow/dashed = delayed GPS</b> (10–45 min old, not live — hidden unless Delayed GPS is on)</p>
     <p class="note" style="margin-top:2px">Teal = BRTS · Green = eBus · Brown = AMTS. Numbered circles are groups of nearby buses — tap one to zoom in; route numbers appear as you zoom closer. GSRTC buses aren't in the live feed.</p>
     <p class="note" id="liveMapNote"></p>
     <p class="note hidden" id="liveFeedNote"></p>
@@ -2454,9 +2454,10 @@ function busAgeS(b){return Date.now()/1000-Number(b&&b.t||0)}
 function isLastKnown(b){return busAgeS(b)>LIVE_MAX_AGE_S}
 function busStatusText(b,kind){
   if(isLastKnown(b))
-    return "Last GPS ~"+Math.max(11,Math.round(busAgeS(b)/60))+
-      " min ago · then "+(Number(b.spd)>0
-        ?Math.round(b.spd)+" km/h":"stopped");
+    return "GPS hasn't updated in ~"+
+      Math.max(11,Math.round(busAgeS(b)/60))+
+      " min — bus may have moved (was "+(Number(b.spd)>0
+        ?Math.round(b.spd)+" km/h":"stopped")+")";
   if(Number(b.spd)<=0)return stoppedText(b,kind);
   var m=movedAgain[kind+":"+b.veh];
   var speed=Math.round(b.spd)+" km/h";
@@ -2622,11 +2623,11 @@ function livePillText(st,nowMs){
   var brtsPart=!st.ok.brts?"BRTS feed unreachable — retrying"
     :st.brts.length?st.brts.length+" BRTS live now"+
       ((st.lastBrts&&st.lastBrts.length)
-        ?" · "+st.lastBrts.length+" last-known":"")
+        ?" · "+st.lastBrts.length+" delayed GPS":"")
     :(st.lastBrts&&st.lastBrts.length)
       ?"No fresh BRTS GPS in feed"+
         (brtsAge!=null?" (newest fix ~"+brtsAge+" min ago)":"")+
-        " · "+st.lastBrts.length+" last-known"
+        " · "+st.lastBrts.length+" delayed GPS"
     :night?"BRTS service ended for tonight":"0 BRTS in the feed right now";
   var ebusMoving=st.ebus.some(function(b){return Number(b.spd)>0});
   var ebusPart=!st.ok.ebus?"eBus feed unreachable — retrying"
@@ -2637,11 +2638,11 @@ function livePillText(st,nowMs){
   var amtsPart=!st.ok.amts?"AMTS feed unreachable — retrying"
     :st.amts.length?st.amts.length+" AMTS live now"+
       ((st.lastAmts&&st.lastAmts.length)
-        ?" · "+st.lastAmts.length+" last-known":"")
+        ?" · "+st.lastAmts.length+" delayed GPS":"")
     :(st.lastAmts&&st.lastAmts.length)
       ?"No fresh AMTS GPS in feed"+
         (amtsAge!=null?" (newest fix ~"+amtsAge+" min ago)":"")+
-        " · "+st.lastAmts.length+" last-known"
+        " · "+st.lastAmts.length+" delayed GPS"
     :night?"AMTS service ended for tonight":"0 AMTS in the feed right now";
   return brtsPart+" · "+ebusPart+" · "+amtsPart;
 }
@@ -2677,7 +2678,7 @@ function gpsStatsText(label,fresh,last){
   return label+" GPS ages in the feed right now: newest "+m(ages[0])+
     ", median "+m(med)+", oldest shown "+m(ages[ages.length-1])+
     " ("+(fresh||[]).length+" fresh · "+(last||[]).length+
-    " last-known). The feed file itself is seconds old — the old "+
+    " delayed GPS). The feed file itself is seconds old — the old "+
     "fixes are how the source publishes each route between sweeps, "+
     "not a cache on this page.";
 }
@@ -2691,6 +2692,7 @@ function paintLiveUpdated(){
   var show=(typeof liveShow!=="undefined"&&liveShow)
     ?liveShow:{brts:true,ebus:true,amts:false};
   var upd=[];
+  var delayedOn=typeof showStale!=="undefined"&&showStale;
   if(liveAt)upd.push("Checked "+fmtClockSec(liveAt)+" IST");
   if((show.brts||show.amts)&&liveFeedAt.brts)
     upd.push((show.brts&&show.amts?"BRTS/AMTS":show.amts?"AMTS":"BRTS")+
@@ -2704,7 +2706,9 @@ function paintLiveUpdated(){
     ?upd.join(" · ")+" · fetched direct from the source, no cache · "+
       "live = GPS ≤10 min old"+
       ((show.brts||show.amts)
-        ?"; older fixes show hollow as last known.":".")
+        ?delayedOn?"; delayed-GPS buses show hollow."
+        :"; delayed-GPS buses are hidden — tap Delayed GPS to show them."
+        :".")
     :liveAt?upd[0]+" · feed for the selected services not read yet — "+
       "retrying every 15 seconds."
     :"Live feed not read yet — retrying every 15 seconds.";
@@ -2713,21 +2717,14 @@ function paintLiveUpdated(){
    painted on every feed read — switching to Live buses shows the
    counts at once instead of dashes until Refresh is tapped. */
 function paintLiveStats(){
-  /* A box counts what tapping it shows: fresh buses normally, but
-     when a service has none fresh and only last-known buses are on
-     the map, count those and say so — a bare "0 BRTS live" above a
-     map full of dashed BRTS buses reads as a bug. */
+  /* A box counts live (fresh-GPS) buses only — delayed-GPS buses are
+     hidden from the map by default, so counting them here would put a
+     big number above an empty map. Their count stays in the header
+     pill and the feed note instead. */
   function paint(el,labelEl,ok,fresh,last,name){
     if(!el)return;
-    if(!ok){el.textContent="–";
-      if(labelEl)labelEl.textContent=name+" live";return;}
-    if(fresh.length||!(last&&last.length)){
-      el.textContent=fresh.length;
-      if(labelEl)labelEl.textContent=name+" live";
-    }else{
-      el.textContent=last.length;
-      if(labelEl)labelEl.textContent=name+" last-known";
-    }
+    el.textContent=ok?fresh.length:"–";
+    if(labelEl)labelEl.textContent=name+" live";
   }
   paint($("statBrts"),$("statBrtsLabel"),liveOk.brts,liveBrts,lastBrts,"BRTS");
   paint($("statEbus"),$("statEbusLabel"),liveOk.ebus,liveEbus,null,"eBus");
@@ -2828,7 +2825,7 @@ function liveRouteLine(kind,base,label,opts){
     :n?"● "+n+" bus"+(n>1?"es":"")+" live on "+label+" now"+(opts.extraLive||"")
     :last.length?"● "+last.length+" bus"+(last.length>1?"es":"")+
       " on "+label+" in the feed · "+gpsAgeRangeText(last)+
-      " — last known (hollow on the map), not live"+(opts.extraNone||"")
+      " — delayed GPS, not live (shown hollow on the map)"+(opts.extraNone||"")
     :"No live bus on "+label+" in the feed right now"+(opts.extraNone||"");
   return '<button type="button" class="live-link '+
     (n||last.length?"live-on":"small")+
@@ -2928,7 +2925,7 @@ function liveEtaStripHtml(base,board,alight,every){
   if(last.length)return '<b>BRTS '+esc(base)+' every ~'+every+
     ' min</b> <span class="strip-mut">at '+esc(board)+' · '+
     last.length+' bus'+(last.length>1?"es":"")+' in the feed, '+
-    gpsAgeRangeText(last)+' — last known, timetable estimate</span>';
+    gpsAgeRangeText(last)+' — delayed GPS, timetable estimate</span>';
   return '<b>BRTS '+esc(base)+' every ~'+every+' min</b>'+
     ' <span class="strip-mut">at '+esc(board)+
     ' · no live bus in the feed right now</span>';
@@ -4606,7 +4603,7 @@ function busPlanCard(opt,label,from,to){
       strip2=fn?'<b>'+fn+' bus'+(fn>1?'es':'')+' live on '+esc(flabel)+' now</b>'
         :flast.length?'<b>'+flast.length+' bus'+(flast.length>1?'es':'')+
           ' on '+esc(flabel)+' in the feed · '+gpsAgeRangeText(flast)+
-          ' — last known</b>'
+          ' — delayed GPS</b>'
         :'<b>'+esc(flabel)+(firstBus.board_at?' at '+esc(firstBus.board_at):'')+'</b>';
       strip2+=' <span class="strip-mut">at '+esc(firstBus.board)+
         ((canonicalEvery(fk,firstBus.bus,firstBus.board,firstBus.alight,firstBus.towards,firstBus.every_min))?' · every ~'+canonicalEvery(fk,firstBus.bus,firstBus.board,firstBus.alight,firstBus.towards,firstBus.every_min)+' min':'')+
@@ -6777,7 +6774,7 @@ function stepLiveHtml(s){
     var last=liveOk.brts?lastRouteBuses("brts",s.liveBase):[];
     if(n)return "No live bus heading to "+esc(s.board)+" yet";
     if(last.length)return last.length+" bus"+(last.length>1?"es":"")+
-      " in feed, "+gpsAgeRangeText(last)+" — last known";
+      " in feed, "+gpsAgeRangeText(last)+" — delayed GPS";
     return liveOk.brts?"No live bus in the feed right now"
       :"Live feed unreachable";
   }
@@ -6790,7 +6787,7 @@ function stepLiveHtml(s){
     if(an)return "No live bus heading to "+esc(s.board)+
       " yet (beta / partial GPS)";
     if(alast.length)return alast.length+" bus"+(alast.length>1?"es":"")+
-      " in feed, "+gpsAgeRangeText(alast)+" — last known";
+      " in feed, "+gpsAgeRangeText(alast)+" — delayed GPS";
     return liveOk.brts?"No live bus in the feed right now"
       :"Live feed unreachable";
   }
@@ -9340,7 +9337,8 @@ var liveFocus=null,pendingFocusZoom=false;
    selection or filter at all: a small notice above the bus list just
    says how many of the live buses in that selection are moving, so
    it can never read as a bare "0 Moving" beside hundreds of live
-   buses, and stopped/last-known buses stay shown. Default BRTS +
+   buses, and stopped buses stay shown (delayed-GPS buses follow the
+   Delayed GPS toggle below). Default BRTS +
    eBus: AMTS (beta / partial GPS) starts off so the map is not flooded
    with ~200 AMTS buses. The selection persists in localStorage across
    reopening the page; the old single-filter values ("all"/"brts"/
@@ -9364,12 +9362,15 @@ try{var savedShow=localStorage.getItem("liveFilter");
 function saveLiveShow(){
   try{localStorage.setItem("liveFilter",JSON.stringify(liveShow))}catch(e){}
 }
-/* Last-known buses (GPS 10-45 min old) show as small hollow dots
-   under the live markers; the Last-known button hides them from the
-   map entirely (counts and the list still include them, and a
-   highlighted route's last-known buses always show). */
-var showStale=true;
-try{if(localStorage.getItem("liveShowStale")==="0")showStale=false}catch(e){}
+/* Delayed-GPS buses (fix 10-45 min old) are OFF by default: if a bus
+   is on the Live map, its GPS is live right now. The Delayed GPS
+   button shows them as small hollow dots under the live markers
+   (counts in the pill/feed note and the bus list still include them
+   either way, and a highlighted route's or tapped bus's delayed
+   position always shows, hollow). Only an explicit tap-on is
+   remembered — no stored choice means off. */
+var showStale=false;
+try{if(localStorage.getItem("liveShowStale")==="1")showStale=true}catch(e){}
 function paintStaleBtn(){
   var b=$("liveStaleBtn");
   if(b)b.setAttribute("aria-pressed",showStale?"true":"false");
@@ -9714,7 +9715,8 @@ function renderLiveMarkers(items,focused){
   if(!liveMap)return;
   var zoom=liveMap.getZoom()||11;
   var visible=items.filter(function(it){
-    return showStale||!it.stale||isFocusBus(it)});
+    return showStale||!it.stale||isFocusBus(it)||
+      it.kind+":"+it.b.veh===liveSelected});
   var dotMode=zoom<14&&(visible.length>12||zoom<11);
   function isPill(it){
     if(isFocusBus(it)||it.kind+":"+it.b.veh===liveSelected)return true;
@@ -9875,17 +9877,14 @@ function renderBusList(){
         $("liveMap").scrollIntoView({behavior:"smooth",block:"center"});}
       else if(liveMap&&lastLiveItems){
         /* No marker of its own: the bus is merged into a zoomed-out
-           cluster, or it is last-known while those are hidden.
-           Reveal last-known if needed, zoom to street level (where
-           nothing is clustered), then open it. */
+           cluster, or it has delayed GPS while those are hidden.
+           Selecting it shows just that bus (the Delayed GPS toggle
+           stays as the user left it); zoom to street level, where
+           nothing is clustered, then open it. */
         var it=null;
         lastLiveItems.forEach(function(x){
           if(x.kind+":"+x.b.veh===key)it=x});
         if(!it)return;
-        if(it.stale&&!showStale){
-          showStale=true;paintStaleBtn();
-          try{localStorage.setItem("liveShowStale","1")}catch(e){}
-        }
         liveSelected=key;
         liveSetView(it.b.lat,it.b.lon,16);
         renderLiveMarkers(lastLiveItems,lastLiveFocused);
@@ -9928,9 +9927,13 @@ function refreshLive(){
           ?", while AMTS fixes are still arriving, so the BRTS side "+
             "of the feed looks paused"
           :" — the feed refreshes route by route")+
-        ". "+live.lastBrts.length+" BRTS buses show hollow as last "+
-        "known (where they were when last reported), and plan ETAs "+
-        "fall back to the timetable until fresh BRTS fixes return.");
+        ". "+live.lastBrts.length+" BRTS buses have delayed GPS "+
+        "(where they were when last reported)"+
+        (showStale?", shown hollow on the map"
+          :" — hidden by default; tap Delayed GPS above to show "+
+           "them hollow")+
+        ", and plan ETAs fall back to the timetable until fresh "+
+        "BRTS fixes return.");
     }
     if(live.ok.amts&&!live.amts.length&&(live.lastAmts||[]).length){
       var amtsAge=newestFixAgeMin(live.lastAmts,nowMs);
@@ -9941,7 +9944,10 @@ function refreshLive(){
           ?", while BRTS fixes are still arriving, so the AMTS side "+
             "of the feed looks paused"
           :" — the feed refreshes route by route")+
-        ". "+live.lastAmts.length+" AMTS buses show hollow as last known.");
+        ". "+live.lastAmts.length+" AMTS buses have delayed GPS"+
+        (showStale?", shown hollow on the map."
+          :" — hidden by default; tap Delayed GPS above to show "+
+           "them hollow."));
     }
     if(live.ok.ebus&&live.ebus.length&&
         !live.ebus.some(function(b){return Number(b.spd)>0}))
@@ -10031,7 +10037,7 @@ function refreshLive(){
                 (freshFocused.length>1?"es":"")+" live now"
               :"no fresh GPS on this route")+
             (lastFocused.length
-              ?" · "+lastFocused.length+" last-known ("+
+              ?" · "+lastFocused.length+" delayed GPS ("+
                 gpsAgeRangeText(lastFocused.map(function(it){return it.b}))+
                 ", hollow)":"")+
             ", highlighted on the map · "+
@@ -10063,8 +10069,9 @@ Array.prototype.forEach.call(document.querySelectorAll("[data-filter]"),function
 $("liveStaleBtn").addEventListener("click",function(){
   showStale=!showStale;
   try{localStorage.setItem("liveShowStale",showStale?"1":"0")}catch(e){}
-  paintStaleBtn();
+  paintStaleBtn();paintLiveUpdated();
   if(lastLiveItems)renderLiveMarkers(lastLiveItems,lastLiveFocused);
+  refreshLive(); /* feed note wording follows the toggle too */
 });
 var REFRESH_SVG='<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-2px"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg>';
 $("liveRefreshBtn").addEventListener("click",function(){
@@ -10085,13 +10092,16 @@ $("liveLocBtn").addEventListener("click",function(){
   });
 });
 /* Double-tap reset for Live buses: back to the opening view — the
-   default BRTS + eBus selection (AMTS off), no route highlight or
+   default BRTS + eBus selection (AMTS and Delayed GPS off), no
+   route highlight or
    selected bus, the short first page of the list, the map back to
    the whole-city view, scrolled to the top, and a fresh fetch. A
    shared location is kept (bus distances stay measured from it);
    only the "centred on you" note goes, since the map no longer is. */
 function resetLiveView(){
   liveFocus=null;pendingFocusZoom=false;liveSelected=null;
+  showStale=false;
+  try{localStorage.setItem("liveShowStale","0")}catch(e){}
   liveShow={brts:true,ebus:true,amts:false};
   resetMovingCount();busListShown=8;saveLiveShow();paintLiveFilter();
   $("liveFocusNote").classList.add("hidden");
