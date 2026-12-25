@@ -1076,7 +1076,7 @@ details.fold .fold-title .ls-main{flex:1}
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations and track paths: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, and a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut, so that walk reads as the short crossing, not the loop), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk — e.g. Sarangpur Darwaja BRTS to Kalupur metro is 528 m straight across the railway tracks but ~2.0 km / ~24 min on foot via Sarangpur Flyover, and the planner costs that transfer, and Kalupur BRTS to Kalupur metro (~1.7 km via Kalupur Overbridge), at those real distances from the start), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -1484,7 +1484,7 @@ function setPoint(which,pt){
   var input=$(which+"Input"),note=$(which+"Point");
   if(pt){input.value=pt.label||pt.name;
     var n=nearestStations(pt.lat,pt.lon)[0];
-    note.textContent="📍 "+pt.name+(pt.sub?" · "+pt.sub:"")+" ("+pt.lat.toFixed(5)+", "+pt.lon.toFixed(5)+")"+
+    note.textContent="📍 "+pt.name+(pt.sub?" · "+pt.sub:"")+
       (n?" · nearest station "+n.station.name+" ("+n.mode+") "+fmtDist(n.dist):"");
     note.classList.remove("hidden");
   }else note.classList.add("hidden");
@@ -2158,10 +2158,13 @@ $("locBtn").addEventListener("click",function(){
   requestLocation($("locBtn"),$("locNote"),function(pos,show){
     var ranked=nearestStations(pos.coords.latitude,pos.coords.longitude);
     var n=ranked[0],next=ranked[1];
+    /* a second station of the same mode adds nothing (25 Dec 2026:
+       nearest BRTS 348 m, next BRTS 984 m) — only name the next
+       nearest when it is a different way to travel */
     setPoint("from",{name:"Your location",lat:pos.coords.latitude,
       lon:pos.coords.longitude,label:"Your location",source:"gps"});
     show("Nearest: "+n.station.name+" ("+n.mode+") — "+fmtDist(n.dist)+" away"+
-      (next?". Next nearest: "+next.station.name+" ("+next.mode+") — "+fmtDist(next.dist)+".":".")+
+      (next&&next.mode!==n.mode?". Next nearest: "+next.station.name+" ("+next.mode+") — "+fmtDist(next.dist)+".":".")+
       (pos.coords.accuracy?" GPS accuracy ±"+Math.round(pos.coords.accuracy)+" m.":""));
   });
 });
@@ -3072,6 +3075,44 @@ GSRTC_LINKS.forEach(function(link){
     service:"gsrtc:"+norm(dest[0]),route:route,towards:origin[0],mins:link[1],dist:d,dir:"rev",
     offset:0,windows:routeWindows("gsrtc",route,"rev"),approxWindow:true});
 });
+/* Verified barrier walks (25 Dec 2026, both OpenStreetMap pedestrian
+   routers checked): Kalupur metro station sits EAST of the Ahmedabad
+   Junction tracks, so the straight lines from the BRTS stops west of
+   the tracks cross the railway and cannot be walked. Sarangpur
+   Darwaja BRTS -> Kalupur metro is 528 m straight but a real
+   1,983 m / ~24 min walk south over Sarangpur Flyover then north on
+   Rajpur Gomtipur Road (Valhalla 1,983 m, OSRM 2,020 m — the old
+   planner sold it as 528 m / ~8 min and the follow map drew the
+   dotted line across the tracks); Kalupur BRTS -> Kalupur metro is
+   918 m straight, 1,676 m / ~20 min via Kalupur Overbridge. The
+   station footbridge walkway is reached from inside the railway
+   station, not from these street stops, so it is not a public
+   shortcut from them. These pairs are costed at the real distance
+   (plain /83, no circuity allowance — the distance already is the
+   road distance) wherever the planner would otherwise use the
+   straight line: transfer edges, access walks to/from a point at
+   either end, and a direct origin->destination walk. */
+var VERIFIED_WALKS=[
+  {ids:["B:sarangpurdarwaja","M:kalupur"],
+   pts:[[23.02172,72.59912],[23.02469,72.60314]],dist:1983},
+  {ids:["B:kalupur","M:kalupur"],
+   pts:[[23.03142,72.59795],[23.02469,72.60314]],dist:1676}
+];
+/* aId/bId may be null for a bare point; a bare end matches a table
+   end when it sits within 120 m of it (the station pin itself). */
+function verifiedWalkM(aId,aLat,aLon,bId,bLat,bLon){
+  for(var i=0;i<VERIFIED_WALKS.length;i++){
+    var w=VERIFIED_WALKS[i];
+    function endOk(id,lat,lon,k){
+      return id===w.ids[k]||
+        (!id&&hav(lat,lon,w.pts[k][0],w.pts[k][1])<=120);
+    }
+    if((endOk(aId,aLat,aLon,0)&&endOk(bId,bLat,bLon,1))||
+       (endOk(aId,aLat,aLon,1)&&endOk(bId,bLat,bLon,0)))
+      return w.dist;
+  }
+  return null;
+}
 (function walkTransfers(){
   var ids=Object.keys(GNODES);
   for(var i=0;i<ids.length;i++)for(var j=i+1;j<ids.length;j++){
@@ -3080,7 +3121,9 @@ GSRTC_LINKS.forEach(function(link){
       :((A.kind==="ebus"||B.kind==="ebus")&&(A.kind==="metro"||B.kind==="metro"))?1600:1200;
     var d=hav(A.lat,A.lon,B.lat,B.lon);
     if(d>limit)continue;
-    var mins=Math.max(1,walkMins(d)); /* 5 km/h + road circuity */
+    var real=verifiedWalkM(A.id,A.lat,A.lon,B.id,B.lat,B.lon);
+    if(real!=null)d=real;
+    var mins=Math.max(1,real!=null?d/83:walkMins(d));
     gEdge(A.id,B.id,{mode:"walk",service:"walk",mins:mins,dist:d});
     gEdge(B.id,A.id,{mode:"walk",service:"walk",mins:mins,dist:d});
   }
@@ -3104,7 +3147,10 @@ function accessEdges(point,isOrigin){
     if(best&&best.d<=MAX_WALK_STRETCH_M&&near.indexOf(best)===-1)near.push(best);
   });
   return near.map(function(c){
-    var e={mode:"walk",service:"walk",mins:Math.max(0.5,walkMins(c.d)),dist:c.d,access:true};
+    var real=verifiedWalkM(null,point.lat,point.lon,c.n.id,c.n.lat,c.n.lon);
+    var e={mode:"walk",service:"walk",
+      mins:Math.max(0.5,real!=null?real/83:walkMins(c.d)),
+      dist:real!=null?real:c.d,access:true};
     if(isOrigin){e.to=c.n.id;return {from:"ORIGIN",edge:e}}
     e.to="DEST";return {from:c.n.id,edge:e};
   });
@@ -3128,8 +3174,13 @@ function dijkstra(fromPoint,toPoint,profile){
   accessEdges(fromPoint,true).concat(accessEdges(toPoint,false)).forEach(function(x){
     (extra[x.from]=extra[x.from]||[]).push(x.edge)});
   var direct=hav(fromPoint.lat,fromPoint.lon,toPoint.lat,toPoint.lon);
+  var directReal=verifiedWalkM(null,fromPoint.lat,fromPoint.lon,
+    null,toPoint.lat,toPoint.lon);
+  if(directReal!=null)direct=directReal;
   if(direct<=2500)(extra.ORIGIN=extra.ORIGIN||[]).push(
-    {to:"DEST",mode:"walk",service:"walk",mins:Math.max(1,walkMins(direct)),dist:direct,access:true});
+    {to:"DEST",mode:"walk",service:"walk",
+     mins:Math.max(1,directReal!=null?direct/83:walkMins(direct)),
+     dist:direct,access:true});
   /* Absolute IST minute the trip starts: every boarding (metro, BRTS,
      eBus, GSRTC) is checked against first/last service at
      departMin+elapsed, so a plan can never board a train or bus that
@@ -5056,13 +5107,25 @@ function routeWalkSegment(seg){
     walkRouteCache[key]=res;
     return seg;
   }
-  /* A "route" more than twice the straight line (and 800 m+ longer),
-     even after any there-and-back loop is cut, is a router detouring
-     around a barrier it will not let you cross — not a walk to
-     present as fact, so it is rejected. */
+  /* A "route" more than twice the straight line (and 800 m+ longer)
+     from ONE router alone, even after any there-and-back loop is
+     cut, is not presented as fact — it may be that router refusing
+     a crossing the other allows. But when BOTH routers, loop-trimmed,
+     agree on a long detour (within 30%), the barrier is real and the
+     detour is the walk: Sarangpur Darwaja -> Kalupur metro is 528 m
+     straight across the Ahmedabad Junction tracks, and both routers
+     send you 1,983 / 2,020 m round via Sarangpur Flyover (verified
+     25 Dec 2026). Rejecting that left a dotted line across the
+     tracks labelled 528 m / ~8 min. Bounded so an agreed absurdity
+     still fails: at most ~4x the straight line, at most 4 km. */
   function plausible(res){
     return res&&!((res.distM>straight*2.2&&res.distM-straight>800)||
       res.distM>4000);
+  }
+  function agreedDetour(v,o){
+    if(!v||!o||straight<300)return false;
+    var hi=Math.max(v.distM,o.distM),lo=Math.min(v.distM,o.distM);
+    return hi<=lo*1.3&&hi<=straight*4+500&&hi<=4000;
   }
   if(walkRouteCache[key])return Promise.resolve(apply(walkRouteCache[key]));
   /* Ask both OpenStreetMap pedestrian routers: either one alone can
@@ -5078,8 +5141,9 @@ function routeWalkSegment(seg){
   return Promise.all([attempt(function(){return valhallaWalk(a,b)}),
                       attempt(function(){return osrmWalk(a,b)})])
     .then(function(res){
-      var v=plausible(res[0])?res[0]:null,
-          o=plausible(res[1])?res[1]:null,best=v||o;
+      var agreed=agreedDetour(res[0],res[1]);
+      var v=(agreed||plausible(res[0]))?res[0]:null,
+          o=(agreed||plausible(res[1]))?res[1]:null,best=v||o;
       if(v&&o&&o.distM<v.distM*0.85&&v.distM-o.distM>80)best=o;
       if(!best){seg.routeFailed=true;return seg}
       return apply(best);
