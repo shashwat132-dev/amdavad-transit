@@ -24,7 +24,10 @@ body{margin:0;background:var(--bg);color:var(--ink);
 button,input,select{font:inherit;color:inherit}
 button{min-height:2.25rem;cursor:pointer;touch-action:manipulation}
 .wrap{max-width:760px;margin:0 auto;padding:18px 16px 40px}
-h1{font-size:1.7rem;margin:0;letter-spacing:-.02em}
+h1{font-size:clamp(2.2rem,8vw,2.65rem);line-height:1.05;margin:0;letter-spacing:-.03em}
+.home-btn{border:0;background:none;padding:2px 0;margin:0;font:inherit;font-weight:850;
+  color:inherit;letter-spacing:inherit;cursor:pointer;text-align:left}
+.home-btn:focus-visible{outline:3px solid var(--marigold);outline-offset:4px;border-radius:8px}
 h1 .plus{color:var(--teal)}
 .sub{color:var(--mut);margin:5px 0 0;line-height:1.5;max-width:62ch}
 .live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--teal-soft);color:var(--teal);
@@ -386,28 +389,79 @@ h1 .plus{color:var(--marigold)}
 .card.selected .opt-open{color:var(--ink)}
 
 /* Selected option: map on top, sheet below (full screen on phone) */
-#followView{position:fixed;inset:0;z-index:200;margin:0;padding:0;border:0;
+#followView{position:fixed;top:0;left:0;right:0;z-index:200;margin:0;padding:0;border:0;
+  height:100vh;height:100lvh;overscroll-behavior:none;
   border-radius:0;box-shadow:none;display:flex;flex-direction:column;
-  background:var(--card);max-width:820px;margin-inline:auto}
+  background:var(--card);max-width:820px;margin-inline:auto;
+  --follow-btn-top:calc(10px + env(safe-area-inset-top,0px))}
 #followView.hidden{display:none!important}
-body.sheet-open{overflow:hidden}
+body.sheet-open{overflow:hidden;background:var(--card)}
+/* The route view covers the whole screen; hiding the page behind it
+   stops the previous window showing through Safari's translucent
+   top/bottom bars. #followView lives inside .wrap, so it opts back in. */
+body.sheet-open .wrap{visibility:hidden}
+body.sheet-open #followView{visibility:visible}
 .follow-mapwrap{position:relative;flex:none;height:min(46dvh,480px);min-height:280px}
 .follow-map{height:100%;min-height:0;margin:0;border:0;border-radius:0}
-.map-round{position:absolute;z-index:600;width:46px;height:46px;border-radius:14px;
-  border:0;background:var(--card);color:var(--navy-ink);font-size:1.3rem;font-weight:700;
-  box-shadow:0 3px 14px rgba(16,42,69,.28);display:flex;align-items:center;justify-content:center}
-#followClose{left:14px;top:calc(14px + env(safe-area-inset-top,0px))}
-#followMeBtn{right:14px;top:calc(14px + env(safe-area-inset-top,0px))}
-#followRecenter{right:14px;top:calc(70px + env(safe-area-inset-top,0px));font-size:1.05rem}
-#followFullBtn{right:14px;top:calc(126px + env(safe-area-inset-top,0px))}
-#followFullBtn svg{width:21px;height:21px}
+/* Route-map controls: a round back button pinned to the top-left
+   corner and ONE grouped tool capsule top-right (follow location /
+   fit route / full screen), liquid-glass style — translucent with
+   heavy blur + saturation and a bright specular rim, so the map
+   reads through them. They used to be four separate floating
+   squares with tiny text glyphs, which covered route labels and
+   read as stray boxes down the right edge. */
+.map-round,.map-tools{
+  border:1px solid rgba(255,255,255,.45);
+  background:linear-gradient(160deg,rgba(255,255,255,.30),
+      rgba(255,255,255,.09) 42%,rgba(255,255,255,0) 68%),
+    color-mix(in srgb,var(--card) 56%,transparent);
+  -webkit-backdrop-filter:blur(18px) saturate(1.9) brightness(1.05);
+  backdrop-filter:blur(18px) saturate(1.9) brightness(1.05);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.7),
+    inset 0 -1px 1px rgba(255,255,255,.25),
+    inset 1px 0 1px rgba(255,255,255,.3),
+    inset -1px 0 1px rgba(255,255,255,.3),
+    0 0 0 .5px rgba(10,25,20,.07),
+    0 8px 24px rgba(10,25,20,.22),0 2px 6px rgba(10,25,20,.14)}
+.map-round{position:absolute;z-index:600;width:44px;height:44px;padding:0;
+  border-radius:50%;color:var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  -webkit-tap-highlight-color:transparent}
+.map-round svg{width:21px;height:21px;flex:none}
+.map-round:active{transform:scale(.95)}
+.map-round:focus-visible{outline:3px solid var(--marigold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.map-round:active{transform:none}}
+#followClose{left:10px;top:var(--follow-btn-top)}
+.map-tools{position:absolute;z-index:600;right:10px;top:var(--follow-btn-top);
+  display:flex;flex-direction:column;border-radius:22px;overflow:hidden}
+.map-tools .map-round{position:static;border:0;border-radius:0;
+  background:transparent;box-shadow:none;
+  -webkit-backdrop-filter:none;backdrop-filter:none}
+.map-tools .map-round + .map-round{
+  border-top:1px solid color-mix(in srgb,var(--ink) 9%,transparent)}
+.map-tools .map-round:active{transform:none;
+  background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.map-tools .map-round:focus-visible{outline-offset:-3px}
+#followFullBtn svg{width:20px;height:20px}
 #followMeBtn[aria-pressed="true"],#followFullBtn[aria-pressed="true"]{
-  background:var(--navy-ink);color:#fff}
+  background:linear-gradient(160deg,rgba(255,255,255,.35),
+      rgba(255,255,255,.08) 55%,rgba(255,255,255,0)),
+    color-mix(in srgb,var(--blue-soft) 78%,transparent);
+  color:var(--navy-ink)}
 /* Full-screen map: the sheet goes away and the map takes the whole
    follow view (CSS, not the Fullscreen API — iPhone Safari refuses
    element fullscreen, and this works in the in-app browser too). */
 #followView.map-full .follow-mapwrap{flex:1;height:auto;min-height:0}
 #followView.map-full .follow-sheet{display:none}
+#followMap .leaflet-bottom{bottom:calc(100lvh - 100dvh + 18px)}
+#followView.map-full #followMap .leaflet-bottom{bottom:calc(100lvh - 100dvh)}
+/* Attribution as a small frosted pill, not Leaflet's wide white bar
+   floating across the map above the sheet. */
+#followMap .leaflet-control-attribution{font-size:10px;line-height:1.6;
+  padding:1px 8px;margin:0 8px 8px 0;border-radius:999px;color:var(--mut);
+  background:color-mix(in srgb,var(--card) 78%,transparent);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#followMap .leaflet-control-attribution a{color:inherit;font-weight:600}
 /* No overlay box on the result map: selecting a step/bus only draws
    the route (whole route thick in its mode colour, your stretch a
    thinner purple line over it) + board/get-down pins; the
@@ -440,6 +494,10 @@ body.sheet-open{overflow:hidden}
   margin-top:-16px;border-radius:18px 18px 0 0;background:var(--card);
   position:relative;z-index:500;padding:8px 16px
   calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  /* overlay is lvh tall so the map fills under the browser bars;
+     the extra bottom padding keeps the sheet's last lines reachable
+     while those bars are showing (lvh - dvh = bar height) */
+  padding-bottom:calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + (100lvh - 100dvh));
   box-shadow:0 -6px 24px rgba(16,42,69,.16)}
 .follow-sheet .opt-top{padding:4px 0 0}
 .follow-sheet .opt-meta,.follow-sheet .opt-tradeoff{padding:0}
@@ -496,16 +554,26 @@ body.sheet-open{overflow:hidden}
   width:100%;text-align:left;border:1px solid var(--line);background:var(--card);
   border-radius:12px;padding:11px 13px;margin-bottom:7px;font-weight:650}
 .st-result .tags{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-/* Six selections in one boxed line: a single segmented control,
+/* Five selections in one boxed line: a single segmented control,
    never wrapping to a second row (the eBus label is shortened to
-   fit; its section heading still says Gandhinagar eBus in full). */
-.st-jump{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px;
+   fit; its section heading still says Gandhinagar eBus in full).
+   Airport lives inside BRTS, so these five can stay comfortably big. */
+.st-jump{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;
   background:var(--card);border:1px solid var(--line);border-radius:14px;
   padding:4px;margin:0 0 18px}
 .st-jump button{border:0;background:transparent;color:var(--navy-ink);
-  border-radius:10px;padding:9px 1px;min-width:0;min-height:2.6rem;
-  font-size:clamp(.68rem,3vw,.92rem);font-weight:650;white-space:nowrap;
-  letter-spacing:-.02em}
+  border-radius:10px;padding:12px 2px;min-width:0;min-height:3rem;
+  font-size:clamp(.86rem,3.8vw,1rem);font-weight:700;white-space:nowrap;
+  letter-spacing:-.01em}
+/* Airport is a sub-view of BRTS (routes 15/18 are BRTS routes). */
+.brts-subtabs{display:flex;gap:4px;background:var(--card);border:1px solid var(--line);
+  border-radius:12px;padding:4px;margin:12px 0 14px}
+.brts-subtabs button{flex:1;border:0;background:transparent;color:var(--mut);
+  border-radius:9px;padding:11px 6px;min-height:2.9rem;font-weight:750;font-size:.98rem}
+.brts-subtabs button[aria-pressed="true"]{background:var(--navy-ink);color:#fff}
+@media (prefers-color-scheme:dark){
+  .brts-subtabs button[aria-pressed="true"]{background:var(--blue-soft);color:var(--navy-ink)}}
+.airport-in-brts .st-head h2{font-size:1.22rem}
 .st-jump button[aria-pressed="true"]{background:var(--navy-ink);
   border-color:var(--navy-ink);color:#fff}
 @media (prefers-color-scheme:dark){
@@ -656,10 +724,15 @@ details.amts-base>summary .route-num{width:64px;min-width:0;padding:5px 4px;
   color:#8a5a12}
 @media (prefers-color-scheme:dark){
   .amts-variant-row .route-num{color:var(--amber)}}
-.amts-window-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
-.amts-window-row button{border:1px solid var(--line);background:var(--bg);
-  border-radius:999px;padding:8px 13px;font-weight:750;font-size:.9rem;
-  color:var(--navy-ink);min-height:2.5rem}
+.amts-window-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.amts-window-row button,.amts-window-row a{border:1px solid var(--line);background:var(--bg);
+  border-radius:999px;padding:8px 10px;font-weight:750;font-size:.84rem;
+  color:var(--navy-ink);min-height:2.5rem;white-space:nowrap;
+  display:inline-flex;align-items:center;text-decoration:none}
+@media (min-width:360px){.amts-window-row{flex-wrap:nowrap}}
+@media (max-width:389px){
+  .amts-window-row{gap:5px}
+  .amts-window-row button,.amts-window-row a{padding:8px 7px;font-size:.78rem}}
 .amts-window-row button[aria-pressed="true"]{background:#8a5a12;
   border-color:#8a5a12;color:#fff}
 .amts-siblings{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
@@ -723,7 +796,7 @@ details.fold .fold-title .ls-main{flex:1}
 </head>
 <body>
 <div class="wrap">
-  <h1>Amdavad<span class="plus">Go</span></h1>
+  <h1><button type="button" class="home-btn" id="homeBtn" title="AmdavadGo home" aria-label="AmdavadGo — go to homepage">Amdavad<span class="plus">Go</span></button></h1>
   <p class="sub">Plan a journey across Ahmedabad &amp; Gandhinagar — Metro, Janmarg BRTS, AMTS, Gandhinagar eBus and GSRTC, with live buses where GPS is available.</p>
   <span class="live-pill" id="livePillWrap"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
 
@@ -775,14 +848,16 @@ details.fold .fold-title .ls-main{flex:1}
       <div class="follow-mapwrap">
         <div class="map follow-map" id="followMap"></div>
         <button type="button" class="map-round" id="followClose"
-          aria-label="Back to options" title="Back to options">‹</button>
-        <button type="button" class="map-round" id="followMeBtn" aria-pressed="false"
-          aria-label="Follow my location on the map" title="Follow my location">◎</button>
-        <button type="button" class="map-round" id="followRecenter"
-          aria-label="Recentre the map on the route" title="Recentre">⌖</button>
-        <button type="button" class="map-round" id="followFullBtn"
-          aria-pressed="false" aria-label="Make the map full screen"
-          title="Full-screen map"></button>
+          aria-label="Back to options" title="Back to options"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5 8 12l6.5 6.5"/></svg></button>
+        <div class="map-tools" role="group" aria-label="Map tools">
+          <button type="button" class="map-round" id="followMeBtn" aria-pressed="false"
+            aria-label="Follow my location on the map" title="Follow my location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="6.5"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></svg></button>
+          <button type="button" class="map-round" id="followRecenter"
+            aria-label="Fit the whole route on the map" title="Fit route"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19h5a3.5 3.5 0 0 0 0-7h-3a3.5 3.5 0 0 1 0-7h5"/></svg></button>
+          <button type="button" class="map-round" id="followFullBtn"
+            aria-pressed="false" aria-label="Make the map full screen"
+            title="Full-screen map"></button>
+        </div>
       </div>
       <div class="follow-sheet">
         <div class="sheet-handle" aria-hidden="true"></div>
@@ -827,7 +902,6 @@ details.fold .fold-title .ls-main{flex:1}
       <button type="button" data-st-section="st-metro" aria-pressed="true">Metro</button>
       <button type="button" data-st-section="st-brts" aria-pressed="false">BRTS</button>
       <button type="button" data-st-section="st-amts" aria-pressed="false">AMTS</button>
-      <button type="button" data-st-section="st-airport" aria-pressed="false">Airport</button>
       <button type="button" data-st-section="st-ebus" aria-pressed="false"
         aria-label="Gandhinagar eBus" title="Gandhinagar eBus">eBus</button>
       <button type="button" data-st-section="st-gsrtc" aria-pressed="false">GSRTC</button>
@@ -844,6 +918,11 @@ details.fold .fold-title .ls-main{flex:1}
     <section class="st-section hidden" id="st-brts">
       <div class="st-head"><h2>Janmarg BRTS</h2>
         <span class="st-sum">Ahmedabad bus routes · tap a route for its stops</span></div>
+      <div class="brts-subtabs" role="group" aria-label="BRTS view">
+        <button type="button" data-brts-view="routes" aria-pressed="true">BRTS routes</button>
+        <button type="button" data-brts-view="airport" aria-pressed="false">Airport</button>
+      </div>
+      <div id="brtsRoutesView">
       <div class="card route-list" id="brtsRoutes" style="padding-top:6px;padding-bottom:6px"></div>
       <p class="st-note">Route numbers and main termini checked 24 Dec 2026 against
         AJL's current variant timetable. Suffixes such as U/D/E/S are direction or
@@ -858,6 +937,58 @@ details.fold .fold-title .ls-main{flex:1}
           <div class="st-grid" id="brtsChips"></div>
         </div>
       </details>
+      </div>
+      <div class="airport-in-brts hidden" id="st-airport">
+        <div class="st-head"><h2>Airport BRTS</h2>
+          <span class="st-sum">Terminal 1, Hansol · fare ₹50</span></div>
+        <div id="airportInfo">
+          <div class="air-card">
+            <h3><span class="route-num air-num">18</span> Maninagar ↔ Airport Terminal 1</h3>
+            <p class="via">Via Geeta Mandir, Kalupur, Camp Hanuman and Airport Circle.
+                Airport Circle stop verified 25 Dec 2026: 18U towards Maninagar stops
+                there 06:01–22:46, every ~15 min, and 18D towards the airport stops
+                there too (first ~06:23).</p>
+            <div class="fact-grid">
+              <div class="fact"><b>Every ~15 min</b><span>about, through the day</span></div>
+              <div class="fact"><b>First ~06:00</b><span>from airport · 06:03 from Maninagar</span></div>
+              <div class="fact"><b>Last ~22:45</b><span>check the bus board says Airport</span></div>
+              <div class="fact"><b>₹50</b><span>airport fare</span></div>
+            </div>
+          </div>
+          <div class="air-card">
+            <h3><span class="route-num air-num">15</span> ISKCON Cross Road ↔ Airport Terminal 1</h3>
+            <p class="via">Via Bhavsar Hostel, Ramapir No Tekaro, Juna Vadaj, Gayatri Mandir
+              and Camp Hanuman. The more frequent 15s end at RTO Circle — only some
+              continue to the airport.</p>
+            <div class="fact-grid">
+              <div class="fact"><b>Every ~30–35 min</b><span>airport buses only</span></div>
+              <div class="fact"><b>First ~06:00</b><span>from both ends, approx.</span></div>
+              <div class="fact"><b>Last 22:45</b><span>from airport · 22:10 from ISKCON</span></div>
+              <div class="fact"><b>₹50</b><span>airport fare</span></div>
+            </div>
+          </div>
+          <details class="fold">
+            <summary><span class="fold-title"><span class="ls-main">Limited airport buses — 18S &amp; 18E
+              <span class="note">8 a day each</span></span><span class="chev">›</span></span></summary>
+            <div class="fold-body">
+              <p style="margin:12px 0 0;line-height:1.6"><b>18S</b> Pragatinagar → Airport Terminal 1
+                via RTO Circle, Naranghat, Camp Hanuman and Airport Circle.
+                From Pragatinagar: 06:00, 06:12, 07:24, 08:34, 13:17, 13:43, 14:05, 14:47.</p>
+              <p style="margin:10px 0 0;line-height:1.6"><b>18E</b> Airport Terminal 1 → Shastrinagar
+                via Airport Circle, Camp Hanuman, Naranghat and RTO Circle.
+                From the airport: 11:48, 13:42, 14:05, 14:30, 20:42, 21:25, 22:12, 22:55.</p>
+            </div>
+          </details>
+          <p class="st-note"><b>Terminal 2 (international):</b> BRTS stops at Terminal 1 —
+            take the free inter-terminal shuttle between T1 and T2. Do not get down at
+            Airport Circle for T2; it is ~1.65 km on foot, and even from Terminal 1 the
+            road walk is ~1.4 km.</p>
+          <p class="st-note">Airport shuttles are not in the open timetable feed and appear in
+            live GPS only sometimes (as route 15/18), so plans use timetable estimates —
+            allow extra time before a flight. In the planner, search “Terminal 1”, “Hansol”
+            or “airport”.</p>
+        </div>
+      </div>
     </section>
 
     <section class="st-section hidden" id="st-amts">
@@ -874,16 +1005,19 @@ details.fold .fold-title .ls-main{flex:1}
           autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
           enterkeyhint="search">
         <button type="button" class="clear-btn hidden" id="amtsClear" aria-label="Clear AMTS search" title="Clear">×</button>
-        <div class="amts-actions">
-          <button type="button" class="btn" id="amtsLiveBtn">Live AMTS buses</button>
-          <button type="button" class="btn check-toggle" id="amtsPlanToggle" aria-pressed="false"><span class="check-box" aria-hidden="true"></span><span class="check-label">Include AMTS in planner</span></button>
-        </div>
-        <p class="amts-status" id="amtsLiveStatus" role="status" aria-live="polite">Checking live AMTS buses…</p>
-        <p class="amts-status" id="amtsStatus" role="status" aria-live="polite">Type at least 2 characters (or one bus-number digit). A stop shows its AMTS departures; a bus number shows every variant of it — tap one for first/last bus and all its stops, in order.</p>
+        <!-- Results sit directly under the box: with the keyboard open,
+             anything below the buttons/status lines is off-screen, so
+             searching looked like it did nothing (25 Dec 2026). -->
+        <p class="amts-status" id="amtsStatus" role="status" aria-live="polite">Type a stop name or bus number — a stop shows its departures, a number shows every variant.</p>
         <div id="amtsOutput">
           <div class="amts-results" id="amtsResults"></div>
           <div class="amts-detail" id="amtsDetail"></div>
         </div>
+        <div class="amts-actions" id="amtsActions">
+          <button type="button" class="btn" id="amtsLiveBtn">Live AMTS buses</button>
+          <button type="button" class="btn check-toggle" id="amtsPlanToggle" aria-pressed="false"><span class="check-box" aria-hidden="true"></span><span class="check-label">Include AMTS in planner</span></button>
+        </div>
+        <p class="amts-status" id="amtsLiveStatus" role="status" aria-live="polite">Checking live AMTS buses…</p>
       </div>
       <details class="fold" id="amtsBrowseRoutes">
         <summary><span class="fold-title"><span class="ls-main">Browse routes by number
@@ -947,58 +1081,6 @@ details.fold .fold-title .ls-main{flex:1}
             If AMTS renumbers a route, the bus board wins until the directory is refreshed.</p>
         </div>
       </details>
-    </section>
-
-    <section class="st-section hidden" id="st-airport">
-      <div class="st-head"><h2>Airport BRTS</h2>
-        <span class="st-sum">Terminal 1, Hansol · fare ₹50</span></div>
-      <div id="airportInfo">
-        <div class="air-card">
-          <h3><span class="route-num air-num">18</span> Maninagar ↔ Airport Terminal 1</h3>
-          <p class="via">Via Geeta Mandir, Kalupur, Camp Hanuman and Airport Circle.
-              Airport Circle stop verified 25 Dec 2026: 18U towards Maninagar stops
-              there 06:01–22:46, every ~15 min, and 18D towards the airport stops
-              there too (first ~06:23).</p>
-          <div class="fact-grid">
-            <div class="fact"><b>Every ~15 min</b><span>about, through the day</span></div>
-            <div class="fact"><b>First ~06:00</b><span>from airport · 06:03 from Maninagar</span></div>
-            <div class="fact"><b>Last ~22:45</b><span>check the bus board says Airport</span></div>
-            <div class="fact"><b>₹50</b><span>airport fare</span></div>
-          </div>
-        </div>
-        <div class="air-card">
-          <h3><span class="route-num air-num">15</span> ISKCON Cross Road ↔ Airport Terminal 1</h3>
-          <p class="via">Via Bhavsar Hostel, Ramapir No Tekaro, Juna Vadaj, Gayatri Mandir
-            and Camp Hanuman. The more frequent 15s end at RTO Circle — only some
-            continue to the airport.</p>
-          <div class="fact-grid">
-            <div class="fact"><b>Every ~30–35 min</b><span>airport buses only</span></div>
-            <div class="fact"><b>First ~06:00</b><span>from both ends, approx.</span></div>
-            <div class="fact"><b>Last 22:45</b><span>from airport · 22:10 from ISKCON</span></div>
-            <div class="fact"><b>₹50</b><span>airport fare</span></div>
-          </div>
-        </div>
-        <details class="fold">
-          <summary><span class="fold-title"><span class="ls-main">Limited airport buses — 18S &amp; 18E
-            <span class="note">8 a day each</span></span><span class="chev">›</span></span></summary>
-          <div class="fold-body">
-            <p style="margin:12px 0 0;line-height:1.6"><b>18S</b> Pragatinagar → Airport Terminal 1
-              via RTO Circle, Naranghat, Camp Hanuman and Airport Circle.
-              From Pragatinagar: 06:00, 06:12, 07:24, 08:34, 13:17, 13:43, 14:05, 14:47.</p>
-            <p style="margin:10px 0 0;line-height:1.6"><b>18E</b> Airport Terminal 1 → Shastrinagar
-              via Airport Circle, Camp Hanuman, Naranghat and RTO Circle.
-              From the airport: 11:48, 13:42, 14:05, 14:30, 20:42, 21:25, 22:12, 22:55.</p>
-          </div>
-        </details>
-        <p class="st-note"><b>Terminal 2 (international):</b> BRTS stops at Terminal 1 —
-          take the free inter-terminal shuttle between T1 and T2. Do not get down at
-          Airport Circle for T2; it is ~1.65 km on foot, and even from Terminal 1 the
-          road walk is ~1.4 km.</p>
-        <p class="st-note">Airport shuttles are not in the open timetable feed and appear in
-          live GPS only sometimes (as route 15/18), so plans use timetable estimates —
-          allow extra time before a flight. In the planner, search “Terminal 1”, “Hansol”
-          or “airport”.</p>
-      </div>
     </section>
 
     <section class="st-section hidden" id="st-ebus">
@@ -1548,6 +1630,12 @@ tabs.forEach(function(t){$("tab-"+t).addEventListener("click",function(){
     if(t==="stations")resetStationsView();else resetLiveView();
   }
 })});
+/* Tapping the AmdavadGo wordmark goes home: the Plan tab from the
+   top. The journey being planned is kept — home is a place, not a reset. */
+$("homeBtn").addEventListener("click",function(){
+  if(followState)closeFollow(true);
+  activate("plan");
+});
 function activate(t){
   window.scrollTo(0,0);
   tabs.forEach(function(x){$("tab-"+x).setAttribute("aria-selected",x===t?"true":"false");
@@ -8227,7 +8315,7 @@ function openFollow(idx){
   if(followSelLayer)followSelLayer.clearLayers();
   setFollowMe(false);
   $("followNote").textContent=
-    "Tap ◎ (top right) to follow your location along this route.";
+    "Tap the location button (top right) to follow your location along this route.";
   $("followView").classList.remove("hidden");
   document.body.classList.add("sheet-open");
   /* Start every opened option at the top of its sheet. This must run
@@ -8287,10 +8375,10 @@ $("followClose").addEventListener("click",function(){closeFollow(false)});
    CSS class, not requestFullscreen (iPhone Safari / in-app browsers
    refuse element fullscreen); Leaflet just needs invalidateSize. */
 var FULL_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
-  'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" '+
+  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '+
   'aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 var SHRINK_ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
-  'stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" '+
+  'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" '+
   'aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
 function setFollowMapFull(on){
   $("followView").classList.toggle("map-full",!!on);
@@ -8305,6 +8393,17 @@ function setFollowMapFull(on){
   },60);
 }
 setFollowMapFull(false);
+/* Browser bars sliding in/out resize the visual viewport; re-measure
+   so Leaflet fills the new height instead of leaving a stale strip. */
+function refitFollowMap(){
+  if(followState&&followMap&&window.L)
+    followMap.invalidateSize({pan:false});
+}
+window.addEventListener("resize",refitFollowMap);
+window.addEventListener("orientationchange",function(){
+  setTimeout(refitFollowMap,250)});
+if(window.visualViewport)
+  window.visualViewport.addEventListener("resize",refitFollowMap);
 $("followFullBtn").addEventListener("click",function(){
   setFollowMapFull(!$("followView").classList.contains("map-full"));
 });
@@ -8354,7 +8453,7 @@ $("followMeBtn").addEventListener("click",function(){
       navigator.geolocation.clearWatch(followState.watchId);
     followState.watchId=null;
     $("followNote").textContent=
-      "Location following off — tap ◎ to follow your location again.";
+      "Location following off — tap the location button to follow your location again.";
   }
 });
 $("followRecenter").addEventListener("click",function(){
@@ -8369,9 +8468,26 @@ $("followRecenter").addEventListener("click",function(){
   else followMap.fitBounds(L.latLngBounds(followState.path.pts),{paddingTopLeft:[64,124],paddingBottomRight:[64,56]});
 });
 /* ---------- stations tab ---------- */
-/* The six selections in the boxed line are a single choice: only
-   the selected section is shown (Metro by default), the rest hidden. */
+/* The five selections in the boxed line are a single choice: only
+   the selected section is shown (Metro by default), the rest hidden.
+   Airport is a sub-view inside BRTS; asking for it (old #st-airport
+   links) lands on BRTS with the Airport sub-view open. */
+function selectBrtsView(view){
+  Array.prototype.forEach.call(
+    document.querySelectorAll("[data-brts-view]"),function(b){
+      b.setAttribute("aria-pressed",
+        b.getAttribute("data-brts-view")===view?"true":"false")});
+  $("brtsRoutesView").classList.toggle("hidden",view!=="routes");
+  $("st-airport").classList.toggle("hidden",view!=="airport");
+}
+Array.prototype.forEach.call(
+  document.querySelectorAll("[data-brts-view]"),function(b){
+    b.addEventListener("click",function(){
+      selectBrtsView(b.getAttribute("data-brts-view"))});
+  });
 function selectStationSection(id){
+  if(id==="st-airport"){selectStationSection("st-brts");
+    selectBrtsView("airport");return}
   Array.prototype.forEach.call(
     document.querySelectorAll("[data-st-section]"),function(b){
       var on=b.getAttribute("data-st-section")===id;
@@ -8385,8 +8501,10 @@ Array.prototype.forEach.call(
       selectStationSection(b.getAttribute("data-st-section"));
     });
   });
-if(/^#st-(metro|brts|amts|airport|ebus|gsrtc)$/.test(location.hash))
+if(/^#st-(metro|brts|amts|airport|ebus|gsrtc)$/.test(location.hash)){
   selectStationSection(location.hash.slice(1));
+  if(location.hash==="#st-airport")activate("stations");
+}
 function stationTags(name,skipLine){
   var st=STATIONS[norm(name)];if(!st)return "";
   var tags=[];
@@ -8718,7 +8836,9 @@ function placeAmtsOutput(anchor){
     fold.parentNode.insertBefore(out,fold.nextSibling);
     out.classList.add("amts-inline");
   }else{
-    $("amtsSearchCard").appendChild(out);
+    /* Back in the search card means directly under the search box,
+       above the Live/Include buttons — not appended after them. */
+    $("amtsSearchCard").insertBefore(out,$("amtsActions"));
     out.classList.remove("amts-inline");
   }
 }
@@ -8760,7 +8880,7 @@ function closeAmtsDetail(){
   $("amtsSearch").value="";
   markAmtsSelected(null);
   placeAmtsOutput(null);
-  amtsSetStatus("Type at least 2 characters (or one bus-number digit). A stop shows its AMTS departures; a bus number shows every variant of it — tap one for first/last bus and all its stops, in order.");
+  amtsSetStatus("Type a stop name or bus number — a stop shows its departures, a number shows every variant.");
   if(back&&document.contains(back)&&back.offsetParent!==null){
     try{back.focus({preventScroll:true})}catch(err){back.focus()}
   }
@@ -8786,7 +8906,10 @@ function renderAmtsStop(d,requestedName){
     amtsCloseBtn(name+" departures")+"</div>"+
     '<div class="amts-window-row" role="group" aria-label="Departure window">'+
     '<button type="button" data-amts-window="60" aria-pressed="'+(!rest)+'">Next hour</button>'+
-    '<button type="button" data-amts-window="1440" aria-pressed="'+rest+'">Rest of today</button></div>'+
+    '<button type="button" data-amts-window="1440" aria-pressed="'+rest+'">Rest of today</button>'+
+    (isFinite(lat)&&isFinite(lon)
+      ?'<a target="_blank" rel="noopener" aria-label="Open in Google Maps" href="'+
+        gmaps(name+" AMTS bus stop",lat,lon)+'">Google Maps ↗</a>':"")+'</div>'+
     '<p class="amts-status">'+(rest?"All AMTS routes from here for the rest of today":
       "Next-hour AMTS departures")+' · '+esc(when)+
     ' · weekday timetable (beta) — check the bus board.</p>';
@@ -8805,11 +8928,7 @@ function renderAmtsStop(d,requestedName){
   }
   html+='<div class="amts-actions">'+
     '<button type="button" class="btn" data-amts-set="from">Set as From</button>'+
-    '<button type="button" class="btn" data-amts-set="to">Set as To</button>';
-  if(isFinite(lat)&&isFinite(lon))
-    html+='<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="'+
-      gmaps(name+" AMTS bus stop",lat,lon)+'">Open in Google Maps</a>';
-  html+="</div>";
+    '<button type="button" class="btn" data-amts-set="to">Set as To</button></div>';
   if(isFinite(lat)&&isFinite(lon))
     html+='<details class="amts-stops-fold" id="amtsNearbyFold">'+
       '<summary>Nearby AMTS stops ›</summary><div id="amtsNearby">'+
@@ -8990,12 +9109,49 @@ function amtsStopResultRows(limit){
       '</span><span class="tags"><span class="tag amts">AMTS departures</span></span></button>';
   }).join("");
 }
+var amtsStopShown=12,amtsApiTimer=null,amtsStopNamesCache=null;
+function paintAmtsStopResults(){
+  $("amtsResults").innerHTML=amtsStopResultRows(amtsStopShown)+
+    (amtsStopResults.length>amtsStopShown
+      ?'<button type="button" class="amts-more" data-amts-stop-more="1">Show all '+
+        amtsStopResults.length+' matching stops</button>':"");
+}
+/* Instant stop matches from the 2,870 embedded stop names, so typing
+   answers immediately instead of waiting on the network (which made
+   search feel broken — "lal" showed nothing above the keyboard).
+   Exact/prefix names first, then word matches, then contains;
+   shorter (more canonical) names win ties, so Lal Darwaja leads.
+   The API answer later only adds trips/day and any extra stops. */
+function amtsLocalStopMatches(q){
+  if(!amtsStopNamesCache)amtsStopNamesCache=AMTS_STOP_NAMES.split("\n");
+  var nq=norm(q),scored=[];
+  amtsStopNamesCache.forEach(function(name){
+    var nn=norm(name),m=nameMatchScore(q,name),tier=null;
+    var allRare=m.rareTotal===0||m.rareMatched===m.rareTotal;
+    /* The shared scorer credits single-letter tokens ("L Colony" for
+       "lal"); require the name to actually contain the query's start. */
+    var plausible=nn.indexOf(nq.slice(0,Math.min(3,nq.length)))>-1;
+    if(nn===nq)tier=0;
+    else if(nn.indexOf(nq)===0)tier=1;
+    else if(plausible&&allRare&&m.score>=2&&!m.weak)tier=2;
+    else if(nn.indexOf(nq)>-1)tier=3;
+    else if(plausible&&allRare&&m.score>0&&!m.weak)tier=4;
+    if(tier!==null)
+      scored.push({name:name,tier:tier,score:m.score,len:name.length});
+  });
+  scored.sort(function(a,b){
+    return a.tier-b.tier||b.score-a.score||a.len-b.len||
+      a.name.localeCompare(b.name);});
+  return scored.slice(0,25).map(function(s){return{name:s.name}});
+}
 function runAmtsSearch(raw,scroll,anchor){
   placeAmtsOutput(anchor||null);markAmtsSelected(null);amtsDetailKey=null;
   var q=String(raw||"").trim();
   if(q.length<2&&!/^[0-9]$/.test(q)){
-    amtsSeq++;$("amtsResults").innerHTML="";$("amtsDetail").innerHTML="";
-    amtsSetStatus("Type at least 2 characters (or one bus-number digit). A stop shows its AMTS departures; a bus number shows every variant of it — tap one for first/last bus and all its stops, in order.");
+    amtsSeq++;clearTimeout(amtsApiTimer);
+    $("amtsResults").innerHTML="";$("amtsDetail").innerHTML="";
+    amtsSetStatus(q?"Keep typing — at least 2 characters (or one bus-number digit)."
+      :"Type a stop name or bus number — a stop shows its departures, a number shows every variant.");
     return;
   }
   /* Exact variant code (66/3-D) opens directly; a bus number or
@@ -9014,38 +9170,81 @@ function runAmtsSearch(raw,scroll,anchor){
   var seq=++amtsSeq;
   selectStationSection("st-amts");
   $("amtsDetail").innerHTML="";
-  amtsSetStatus("Searching AMTS stops for “"+q+"”…");
-  api("stops",{system:"amts",q:q,limit:25}).then(function(d){
+  /* Local names answer now; the network only enriches them below. */
+  amtsStopResults=amtsLocalStopMatches(q);
+  amtsStopShown=12;
+  if(amtsStopResults.length){
+    paintAmtsStopResults();
+    amtsSetStatus("Tap a stop for its AMTS departures.");
+  }else{
+    $("amtsResults").innerHTML="";
+    amtsSetStatus("Searching AMTS stops for “"+q+"”…");
+  }
+  clearTimeout(amtsApiTimer);
+  amtsApiTimer=setTimeout(function(){
     if(seq!==amtsSeq)return;
-    var seen={};
-    amtsStopResults=((d&&d.places)||[]).filter(function(p){
-      if(!p||!p.name||!inArea(Number(p.lat),Number(p.lon)))return false;
-      var ids=p.stop_ids||[];
-      if(ids.length&&ids.every(function(id){return /^GTSL_/i.test(id)}))return false;
-      var k=norm(p.name)+"|"+Number(p.lat).toFixed(3)+"|"+Number(p.lon).toFixed(3);
-      if(seen[k])return false;seen[k]=true;return true;
+    api("stops",{system:"amts",q:q,limit:25}).then(function(d){
+      if(seq!==amtsSeq)return;
+      var seen={};
+      var apiResults=((d&&d.places)||[]).filter(function(p){
+        if(!p||!p.name||!inArea(Number(p.lat),Number(p.lon)))return false;
+        var ids=p.stop_ids||[];
+        if(ids.length&&ids.every(function(id){return /^GTSL_/i.test(id)}))return false;
+        var k=norm(p.name)+"|"+Number(p.lat).toFixed(3)+"|"+Number(p.lon).toFixed(3);
+        if(seen[k])return false;seen[k]=true;return true;
+      });
+      if(!apiResults.length){
+        if(!amtsStopResults.length){
+          $("amtsResults").innerHTML="";
+          amtsSetStatus("No bus stop matches “"+q+"”. Try a shorter name, browse stops A–Z below, or a route number such as 66/3.");
+        }
+        return;
+      }
+      if(!amtsStopResults.length){
+        amtsStopResults=apiResults;
+      }else{
+        /* Keep the instant local order — rows must not jump under the
+           user's finger when the network answer lands. It only adds
+           trips/day to rows already shown and appends extra stops. */
+        var byNorm={};
+        amtsStopResults.forEach(function(p){byNorm[norm(p.name)]=p});
+        apiResults.forEach(function(p){
+          var local=byNorm[norm(p.name)];
+          if(local){if(p.trips_a_day)local.trips_a_day=p.trips_a_day;}
+          else if(amtsStopResults.length<25){
+            amtsStopResults.push(p);byNorm[norm(p.name)]=p;}
+        });
+      }
+      paintAmtsStopResults();
+      amtsSetStatus("Tap a stop for its AMTS departures. Shared BRTS stops are filtered to AMTS only.");
+    }).catch(function(){
+      /* Local matches stay usable if the network fails. */
+      if(seq===amtsSeq&&!amtsStopResults.length)
+        amtsSetStatus("AMTS stop search is unreachable right now — try again in a moment.");
     });
-    if(!amtsStopResults.length){
-      $("amtsResults").innerHTML="";
-      amtsSetStatus("No bus stop matches “"+q+"”. Try a shorter name, browse stops A–Z below, or a route number such as 66/3.");
-      return;
-    }
-    $("amtsResults").innerHTML=amtsStopResultRows(12)+
-      (amtsStopResults.length>12
-        ?'<button type="button" class="amts-more" data-amts-stop-more="1">Show all '+
-          amtsStopResults.length+' matching stops</button>':"");
-    amtsSetStatus("Tap a stop for its AMTS departures. Shared BRTS stops are filtered to AMTS only.");
-  }).catch(function(){
-    if(seq===amtsSeq)amtsSetStatus("AMTS stop search is unreachable right now — try again in a moment.");
-  });
+  },350);
 }
 $("amtsSearch").addEventListener("input",function(){
   var value=this.value;
   clearTimeout(amtsTimer);
-  amtsTimer=setTimeout(function(){runAmtsSearch(value,false)},350);
+  amtsTimer=setTimeout(function(){runAmtsSearch(value,false)},120);
 });
 $("amtsSearch").addEventListener("keydown",function(e){
-  if(e.key==="Enter"){clearTimeout(amtsTimer);runAmtsSearch(this.value,false)}
+  if(e.key==="Enter"){
+    clearTimeout(amtsTimer);runAmtsSearch(this.value,false);
+    this.blur(); /* drop the keyboard so the results are visible */
+  }
+});
+/* Tapping the box low on the screen: pull the card to the top once
+   the keyboard settles, so results under the box clear the keyboard
+   instead of hiding behind it. */
+$("amtsSearch").addEventListener("focus",function(){
+  var input=this;
+  setTimeout(function(){
+    if(document.activeElement!==input)return;
+    if(input.getBoundingClientRect().top>150)
+      $("amtsSearchCard").scrollIntoView({behavior:"smooth",block:"start"});
+  },350);
 });
 $("amtsLiveBtn").addEventListener("click",function(){
   liveFocus=null;pendingFocusZoom=false;
@@ -9107,7 +9306,7 @@ document.addEventListener("click",function(e){
   }
   var stopMore=e.target.closest?e.target.closest("[data-amts-stop-more]"):null;
   if(stopMore){
-    $("amtsResults").innerHTML=amtsStopResultRows(amtsStopResults.length);return;
+    amtsStopShown=amtsStopResults.length;paintAmtsStopResults();return;
   }
   var moreBtn=e.target.closest?e.target.closest("[data-amts-more]"):null;
   if(moreBtn){
@@ -9384,6 +9583,7 @@ function resetStationsView(){
           p.classList.toggle("hidden",
             p.getAttribute("data-route-panel")!=="0")});
     });
+  selectBrtsView("routes");
   selectStationSection("st-metro");
   if(/^#st-/.test(location.hash)){
     try{history.replaceState(null,"",
