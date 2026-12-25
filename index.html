@@ -7009,14 +7009,20 @@ function enhanceFollowRoutes(st){
       frac=Math.max(0,Math.min(1,((st.along||0)-oldStep.startAlong)/
         (oldStep.endAlong-oldStep.startAlong)));
     st.path=buildFollowPath(st.opt);
+    /* along-distances just changed scale; keep the leg's engaged
+       state but re-baseline its first-seen position */
+    if(st._eng){st._eng.firstAlong=null;st._eng.minAlong=null;
+      st._eng.maxAlong=null}
     var step=currentLeg(st);
     if(step)st.along=step.startAlong+
       frac*(step.endAlong-step.startAlong);
     if(st.lastPos&&!st.demo&&step){
       var snap=followSnap(st.path,st.lastPos.lat,st.lastPos.lon,
         Math.max(0,step.startAlong-400),step.endAlong+400);
-      st.along=Math.max(step.startAlong,
-        Math.min(step.endAlong+200,snap.along));
+      var engNow=!!(st._eng&&st._eng.leg===st.legIndex&&
+        st._eng.engaged);
+      st.along=engNow?Math.max(step.startAlong,
+        Math.min(step.endAlong+200,snap.along)):step.startAlong;
       st.offRoute=snap.off;
     }
     if(followMap&&window.L){
@@ -7152,6 +7158,11 @@ function setLeg(st,idx,phase,along){
 function advanceLeg(st,source){
   var step=currentLeg(st);
   if(!step)return;
+  /* GPS may only tick a step off while live tracking (◎) is on:
+     the watch keeps running for the dot after a step/stop tap turns
+     ◎ off, and those fixes must not complete anything. */
+  if(source==="gps"&&!st.followMe)return;
+  if(source==="gps")st._hasProgressed=true;
   if(step.mode!=="walk"&&step.mode!=="auto"&&st.phase==="board"){
     st.phase="ride";
     if(source==="manual")st.along=Math.max(st.along||0,step.startAlong);
@@ -7550,6 +7561,21 @@ function followHud(){
   meta+=" · "+fmtDist(routeLeftM)+
     " of route left"+(minsLeft?" · ~"+Math.max(1,Math.round(minsLeft))+
     " min left on this option":"");
+  /* GPS is on but this leg hasn't been engaged and its start is
+     far away: say so plainly instead of implying you are already
+     waiting at the stop (the Sabarmati → Your location case, where
+     you are at the destination and the journey hasn't begun) */
+  var engNow=!!(st._eng&&st._eng.leg===st.legIndex&&st._eng.engaged);
+  if(st._destLatched&&!st.arrived)
+    meta="You're already at "+opt.to.name+" — preview only; steps "+
+      "tick off once you leave and travel this route with ◎ on. "+meta;
+  else if(st.lastPos&&!st.demo&&!engNow&&step.boardLat!=null){
+    var dStart=hav(st.lastPos.lat,st.lastPos.lon,
+      step.boardLat,step.boardLon);
+    if(dStart>600)
+      meta="Not started yet — you're "+fmtDist(dStart)+" from "+
+        (step.board||opt.from.name)+". "+meta;
+  }
   if(st.offRoute!=null&&st.offRoute>350&&!st.demo)
     meta+=" · you look "+fmtDist(st.offRoute)+" off this leg";
   $("followMeta").textContent=meta;
@@ -8099,6 +8125,8 @@ function reanchorFirstWalk(st){
        fmtDist(step.dist)+" to "+step.alight);
   }
   st.path=buildFollowPath(st.opt);
+  if(st._eng){st._eng.firstAlong=null;st._eng.minAlong=null;
+      st._eng.maxAlong=null}
   if(followMap&&window.L){drawFollowRoute(false);fitStep(0)}
   enhanceFollowRoutes(st);
   renderFollowSteps();
@@ -8407,21 +8435,95 @@ function followPosition(lat,lon,acc,source){
        progress belongs to this leg until it is completed */
     var snap=followSnap(st.path,lat,lon,
       Math.max(0,step.startAlong-400),step.endAlong+400);
-    st.along=Math.max(step.startAlong,
-      Math.min(step.endAlong+200,snap.along));
-    st.offRoute=snap.off;
+    /* A leg only advances once live tracking (◎) is on AND GPS
+       shows you have actually progressed on it — never on the
+       first fix. Without this, planning a trip TO where you
+       already are (destination = "Your location", you at home,
+       origin elsewhere) put the fix at the route's end and every
+       leg completed itself in a few fixes — "You've arrived"
+       before the journey began. Two guards, both sides:
+       1. Destination latch: if the first fix of a ◎ epoch finds
+          you already within arrival radius (~90 m) of the
+          destination and no leg has been travelled yet, nothing
+          ticks off until you leave the area (>200 m) — previewing
+          a trip back home from home stays a preview.
+       2. Per-leg progression: a leg engages only when seen near
+          its start (but not already at its end) or after moving
+          ~60 m along it, and completes only on a later fix after
+          ~50 m of movement on that leg. Opening mid-ride still
+          works: the moving train covers that within seconds. */
+    var distStart=(step.boardLat!=null)?
+      hav(lat,lon,step.boardLat,step.boardLon):Infinity;
     var distEnd=(step.alightLat!=null)?
       hav(lat,lon,step.alightLat,step.alightLon):Infinity;
-    if(step.mode==="walk"||step.mode==="auto"){
-      if(distEnd<60||(st.along>=step.endAlong-30&&snap.off<250))
-        advanceLeg(st,"gps");
-    }else if(st.phase==="board"){
-      /* moving away from the boarding stop along the ride = on board */
-      if(st.along>step.startAlong+180&&snap.off<350){
-        st.phase="ride";followHud();
+    var dest=st.opt.to;
+    var destDist=(dest&&dest.lat!=null)?
+      hav(lat,lon,dest.lat,dest.lon):Infinity;
+    if(!st.followMe){
+      /* ◎ off (the watch may still run for the dot after a
+         step/stop tap): show position, advance nothing, and do
+         not bank engagement/progression for later. */
+      st.offRoute=snap.off;
+    }else{
+      st._epochFixes=(st._epochFixes||0)+1;
+      if(st._epochPending){
+        st._epochPending=false;
+        if(destDist<=90&&!st._hasProgressed&&st.legIndex===0)
+          st._destLatched=true;
       }
-    }else if(distEnd<80||(st.along>=step.endAlong-40&&snap.off<350)){
-      advanceLeg(st,"gps");
+      if(st._destLatched&&destDist>200)st._destLatched=false;
+      if(!st._eng||st._eng.leg!==st.legIndex)
+        st._eng={leg:st.legIndex,firstAlong:snap.along,
+          firstLat:lat,firstLon:lon,minAlong:snap.along,
+          maxAlong:snap.along,fixes:0,engaged:false,engagedAtFix:-1,
+          seenNearStart:false};
+      var eng=st._eng;
+      eng.fixes++;
+      if(eng.minAlong==null){
+        eng.firstAlong=snap.along;eng.minAlong=snap.along;
+        eng.maxAlong=snap.along;
+      }
+      if(snap.off<400){
+        eng.minAlong=Math.min(eng.minAlong,snap.along);
+        eng.maxAlong=Math.max(eng.maxAlong,snap.along);
+      }
+      var alongProg=eng.maxAlong-eng.minAlong;
+      var moved=hav(lat,lon,eng.firstLat,eng.firstLon);
+      if(!eng.seenNearStart&&snap.off<350&&
+         ((snap.along<step.endAlong-100&&
+           (distStart<600||snap.along<=step.startAlong+150))||
+          /* short leg: standing at its start counts, standing at
+             its end (already there) does not */
+          (distStart<80&&snap.along<=step.startAlong+40)))
+        eng.seenNearStart=true;
+      if(!eng.engaged&&(eng.seenNearStart||
+         (alongProg>=60&&snap.off<350))){
+        eng.engaged=true;eng.engagedAtFix=eng.fixes;
+      }
+      if(alongProg>=120)st._hasProgressed=true;
+      st.along=eng.engaged?Math.max(step.startAlong,
+        Math.min(step.endAlong+200,snap.along)):step.startAlong;
+      st.offRoute=snap.off;
+      var span=step.endAlong-step.startAlong;
+      var progressOk=alongProg>=50||moved>=50||
+        (span<100&&(alongProg>=30||moved>=30));
+      var canAdvance=!st._destLatched&&eng.engaged&&
+        eng.fixes>eng.engagedAtFix&&eng.fixes>=3&&
+        st._epochFixes>=2&&progressOk;
+      if(!canAdvance){
+        /* not started / not progressed on this leg yet — advance
+           nothing */
+      }else if(step.mode==="walk"||step.mode==="auto"){
+        if(distEnd<60||(st.along>=step.endAlong-30&&snap.off<250))
+          advanceLeg(st,"gps");
+      }else if(st.phase==="board"){
+        /* moving away from the boarding stop along the ride = on board */
+        if(st.along>step.startAlong+180&&snap.off<350){
+          st.phase="ride";followHud();
+        }
+      }else if(distEnd<80||(st.along>=step.endAlong-40&&snap.off<350)){
+        advanceLeg(st,"gps");
+      }
     }
   }else if(step){
     /* demo/manual positions are placed on the path by construction */
@@ -8465,6 +8567,14 @@ function startFollowGps(){
   },{enableHighAccuracy:true,maximumAge:3000,timeout:20000});
 }
 function setFollowMe(on){
+  /* Each ◎ activation starts a fresh tracking epoch: the first fix
+     after it is a baseline only (it can latch "already at the
+     destination", never complete a step), and the current leg must
+     show fresh movement before it can tick off. */
+  if(followState&&on&&!followState.followMe){
+    followState._epochFixes=0;followState._epochPending=true;
+    followState._eng=null;
+  }
   if(followState)followState.followMe=on;
   var b=$("followMeBtn");
   b.setAttribute("aria-pressed",on?"true":"false");
@@ -8597,6 +8707,8 @@ function openFollow(idx){
     selStep:null,selStop:null,
     legIndex:0,phase:legPhaseFor(opt.steps[0]),
     offRoute:null,lastPos:null,followMe:false,demo:false,arrived:false,
+    _eng:null,_destLatched:false,_hasProgressed:false,
+    _epochFixes:0,_epochPending:true,
     watchId:null,demoTimer:null,busTimer:null};
   document.querySelectorAll("[data-follow]").forEach(function(c){
     c.classList.toggle("selected",
