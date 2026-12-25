@@ -722,7 +722,7 @@ details.fold .fold-title .ls-main{flex:1}
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
       Routes use Metro + Janmarg BRTS + Gandhinagar eBus + GSRTC (Pathikashram ↔ Ahmedabad, timetable estimate) + walking;
-      AMTS is off unless you switch it on or pick an AMTS stop as From/To. First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks are estimates: GMRC publishes first/last trains and the gap between trains (Yellow ~24 min after 8 am), not exact departures or live trains, so “next train approx ~5:38 pm” means average wait — the real train can be earlier or later. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1).</p>
+      AMTS is off unless you switch it on or pick an AMTS stop as From/To. First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks are estimates: GMRC publishes first/last trains and the gap between trains (Yellow ~24 min after 8 am), not exact departures or live trains, so “next train approx ~5:38 pm” means average wait — the real train can be earlier or later. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1). For Terminal 2 (international), ride to Terminal 1 and take the free inter-terminal shuttle; Airport Circle is not a shortcut to T2.</p>
       </details>
     </div>
     <section id="followView" class="hidden" aria-label="Selected route: map and instructions">
@@ -944,6 +944,10 @@ details.fold .fold-title .ls-main{flex:1}
               From the airport: 11:48, 13:42, 14:05, 14:30, 20:42, 21:25, 22:12, 22:55.</p>
           </div>
         </details>
+        <p class="st-note"><b>Terminal 2 (international):</b> BRTS stops at Terminal 1 —
+          take the free inter-terminal shuttle between T1 and T2. Do not get down at
+          Airport Circle for T2; it is ~1.65 km on foot, and even from Terminal 1 the
+          road walk is ~1.4 km.</p>
         <p class="st-note">Airport shuttles are not in the open timetable feed and appear in
           live GPS only sometimes (as route 15/18), so plans use timetable estimates —
           allow extra time before a flight. In the planner, search “Terminal 1”, “Hansol”
@@ -991,8 +995,10 @@ details.fold .fold-title .ls-main{flex:1}
           <p style="margin:10px 0 0;line-height:1.6">Still missing: GTS-14 (2 peak trips),
             GTS-02/09/13/16 and Mansa/Sonipur/Kotha (no published endpoints or times found),
             and any Oct 2026 revision changes — GGTSL intermediate stops are not published
-            stop-by-stop. There is no eBus stop at Infocity metro in this data — the nearest
-            is Infocity (Gh-0), ~1.1 km west; from Sector-1 metro the nearest is Gh-2, ~825 m.</p>
+            stop-by-stop. GTS eBus routes stop at Infocity Metro itself, but the
+            Pathikashram corridors do not — their nearest stop, Infocity (Gh-0), is a
+            long walk west of Infocity metro (~1.7 km by road); from Sector-1 metro
+            the nearest is Gh-2, ~940 m on foot.</p>
           <p style="margin:10px 0 0;line-height:1.6">Interchange: Chandkheda connects towards
             the metro's north end (Vishwakarma College / Tapovan Circle) and BRTS;
             Mahatma Mandir and GIFT City meet the metro directly.</p>
@@ -1031,6 +1037,12 @@ details.fold .fold-title .ls-main{flex:1}
             <i>some</i> services only — check the bus board / ask the conductor
             before boarding; not every Ahmedabad bus stops at each of them.
             The planner enforces the first/last times above in both directions.</p>
+          <p class="via">Drop-offs, checked 25 Dec 2026: Geeta Mandir terminus entrance
+            is on the Geeta Mandir BRTS (south) side — Astodiya Darwaja is a
+            similar-length walk round to that entrance, not a shortcut. Ranip terminal is opposite Ranip Cross Road BRTS and
+            Ranip metro Entry-Exit 2. The Kalupur GSRTC point is the Kalupur/Sarangpur
+            dropping point south of Ahmedabad Junction, near Sarangpur Darwaja BRTS.
+            Pathikashram terminal is ~500 m east of the eBus stop of the same name.</p>
         </div>
         <p class="st-note">The live feed here carries Gandhinagar city eBus only, not GSRTC
           intercity buses. GSRTC tracks its buses in its own “Track Bus” / GSRTC Live
@@ -1076,7 +1088,7 @@ details.fold .fold-title .ls-main{flex:1}
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations and track paths: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk — e.g. Sarangpur Darwaja BRTS to Kalupur metro is 528 m straight across the railway tracks but ~2.0 km / ~24 min on foot via Sarangpur Flyover, and the planner costs that transfer, and Kalupur BRTS to Kalupur metro (~1.7 km via Kalupur Overbridge), at those real distances from the start), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 06:20–23:00 both ends; Red APMC → Koteshwar Road 06:20–23:10, Koteshwar Road → APMC 06:16–23:00; Yellow Koteshwar Road → Mahatma Mandir 06:55–21:20, Mahatma Mandir → Koteshwar Road 06:40–21:00, last APMC → Mahatma Mandir ~20:45; Violet GNLU → GIFT City 07:36–18:57, last GIFT City → APMC ~19:13, no midday trains — a bus runs in the gap) and are enforced station by station in the planner; ride times, waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) and fares are estimates — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates; when you select an option, its follow map replaces each dotted walk with the real road-and-path walking route (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS stops west of the tracks the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 22:45 from the terminus, short workings earlier; airport 15 last 22:45 from Terminal 1 / 22:10 from ISKCON, 18 last 22:45, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 06:00–21:45), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~23:41, Ahmedabad → Gandhinagar last ~21:10), and AMTS timetable legs checked against an approximate 05:15–23:59 boarding window. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -1375,13 +1387,19 @@ EBUS_SEQ.push.apply(EBUS_SEQ,[{"id":"GTS-01 Sargasan Circle To Sargasan Circle",
    eBus only, not GSRTC intercity buses. GSRTC tracks specific buses in
    its own Track Bus / live-tracking app. Times below are honest
    corridor estimates, not a departure board. */
+/* GSRTC pins are the stands themselves, rechecked 25 Dec 2026:
+   Pathikashram terminal is ~500 m east of the eBus stop of the same
+   name; Kalupur is the Kalupur/Sarangpur dropping point south of
+   Ahmedabad Junction (not inside the station); Ranip terminal is
+   opposite Ranip Cross Road BRTS / Ranip metro. The old pins put
+   all three hundreds of metres from where buses actually stop. */
 var GSRTC_STOPS=[
- ["Pathikashram",23.21606,72.63977],
+ ["Pathikashram",23.21696,72.64240],
  ["Geeta Mandir",23.01540,72.59184],
  ["Paldi",23.01403,72.56491],
  ["Income Tax Circle",23.04172,72.56974],
- ["Kalupur",23.02750,72.60050],
- ["Ranip",23.07072,72.57111],
+ ["Kalupur",23.02402,72.59944],
+ ["Ranip",23.06841,72.57570],
  ["ISKCON Cross Road",23.02715,72.50850]
 ];
 /* [Ahmedabad stop, ride minutes from Pathikashram, via note] */
@@ -3075,43 +3093,253 @@ GSRTC_LINKS.forEach(function(link){
     service:"gsrtc:"+norm(dest[0]),route:route,towards:origin[0],mins:link[1],dist:d,dir:"rev",
     offset:0,windows:routeWindows("gsrtc",route,"rev"),approxWindow:true});
 });
-/* Verified barrier walks (25 Dec 2026, both OpenStreetMap pedestrian
-   routers checked): Kalupur metro station sits EAST of the Ahmedabad
-   Junction tracks, so the straight lines from the BRTS stops west of
-   the tracks cross the railway and cannot be walked. Sarangpur
-   Darwaja BRTS -> Kalupur metro is 528 m straight but a real
-   1,983 m / ~24 min walk south over Sarangpur Flyover then north on
-   Rajpur Gomtipur Road (Valhalla 1,983 m, OSRM 2,020 m — the old
-   planner sold it as 528 m / ~8 min and the follow map drew the
-   dotted line across the tracks); Kalupur BRTS -> Kalupur metro is
-   918 m straight, 1,676 m / ~20 min via Kalupur Overbridge. The
-   station footbridge walkway is reached from inside the railway
-   station, not from these street stops, so it is not a public
-   shortcut from them. These pairs are costed at the real distance
-   (plain /83, no circuity allowance — the distance already is the
-   road distance) wherever the planner would otherwise use the
-   straight line: transfer edges, access walks to/from a point at
-   either end, and a direct origin->destination walk. */
+/* Kalupur metro interchange, checked closely 25 Dec 2026.
+   Kalupur metro is underground EAST of the Ahmedabad Junction
+   tracks, on the Saraspur / Platform 12 side (23.02512,72.60305;
+   station pin below). The BRTS stops are WEST of the tracks, so
+   the straight lines (Sarangpur Darwaja 528 m, Kalupur BRTS 918 m)
+   cross the railway and cannot be walked, and the road-only walks
+   the OSM pedestrian routers return are long: Sarangpur Darwaja
+   1,983 m via Sarangpur Flyover + Rajpur Gomtipur Road, Kalupur
+   BRTS 1,676 m via Kalupur Overbridge (Valhalla/OSRM, 25 Dec 2026;
+   Moovit likewise lists 1,948 m / 1,871 m). That is NOT the path
+   people use. The real interchange is through Ahmedabad Junction:
+   main (Kalupur / Platform 1) entrance -> footbridge/subway across
+   to Platform 12 (Saraspur side) -> down the subway that opened
+   5 Dec 2026 straight into the metro ticketing/security concourse
+   (DeshGujarat / Metro Rail News, 5 Dec 2026; signs from Platform 12
+   read "EXIT TOWARD METRO STATION & SARASPUR"; Platform 1 to metro
+   ~450 m across the station). Measured to the main entrance, both
+   routers agree: Sarangpur Darwaja BRTS ~587 m north, Kalupur BRTS
+   ~679 m south on Station Road; plus ~430 m through the station
+   (entrance -> FOB -> Platform 12 -> subway/concourse) gives
+   ~1.0 km from Sarangpur Darwaja and ~1.1 km from Kalupur BRTS.
+   So Sarangpur Darwaja is the shorter WALK, but from the Airport /
+   north side the bus reaches Kalupur BRTS ~2 min earlier, making
+   the totals near-equal (Kalupur marginally ahead); from Maninagar
+   / the south, Sarangpur Darwaja is both earlier and shorter.
+   Costing both at these through-station distances lets the planner
+   pick by direction instead of always sending people to Kalupur
+   BRTS for a 1.7 km road walk. Entry is through a working railway
+   station, so the step text warns about the entry check / platform
+   ticket and names the road alternative if entry is refused.
+   These pairs are costed at the through-station distance (plain
+   /83, no circuity allowance) wherever the planner would otherwise
+   use the straight line: transfer edges, access walks, direct
+   origin->destination walks, timetable-API walk legs, and the
+   follow map (which must not re-route them round the flyovers). */
 var VERIFIED_WALKS=[
   {ids:["B:sarangpurdarwaja","M:kalupur"],
-   pts:[[23.02172,72.59912],[23.02469,72.60314]],dist:1983},
+   pts:[[23.02172,72.59912],[23.02469,72.60314]],dist:1020,roadDist:1983,
+   via:[[23.02660,72.60036],[23.02666,72.60116],[23.02667,72.60262]],
+   toMetro:"Do not walk round via Sarangpur Flyover (~2.0 km). "+
+     "Walk north to Ahmedabad Junction main entrance (Platform 1 side), "+
+     "cross through the station towards Platform 12 (Saraspur side), "+
+     "then follow the signs down the subway into Kalupur metro concourse. "+
+     "Station entry check / platform ticket may be needed — if "+
+     "refused, take an auto to the Saraspur side instead.",
+   fromMetro:"Exit the metro concourse up the subway to Platform 12 "+
+     "(Saraspur side), cross through Ahmedabad Junction to the main "+
+     "entrance (Platform 1 side), then walk south to Sarangpur Darwaja. "+
+     "Do not walk round via Sarangpur Flyover (~2.0 km). "+
+     "Station entry check / platform ticket may be needed."},
   {ids:["B:kalupur","M:kalupur"],
-   pts:[[23.03142,72.59795],[23.02469,72.60314]],dist:1676}
+   pts:[[23.03142,72.59795],[23.02469,72.60314]],dist:1110,roadDist:1676,
+   via:[[23.02660,72.60036],[23.02666,72.60116],[23.02667,72.60262]],
+   toMetro:"Do not walk round via Kalupur Overbridge (~1.7 km). "+
+     "Walk south on Station Road to Ahmedabad Junction main entrance "+
+     "(Platform 1 side), cross through the station towards Platform 12 "+
+     "(Saraspur side), then follow the signs down the subway into "+
+     "Kalupur metro concourse. Station entry check / platform ticket "+
+     "may be needed — if refused, take an auto to the Saraspur side "+
+     "instead. (Sarangpur Darwaja is a ~100 m shorter walk; "+
+     "Kalupur BRTS is reached earlier from the Airport side.)",
+   fromMetro:"Exit the metro concourse up the subway to Platform 12 "+
+     "(Saraspur side), cross through Ahmedabad Junction to the main "+
+     "entrance (Platform 1 side), then walk north on Station Road to "+
+     "Kalupur BRTS. Do not walk round via Kalupur Overbridge (~1.7 km). "+
+     "Station entry check / platform ticket may be needed."},
+  /* Other major drop-offs checked the same way, 25 Dec 2026: every
+     cross-mode transfer pair the planner can create (218 pairs) was
+     compared straight-line vs OpenStreetMap pedestrian routing
+     (OSRM + Valhalla), and the big interchanges were checked
+     against GMRC's multi-modal integration page and the actual
+     entrances. Two failure shapes: (a) straight lines crossing
+     railways/rivers/depots/terminus walls, so the planner picked
+     the wrong alighting stop (Geeta Mandir entrance side, Kankaria
+     East, Sabarmati Power House vs Sabarmati Railway Station
+     metro, Naranghat, Kalupur's other BRTS stops, airport
+     Terminal 2, Akshardham temple vs metro station, and the
+     road-distance pairs below); (b) designed skywalk/footpath/
+     footbridge interchanges the road routers cannot see and
+     overstate (Gujarat University-Memnagar, Vadaj-Akhbarnagar,
+     AEC-Sabarmati Power House, Ranip, Sabarmati, Mahatma Mandir
+     FOB, Maninagar and Gandhigram railway footbridges).
+     dist = real walk metres (router average, or the designed
+     path incl. station circulation); via = simplified real path
+     so the dotted line follows it. toNote reads ids[0]->ids[1],
+     fromNote the reverse; no note = costing only. A null id is a
+     bare place pin (railway station / terminal / temple). */
+  {ids:["B:astodiyadarwaja","G:geetamandir"],pts:[[23.01685,72.59219],[23.0154,72.59184]],dist:340,via:[[23.01694,72.59277],[23.01541,72.59269]],toNote:"Astodiya Darwaja is about the same walk (~340 m round to the entrance), not the 165 m shortcut its straight line suggests — the Geeta Mandir terminus entrance is on the Geeta Mandir BRTS (south) side, so if your bus stops there, get down at Geeta Mandir BRTS instead."},
+  {ids:["B:geetamandir","G:geetamandir"],pts:[[23.01305,72.59147],[23.0154,72.59184]],dist:350,via:[[23.01534,72.591]],toNote:"This is the entrance-side drop-off for Geeta Mandir GSRTC terminus — walk north into the terminus from Geeta Mandir BRTS."},
+  {ids:["B:raipurdarwaja","G:geetamandir"],pts:[[23.01745,72.59605],[23.0154,72.59184]],dist:670,via:[[23.01712,72.59471],[23.01553,72.59503],[23.01491,72.59444]],toNote:"Geeta Mandir BRTS is the entrance-side stop for the GSRTC terminus; from Raipur Darwaja it is ~670 m round to that entrance."},
+  {ids:["M:kankariaeast","B:karnamukteshwarmahadev"],pts:[[23.01546,72.607],[23.01912,72.59894]],dist:1910,via:[[23.01977,72.60706],[23.02022,72.60646],[23.02075,72.60211],[23.02234,72.59911],[23.02299,72.59893],[23.02007,72.59925]],toNote:"No short BRTS interchange at Kankaria East metro — the railway/depot is between it and the BRTS corridor. Sarangpur Darwaja is the shortest BRTS walk (~1.6 km); for BRTS, Kalupur metro (through Ahmedabad Junction) or an auto is usually better."},
+  {ids:["M:kankariaeast","B:sarangpurdarwaja"],pts:[[23.01546,72.607],[23.02172,72.59912]],dist:1600,via:[[23.01996,72.60692],[23.02088,72.60176],[23.02234,72.59911],[23.02299,72.59893]],toNote:"No short BRTS interchange at Kankaria East metro — the railway/depot is between it and the BRTS corridor. Sarangpur Darwaja is the shortest BRTS walk (~1.6 km); for BRTS, Kalupur metro (through Ahmedabad Junction) or an auto is usually better."},
+  {ids:["M:kankariaeast","B:raipurdarwaja"],pts:[[23.01546,72.607],[23.01745,72.59605]],dist:2260,via:[[23.01996,72.60692],[23.02088,72.60176],[23.02234,72.59911],[23.02299,72.59893],[23.02258,72.59885],[23.02241,72.59816],[23.02037,72.59829],[23.01884,72.59776],[23.01775,72.59697]],toNote:"No short BRTS interchange at Kankaria East metro — the railway/depot is between it and the BRTS corridor. Sarangpur Darwaja is the shortest BRTS walk (~1.6 km); for BRTS, Kalupur metro (through Ahmedabad Junction) or an auto is usually better."},
+  {ids:["B:rtocircle","M:sabarmatirailwaystation"],pts:[[23.06822,72.58144],[23.06967,72.58645]],dist:880,via:[[23.06845,72.58197],[23.06712,72.5834],[23.0692,72.58481],[23.06903,72.58697],[23.06946,72.58699]],toNote:"Sabarmati Railway Station metro is the Ranip / SBT (Saurashtra-side) station. For the Delhi-side Sabarmati BG station, use AEC metro and its foot overbridge instead."},
+  {ids:["B:rtoextension","M:sabarmatirailwaystation"],pts:[[23.06891,72.58143],[23.06967,72.58645]],dist:910,via:[[23.06878,72.58191],[23.06799,72.5822],[23.06712,72.5834],[23.0692,72.58481],[23.06903,72.58697],[23.06946,72.58699]],toNote:"Sabarmati Railway Station metro is the Ranip / SBT (Saurashtra-side) station. For the Delhi-side Sabarmati BG station, use AEC metro and its foot overbridge instead."},
+  {ids:["B:sabarmatipowerhouse","M:sabarmatirailwaystation"],pts:[[23.07394,72.59258],[23.06967,72.58645]],dist:1890,via:[[23.07311,72.59145],[23.07012,72.58907],[23.06496,72.58912],[23.06482,72.58785],[23.06545,72.58719],[23.06946,72.58699]],toNote:"Sabarmati Power House BRTS is the interchange for AEC metro (Delhi-side Sabarmati BG via foot overbridge), not for Sabarmati Railway Station metro (Ranip / SBT side) — that walk is ~1.9 km round. For Sabarmati Railway Station metro use the RTO Circle / Ranip side."},
+  {ids:["B:ranipcrossroad","M:sabarmatirailwaystation"],pts:[[23.06757,72.57572],[23.06967,72.58645]],dist:1490,via:[[23.06845,72.58197],[23.06712,72.5834],[23.0692,72.58481],[23.06903,72.58697],[23.06946,72.58699]],toNote:"Ranip Cross Road BRTS interchanges with Ranip metro (Gate 3 skywalk), not Sabarmati Railway Station metro — that walk is ~1.5 km. Sabarmati Railway Station metro is the Ranip / SBT (Saurashtra-side) station. For the Delhi-side Sabarmati BG station, use AEC metro and its foot overbridge instead."},
+  {ids:["B:naranghat","M:sabarmatirailwaystation"],pts:[[23.05912,72.58689],[23.06967,72.58645]],dist:5210,via:[[23.05801,72.58751],[23.05854,72.58404],[23.05695,72.58192],[23.05298,72.57966],[23.05199,72.58098],[23.05538,72.57434],[23.0554,72.5764],[23.05634,72.57559],[23.05906,72.57899],[23.06194,72.57706],[23.0642,72.57984],[23.06329,72.58119]],toNote:"No direct walk: river and railway are between Naranghat BRTS and Sabarmati Railway Station metro (~5.2 km round). Stay on the bus to the RTO Circle / Ranip side, or use Ranip / AEC metro."},
+  {ids:["M:kalupur","B:karnamukteshwarmahadev"],pts:[[23.02469,72.60314],[23.01912,72.59894]],dist:2310,via:[[23.02572,72.60428],[23.02529,72.60604],[23.02069,72.60705],[23.02032,72.60596],[23.02075,72.60211],[23.02234,72.59911],[23.02299,72.59893],[23.02007,72.59925]],toNote:"Not the Kalupur metro interchange — the tracks are between this stop and the metro. Use Sarangpur Darwaja or Kalupur BRTS and walk through Ahmedabad Junction (~1.0–1.1 km) instead of this long way round."},
+  {ids:["M:kalupur","B:raipurdarwaja"],pts:[[23.02469,72.60314],[23.01745,72.59605]],dist:2670,via:[[23.02572,72.60428],[23.02529,72.60604],[23.02069,72.60705],[23.02032,72.60596],[23.02075,72.60211],[23.02234,72.59911],[23.02299,72.59893],[23.02258,72.59885],[23.02241,72.59816],[23.02037,72.59829],[23.01884,72.59776],[23.01775,72.59697]],toNote:"Not the Kalupur metro interchange — the tracks are between this stop and the metro. Use Sarangpur Darwaja or Kalupur BRTS and walk through Ahmedabad Junction (~1.0–1.1 km) instead of this long way round."},
+  {ids:["M:gheekanta","B:kalupur"],pts:[[23.02879,72.58678],[23.03142,72.59795]],dist:1870,via:[[23.02905,72.58529],[23.03034,72.58584],[23.03005,72.58897],[23.03113,72.5896],[23.03097,72.59148],[23.032,72.59272],[23.03162,72.59368],[23.0295,72.59501],[23.03078,72.59791]],toNote:"For Kalupur metro / Ahmedabad Junction, Gheekanta is one metro stop away — ride to Kalupur metro, or use Sarangpur Darwaja / Kalupur BRTS through the station, instead of this ~1.9 km walk."},
+  {ids:["M:gujaratuniversity","B:memnagar"],pts:[[23.04485,72.54353],[23.04557,72.54249]],dist:230,toNote:"Use Gujarat University metro Entry-Exit 1 — its footpath goes straight to Memnagar BRTS. Road routers send you ~725 m round the block; that is not the interchange."},
+  {ids:["M:vadaj","B:akhbarnagar"],pts:[[23.06767,72.56576],[23.06752,72.56376]],dist:240,toNote:"Use Vadaj metro Entry-Exit 5 — lift and skywalk to Akhbarnagar BRTS, not the road loop round."},
+  {ids:["M:aec","B:sabarmatipowerhouse"],pts:[[23.07511,72.59329],[23.07394,72.59258]],dist:260,toNote:"Use AEC metro Entry-Exit 5 — lift and skywalk to Sabarmati Power House BRTS. AEC is also the metro for Delhi-side Sabarmati BG station via foot overbridge."},
+  {ids:["M:ranip","B:ranipcrossroad"],pts:[[23.06767,72.57408],[23.06757,72.57572]],dist:190,toNote:"Use Ranip metro Entry-Exit 3 — lift and skywalk to Ranip Cross Road BRTS."},
+  {ids:["M:sabarmati","B:sabarmatipolicestation"],pts:[[23.08563,72.59221],[23.08604,72.5919]],dist:120,toNote:"Use Sabarmati metro Entry-Exit 3 — lift and skywalk to Sabarmati Police Station BRTS. (Sabarmati, AEC and Sabarmati Railway Station are three different metro stations.)"},
+  {ids:["M:mahatmamandir","E:gandhinagarrailwaystation"],pts:[[23.23394,72.63387],[23.23484,72.63033]],dist:430,toNote:"Use the 335 m foot overbridge with travellators from Mahatma Mandir metro straight to Gandhinagar Capital railway platform — do not walk round by road."},
+  {ids:["B:maninagar",null],pts:[[22.99782,72.61148],[22.99865,72.61155]],dist:170,toNote:"Use the direct footbridge between Maninagar BRTS and Maninagar railway station — road routing round the tracks (~875 m) is not the interchange."},
+  {ids:["M:gandhigram",null],pts:[[23.0271,72.56902],[23.02638,72.56889]],dist:140,toNote:"Use Gandhigram metro Entry-Exit 3 for Gandhigram railway station."},
+  {ids:["B:ahmedabaddomesticairport",null],pts:[[23.07177,72.62108],[23.07472,72.6242]],dist:1440,via:[[23.07241,72.62044],[23.07382,72.62196],[23.07507,72.62064],[23.0754,72.62083],[23.07592,72.62138],[23.07496,72.62255],[23.07432,72.6219],[23.07385,72.62246],[23.07584,72.62471]],toNote:"BRTS stops at Terminal 1 (domestic). For Terminal 2 (international), take the free inter-terminal shuttle from Terminal 1 instead of this ~1.4 km road walk.",fromNote:"For the BRTS stop, take the free inter-terminal shuttle from Terminal 2 to Terminal 1 — BRTS 15/18 board there. Walking is ~1.4 km by road."},
+  {ids:["B:airportcircle",null],pts:[[23.08132,72.6164],[23.07472,72.6242]],dist:1650,via:[[23.07728,72.61916],[23.0773,72.62611]],toNote:"Airport Circle is not a shortcut to Terminal 2 (~1.65 km walk). Stay on the bus to Terminal 1 and take the free inter-terminal shuttle to Terminal 2.",fromNote:"For BRTS, take the free inter-terminal shuttle to Terminal 1 and board there — Airport Circle is ~1.65 km on foot."},
+  {ids:["M:ranip","G:ranip"],pts:[[23.06767,72.57408],[23.06841,72.5757]],dist:220,toNote:"Use Ranip metro Entry-Exit 2 — footpath to Ranip GSRTC terminal, opposite Ranip Cross Road BRTS."},
+  {ids:["B:ranipcrossroad","G:ranip"],pts:[[23.06757,72.57572],[23.06841,72.5757]],dist:205,toNote:"Ranip GSRTC terminal is opposite Ranip Cross Road BRTS."},
+  {ids:["B:sarangpurdarwaja","G:kalupur"],pts:[[23.02172,72.59912],[23.02402,72.59944]],dist:270,toNote:"The GSRTC Kalupur / Sarangpur dropping point is south of Ahmedabad Junction, near Sarangpur Darwaja BRTS."},
+  {ids:["M:kalupur","G:kalupur"],pts:[[23.02469,72.60314],[23.02402,72.59944]],dist:750,via:[[23.02667,72.60262],[23.02666,72.60116],[23.0266,72.60036]],toNote:"Exit Kalupur metro up the subway to Platform 12 (Saraspur side), cross through Ahmedabad Junction to the main entrance, then walk south to the GSRTC Kalupur / Sarangpur dropping point. Station entry check / platform ticket may be needed.",fromNote:"Walk north to Ahmedabad Junction main entrance, cross through the station towards Platform 12 (Saraspur side), then follow the signs down the subway into Kalupur metro. Station entry check / platform ticket may be needed."},
+  {ids:["E:pathikashram","G:pathikashram"],pts:[[23.21606,72.63977],[23.21696,72.6424]],dist:510,via:[[23.2154,72.64031],[23.21774,72.64187]],toNote:"The Pathikashram GSRTC terminal is ~500 m east of the eBus Pathikashram stop."},
+  {ids:["M:sector10a","G:pathikashram"],pts:[[23.21148,72.65019],[23.21696,72.6424]],dist:1180,via:[[23.2134,72.64662],[23.21479,72.64744]],toNote:"Pathikashram GSRTC terminal is ~1.2 km on foot from Sector-10A metro — an eBus or auto is usually better for this stretch."},
+  {ids:["M:sector1","G:pathikashram"],pts:[[23.20491,72.64315],[23.21696,72.6424]],dist:1910,via:[[23.21277,72.64791],[23.2134,72.64662],[23.21479,72.64744]],toNote:"Pathikashram GSRTC terminal is ~1.9 km on foot from Sector-1 metro — use eBus (Gh-2) or an auto instead."},
+  {ids:["M:oldhighcourt","G:incometaxcircle"],pts:[[23.03729,72.56721],[23.04172,72.56974]],dist:740,via:[[23.03741,72.568],[23.04011,72.56784],[23.04032,72.56947]]},
+  {ids:["M:usmanpura","G:incometaxcircle"],pts:[[23.04584,72.56498],[23.04172,72.56974]],dist:820,via:[[23.04299,72.56579],[23.04307,72.5671],[23.04242,72.56973]]},
+  {ids:["M:spstadium","G:incometaxcircle"],pts:[[23.03984,72.56168],[23.04172,72.56974]],dist:980,via:[[23.03943,72.56367],[23.04002,72.5657],[23.04032,72.56947]]},
+  {ids:["M:paldi","G:paldi"],pts:[[23.01851,72.56241],[23.01403,72.56491]],dist:650,via:[[23.01596,72.56403],[23.01542,72.56334]]},
+  {ids:["M:akshardham",null],pts:[[23.22368,72.66418],[23.23075,72.67383]],dist:2040,via:[[23.22566,72.66555],[23.22499,72.6668],[23.22703,72.66847],[23.23009,72.66977],[23.23248,72.67216],[23.23332,72.6725],[23.23326,72.67475]],toNote:"Akshardham metro station is not at the temple gate — the temple complex is ~2.0 km on foot. The eBus Akshardham stop is ~400 m from the temple."},
+  {ids:["E:akshardham",null],pts:[[23.23342,72.67579],[23.23075,72.67383]],dist:420,via:[[23.23326,72.67475]],toNote:"The eBus Akshardham stop is the close drop-off for the temple complex (~400 m); Akshardham metro station is ~2.0 km away."},
+  {ids:["M:shreyas","B:manekbaug"],pts:[[23.0136,72.54922],[23.01827,72.54406]],dist:2000,via:[[23.01404,72.5546],[23.01595,72.55449],[23.01576,72.55132],[23.01507,72.5485],[23.01556,72.54807],[23.01523,72.54767],[23.01663,72.5461],[23.01643,72.54486]]},
+  {ids:["M:paldi","B:lawgarden"],pts:[[23.01851,72.56241],[23.02396,72.55902]],dist:1380,via:[[23.01719,72.56301],[23.01674,72.56209],[23.01593,72.56276],[23.01825,72.56138],[23.02397,72.55956]]},
+  {ids:["M:shahpur","B:sarkarilithopress"],pts:[[23.03921,72.58103],[23.0417,72.58522]],dist:970,via:[[23.03896,72.5831],[23.03997,72.58323],[23.03936,72.58645]]},
+  {ids:["M:shahpur","B:hanumanpura"],pts:[[23.03921,72.58103],[23.04491,72.58377]],dist:1170,via:[[23.03896,72.5831],[23.04161,72.58282],[23.04308,72.58195],[23.04513,72.58355],[23.04433,72.58406]]},
+  {ids:["M:gurukulroad","B:university"],pts:[[23.04588,72.53487],[23.03965,72.53854]],dist:1460,via:[[23.04582,72.53973],[23.04517,72.54203]]},
+  {ids:["M:gurukulroad","B:memnagar"],pts:[[23.04588,72.53487],[23.04557,72.54249]],dist:1380,via:[[23.04573,72.5406],[23.04508,72.54233],[23.04764,72.54391]]},
+  {ids:["M:gandhigram","B:lawgarden"],pts:[[23.0271,72.56902],[23.02396,72.55902]],dist:1840,via:[[23.02373,72.56909],[23.02286,72.56947],[23.02284,72.56905],[23.02208,72.56908],[23.02184,72.56724],[23.02352,72.56678],[23.02315,72.56292]]},
+  {ids:["M:paldi","B:mjlibrary"],pts:[[23.01851,72.56241],[23.02373,72.57029]],dist:1500,via:[[23.01788,72.56263],[23.01923,72.56566],[23.01872,72.5674],[23.01934,72.56839],[23.022,72.56852],[23.02208,72.56908],[23.02284,72.56905],[23.02286,72.56947],[23.02373,72.56909]]},
+  {ids:["M:vijaynagar","B:ramapirnotekaro"],pts:[[23.05619,72.56234],[23.06164,72.57174]],dist:1830,via:[[23.05692,72.56228],[23.05638,72.56403],[23.06,72.565],[23.06025,72.56772],[23.06157,72.56736],[23.06164,72.56865],[23.06273,72.56881],[23.06275,72.5718]]},
+  {ids:["M:amraiwadi","B:jogeshwarisociety"],pts:[[23.00767,72.62873],[23.00047,72.63566]],dist:1580,via:[[23.00751,72.62913],[23.00651,72.62878],[23.00607,72.63024],[23.00395,72.62965],[23.00381,72.63067],[23.00321,72.63047],[23.00313,72.63111],[23.00178,72.63108],[23.00161,72.63251],[23.00058,72.63242],[23.0005,72.63313],[22.9999,72.63309],[22.99965,72.63544]]},
+  {ids:["M:amraiwadi","B:rameshwarpark"],pts:[[23.00767,72.62873],[23.01367,72.63841]],dist:1870,via:[[23.00628,72.63295],[23.00778,72.63344],[23.00699,72.63695],[23.00886,72.63751],[23.00872,72.63811],[23.00899,72.63818]]},
+  {ids:["M:vijaynagar","B:junavadaj"],pts:[[23.05619,72.56234],[23.05676,72.57171]],dist:1370,via:[[23.05692,72.56228],[23.05638,72.56403],[23.05672,72.56412],[23.05588,72.56561],[23.05658,72.5664],[23.05559,72.56823],[23.05507,72.57058],[23.05558,72.57094],[23.05555,72.57155]]},
+  {ids:["M:vadaj","B:ramapirnotekaro"],pts:[[23.06767,72.56576],[23.06164,72.57174]],dist:1260,via:[[23.0677,72.56665],[23.06474,72.56738],[23.06519,72.56872],[23.06273,72.56881],[23.06275,72.5718]]},
+  {ids:["M:commercesixroad","B:ldenggcollege"],pts:[[23.0407,72.55297],[23.03495,72.54891]],dist:1130,via:[[23.04124,72.55199],[23.04007,72.55168],[23.04003,72.55075],[23.03883,72.55079],[23.03886,72.54878]]},
+  {ids:["M:gujaratuniversity","B:parasnagar"],pts:[[23.04485,72.54353],[23.05548,72.54321]],dist:1680,via:[[23.04524,72.54207],[23.04583,72.54247],[23.04668,72.5421],[23.04665,72.54154],[23.04811,72.54125],[23.04936,72.54037],[23.04965,72.54085],[23.05203,72.54023],[23.052,72.54154],[23.05336,72.54137],[23.05573,72.54278]]},
+  {ids:["M:moterastadium","B:vishvakarmaengineeringcollege"],pts:[[23.09677,72.59669],[23.105,72.59664]],dist:1320,via:[[23.09799,72.59451],[23.10474,72.59803],[23.10542,72.59727]]},
+  {ids:["M:moterastadium","B:visatgandhinagarjunction"],pts:[[23.09677,72.59669],[23.09736,72.5886]],dist:1120,via:[[23.09809,72.5942],[23.09825,72.59334],[23.09772,72.59327],[23.09777,72.59236],[23.09809,72.59173],[23.09862,72.59163],[23.09854,72.58889]]},
+  {ids:["M:gheekanta","B:delhidarwaja"],pts:[[23.02879,72.58678],[23.03766,72.5899]],dist:1440,via:[[23.02905,72.58529],[23.03216,72.58645],[23.03237,72.58711],[23.03305,72.58724],[23.03363,72.58865],[23.0352,72.58852],[23.03637,72.58954]]},
+  {ids:["M:gheekanta","B:astodiyachakala"],pts:[[23.02879,72.58678],[23.01865,72.58864]],dist:1600,via:[[23.02896,72.58524],[23.02837,72.58529],[23.02836,72.58581],[23.02716,72.58631],[23.02601,72.58637],[23.0255,72.58601],[23.02039,72.58612],[23.02029,72.58694],[23.01927,72.58694]]},
+  {ids:["M:apmc","B:maktampurawardoffice"],pts:[[22.99774,72.53712],[22.99608,72.53477]],dist:490,via:[[22.99648,72.53772]]},
+  {ids:["M:infocity","E:infocitygh0"],pts:[[23.19226,72.63971],[23.19726,72.63099]],dist:1700,toNote:"Long walk: Infocity (Gh-0) eBus stop is well west of Infocity metro. GTS eBus routes stop at Infocity Metro itself; for Pathikashram-corridor buses, metro to Sector-1 for Gh-2 is usually better."},
+  {ids:["M:infocity","E:dholakuvacircle"],pts:[[23.19226,72.63971],[23.18594,72.64332]],dist:1070,via:[[23.18883,72.63938],[23.18882,72.64237],[23.18708,72.64319],[23.18601,72.64291]]},
+  {ids:["M:sector1","E:gh2"],pts:[[23.20491,72.64315],[23.20886,72.63632]],dist:940,via:[[23.20457,72.64306],[23.20472,72.64259],[23.20647,72.63932],[23.20823,72.63654]]},
+  {ids:["M:sector1","E:gh1"],pts:[[23.20491,72.64315],[23.20186,72.63221]],dist:1690,via:[[23.20028,72.64071],[23.20163,72.63633],[23.20172,72.63418],[23.2011,72.63397],[23.20152,72.63218]]},
+  {ids:["M:sector1","E:sector67"],pts:[[23.20491,72.64315],[23.2122,72.63835]],dist:1370,via:[[23.20849,72.64553],[23.21083,72.64165],[23.21112,72.64036],[23.21223,72.6391],[23.21251,72.63852]]},
+  {ids:["M:sector1","E:pathikashram"],pts:[[23.20491,72.64315],[23.21606,72.63977]],dist:1780,via:[[23.20849,72.64553],[23.21083,72.64165],[23.21112,72.64036],[23.21251,72.63852],[23.2154,72.64031]]},
+  {ids:["M:sachivalaya","E:vidhansabha"],pts:[[23.21507,72.65875],[23.22045,72.6529]],dist:1490,via:[[23.21332,72.6575],[23.21694,72.65077]]},
+  {ids:["M:sachivalaya","E:jillapanchayat"],pts:[[23.21507,72.65875],[23.22613,72.65646]],dist:1760,via:[[23.22135,72.66264],[23.22519,72.65596]]},
+  {ids:["M:akshardham","E:jillapanchayat"],pts:[[23.22368,72.66418],[23.22613,72.65646]],dist:1210,via:[[23.22159,72.66269],[23.22519,72.65596]]},
+  {ids:["M:akshardham","E:vidhansabha"],pts:[[23.22368,72.66418],[23.22045,72.6529]],dist:1630,via:[[23.22159,72.66269],[23.22424,72.6574],[23.22425,72.65606],[23.2229,72.65449]]},
+  {ids:["M:junasachivalaya","E:akshardhamparking"],pts:[[23.22893,72.65942],[23.23339,72.67256]],dist:1970,via:[[23.2275,72.66217],[23.22785,72.6624],[23.22754,72.66292],[23.22846,72.66355],[23.22716,72.666],[23.23098,72.66839],[23.23081,72.66872],[23.23143,72.6691],[23.23078,72.67029],[23.23248,72.67216]]},
+  {ids:["M:randesan","E:dholakuvacircle"],pts:[[23.17908,72.64729],[23.18594,72.64332]],dist:1300,via:[[23.18574,72.6475],[23.18556,72.64294],[23.18601,72.64291]]},
+  {ids:["B:swagatcity","E:centralwarehouse"],pts:[[23.16035,72.58791],[23.15269,72.5876]],dist:1200,via:[[23.16189,72.58765]]},
+  {ids:["M:sector24","E:gandhinagarrailwaystation"],pts:[[23.23851,72.64148],[23.23484,72.63033]],dist:1750,via:[[23.23882,72.64096],[23.23768,72.64024],[23.2383,72.63883],[23.23597,72.63737],[23.23808,72.6342],[23.23541,72.63259],[23.23566,72.63192],[23.23488,72.63148],[23.2353,72.63073]]},
+  {ids:["M:sector1","E:ghdedh15"],pts:[[23.20491,72.64315],[23.20447,72.63354]],dist:1380,via:[[23.20457,72.64306],[23.20472,72.64259],[23.20657,72.63896],[23.20521,72.6381],[23.20538,72.63776],[23.20435,72.63711],[23.20456,72.63672],[23.20332,72.63592],[23.20339,72.63492],[23.20419,72.63341]]}
 ];
 /* aId/bId may be null for a bare point; a bare end matches a table
-   end when it sits within 120 m of it (the station pin itself). */
+   end when it sits within 120 m of it (the station pin itself).
+   With several table entries round one hub (Geeta Mandir, Ranip,
+   Sabarmati), the closest bare-end match wins, not the first. */
+var VERIFIED_BY_IDS={};
+VERIFIED_WALKS.forEach(function(w){
+  if(w.ids[0]&&w.ids[1]){
+    VERIFIED_BY_IDS[w.ids[0]+"|"+w.ids[1]]=w.dist;
+    VERIFIED_BY_IDS[w.ids[1]+"|"+w.ids[0]]=w.dist;
+  }
+});
 function verifiedWalkM(aId,aLat,aLon,bId,bLat,bLon){
+  /* a bare point sitting on the node itself (station search pin =
+     node pin) is no walk at all — without this, Maninagar BRTS
+     pin -> Maninagar BRTS node matched the railway-footbridge
+     entry (its far end is 93 m away) and cost 170 m */
+  if((!aId&&bId)||(aId&&!bId)){
+    var selfD=hav(aLat,aLon,bLat,bLon);
+    if(selfD<=40)return selfD;
+  }
+  if(aId&&bId){
+    var hit=VERIFIED_BY_IDS[aId+"|"+bId];
+    return hit!=null?hit:null;
+  }
+  var best=null,bestScore=1e9;
   for(var i=0;i<VERIFIED_WALKS.length;i++){
     var w=VERIFIED_WALKS[i];
-    function endOk(id,lat,lon,k){
-      return id===w.ids[k]||
-        (!id&&hav(lat,lon,w.pts[k][0],w.pts[k][1])<=120);
+    for(var rev=0;rev<2;rev++){
+      var score=0,ok=true;
+      var ends=rev?[[aId,aLat,aLon,1],[bId,bLat,bLon,0]]
+                  :[[aId,aLat,aLon,0],[bId,bLat,bLon,1]];
+      for(var e=0;e<2;e++){
+        var id=ends[e][0],k=ends[e][3];
+        if(id){if(id!==w.ids[k]){ok=false;break}}
+        else{
+          var d=hav(ends[e][1],ends[e][2],w.pts[k][0],w.pts[k][1]);
+          if(d>120){ok=false;break}
+          score+=d;
+        }
+      }
+      if(ok&&score<bestScore){bestScore=score;best=w.dist}
     }
-    if((endOk(aId,aLat,aLon,0)&&endOk(bId,bLat,bLon,1))||
-       (endOk(aId,aLat,aLon,1)&&endOk(bId,bLat,bLon,0)))
-      return w.dist;
   }
-  return null;
+  return best;
+}
+/* Coordinate-only match (follow-map segments, timetable-API walks,
+   nearby AMTS terminus stops / pins): both ends near a table pair,
+   in either direction. The closest pair wins, and the two end
+   offsets must sum to <=160 m — round a hub, a neighbouring stop
+   can sit within 220 m of another entry's end (Astodiya Darwaja
+   is 165 m from the Geeta Mandir terminus pin) and must not
+   capture walks that are not that entry. */
+function verifiedWalkInfo(aLat,aLon,bLat,bLon){
+  if(aLat==null||aLon==null||bLat==null||bLon==null)return null;
+  var best=null,bestScore=1e9;
+  for(var i=0;i<VERIFIED_WALKS.length;i++){
+    var w=VERIFIED_WALKS[i];
+    for(var rev=0;rev<2;rev++){
+      var p=rev?[w.pts[1],w.pts[0]]:w.pts;
+      var da=hav(aLat,aLon,p[0][0],p[0][1]);
+      var db=hav(bLat,bLon,p[1][0],p[1][1]);
+      if(da<=220&&db<=220&&da+db<=160&&da+db<bestScore){
+        bestScore=da+db;best={w:w,rev:!!rev};
+      }
+    }
+  }
+  return best;
+}
+function verifiedWalkNote(info){
+  var w=info.w;
+  return (info.rev?(w.fromNote||w.fromMetro||w.toNote)
+                  :(w.toNote||w.toMetro||w.fromNote))||"";
+}
+/* A merged walk leg can span several steps and merely start/end
+   near a table pair (Sector-1 -> Ch-3 -> Pathikashram terminal
+   is not the Sector-1 -> terminal entry). Only show the entry's
+   note when the leg distance is the entry distance. */
+function verifiedWalkNoteClose(info,dist){
+  if(!info)return "";
+  if(dist!=null&&Math.abs(dist-info.w.dist)>
+     Math.max(150,info.w.dist*0.25))return "";
+  return verifiedWalkNote(info);
+}
+function verifiedWalkPts(info,a,b){
+  var via=(info.w.via||[]).slice();
+  if(info.rev)via.reverse();
+  return [a].concat(via,[b]);
 }
 (function walkTransfers(){
   var ids=Object.keys(GNODES);
@@ -3120,8 +3348,13 @@ function verifiedWalkM(aId,aLat,aLon,bId,bLat,bLon){
     var limit=A.kind===B.kind?500
       :((A.kind==="ebus"||B.kind==="ebus")&&(A.kind==="metro"||B.kind==="metro"))?1600:1200;
     var d=hav(A.lat,A.lon,B.lat,B.lon);
-    if(d>limit)continue;
     var real=verifiedWalkM(A.id,A.lat,A.lon,B.id,B.lat,B.lon);
+    /* a checked walk exists even when the straight line is past
+       the usual limit (e.g. Sector-1 metro -> Pathikashram GSRTC
+       terminal, 1.34 km straight / ~1.9 km walk) — cost it at the
+       real distance instead of pretending there is no walk, or
+       worse, a short one */
+    if(d>limit&&real==null)continue;
     if(real!=null)d=real;
     var mins=Math.max(1,real!=null?d/83:walkMins(d));
     gEdge(A.id,B.id,{mode:"walk",service:"walk",mins:mins,dist:d});
@@ -3225,13 +3458,21 @@ function dijkstra(fromPoint,toPoint,profile){
         cost+=e.mins*profile.walkW;
         /* Long walk stretches cost more than their minutes alone (heat,
            luggage, a 1.1 km transfer is not just 13 min): penalise the
-           part beyond 600 m, access walks included, so e.g. walking
-           2.9 km from Infocity metro never beats the eBus on a
-           1-minute estimate, and a shorter transfer (Sector-1 → Gh-2,
-           825 m) can beat a longer one (Infocity → Gh-0, 1.05 km) in
-           the less-walking profiles. Elapsed time stays honest. */
-        if(profile.longWalkW&&e.dist>600)
-          cost+=walkMins(e.dist-600)*profile.longWalkW;
+           part of the whole stretch beyond 600 m, access walks
+           included, so e.g. the ~1.7 km Infocity metro -> Gh-0 walk
+           never beats the eBus on a 1-minute estimate, and a shorter
+           transfer (Sector-1 -> Gh-2, ~940 m) can beat a longer one
+           in the less-walking profiles. Stretch-based, not per edge:
+           chained walk edges (Sarangpur Darwaja -> Kalupur GSRTC
+           point -> Kalupur metro) must not split the penalty and
+           beat the single through-station edge on a costing trick.
+           Elapsed time stays honest. */
+        if(profile.longWalkW){
+          var stretchBefore=cur.walkStretch||0;
+          var excess=Math.max(0,stretchBefore+e.dist-600)-
+            Math.max(0,stretchBefore-600);
+          if(excess>0)cost+=walkMins(excess)*profile.longWalkW;
+        }
       }else{
         /* Boarding = a new service, re-boarding after a walk (service
            is retained across walk edges for change counting, but the
@@ -3305,12 +3546,24 @@ function dijkstra(fromPoint,toPoint,profile){
 function nodeName(id,fromPoint,toPoint){
   if(id==="ORIGIN")return fromPoint.name;
   if(id==="DEST")return toPoint.name;
-  return GNODES[id].name;
+  /* GSRTC stands share names with metro/BRTS stations (Kalupur,
+     Ranip, Geeta Mandir, Pathikashram) but are different places —
+     label them so a walk leg never reads "Kalupur -> Kalupur" */
+  return GNODES[id].kind==="gsrtc"?GNODES[id].name+" GSRTC":GNODES[id].name;
 }
 function nodeCoord(id,fromPoint,toPoint){
   if(id==="ORIGIN")return fromPoint;
   if(id==="DEST")return toPoint;
   return GNODES[id];
+}
+function stepVerifiedWalk(st,fromC,toC){
+  if(st.fromNode==="ORIGIN"||st.node==="DEST")return false;
+  return verifiedWalkM(st.fromNode,fromC.lat,fromC.lon,
+    st.node,toC.lat,toC.lon)!=null;
+}
+function chainedVerifiedWalk(last,toC,addDist){
+  var info=verifiedWalkInfo(last.boardLat,last.boardLon,toC.lat,toC.lon);
+  return !!info&&Math.abs(last.dist+addDist-info.w.dist)<=150;
 }
 function groupLegs(plan,fromPoint,toPoint){
   var legs=[];
@@ -3331,9 +3584,16 @@ function groupLegs(plan,fromPoint,toPoint){
       if(st.metroCheck)last.metroChecks.push(st.metroCheck);
       if(st.busCheck)last.busChecks.push(st.busCheck);
       if(through){last.through=true;last.towards=e.towards;last.service=e.service}
-    }else if(last&&e.mode==="walk"&&last.mode==="walk"){
+    }else if(last&&e.mode==="walk"&&last.mode==="walk"&&
+        ((!last._vw&&!stepVerifiedWalk(st,fromC,toC))||
+         chainedVerifiedWalk(last,toC,e.dist))){
+      /* chained checked walks whose combined ends are themselves a
+         table entry merge back into that one leg (Sarangpur
+         Darwaja -> Kalupur GSRTC point -> Kalupur metro is the
+         1,020 m through-station walk, not two walks) */
       last.alight=to;last.alightLat=toC.lat;last.alightLon=toC.lon;
       last.mins+=e.mins;last.dist+=e.dist;
+      if(chainedVerifiedWalk(last,toC,0))last._vw=true;
     }else{
       legs.push({mode:e.mode,service:e.service,line:e.line,route:e.route,towards:e.towards,
         board:from,alight:to,boardLat:fromC.lat,boardLon:fromC.lon,
@@ -3342,6 +3602,7 @@ function groupLegs(plan,fromPoint,toPoint){
         stopList:e.mode==="walk"?[]:[{name:from,lat:fromC.lat,lon:fromC.lon},
           {name:to,lat:toC.lat,lon:toC.lon}],
         through:!!st.through,dir:e.dir||"",
+        _vw:e.mode==="walk"&&stepVerifiedWalk(st,fromC,toC),
         metroChecks:st.metroCheck?[st.metroCheck]:[],
         busChecks:st.busCheck?[st.busCheck]:[]});
     }
@@ -3535,6 +3796,11 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       walkM+=l.dist;
       var dataNote=ebusDataNote(l,dataNotes);
       if(dataNote)dataNotes++;
+      var vwInfo=verifiedWalkInfo(l.boardLat,l.boardLon,
+        l.alightLat,l.alightLon);
+      if(vwInfo&&verifiedWalkNoteClose(vwInfo,l.dist))
+        dataNote+='<p class="data-note">'+
+          esc(verifiedWalkNoteClose(vwInfo,l.dist))+'</p>';
       return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
         '<span class="pill walk">Walk</span><div>'+
         '<p>Walk <b>'+fmtDist(l.dist)+'</b> to <b>'+esc(l.alight)+'</b></p>'+
@@ -4757,6 +5023,12 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
     var pts=(l.mode!=="walk"&&l.stopList&&l.stopList.length>1)
       ?l.stopList.map(function(x){return [x.lat,x.lon]})
       :[[l.boardLat,l.boardLon],[l.alightLat,l.alightLon]];
+    if(l.mode==="walk"){
+      var vwSeg=verifiedWalkInfo(l.boardLat,l.boardLon,
+        l.alightLat,l.alightLon);
+      if(vwSeg)pts=verifiedWalkPts(vwSeg,
+        [l.boardLat,l.boardLon],[l.alightLat,l.alightLon]);
+    }
     /* metro: along the actual track, not station-to-station chords */
     if(l.mode==="metro"&&l.stopList&&l.stopList.length>1){
       var trackPts=metroLegPts(l.stopList);
@@ -4775,7 +5047,11 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
       var seqStops=sequenceStops(l.mode,l.board,l.alight,l.towards);
       if(seqStops&&seqStops.length>=stops.length)stops=seqStops;
     }
+    var vwStep=l.mode==="walk"?verifiedWalkInfo(l.boardLat,l.boardLon,
+      l.alightLat,l.alightLon):null;
     return {mode:l.mode,pill:pill.t,pillCls:pill.cls,
+      directions:(vwStep&&verifiedWalkNoteClose(vwStep,l.dist))?
+        [{text:verifiedWalkNoteClose(vwStep,l.dist),distM:0}]:[],
       text:followStepText(l.mode,l),board:l.board,alight:l.alight,
       svc:l.mode==="walk"?null:followSvc(l.mode,l),towards:l.towards||"",
       stops:stops,
@@ -4843,12 +5119,16 @@ function followFromApi(opt,from,to,label){
     return step;
   }
   function walkStep(toName,toCoord,apiWalk){
-    var d=apiWalk&&apiWalk.walk_m!=null?apiWalk.walk_m
+    var vwApi=(toCoord&&cursor.lat!=null)?verifiedWalkInfo(
+      cursor.lat,cursor.lon,toCoord.lat,toCoord.lon):null;
+    var d=vwApi?vwApi.w.dist
+      :apiWalk&&apiWalk.walk_m!=null?apiWalk.walk_m
       :(toCoord&&cursor.lat!=null?hav(cursor.lat,cursor.lon,toCoord.lat,toCoord.lon):null);
     if(d!=null&&d<20&&!apiWalk)return;
     if(d==null&&norm(cursor.name)===norm(toName))return;
     var mode=d!=null?connectorMode(d):"walk";
-    var mins=apiWalk&&apiWalk.walk_min!=null?apiWalk.walk_min
+    var mins=vwApi?Math.max(1,Math.round(d/83))
+      :apiWalk&&apiWalk.walk_min!=null?apiWalk.walk_min
       :d!=null?(mode==="auto"?autoMins(d):Math.max(1,Math.round(walkMins(d)))):null;
     var step={mode:mode,pill:mode==="auto"?"Auto":"Walk",pillCls:mode,
       text:mode==="auto"
@@ -4858,10 +5138,15 @@ function followFromApi(opt,from,to,label){
       boardLat:cursor.lat,boardLon:cursor.lon,
       alightLat:toCoord?toCoord.lat:null,alightLon:toCoord?toCoord.lon:null,
       dist:d,mins:mins,stops:[],liveKind:null,liveBase:null,
+      directions:(vwApi&&verifiedWalkNote(vwApi))?
+        [{text:verifiedWalkNote(vwApi),distM:0}]:[],
       startClockMin:clock,
       boardClockMin:clock,
       alightClockMin:mins!=null?clock+mins:null};
-    var pts=(cursor.lat!=null&&toCoord)?[[cursor.lat,cursor.lon],[toCoord.lat,toCoord.lon]]:[];
+    var pts=(cursor.lat!=null&&toCoord)
+      ?(vwApi?verifiedWalkPts(vwApi,[cursor.lat,cursor.lon],
+          [toCoord.lat,toCoord.lon])
+        :[[cursor.lat,cursor.lon],[toCoord.lat,toCoord.lon]]):[];
     pushStep(step,pts);
     if(mins!=null)clock+=mins;
     if(toCoord)cursor={name:toName,lat:toCoord.lat,lon:toCoord.lon};
@@ -5096,6 +5381,21 @@ function routeWalkSegment(seg){
   seg.straightM=straight;
   if(straight<40){seg.routed=true;seg.distM=straight;seg.mins=straight/83;
     return Promise.resolve(seg)}
+  /* A verified walk (Kalupur through-station, skywalks, barrier
+     detours above) must not be re-routed by the road routers:
+     they cannot see station entrances/subways/skywalks, and for
+     barrier pairs they would redraw the long way round without
+     the checked distance/note. The table path is the walk. */
+  var vwRoute=verifiedWalkInfo(a[0],a[1],b[0],b[1]);
+  if(vwRoute){
+    seg.pts=verifiedWalkPts(vwRoute,a,b);
+    seg.routed=true;seg.distM=vwRoute.w.dist;
+    seg.mins=vwRoute.w.dist/83;
+    seg.directions=verifiedWalkNote(vwRoute)?
+      [{text:verifiedWalkNote(vwRoute),distM:0}]:[];
+    seg.routeSource="verified";
+    return Promise.resolve(seg);
+  }
   var key=a[0].toFixed(5)+","+a[1].toFixed(5)+">"+b[0].toFixed(5)+","+b[1].toFixed(5);
   function apply(res){
     /* keep the exact ends (station door / destination pin) and join
@@ -5112,11 +5412,12 @@ function routeWalkSegment(seg){
      cut, is not presented as fact — it may be that router refusing
      a crossing the other allows. But when BOTH routers, loop-trimmed,
      agree on a long detour (within 30%), the barrier is real and the
-     detour is the walk: Sarangpur Darwaja -> Kalupur metro is 528 m
-     straight across the Ahmedabad Junction tracks, and both routers
-     send you 1,983 / 2,020 m round via Sarangpur Flyover (verified
-     25 Dec 2026). Rejecting that left a dotted line across the
-     tracks labelled 528 m / ~8 min. Bounded so an agreed absurdity
+     detour is the walk (a river, a railway yard with no public
+     crossing). Rejecting that would leave a dotted line across the
+     barrier labelled with the straight-line distance. (Kalupur
+     metro is the exception handled above: there IS a public
+     through-station path the routers cannot see.) Bounded so an
+     agreed absurdity
      still fails: at most ~4x the straight line, at most 4 km. */
   function plausible(res){
     return res&&!((res.distM>straight*2.2&&res.distM-straight>800)||
