@@ -2689,8 +2689,10 @@ $("locBtn").addEventListener("click",function(){
    sends no CORS header, so a browser on this page's origin is blocked
    from reading it — that was the "live feed unreachable" bug, even
    though the feed itself was up. The Gandhinagar eBus fleet only
-   exists in gsrtc/live/vehicles.json (no CORS, no GTFS-RT mirror), so
-   it is still attempted and reported honestly when blocked. */
+   exists in gsrtc/live/vehicles.json (no CORS, no GTFS-RT mirror);
+   the Cloudflare Worker below adds the CORS headers on the public
+   site, and elsewhere it is attempted and reported honestly when
+   blocked. */
 var liveBrts=[],liveEbus=[],liveAmts=[],liveAt=0;
 /* Last-known buses: in the feed, but their GPS fix is 10–45 min old
    (the BRTS/AMTS feed sweeps route by route — on 24 Dec 2026 every
@@ -2700,11 +2702,23 @@ var liveBrts=[],liveEbus=[],liveAmts=[],liveAt=0;
    but never counted as live and never used for next-bus minutes. */
 var lastBrts=[],lastAmts=[];
 /* reclaim.city live-data terms: one poll every 15–30 s from your server,
-   cached for your users. Set LIVE_PROXY to the deployed Cloudflare
-   Worker origin (see cloudflare-worker/) so all visitors share one
-   upstream poll per ~20 s; empty = direct fetch (small-scale fallback). */
-var LIVE_PROXY="";
-function liveUrl(path){return (LIVE_PROXY||"https://maps.reclaim.city")+path}
+   cached for your users. LIVE_PROXY is the Cloudflare Worker deployed
+   26 Dec 2026 (amdavadgo-live-cache): it caches the three live-feed
+   paths for ~20 s, so all visitors share one upstream poll instead of
+   each browser polling reclaim.city every 15 s. The Worker only sends
+   CORS headers for https://shashwat132-dev.github.io, so it is used
+   only on that origin; anywhere else (this Space preview, a local
+   copy) the feed is fetched direct, as before. If the Worker itself
+   fails on the public site, fetchLiveJson falls back to a direct
+   fetch, and if reclaim.city is down too the non-blocking timetable
+   fallback (items 22–23 below) still renders — the cache protects
+   against load, the fallback against outages. */
+var LIVE_PROXY="https://amdavadgo-live-cache.shashwat132.workers.dev";
+var LIVE_VIA_PROXY=!!LIVE_PROXY&&
+  location.hostname==="shashwat132-dev.github.io";
+function liveUrl(path){
+  return (LIVE_VIA_PROXY?LIVE_PROXY:"https://maps.reclaim.city")+path;
+}
 /* How long has a stopped bus been standing there? The feed only gives
    current speed + fix time, and fix age alone is NOT stopped time.
    So track each bus across the 15 s refreshes: when a bus is first
@@ -2793,25 +2807,41 @@ function parseFeed(d){
   return (d.buses||[]).map(function(r){var o={};cols.forEach(function(c,i){o[c]=r[i]});return o});
 }
 function fetchJson(url){
-  /* cache:"no-store" — every poll goes direct to the source, never
-     to the browser's HTTP cache (the feed sends max-age=10, so a
-     cached copy could add up to 10 s; the 10–45 min fix ages users
-     see are in the source feed itself, not added here). */
+  /* cache:"no-store" — every poll bypasses the browser's HTTP cache
+     (the feed sends max-age=10, so a browser-cached copy could add
+     up to 10 s; the 10–45 min fix ages users see are in the source
+     feed itself, not added here). On the public site the poll still
+     lands on the Worker's shared ~20 s edge cache — that one is
+     deliberate, and is what keeps reclaim.city to one upstream poll
+     per ~20 s however many visitors are watching. */
   return fetchTimeout(url,{cache:"no-store"},3000).then(function(r){
     if(!r.ok)throw new Error(r.status);
     return r.json();
   }).catch(function(){return null});
 }
-/* eBus feed has no CORS-open mirror; direct fetch first (works if the
-   feed ever opens up), then a CORS reader proxy, throttled so its
-   per-IP rate limit isn't hit by the 15 s refresh. Only the public
-   feed URL goes to the proxy — no user data. Between proxy attempts
-   the last read list may be kept briefly (see liveFeedState), but it
-   is re-pruned for stale fixes every refresh and dropped entirely
-   once it is 2 min old — never presented as live from cache. */
+/* One live-feed path, proxy-first on the public site. A Worker failure
+   (down, 502 while reclaim.city is unreachable) falls back to fetching
+   reclaim.city direct — BRTS/AMTS allow that (CORS *), and for eBus
+   the reader-proxy attempt below still follows. Each attempt keeps
+   the 3 s cap, and planning never waits on any of this (item 22). */
+function fetchLiveJson(path){
+  return fetchJson(liveUrl(path)).then(function(d){
+    if(d||!LIVE_VIA_PROXY)return d;
+    return fetchJson("https://maps.reclaim.city"+path);
+  });
+}
+/* eBus feed has no CORS-open mirror at reclaim.city; on the public
+   site the Worker supplies the CORS headers, so it just works there.
+   Elsewhere (and if both Worker and direct fetch fail) a CORS reader
+   proxy is tried, throttled so its per-IP rate limit isn't hit by
+   the 15 s refresh. Only the public feed URL goes to the proxy — no
+   user data. Between proxy attempts the last read list may be kept
+   briefly (see liveFeedState), but it is re-pruned for stale fixes
+   every refresh and dropped entirely once it is 2 min old — never
+   presented as live from cache. */
 var ebusProxyAt=0;
 function fetchEbusFeed(){
-  return fetchJson(liveUrl("/gsrtc/live/vehicles.json"))
+  return fetchLiveJson("/gsrtc/live/vehicles.json")
   .then(function(d){
     if(d&&d.buses)return d;
     if(Date.now()-ebusProxyAt<45000)return {buses:null,keep:true};
@@ -3038,8 +3068,8 @@ var liveSeq=0;
 function fetchLive(){
   var seq=++liveSeq;
   return Promise.all([
-    fetchJson(liveUrl("/amts/rt/vehicle_positions.json")),
-    fetchJson(liveUrl("/amts/rt/vehicles_info.json")),
+    fetchLiveJson("/amts/rt/vehicle_positions.json"),
+    fetchLiveJson("/amts/rt/vehicles_info.json"),
     fetchEbusFeed()
   ]).then(function(res){
     /* A slow earlier refresh must not resurrect buses a newer empty
@@ -5843,7 +5873,22 @@ function salvageBusCard(opt,from,to,wasMixed){
      above the thick ride line and selected-bus overlay, and the
      initial whole-route fit caps at zoom 16 — the dashed walk was
      partly obscured by the green ride line at the initial tight
-     zoom. */
+     zoom.
+   24. Live-feed cache wired in (26 Dec 2026): LIVE_PROXY now points
+     at the deployed Cloudflare Worker (amdavadgo-live-cache), which
+     caches the BRTS/AMTS vehicle positions, vehicle info and eBus
+     feed for ~20 s — one upstream poll to reclaim.city per ~20 s
+     for all visitors, per its live-data terms, instead of every
+     browser polling every 15 s. Verified before wiring: an invalid
+     path returns 404, /amts/rt/vehicle_positions.json returns 200
+     with CORS for shashwat132-dev.github.io (reclaim.city back up).
+     The Worker only allows that origin, so it is used only there;
+     the Space preview and local copies keep fetching direct. A
+     Worker failure falls back to a direct fetch, and the item
+     22–23 timetable fallback is untouched — cache for load,
+     fallback for outages. Side benefit: eBus gets real CORS
+     headers on the public site, so it no longer depends on the
+     throttled reader proxy there. */
 $("planBtn").addEventListener("click",function(){
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
