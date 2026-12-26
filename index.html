@@ -3258,6 +3258,10 @@ function etaMinsText(etas){
 }
 /* Card strip for a BRTS leg, from live ETAs when they exist. */
 function liveEtaStripHtml(base,board,alight,every){
+  if(!liveOk.brts)
+    return '<b>Live BRTS feed unreachable</b> '+
+      '<span class="strip-mut">BRTS '+esc(base)+' every ~'+every+
+      ' min at '+esc(board)+' · timetable estimate</span>';
   var etas=liveBusEtas(base,board,alight);
   if(etas.length)
     return '<b>Next BRTS '+esc(base)+' bus in '+etaMinsText(etas)+
@@ -4285,7 +4289,15 @@ function groupLegs(plan,fromPoint,toPoint){
       if(st.busCheck)last.busChecks.push(st.busCheck);
       if(through){last.through=true;last.towards=e.towards;
         last.throughAt=from;
-        last.lines=(last.lines||[last.line]).concat([e.line]);
+        /* adopt the onward line's direction too: Dholakuva -> GIFT
+           City rides Yellow rev into GNLU then Violet fwd, and
+           keeping dir="rev" split the next Violet hop into a second
+           leg (Yellow > Violet > Violet beside "No changes") */
+        last.dir=e.dir||last.dir;
+        var curLines=last.lines||[last.line];
+        if(curLines[curLines.length-1].cls!==e.line.cls)
+          curLines=curLines.concat([e.line]);
+        last.lines=curLines;
         last.service=e.service;
         /* Only some trains continue through the junction (every other
            Red train onto Yellow after 8 am; Yellow onto the sparse
@@ -4576,6 +4588,8 @@ function localPills(legs){
   legs.filter(function(l){return l.mode!=="walk"}).forEach(function(l){
     if(l.mode==="metro"){
       (l.lines||[l.line]).forEach(function(L){
+        var prev=pills[pills.length-1];
+        if(prev&&prev.icon==="metro"&&prev.cls===L.cls)return;
         pills.push({t:L.name.replace(" Line",""),cls:L.cls,icon:"metro"})});
       return;
     }
@@ -5959,7 +5973,7 @@ $("planBtn").addEventListener("click",function(){
         notes+='<div class="warn" id="liveDownNote" data-bus-down="'+
           (busPlanDown?"1":"0")+'">'+
           (liveDown
-            ?"Live bus GPS temporarily unavailable — showing timetable estimates"
+            ?"Live BRTS feed unreachable — showing timetable estimates"
             :"Bus timetable lookup temporarily unavailable — showing built-in timetable estimates")+
           (busPlanDown
             ?(amtsOffline
@@ -6434,7 +6448,17 @@ $("planBtn").addEventListener("click",function(){
 var followOptions=[],followState=null,followMap=null,followLayer=null,
     followBusLayer=null,followYou=null,followAcc=null;
 function followColor(mode,line){
-  if(mode==="metro"&&line&&line.color)return line.color;
+  if(mode==="metro"){
+    if(line&&line.color)return line.color;
+    /* a step only carries its line class (pillCls/lineCls) after
+       construction — without this a rebuilt metro segment fell
+       through to the BRTS green below and the Blue Line drew green
+       beside a BRTS leg */
+    var cls=line&&(line.cls||line);
+    var byCls={blue:"#2563eb",red:"#d92d20",yellow:"#d99a06",
+      violet:"#7c3aed"};
+    if(byCls[cls])return byCls[cls];
+  }
   return {walk:"#374151",auto:"#9d174d",brts:"#0b7a5c",ebus:"#15803d",
     gsrtc:"#8c2f39",amts:"#8a5a12"}[mode]||"#0b7a5c";
 }
@@ -6630,6 +6654,7 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
     var guide=li>0?transferGuidance(legs[li-1].mode,legs[li-1].alight,
       l.mode,l.board,l.towards,followSvc(l.mode,l)):"";
     return {mode:l.mode,pill:pill.t,pillCls:pill.cls,
+      lineCls:l.line?l.line.cls:null,
       directions:(vwStep&&verifiedWalkNoteClose(vwStep,l.dist))?
         [{text:verifiedWalkNoteClose(vwStep,l.dist),distM:0}]
         :guide?[{text:guide,distM:0}]:[],
@@ -6696,7 +6721,8 @@ function followFromApi(opt,from,to,label){
   function pushStep(step,pts){
     step._idx=steps.length;
     steps.push(step);
-    segments.push({mode:step.mode,color:followColor(step.mode),
+    segments.push({mode:step.mode,
+      color:followColor(step.mode,step.lineCls||step.pillCls),
       pts:pts||[],stepIndex:step._idx});
     return step;
   }
@@ -7439,12 +7465,29 @@ function shiftStepClocks(opt){
 function patchDetailHtml(rootEl,opt){
   if(!rootEl)return;
   var legs=Array.prototype.slice.call(rootEl.querySelectorAll(".leg"));
-  var routed=opt.steps.filter(function(st){return st.routedWalk});
   var walkLegs=legs.filter(function(leg){
     var pill=leg.querySelector(".pill");
     return pill&&pill.classList.contains("walk")});
-  walkLegs.forEach(function(leg,i){
-    var step=routed[i];if(!step)return;
+  /* Pair each routed walk with its OWN Details leg, by position
+     among all walk steps — not among routed ones. A short first
+     walk (73 m, under the routing threshold) is never routed, so
+     indexing walk legs by the routed list printed the last walk's
+     906 m on the first leg of an AMTS option. When the leg count
+     differs (a sub-20 m walk omitted from Details), match by the
+     walk's destination instead. */
+  var walkSteps=opt.steps.filter(function(st){return st.mode==="walk"});
+  walkSteps.forEach(function(step,i){
+    if(!step.routedWalk)return;
+    var leg=null;
+    if(walkLegs.length===walkSteps.length)leg=walkLegs[i];
+    else{
+      var matches=walkLegs.filter(function(l){
+        return l.textContent.indexOf(step.alight)>-1});
+      var nth=walkSteps.slice(0,i).filter(function(x){
+        return x.alight===step.alight}).length;
+      leg=matches[nth]||null;
+    }
+    if(!leg)return;
     var b=leg.querySelector("p b");
     if(b)b.textContent=fmtDist(step.dist);
     var small=leg.querySelector(".small");
@@ -7949,7 +7992,7 @@ function stepLiveHtml(s){
     if(last.length)return last.length+" bus"+(last.length>1?"es":"")+
       " in feed, "+gpsAgeRangeText(last)+" — delayed GPS";
     return liveOk.brts?"No live bus in the feed right now"
-      :"Live feed unreachable";
+      :"Live BRTS feed unreachable";
   }
   if(s.mode==="amts"&&s.liveBase){
     var aetas=amtsLiveEtas(s);
@@ -7962,7 +8005,7 @@ function stepLiveHtml(s){
     if(alast.length)return alast.length+" bus"+(alast.length>1?"es":"")+
       " in feed, "+gpsAgeRangeText(alast)+" — delayed GPS";
     return liveOk.brts?"No live bus in the feed right now"
-      :"Live feed unreachable";
+      :"Live AMTS feed unreachable";
   }
   if(s.mode==="ebus"&&s.gnluBus)
     return "GMRC midday bus — timetable estimate, no live GPS; check the board";
@@ -8075,8 +8118,19 @@ function amtsRouteDirs(code){
 function rebuildStepSegment(opt,i){
   var s=opt.steps[i],seg=opt.segments[i];
   if(!s||!seg)return;
-  seg.mode=s.mode;seg.color=followColor(s.mode);seg.stepIndex=i;
-  if(s.mode!=="walk"&&s.stops&&s.stops.length>1){
+  seg.mode=s.mode;
+  seg.color=followColor(s.mode,s.lineCls||s.pillCls);
+  seg.stepIndex=i;
+  if(s.mode==="metro"){
+    /* keep the along-track geometry (and line colour above): the
+       generic rebuild below replaced it with station chords in
+       BRTS green whenever AMTS enrichment ran on open */
+    if(!seg.pts||seg.pts.length<2)
+      seg.pts=(s.stops&&s.stops.length>1&&metroLegPts(s.stops))||
+        (s.boardLat!=null&&s.alightLat!=null
+          ?[[s.boardLat,s.boardLon],[s.alightLat,s.alightLon]]:[]);
+  }
+  else if(s.mode!=="walk"&&s.stops&&s.stops.length>1){
     var stopPts=s.stops.map(function(x){return [x.lat,x.lon]});
     /* keep the road geometry when it already belongs to this stop
        list; a changed list (AMTS stops just arrived) re-routes */
@@ -9182,6 +9236,10 @@ function drawFollowRoute(fit){
       st.selBus.stops.length>1;
     if(covered)st.selBus._fallbackPts=s.pts;
     var isWalk=s.mode==="walk";
+    var segStep=st.opt.steps[stepIdx];
+    var segColor=s.mode==="metro"
+      ?followColor("metro",segStep&&(segStep.lineCls||segStep.pillCls))
+      :s.color;
     if(!covered){
       if(isWalk){
         /* white dotted halo under the walk dots, same dash, so the
@@ -9195,7 +9253,7 @@ function drawFollowRoute(fit){
       }
       /* walk = fat round dots, not a 1px dash: a short access walk
          (70 m to an AMTS stop) was a few grey specks on grey roads */
-      L.polyline(s.pts,{color:chosen?"#9333ea":s.color,
+      L.polyline(s.pts,{color:chosen?"#9333ea":segColor,
         weight:chosen?(isWalk?8:7):(isWalk?6.5:5),
         opacity:dimmed?.18:placeholder?(isWalk?.9:.45):.97,
         dashArray:isWalk?"0.1 11":null,lineCap:"round",
@@ -9204,7 +9262,7 @@ function drawFollowRoute(fit){
     if(isWalk&&!dimmed)
       [s.pts[0],s.pts[s.pts.length-1]].forEach(function(p){
         L.circleMarker(p,{radius:chosen?7:5.5,color:"#fff",weight:2,
-          fillColor:chosen?"#9333ea":s.color,fillOpacity:1,
+          fillColor:chosen?"#9333ea":segColor,fillOpacity:1,
           interactive:false}).addTo(followLayer);
       });
   }
@@ -9222,11 +9280,11 @@ function drawFollowRoute(fit){
   st.opt.steps.forEach(function(s){
     if(s.mode==="walk"||s.boardLat==null)return;
     L.circleMarker([s.boardLat,s.boardLon],{radius:6,color:"#fff",weight:2,
-      fillColor:followColor(s.mode),fillOpacity:1})
+      fillColor:followColor(s.mode,s.lineCls||s.pillCls),fillOpacity:1})
       .bindPopup("<b>Board:</b> "+esc(s.board)).addTo(followLayer);
     if(s.alightLat!=null)
       L.circleMarker([s.alightLat,s.alightLon],{radius:6,color:"#fff",weight:2,
-        fillColor:followColor(s.mode),fillOpacity:1})
+        fillColor:followColor(s.mode,s.lineCls||s.pillCls),fillOpacity:1})
         .bindPopup("<b>Get down:</b> "+esc(s.alight)).addTo(followLayer);
   });
   /* intermediate stops of the leg you are on (or the selected leg),
@@ -9238,7 +9296,8 @@ function drawFollowRoute(fit){
       var end=i===0||i===cur.stops.length-1;
       var dot=L.circleMarker([s.lat,s.lon],{radius:end?6:4,color:"#fff",
         weight:1.5,
-        fillColor:st.selStep!=null?"#9333ea":followColor(cur.mode),
+        fillColor:st.selStep!=null?"#9333ea":
+          followColor(cur.mode,cur.lineCls||cur.pillCls),
         fillOpacity:.95})
         .bindPopup("<b>"+esc(s.name)+"</b>"+
           (i===0?"<br>Board here":end?"<br>Get down here":""))
