@@ -234,8 +234,9 @@ footer details p{margin-top:6px}
   border:3px solid #fff;transform:translate(-50%,-50%);
   box-shadow:0 0 0 2px rgba(37,99,235,.5),0 2px 8px rgba(0,0,0,.35)}
 .end-pin{background:var(--ink);color:var(--bg);font-weight:700;font-size:.78rem;
-  padding:4px 9px;border-radius:999px;white-space:nowrap;max-width:46vw;
-  overflow:hidden;text-overflow:ellipsis;
+  line-height:1.25;text-align:center;
+  padding:4px 9px;border-radius:999px;width:max-content;
+  max-width:min(220px,60vw);
   transform:translate(-50%,-140%);box-shadow:0 2px 8px rgba(0,0,0,.3)}
 /* Your own board / get-down stops on a selected step: labelled pins,
    not just a dot — the route line runs on to the bus's terminus
@@ -1090,7 +1091,7 @@ details.fold .fold-title .ls-main{flex:1}
             you switch it on, and on the Live tab the AMTS box is off by default —
             tap it to add live AMTS buses, so the default BRTS + eBus view is not flooded with them.</p>
           <p style="margin:10px 0 0;line-height:1.6">Departures here are the weekday timetable;
-            Sundays and holidays may run fewer buses. Route codes such as
+            Saturdays, Sundays and holidays may run fewer buses. Route codes such as
             <b>66/3-D</b> are the feed's direction/variant codes — the part before the hyphen
             is the number to look for on the bus, and the destination matters as much as the number.
             <b>Metro1–Metro14, Feeder, ML1</b> and similar are AMTS metro-feeder/special
@@ -2716,6 +2717,22 @@ var lastBrts=[],lastAmts=[];
 var LIVE_PROXY="https://amdavadgo-live-cache.shashwat132.workers.dev";
 var LIVE_VIA_PROXY=!!LIVE_PROXY&&
   location.hostname==="shashwat132-dev.github.io";
+/* Which route the last completed live poll actually took, so the
+   Live-tab status line names the 20 s edge cache only when the
+   Worker really served the feed (26 Dec 2026: it still printed
+   "fetched direct from the source, no cache" on the public site
+   after the Worker went live). A Worker failure that fell back to
+   a direct fetch — or eBus via the reader proxy — says so. */
+var liveFetchVia={proxy:false,direct:false,reader:false};
+function liveSourceText(){
+  if(liveFetchVia.proxy&&(liveFetchVia.direct||liveFetchVia.reader))
+    return "via 20 s edge cache, direct fallback where needed";
+  if(liveFetchVia.proxy)return "via 20 s edge cache";
+  if(liveFetchVia.direct)return "fetched direct from the source, no cache";
+  if(liveFetchVia.reader)return "fetched via reader proxy";
+  return LIVE_VIA_PROXY?"via 20 s edge cache"
+    :"fetched direct from the source, no cache";
+}
 function liveUrl(path){
   return (LIVE_VIA_PROXY?LIVE_PROXY:"https://maps.reclaim.city")+path;
 }
@@ -2824,10 +2841,18 @@ function fetchJson(url){
    reclaim.city direct — BRTS/AMTS allow that (CORS *), and for eBus
    the reader-proxy attempt below still follows. Each attempt keeps
    the 3 s cap, and planning never waits on any of this (item 22). */
-function fetchLiveJson(path){
+function fetchLiveJson(path,via){
   return fetchJson(liveUrl(path)).then(function(d){
-    if(d||!LIVE_VIA_PROXY)return d;
-    return fetchJson("https://maps.reclaim.city"+path);
+    if(d){
+      if(via)via[LIVE_VIA_PROXY?"proxy":"direct"]=true;
+      return d;
+    }
+    if(!LIVE_VIA_PROXY)return d;
+    return fetchJson("https://maps.reclaim.city"+path)
+      .then(function(d2){
+        if(d2&&via)via.direct=true;
+        return d2;
+      });
   });
 }
 /* eBus feed has no CORS-open mirror at reclaim.city; on the public
@@ -2840,8 +2865,8 @@ function fetchLiveJson(path){
    every refresh and dropped entirely once it is 2 min old — never
    presented as live from cache. */
 var ebusProxyAt=0;
-function fetchEbusFeed(){
-  return fetchLiveJson("/gsrtc/live/vehicles.json")
+function fetchEbusFeed(via){
+  return fetchLiveJson("/gsrtc/live/vehicles.json",via)
   .then(function(d){
     if(d&&d.buses)return d;
     if(Date.now()-ebusProxyAt<45000)return {buses:null,keep:true};
@@ -2852,7 +2877,9 @@ function fetchEbusFeed(){
       .then(function(txt){
         var i=txt.indexOf("{");
         if(i<0)return null;
-        try{var j=JSON.parse(txt.slice(i));return j&&j.buses?j:null}
+        try{var j=JSON.parse(txt.slice(i));
+          if(j&&j.buses&&via)via.reader=true;
+          return j&&j.buses?j:null}
         catch(e){return null}
       }).catch(function(){return null});
   });
@@ -3037,7 +3064,7 @@ function paintLiveUpdated(){
     ?(liveAt?upd[0]+" · ":"")+
       "no service selected — tap BRTS, eBus or AMTS above to show its buses."
     :upd.length>1
-    ?upd.join(" · ")+" · fetched direct from the source, no cache · "+
+    ?upd.join(" · ")+" · "+liveSourceText()+" · "+
       "live = GPS ≤10 min old"+
       ((show.brts||show.amts)
         ?delayedOn?"; delayed-GPS buses show hollow."
@@ -3067,10 +3094,11 @@ function paintLiveStats(){
 var liveSeq=0;
 function fetchLive(){
   var seq=++liveSeq;
+  var via={proxy:false,direct:false,reader:false};
   return Promise.all([
-    fetchLiveJson("/amts/rt/vehicle_positions.json"),
-    fetchLiveJson("/amts/rt/vehicles_info.json"),
-    fetchEbusFeed()
+    fetchLiveJson("/amts/rt/vehicle_positions.json",via),
+    fetchLiveJson("/amts/rt/vehicles_info.json",via),
+    fetchEbusFeed(via)
   ]).then(function(res){
     /* A slow earlier refresh must not resurrect buses a newer empty
        feed already cleared. */
@@ -3079,6 +3107,7 @@ function fetchLive(){
         lastBrts:lastBrts,lastAmts:lastAmts,ok:liveOk,feedAt:liveFeedAt,
         checkedAt:liveAt};
     var st=liveFeedState(res[0],res[1],res[2],liveEbus,liveEbusAt,Date.now());
+    liveFetchVia=via; /* status line names the route this poll took */
     liveBrts=st.brts;liveAmts=st.amts;liveEbus=st.ebus;
     lastBrts=st.lastBrts;lastAmts=st.lastAmts;
     liveOk=st.ok;liveFeedAt=st.feedAt;liveEbusAt=st.ebusAt;
@@ -3340,7 +3369,18 @@ var IST_WEEKDAY=(function(){try{
     .format(new Date())}catch(e){
   return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date().getDay()]}})();
 var IS_SUNDAY=IST_WEEKDAY==="Sun";
+var IS_SATURDAY=IST_WEEKDAY==="Sat";
 var SUNDAY_WAIT=IS_SUNDAY?1/0.7:1;
+/* The timetable source is the weekday one; on a weekend the card
+   must not read as if today were a weekday (Saturday, 26 Dec 2026:
+   AMTS cards said "weekday timetable" with no caveat). */
+function timetableDayText(){
+  if(IS_SATURDAY)
+    return "Saturday service may differ from the weekday timetable";
+  if(IS_SUNDAY)
+    return "Sunday service runs thinner than the weekday timetable";
+  return "weekday timetable";
+}
 /* ---------- metro operating hours (GMRC timetable, 18 May 2026) ----------
    First/last departures from each line end, in minutes after midnight IST.
    A boarding at an intermediate station is allowed only between
@@ -4363,7 +4403,12 @@ function groupLegs(plan,fromPoint,toPoint){
         busChecks:st.busCheck?[st.busCheck]:[]});
     }
   });
-  return legs.filter(function(l){return !(l.mode==="walk"&&l.dist<20)});
+  /* A sub-20 m walk mid-plan is a same-station change, covered by
+     the change guidance — but a short first/last walk is real
+     access/egress: keep it, so the card total, Details and steps
+     all count it (the 19 m end walk that vanished, 26 Dec 2026). */
+  return legs.filter(function(l,i){
+    return !(l.mode==="walk"&&l.dist<20&&i>0&&i<legs.length-1)});
 }
 /* Fare slabs checked 25 Dec 2026. Metro (GMRC): Rs5 to 2.5 km, then
    +Rs5 per 5 km to Rs40 over 32.5 km, one fare across an interchange,
@@ -4956,9 +5001,15 @@ function apiModeKinds(opt){
   return apiBusLegs(opt).map(legKind).join("+")||"walk";
 }
 function apiWalkM(opt){
-  if(opt.walk_m!=null)return opt.walk_m;
-  return (opt.legs||[]).reduce(function(s,l){
+  /* Sum the walk legs themselves, never the API's walk_m headline:
+     that figure can leave out a short egress walk, so the card
+     total disagreed with its own steps (AMTS 51sh, 26 Dec 2026:
+     98 m on the card, 98 + 19 m in the steps). walk_m is only a
+     fallback for an option with no legs listed. */
+  var legs=opt.legs||[];
+  if(legs.length)return legs.reduce(function(s,l){
     return s+(l.bus?0:(l.walk_m||0))},0);
+  return opt.walk_m!=null?opt.walk_m:0;
 }
 function apiSummary(opt){
   var parts=apiBusLegs(opt).map(function(l){
@@ -5241,12 +5292,13 @@ function busPlanCard(opt,label,from,to){
     if(am!=null)headerArrive=fmtMinOfDay(am+egressWalk);}
   var html=(opt.legs||[]).map(function(leg,legIdx){
     if(leg.walk_m!=null&&!leg.bus){
-      if(leg.walk_m<20)return "";
+      /* even a sub-20 m end walk is shown: it is counted in the
+         card total, so Details must account for it too */
       var nextBus=(opt.legs||[]).slice(legIdx+1).filter(function(x){return x.bus})[0];
       var walkDest=leg.role==="egress"||!nextBus?to.name:nextBus.board;
       return '<div class="leg"><span class="clock"></span><span class="pill walk">Walk</span><div>'+
         '<p>Walk <b>'+fmtDist(leg.walk_m)+'</b> to <b>'+esc(walkDest)+'</b></p>'+
-        '<p class="small">~'+leg.walk_min+' min'+
+        '<p class="small">~'+Math.max(1,leg.walk_min||1)+' min'+
         (leg.walk_m>=800?' · long walk stretch':'')+'</p></div></div>';
     }
     var kind=legKind(leg);
@@ -5311,7 +5363,7 @@ function busPlanCard(opt,label,from,to){
         :'<b>'+esc(flabel)+(firstBus.board_at?' at ~'+esc(fmtApiClock(firstBus.board_at)):'')+'</b>';
       strip2+=' <span class="strip-mut">at '+esc(firstBus.board)+
         ((canonicalEvery(fk,firstBus.bus,firstBus.board,firstBus.alight,firstBus.towards,firstBus.every_min))?' · every ~'+canonicalEvery(fk,firstBus.bus,firstBus.board,firstBus.alight,firstBus.towards,firstBus.every_min)+' min':'')+
-        ' · weekday timetable</span>';
+        ' · '+timetableDayText()+'</span>';
     }
   }
   html=farePartsHtml(fareParts)+html;
@@ -6207,7 +6259,21 @@ function salvageBusCard(opt,from,to,wasMixed){
       (either order, interchange chosen by search, AMTS half from
       the built-in timetable) compete under the same dedupe/label
       rules and surface only when they win time, walking, changes
-      or fare, or nearly tie the fastest. */
+      or fare, or nearly tie the fastest.
+   26. Gemini-review polish (26 Dec 2026): the Live-tab status line
+      now names the route the last poll actually took — "via 20 s
+      edge cache" when the Worker served it on the public site,
+      direct/reader-fallback wording otherwise — instead of the
+      leftover "fetched direct, no cache"; walk totals are one sum
+      everywhere (card header, trade-off subtitle, banner, Details,
+      steps), including a sub-20 m end walk, and routing that lands
+      after an option is opened re-sorts/relabels the cards behind
+      it (AMTS 51sh: 98 + 19 = 117 m, not 98 on the card under a
+      stale "Walks 130 m" subtitle); long journey-end labels wrap
+      and are clamped inside the map box instead of clipping at
+      the edge; weekend cards/departures caveat the weekday
+      timetable ("Saturday service may differ…") instead of
+      reading as if today were a weekday. */
 $("planBtn").addEventListener("click",function(){
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
@@ -7826,7 +7892,7 @@ function patchDetailHtml(rootEl,opt){
      walk (73 m, under the routing threshold) is never routed, so
      indexing walk legs by the routed list printed the last walk's
      906 m on the first leg of an AMTS option. When the leg count
-     differs (a sub-20 m walk omitted from Details), match by the
+     differs (a walk step with no Details leg), match by the
      walk's destination instead. */
   var walkSteps=opt.steps.filter(function(st){return st.mode==="walk"});
   walkSteps.forEach(function(step,i){
@@ -7890,7 +7956,18 @@ function syncRoutedWalkTotals(opt){
       meta._baseArrive=meta.arrive;
       meta._baseArriveMin=meta.arriveMin!=null?meta.arriveMin
         :(meta.arrive?parseClockMin(meta.arrive):null)}
-    if(meta._baseWalkM!=null)meta.walkM=Math.max(0,meta._baseWalkM+dM);
+    /* Card walk total = the sum of the walk steps themselves
+       (routed where routed, estimate where not, tiny end walk
+       included), so header, trade-off line, Details and steps can
+       never quote different totals. Base+delta is only a fallback
+       when a walk step has no distance to sum. */
+    var stepWalkM=0,stepWalkKnown=true;
+    opt.steps.forEach(function(s){
+      if(s.mode!=="walk")return; /* an auto connector is not walking */
+      if(s.dist==null)stepWalkKnown=false;else stepWalkM+=s.dist;});
+    if(stepWalkKnown&&stepWalkM>0)meta.walkM=stepWalkM;
+    else if(meta._baseWalkM!=null)
+      meta.walkM=Math.max(0,meta._baseWalkM+dM);
     if(meta._baseTotalMin!=null)
       meta.totalMin=Math.max(1,meta._baseTotalMin+dMin);
     if(meta._baseArriveMin!=null){
@@ -8090,7 +8167,9 @@ function enhanceFollowRoutes(st){
     note.textContent="Finding the walking route along roads & paths…";
   else if(pendingRides.length)
     note.textContent="Drawing the ride along the road…";
-  else{applyWalkRoutesToSteps(st.opt);syncRoutedWalkTotals(st.opt);note.textContent=routeNoteText(st.opt)}
+  else{applyWalkRoutesToSteps(st.opt);syncRoutedWalkTotals(st.opt);
+    resortOptionCards(); /* trade-off/banner follow the routed totals */
+    note.textContent=routeNoteText(st.opt)}
   updateWalkFallback(st);
   if(!pendingWalks.length&&!pendingRides.length)return;
   Promise.all(pendingWalks.map(routeWalkSegment)
@@ -8098,6 +8177,11 @@ function enhanceFollowRoutes(st){
     if(followState!==st)return; /* user moved on / closed it */
     applyWalkRoutesToSteps(st.opt);
     syncRoutedWalkTotals(st.opt);
+    /* Routing that lands after the option is opened must still
+       refresh the comparison subtitle/banner/order behind it —
+       without this the card said 98 m while its trade-off line
+       kept the pre-routing "Walks 130 m in total" (26 Dec 2026). */
+    resortOptionCards();
     note.textContent=routeNoteText(st.opt);
     updateWalkFallback(st);
     /* rebuild with the routed geometry, staying on the same leg:
@@ -8960,6 +9044,39 @@ function routeSelBus(sel){
     }
   });
 }
+/* Keep journey-end / board / get-down pills inside the map: a long
+   origin label ("Start · IIM Ahmedabad old campus main gate")
+   centred on a point near the fitted edge clipped its first/last
+   characters (26 Dec 2026). The pill wraps instead of ellipsising
+   (CSS above), and here it is shifted just enough to sit within
+   the map box — the pin point itself does not move. Runs after
+   every draw and on map move/zoom end. */
+var clampPinsQueued=false;
+function clampMapPins(){
+  if(clampPinsQueued)return;
+  clampPinsQueued=true;
+  requestAnimationFrame(function(){
+    clampPinsQueued=false;
+    var mapEl=$("followMap");
+    if(!mapEl)return;
+    var box=mapEl.getBoundingClientRect();
+    if(!box.width)return;
+    Array.prototype.forEach.call(
+      mapEl.querySelectorAll(".end-pin,.mine-pin"),function(el){
+        el.style.transform="";
+        var r=el.getBoundingClientRect(),dx=0,dy=0;
+        if(r.left<box.left+6)dx=box.left+6-r.left;
+        else if(r.right>box.right-6)dx=box.right-6-r.right;
+        if(r.top<box.top+6)dy=box.top+6-r.top;
+        else if(r.bottom>box.bottom-6)dy=box.bottom-6-r.bottom;
+        if(!dx&&!dy)return;
+        var baseY=el.classList.contains("end-pin")?"-140%"
+          :el.classList.contains("stack")?"-145% - 46px":"-145%";
+        el.style.transform="translate(calc(-50% + "+Math.round(dx)+
+          "px),calc("+baseY+" + "+Math.round(dy)+"px))";
+      });
+  });
+}
 /* Labelled pin for the user's own board / get-down stop. */
 function minePin(layer,lat,lon,kind,label,extra){
   if(lat==null||lon==null)return;
@@ -9107,6 +9224,7 @@ function drawSelectedBusRoute(){
       (sel.markBoardLat!=null&&sel.markAlightLat!=null&&
        hav(sel.markBoardLat,sel.markBoardLon,
            sel.markAlightLat,sel.markAlightLon)<90?" stack":""));
+    clampMapPins();
     return;
   }
   var pts=sel.roadPts||sel.stops.map(function(s){return [s.lat,s.lon]});
@@ -9186,6 +9304,7 @@ function drawSelectedBusRoute(){
       html:'<div class="sel-arrow" style="transform:translate(-50%,-50%) '+
         "rotate("+Math.round(bearing-90)+'deg)">➤</div>'})})
     .addTo(followSelLayer);
+  clampMapPins();
 }
 function fitSelBusRoute(){
   var sel=followState&&followState.selBus;
@@ -9713,6 +9832,7 @@ function drawFollowRoute(fit){
     followMap.fitBounds(L.latLngBounds(pts),
       {paddingTopLeft:[64,124],paddingBottomRight:[64,56],maxZoom:16});
   drawFollowBuses();
+  clampMapPins(); /* long end labels stay inside the map box */
 }
 function ensureFollowMap(tries){
   if(!followState)return;
@@ -9727,6 +9847,7 @@ function ensureFollowMap(tries){
       followMap.on("dragstart",function(){
         if(followState)followState._panned=true;
         setFollowMe(false)});
+      followMap.on("moveend zoomend",clampMapPins);
     }
     setTimeout(function(){
       if(!followState)return;
@@ -10691,7 +10812,7 @@ function renderAmtsStop(d,requestedName){
         gmaps(name+" AMTS bus stop",lat,lon)+'">Google Maps ↗</a>':"")+'</div>'+
     '<p class="amts-status">'+(rest?"All AMTS routes from here for the rest of today":
       "Next-hour AMTS departures")+' · '+esc(when)+
-    ' · weekday timetable (beta) — check the bus board.</p>';
+    ' · '+timetableDayText()+' (beta) — check the bus board.</p>';
   if(stop.also_matched&&stop.also_matched.length&&norm(name)!==norm(requestedName))
     html+='<p class="amts-status">Showing the feed stop “'+esc(name)+'”.</p>';
   if(amtsCurrentGroups.length){
