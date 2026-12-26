@@ -1728,18 +1728,32 @@ function parsePointText(text){
   if(/google\.[a-z.]+\/maps|maps\.google\./.test(t)&&name)return {gname:name};
   return null;
 }
+/* Every network call goes through here with a hard deadline, so a
+   hung upstream (reclaim.city outage, 26 Dec 2026) can never leave
+   Planning… spinning forever: AbortController cancels the request,
+   and the race guarantees the promise settles even where abort is
+   unavailable or ignored. */
 function fetchTimeout(url,opts,ms){
-  opts=opts||{};
+  opts=opts||{};ms=ms||8000;
+  var ctl=null;
   if(window.AbortController){
-    var ctl=new AbortController();opts.signal=ctl.signal;
-    setTimeout(function(){try{ctl.abort()}catch(e){}},ms||8000);
+    ctl=new AbortController();opts.signal=ctl.signal;
   }
-  return fetch(url,opts);
+  var timer=null;
+  var deadline=new Promise(function(_,reject){
+    timer=setTimeout(function(){
+      if(ctl)try{ctl.abort()}catch(e){}
+      reject(new Error("timeout after "+ms+" ms"));
+    },ms);
+  });
+  return Promise.race([fetch(url,opts),deadline]).then(function(r){
+    clearTimeout(timer);return r;
+  },function(e){clearTimeout(timer);throw e});
 }
 function nominatimSearch(q){
   var url="https://nominatim.openstreetmap.org/search?format=jsonv2&limit=6"+
     "&viewbox=72.35,23.38,72.88,22.82&bounded=1&q="+encodeURIComponent(q);
-  return fetchTimeout(url,{headers:{"Accept":"application/json"}},7000)
+  return fetchTimeout(url,{headers:{"Accept":"application/json"}},3000)
     .then(function(r){return r.json()}).catch(function(){return []});
 }
 /* Google's pin for a junction name can sit far from the junction
@@ -1894,7 +1908,7 @@ function placesFetch(path,opts){
     options.headers={"Content-Type":"text/plain;charset=UTF-8"};
     options.body=JSON.stringify(opts.body);
   }
-  return fetch(url,options).then(function(r){
+  return fetchTimeout(url,options,opts.timeout||3000).then(function(r){
     return r.json().catch(function(){return {}}).then(function(data){
       if(r.ok)return data;
       var err=(data&&data.error)||{};
@@ -1958,7 +1972,7 @@ function resolveGoogleItem(it,which){
   var path="places/"+encodeURIComponent(it.googlePlaceId)+
     (placesSessions[which]?"?sessionToken="+
       encodeURIComponent(placesSessions[which]):"");
-  return placesFetch(path,{
+  return placesFetch(path,{timeout:5000,
     fields:"id,displayName,formattedAddress,location"}).then(function(place){
     placesSessions[which]=null; /* session ends on selection */
     placesSucceeded();
@@ -2204,8 +2218,21 @@ function wirePicker(which){
        ("Vijay Char Rasta") and render at the very top, above any
        partial station matches (Vijay Nagar / Vijay Park), so they
        are on screen above the keypad instead of buried under it.
-       A full-match AMTS stop likewise leads. */
-    var stationFull=(state.stations||[]).some(function(it){return it._all});
+       A full-match AMTS stop likewise leads. Partial stations
+       (matching only one typed word) are demoted to the very
+       bottom in every branch — including when a full-match AMTS
+       stop leads, where they used to sit between the AMTS group
+       and Google Places and push "Vijay Char Rasta" behind the
+       keyboard (25 Dec 2026 audit). They stay in the list as a
+       fallback for when Google/AMTS return nothing, instead of
+       being dropped outright. Single-word queries are unchanged. */
+    var fullStations=multiWord
+      ?(state.stations||[]).filter(function(it){return it._all})
+      :(state.stations||[]);
+    var partialStations=multiWord
+      ?(state.stations||[]).filter(function(it){return !it._all})
+      :[];
+    var stationFull=fullStations.length>0;
     var amtsFull=multiWord&&state.amts&&
       state.amts.some(function(it){return it._all});
     var googleFirst=multiWord&&state.google&&state.google.length&&
@@ -2240,11 +2267,11 @@ function wirePicker(which){
     }
     if(googleFirst){
       googleBlock();
-      group("Stations",state.stations||[]);
+      group("Stations",fullStations);
       amtsAndOther();
+      group("Stations",partialStations);
     }else if(amtsFull&&!stationFull){
       group("AMTS stops",state.amts);
-      group("Stations",state.stations||[]);
       googleBlock();
       /* other places only — AMTS already shown at the top */
       if(state.google!==null&&(amtsReady||multiWord)){
@@ -2256,8 +2283,9 @@ function wirePicker(which){
           (state.other||[]).filter(function(it){
             return !shownNames[norm(it.name)]}));
       }
+      group("Stations",partialStations);
     }else{
-      group("Stations",state.stations||[]);
+      group("Stations",fullStations);
       /* Multi-word place queries ("IIM Ahmedabad"): Google places
          come before AMTS stops, and are not held back waiting for
          the AMTS answer — AMTS rows then insert below, shifting
@@ -2267,6 +2295,7 @@ function wirePicker(which){
         group("AMTS stops",state.amts);
       googleBlock();
       amtsAndOther();
+      group("Stations",partialStations);
     }
     var settled=state.amts!==null&&state.google!==null&&
       (state.google.length>0||state.other!==null);
@@ -2329,6 +2358,11 @@ function wirePicker(which){
         return (b.m.allMatched?1:0)-(a.m.allMatched?1:0)||
           b.m.score-a.m.score||a.st.name.localeCompare(b.st.name)})
       .map(function(x){x.st._allMatched=x.m.allMatched;return x.st});
+    /* The alias is an intended full match ("terminal 1", "hansol
+       airport") even though those words are not in the station
+       name — without this it would be demoted as a partial
+       multi-word match, or keep a stale flag from an earlier query. */
+    if(alias)alias._allMatched=true;
     if(alias&&list.indexOf(alias)===-1)list.unshift(alias);
     else if(alias){list.splice(list.indexOf(alias),1);list.unshift(alias)}
     return list
@@ -2763,7 +2797,7 @@ function fetchJson(url){
      to the browser's HTTP cache (the feed sends max-age=10, so a
      cached copy could add up to 10 s; the 10–45 min fix ages users
      see are in the source feed itself, not added here). */
-  return fetch(url,{cache:"no-store"}).then(function(r){
+  return fetchTimeout(url,{cache:"no-store"},3000).then(function(r){
     if(!r.ok)throw new Error(r.status);
     return r.json();
   }).catch(function(){return null});
@@ -2782,8 +2816,8 @@ function fetchEbusFeed(){
     if(d&&d.buses)return d;
     if(Date.now()-ebusProxyAt<45000)return {buses:null,keep:true};
     ebusProxyAt=Date.now();
-    return fetch("https://r.jina.ai/https://maps.reclaim.city/gsrtc/live/vehicles.json",
-      {cache:"no-store"})
+    return fetchTimeout("https://r.jina.ai/https://maps.reclaim.city/gsrtc/live/vehicles.json",
+      {cache:"no-store"},3000)
       .then(function(r){return r.ok?r.text():""})
       .then(function(txt){
         var i=txt.indexOf("{");
@@ -3023,6 +3057,18 @@ function fetchLive(){
     if(liveOk.amts)trackStopped(liveAmts,"amts");
     if(liveOk.ebus)trackStopped(liveEbus,"ebus");
     paintLiveStats();
+    if(liveOk.brts){
+      var downNote=$("liveDownNote");
+      if(downNote){
+        if(downNote.getAttribute("data-bus-down")==="1")
+          downNote.textContent="Bus timetable lookup temporarily "+
+            "unavailable — showing built-in timetable estimates. "+
+            "Live bus GPS is back; tap Go again to retry the "+
+            "AMTS timetable options.";
+        else if(downNote.parentNode)
+          downNote.parentNode.removeChild(downNote);
+      }
+    }
     $("livePill").textContent=livePillText(st,liveAt);
     var amtsLiveStatus=$("amtsLiveStatus");
     if(amtsLiveStatus)amtsLiveStatus.textContent=!liveOk.amts
@@ -3232,10 +3278,16 @@ function updateLiveStrips(){
 }
 
 /* ---------- plan ---------- */
+/* reclaim.city timetable API, hard-capped at 3 s: route planning
+   renders from the built-in Metro/BRTS/eBus/GSRTC timetable rather
+   than waiting on this (or on the live GPS feed) during an outage. */
 function api(path,params){
   var qs=Object.keys(params).map(function(k){return encodeURIComponent(k)+"="+encodeURIComponent(params[k])}).join("&");
-  return fetchTimeout("https://api.reclaim.city/transit/v1/"+path+"?"+qs,{},10000)
-    .then(function(r){return r.json()});
+  return fetchTimeout("https://api.reclaim.city/transit/v1/"+path+"?"+qs,{},3000)
+    .then(function(r){
+      if(!r.ok)throw new Error("reclaim "+r.status);
+      return r.json();
+    });
 }
 /* ---------- multimodal graph routing ----------
    Nodes: every metro station + every Janmarg BRTS stop + every Gandhinagar
@@ -5200,12 +5252,20 @@ function fetchBusPlans(from,to){
   return Promise.all(queries.map(function(q){
     return api("plan",{system:"amts",from:q[0],to:q[1],max:5})
       .then(function(d){
-        if(!d||!d.from||!d.to||d.from.warning||d.to.warning)return [];
-        if(hav(from.lat,from.lon,d.from.lat,d.from.lon)>1500)return [];
-        if(hav(to.lat,to.lon,d.to.lat,d.to.lon)>1500)return [];
-        return d.options||[];
-      }).catch(function(){return []});
-  })).then(function(lists){
+        if(!d||!d.from||!d.to||d.from.warning||d.to.warning)
+          return {options:[]};
+        if(hav(from.lat,from.lon,d.from.lat,d.from.lon)>1500)
+          return {options:[]};
+        if(hav(to.lat,to.lon,d.to.lat,d.to.lon)>1500)
+          return {options:[]};
+        return {options:d.options||[]};
+      }).catch(function(){return {options:[],failed:true}});
+  })).then(function(results){
+    var lists=results.map(function(r){return r.options});
+    /* Every query failed/timed out = reclaim unreachable, which is
+       different from "reclaim answered, no bus plan": the planner
+       says so and falls back to the built-in timetable. */
+    var down=results.length>0&&results.every(function(r){return r.failed});
     /* Dedupe by mode+route+board/alight only (apiPlanSig): the same
        option returned by several queries, or at a different departure
        with a different wait estimate, is one plan — keep the fastest
@@ -5218,7 +5278,7 @@ function fetchBusPlans(from,to){
       var sig=apiPlanSig(o);
       if(!sig||seen[sig])return;seen[sig]=true;out.push(o);
     });
-    return out;
+    return {options:out,down:down};
   });
 }
 /* Salvage a mixed timetable option when AMTS is off: keep its eBus/BRTS
@@ -5489,7 +5549,19 @@ function salvageBusCard(opt,from,to,wasMixed){
       follows the bus; and a selected bus step's segment is not
       drawn at all under its whole-route overlay (the overlay's
       purple stretch, or its fallback, is the one line), with the
-      journey layer redrawn when the route stops/road path land. */
+      journey layer redrawn when the route stops/road path land.
+   22. Outage resilience (26 Dec 2026): reclaim.city down left Go
+     stuck on Planning… forever — fetchLive/fetchJson and the eBus
+     proxy fetch had no timeout and planning awaited the live feed.
+     Planning no longer waits on live GPS (background refresh +
+     latest snapshot, live lines repaint when it answers); every
+     reclaim call (live feed, timetable API, eBus proxy) and Google
+     Places is hard-capped at 3 s via AbortController; when reclaim
+     is unreachable the built-in Metro/BRTS/eBus/GSRTC timetable
+     renders at once under "Live bus GPS temporarily unavailable —
+     showing timetable estimates", AMTS options are honestly marked
+     unloadable instead of "no AMTS plan", and the note clears
+     itself when the feed recovers. */
 $("planBtn").addEventListener("click",function(){
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
@@ -5499,9 +5571,16 @@ $("planBtn").addEventListener("click",function(){
   if(!fromText||!toText){box.innerHTML='<div class="warn">Pick both ends first.</div>';
     box.scrollIntoView({behavior:"smooth",block:"start"});return}
   var btn=$("planBtn");btn.disabled=true;btn.textContent="Planning…";
-  Promise.all([resolveEndpoint(fromText,"from"),resolveEndpoint(toText,"to"),fetchLive()])
+  /* Live GPS is never on the planning critical path (26 Dec 2026
+     outage: Go stuck on Planning… forever because fetchLive had no
+     timeout and planning awaited it). Refresh it in the background;
+     the cards use the latest snapshot (the 15 s poll keeps it
+     current) and updateLiveStrips repaints their live lines when
+     the feed answers. */
+  var livePromise=fetchLive().catch(function(){return null});
+  Promise.all([resolveEndpoint(fromText,"from"),resolveEndpoint(toText,"to")])
   .then(function(res){
-    var from=res[0],to=res[1],live=res[2].brts;
+    var from=res[0],to=res[1],live=liveBrts;
     var bad=!from||from.shortLink||from.outside?{p:from,t:fromText,which:"from"}
            :!to||to.shortLink||to.outside?{p:to,t:toText,which:"to"}:null;
     if(bad){
@@ -5523,8 +5602,34 @@ $("planBtn").addEventListener("click",function(){
     if(hav(from.lat,from.lon,to.lat,to.lon)<60){
       box.innerHTML='<div class="warn">From and To are basically the same spot.</div>';return null;
     }
-    return fetchBusPlans(from,to).then(function(busOpts){
-      var notes=IS_SUNDAY?'<div class="warn">Sunday: buses and trains run '+
+    /* The reclaim timetable lookup (AMTS/bus options) is capped at
+       3 s inside api(); in parallel, give a just-started live fetch
+       the same 3 s grace only when there is no recent feed read to
+       snapshot — a known outage (recent failed poll) waits for
+       nothing. Either way the built-in timetable renders. */
+    var liveWait=(liveAt&&Date.now()-liveAt<20000)
+      ?Promise.resolve()
+      :Promise.race([livePromise,
+          new Promise(function(r){setTimeout(r,3000)})]);
+    return Promise.all([fetchBusPlans(from,to),liveWait])
+    .then(function(planRes){
+      var busOpts=planRes[0].options,busPlanDown=!!planRes[0].down;
+      live=liveBrts;
+      var liveDown=!liveOk.brts;
+      var notes="";
+      if(liveDown||busPlanDown){
+        notes+='<div class="warn" id="liveDownNote" data-bus-down="'+
+          (busPlanDown?"1":"0")+'">'+
+          (liveDown
+            ?"Live bus GPS temporarily unavailable — showing timetable estimates"
+            :"Bus timetable lookup temporarily unavailable — showing built-in timetable estimates")+
+          (busPlanDown
+            ?". AMTS timetable options couldn't be loaded right now — "+
+             "the Metro, BRTS, eBus and GSRTC options below are from "+
+             "the built-in timetable. Tap Go again in a bit to retry."
+            :".")+"</div>";
+      }
+      notes+=IS_SUNDAY?'<div class="warn">Sunday: buses and trains run '+
         'thinner than the weekday timetable — waits below are lengthened '+
         '(~30% fewer services assumed).</div>':"";
       notes+=metroStatusNotes(from,to);
@@ -5901,7 +6006,7 @@ $("planBtn").addEventListener("click",function(){
         var giftEvening=(/gift/.test(norm(from.name)+norm(to.name))||
           hav(from.lat,from.lon,23.15336,72.68555)<2500||
           hav(to.lat,to.lon,23.15336,72.68555)<2500)&&planNowMin()>1153;
-        if(!amtsCards.length&&!giftEvening)
+        if(!amtsCards.length&&!giftEvening&&!busPlanDown)
           amtsCards=['<div class="warn">No AMTS timetable plan for this trip either'+
           ((planNowMin()>=1320||planNowMin()<330)
             ?' — most AMTS routes end around 11:00 pm (a few later), first buses ~5:15–6:00 am.'
