@@ -652,6 +652,7 @@ ol.line-stops li{position:relative}
 .route-num.ebus-num{background:var(--green)}
 .route-num.amts-num{background:#8a5a12}
 .route-num.air-num{background:var(--navy-ink)}
+.route-num.gsrtc-num{background:#8c2f39}
 /* AMTS is search-first, never a full route/stop dump: one box finds a
    stop or a route, results are capped, and long stop lists stay folded
    inside the chosen route. */
@@ -862,8 +863,8 @@ details.fold .fold-title .ls-main{flex:1}
       <p>Start typing a place, apartment, mall,
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
-      Routes use Metro + Janmarg BRTS + Gandhinagar eBus + GSRTC (Pathikashram ↔ Ahmedabad, timetable estimate) + walking;
-      AMTS is off unless you switch it on or pick an AMTS stop as From/To; with it on, metro + AMTS combinations are planned too (AMTS leg from the built-in timetable). First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks are estimates: GMRC publishes first/last trains and the gap between trains (Yellow ~24 min after 8 am), not exact departures or live trains, so “next train approx ~5:38 pm” means average wait — the real train can be earlier or later. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1). For Terminal 2 (international), ride to Terminal 1 and take the free inter-terminal shuttle; Airport Circle is not a shortcut to T2.</p>
+      Routes use Metro + Janmarg BRTS + Gandhinagar eBus + GSRTC (Pathikashram ↔ Ahmedabad corridor, E-07 Krishnanagar ↔ Pathikashram, and the listed GIFT City electric buses from Narol / Shantipura / Sarkhej / Paldi / Pathikashram — all timetable estimates, no live GPS) + walking;
+      AMTS is off unless you switch it on or pick an AMTS stop as From/To; with it on, metro + AMTS combinations are planned too (AMTS leg from the built-in timetable). First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (Pathikashram corridor last ~11:41 pm to Ahmedabad / ~9:10 pm back; E-07 Krishnanagar ↔ Pathikashram approx hourly 5:00 am–10:00 pm; GIFT City electric buses only at their listed morning/evening departures, none on Sundays or 2nd/4th Saturdays) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks are estimates: GMRC publishes first/last trains and the gap between trains (Yellow ~24 min after 8 am), not exact departures or live trains, so “next train approx ~5:38 pm” means average wait — the real train can be earlier or later. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1). For Terminal 2 (international), ride to Terminal 1 and take the free inter-terminal shuttle; Airport Circle is not a shortcut to T2.</p>
       </details>
     </div>
     <section id="followView" class="hidden" aria-label="Selected route: map and instructions">
@@ -1164,21 +1165,30 @@ details.fold .fold-title .ls-main{flex:1}
 
     <section class="st-section hidden" id="st-gsrtc">
       <div class="st-head"><h2>GSRTC</h2>
-        <span class="st-sum">Pathikashram ↔ Ahmedabad</span></div>
+        <span class="st-sum">Pathikashram corridor · E-07 · GIFT City electric</span></div>
       <div id="gsrtcInfo">
-        <p class="st-intro">A busy twin-city corridor from
-          <b>Pathikashram (Sector 11, Gandhinagar)</b> — many of the 184 listed
-          Gandhinagar → Ahmedabad departures are through intercity buses, not only
-          Pathikashram shuttles. There is no single GSRTC route number for this
-          corridor, so none is shown; check the destination board.</p>
+        <p class="st-intro">Three timetable-backed GSRTC services work in the
+          planner, none with live GPS here: the busy
+          <b>Pathikashram (Sector 11, Gandhinagar) ↔ Ahmedabad</b> corridor
+          (many of the 184 listed Gandhinagar → Ahmedabad departures are
+          through intercity buses, so no single route number is shown);
+          <b>E-07 Krishnanagar ↔ Pathikashram</b> AC electric via Indira
+          Bridge and Gh-0/1/2; and the <b>GIFT City electric buses</b>
+          from Narol, Shantipura, Sarkhej, Paldi and Pathikashram at their
+          listed morning/evening departures only.</p>
         <div class="fact-grid">
-          <div class="fact"><b>Every ~15–20 min</b><span>daytime, all services counted together</span></div>
-          <div class="fact"><b>50–70 min ride</b><span>Ranip quicker, ~40–45 min</span></div>
+          <div class="fact"><b>Pathikashram corridor</b><span>every ~15–20 min daytime · 50–70 min ride</span></div>
           <div class="fact"><b>Gandhinagar → Ahmedabad</b><span>first ~4:30 am · last ~11:41 pm</span></div>
           <div class="fact"><b>Ahmedabad → Gandhinagar</b><span>first ~5:00 am · last ~9:10 pm — ends much earlier</span></div>
-          <div class="fact"><b>Fare ≈ ₹25–50</b><span>by bus type: ordinary / express / AC</span></div>
-          <div class="fact"><b>No live GPS here</b><span>timetable estimate in plans</span></div>
+          <div class="fact"><b>E-07 Krishnanagar</b><span>approx hourly · 5:00 am–10:00 pm · ~55 min</span></div>
+          <div class="fact"><b>GIFT City electric</b><span>listed departures only · no Sundays / 2nd &amp; 4th Saturdays</span></div>
+          <div class="fact"><b>Fare ≈ ₹25–50</b><span>by distance &amp; bus type · no live GPS here</span></div>
         </div>
+        <div class="card route-list" id="gsrtcRoutes" style="padding-top:6px;padding-bottom:6px;margin-bottom:12px"></div>
+        <p class="st-note" style="margin-top:0">Tap a route for its stops in
+          order. E-07 and GIFT City intermediate stop times are estimated
+          from the stop order between the listed end times — the bus board
+          and conductor win if they differ.</p>
         <div class="air-card">
           <h3>Stops in the planner</h3>
           <p class="via">Tap a stop for its map and Set as From / To
@@ -1191,6 +1201,15 @@ details.fold .fold-title .ls-main{flex:1}
             <button type="button" data-station-gsrtc="Kalupur">Kalupur <span class="tag gsrtc">GSRTC</span></button>
             <button type="button" data-station-gsrtc="Ranip">Ranip <span class="tag gsrtc">GSRTC</span></button>
             <button type="button" data-station-gsrtc="ISKCON Cross Road">ISKCON Cross Road <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="Krishnanagar">Krishnanagar <span class="tag gsrtc">E-07</span></button>
+            <button type="button" data-station-gsrtc="Indira Bridge">Indira Bridge <span class="tag gsrtc">E-07</span></button>
+            <button type="button" data-station-gsrtc="Infocity (Gh-0)">Gh-0 <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="Gh-1">Gh-1 <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="Gh-2">Gh-2 <span class="tag gsrtc">GSRTC</span></button>
+            <button type="button" data-station-gsrtc="Narol">Narol <span class="tag gsrtc">GIFT</span></button>
+            <button type="button" data-station-gsrtc="Shantipura">Shantipura <span class="tag gsrtc">GIFT</span></button>
+            <button type="button" data-station-gsrtc="Sarkhej (Ujala Circle)">Sarkhej <span class="tag gsrtc">GIFT</span></button>
+            <button type="button" data-station-gsrtc="GIFT City">GIFT City <span class="tag gsrtc">GIFT</span></button>
           </div>
           <p class="via">Geeta Mandir is the main Ahmedabad terminus;
             ISKCON Cross Road is on the SG Highway side.</p>
@@ -1205,9 +1224,20 @@ details.fold .fold-title .ls-main{flex:1}
             dropping point south of Ahmedabad Junction, near Sarangpur Darwaja BRTS.
             Pathikashram terminal is ~500 m east of the eBus stop of the same name.</p>
         </div>
-        <p class="st-note">The live feed here carries Gandhinagar city eBus only, not GSRTC
-          intercity buses. GSRTC tracks its buses in its own “Track Bus” / GSRTC Live
-          Tracking app. External tracker (running buses with countdown/map):
+        <p class="st-note">Sources checked 26 Dec 2026: GIFT City departures
+          and stop lists from GIFT City's GSRTC timetable PDF (Aug 2025,
+          still hosted there) —
+          <a href="https://crm.giftgujarat.in/uploads/GSRTC.pdf" target="_blank" rel="noopener">GSRTC Bus Time Table (PDF) ↗</a>;
+          E-07 Krishnanagar ↔ Pathikashram from the bus board (Pathika –
+          Indira Bridge – Krishnanagar) and published Krishnanagar ↔
+          Gandhinagar stop lists, approx hourly 5:00 am–10:00 pm. The
+          reclaim.city India_GTFS GSRTC feed was checked too: it is
+          town-level intercity only (Ahmedabad / Gandhinagar as single
+          stops, no Krishnanagar / Gh-road / GIFT City stops), so it
+          cannot route these local services. The live feed here carries
+          Gandhinagar city eBus only, not GSRTC buses. GSRTC tracks its
+          buses in its own “Track Bus” / GSRTC Live Tracking app.
+          External tracker (running buses with countdown/map):
           <a href="https://gsrtc.shivrajsinh.in/ahmedabad-gandhinagar-bus" target="_blank" rel="noopener">Ahmedabad ↔ Gandhinagar GSRTC live list &amp; timetable ↗</a>.</p>
       </div>
     </section>
@@ -1251,7 +1281,7 @@ details.fold .fold-title .ls-main{flex:1}
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations and track paths: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 6:20 am–11:00 pm both ends; Red APMC → Koteshwar Road 6:20 am–11:10 pm, Koteshwar Road → APMC 6:16 am–11:00 pm; Yellow Koteshwar Road → Mahatma Mandir 6:55 am–9:20 pm, Mahatma Mandir → Koteshwar Road 6:40 am–9:00 pm, last APMC → Mahatma Mandir ~8:45 pm; Violet GNLU → GIFT City 7:36 am–6:57 pm, last GIFT City → APMC ~7:13 pm, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18 am–4:06 pm, every ~12 min via PDEU per Moovit BUS-3, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; ride times and waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) are estimates, and the ≈ fare on each card uses the checked slabs (25 Dec 2026): metro ₹5 to 2.5 km then +₹5 per 5 km to ₹40 on the along-track distance (so Paldi → Kalupur is ≈ ₹15 at ~7.6 km of track, not the 6.8 km straight-line sum), one fare across a metro interchange; BRTS/AMTS/eBus ₹5/10/15/20/25/30 at 3/5/8/14/20 km, a BRTS-to-BRTS change inside the same station is one through ticket on the combined distance (airport BRTS ₹50 flat is always its own ticket), and Details shows the per-ticket breakdown (e.g. BRTS ₹5 + Metro ₹15); GSRTC estimated by distance within its ₹25–50 range by bus type — the ticket window/conductor fare wins if it differs — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS and AMTS stops west of the tracks (Kalupur Railway Station, Kalupur Terminus and Kalupur AMTS stops included) the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 10:45 pm from the terminus, short workings earlier; that last bus still reaches late stops afterwards — e.g. the last 101 at Andhjan Mandal is ~11:56 pm, the 10:45 pm RTO Circle bus on its circular trip; airport 15 last 10:45 pm from Terminal 1 / 10:10 pm from ISKCON, 18 last 10:45 pm, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 6:00 am–9:45 pm), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~11:41 pm, Ahmedabad → Gandhinagar last ~9:10 pm), and AMTS timetable legs checked against an approximate 5:15 am–11:59 pm boarding window. If the reclaim.city lookup is unreachable, AMTS options are planned from a built-in copy of its open timetable (feed 23 Nov 2026) and labelled “built-in timetable”, and a BRTS/eBus timetable option is shown even when the metro is faster — a search never loses its bus options just because live GPS is down. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) is a timetable estimate — frequent (~15–20 min daytime), 50–70 min, fare ≈ ₹25–50 by bus type, no live GPS in this site's feed.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 6:20 am–11:00 pm both ends; Red APMC → Koteshwar Road 6:20 am–11:10 pm, Koteshwar Road → APMC 6:16 am–11:00 pm; Yellow Koteshwar Road → Mahatma Mandir 6:55 am–9:20 pm, Mahatma Mandir → Koteshwar Road 6:40 am–9:00 pm, last APMC → Mahatma Mandir ~8:45 pm; Violet GNLU → GIFT City 7:36 am–6:57 pm, last GIFT City → APMC ~7:13 pm, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18 am–4:06 pm, every ~12 min via PDEU per Moovit BUS-3, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; ride times and waits (Yellow every ~24 min, ~40 before 8 am; Red every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day) are estimates, and the ≈ fare on each card uses the checked slabs (25 Dec 2026): metro ₹5 to 2.5 km then +₹5 per 5 km to ₹40 on the along-track distance (so Paldi → Kalupur is ≈ ₹15 at ~7.6 km of track, not the 6.8 km straight-line sum), one fare across a metro interchange; BRTS/AMTS/eBus ₹5/10/15/20/25/30 at 3/5/8/14/20 km, a BRTS-to-BRTS change inside the same station is one through ticket on the combined distance (airport BRTS ₹50 flat is always its own ticket), and Details shows the per-ticket breakdown (e.g. BRTS ₹5 + Metro ₹15); GSRTC estimated by distance within its ₹25–50 range by bus type — the ticket window/conductor fare wins if it differs — GMRC publishes gaps, not per-station departures, and no live trains, so metro boarding clocks are average-wait approximations. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS and AMTS stops west of the tracks (Kalupur Railway Station, Kalupur Terminus and Kalupur AMTS stops included) the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 10:45 pm from the terminus, short workings earlier; that last bus still reaches late stops afterwards — e.g. the last 101 at Andhjan Mandal is ~11:56 pm, the 10:45 pm RTO Circle bus on its circular trip; airport 15 last 10:45 pm from Terminal 1 / 10:10 pm from ISKCON, 18 last 10:45 pm, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 6:00 am–9:45 pm), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~11:41 pm, Ahmedabad → Gandhinagar last ~9:10 pm), and AMTS timetable legs checked against an approximate 5:15 am–11:59 pm boarding window. If the reclaim.city lookup is unreachable, AMTS options are planned from a built-in copy of its open timetable (feed 23 Nov 2026) and labelled “built-in timetable”, and a BRTS/eBus timetable option is shown even when the metro is faster — a search never loses its bus options just because live GPS is down. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC is timetable estimate only, no live GPS in this site's feed: Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) frequent (~15–20 min daytime), 50–70 min; E-07 Krishnanagar ↔ Pathikashram via Indira Bridge / Gh-0/1/2 approx hourly 5:00 am–10:00 pm; GIFT City electric buses (Narol / Shantipura / Sarkhej / Paldi / Pathikashram) at the listed departures in GIFT City's Aug 2025 GSRTC timetable PDF, none on Sundays or 2nd/4th Saturdays, intermediate times estimated from stop order; fare ≈ ₹25–50 by distance and bus type. The reclaim.city India_GTFS GSRTC feed is town-level intercity only and has no local Krishnanagar/Gh-road/GIFT City stops.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -1592,6 +1622,152 @@ var GSRTC_LINKS=[
  ["Ranip",42,"SG Highway / Ranip side"],
  ["ISKCON Cross Road",60,"SG Highway side — only buses routed via ISKCON stop here"]
 ];
+/* GSRTC local electric services — timetable-backed, NO live GPS.
+   E-07 Krishnanagar <-> Pathikashram: AC electric via Indira Bridge,
+   Bhaijipura, Kudasan, Sargasan, Gh-0/1/2 (bus board reads
+   "Pathika - Indira Bridge - Krishnanagar", seen 26 Dec 2026;
+   published Krishnanagar <-> Gandhinagar lists give approx hourly,
+   5:00 am-10:00 pm). No exact departure list is published, so it is
+   routed as an hourly window with a ~30 min average wait — never as
+   a departure board.
+   GIFT City electric buses: exact listed departures + stop lists
+   from GIFT City's GSRTC timetable PDF (Aug 2025, checked
+   26 Dec 2026): Narol / Shantipura / Sarkhej / Paldi / Pathikashram
+   <-> GIFT City, morning in, evening out, some double-decker trips.
+   The PDF states the electric services do not run on Sundays or
+   2nd & 4th Saturdays — enforced in busBoarding(). Intermediate
+   offsets are estimated from the stop order between the listed end
+   times. The reclaim.city India_GTFS gujarat/gsrtc feed was checked
+   26 Dec 2026 and cannot supply these: 218 town-level stops only
+   (Ahmedabad, Gandhinagar as single points), no local stops. */
+var GSRTC_ROUTE_DEFS=[
+ {code:"E-07",label:"GSRTC E-07",a:"Krishnanagar",b:"Pathikashram",
+  every:60,wait:30,fixedWait:true,windows:[[300,1320]],
+  via:"AC electric via Indira Bridge, Bhaijipura, Kudasan, Sargasan, Gh-0/1/2",
+  note:"Approx hourly, 5:00 am–10:00 pm both ways — no published departure list, so the wait is an average; check the board at the stand.",
+  totalF:55,totalR:55,stops:[
+   ["Krishnanagar",23.06028,72.64339,0],
+   ["Indira Bridge",23.08592,72.62991,12],
+   ["Bhaijipura",23.16114,72.63148,24],
+   ["Kudasan",23.17044,72.62343,31],
+   ["Sargasan Chokdi",23.19268,72.61505,37],
+   ["Infocity (Gh-0)",23.19726,72.63099,42],
+   ["Gh-1",23.20186,72.63221,46],
+   ["Gh Dedh (1.5)",23.20447,72.63354,48],
+   ["Gh-2",23.20886,72.63632,51],
+   ["Pathikashram",23.21696,72.64240,55]]},
+ {code:"GIFT",label:"GSRTC GIFT City electric",a:"Narol",b:"GIFT City",
+  giftElectric:true,depF:[490,540],depR:[1080,1095,1110,1155],
+  via:"via CTM, Rabari Colony, Viratnagar, Krishnanagar Workshop, Sardar Chowk, Galaxy (Naroda), Nana Chiloda",
+  totalF:65,totalR:75,stops:[
+   ["Narol",22.97297,72.58954,0],
+   ["Isanpur",22.97620,72.60240,6],
+   ["Ghodasar",22.97850,72.61018,10],
+   ["Jashodanagar Char Rasta",22.98383,72.62398,14],
+   ["Express Highway Junction",22.98724,72.62762,17],
+   ["CTM Cross Road",22.99129,72.63176,21],
+   ["Rabari Colony",23.00458,72.63729,25],
+   ["Viratnagar",23.02754,72.63884,30],
+   ["Bapunagar",23.03401,72.63400,34],
+   ["Sardar Chowk",23.05074,72.64907,39],
+   ["Krishnanagar Workshop",23.06419,72.64273,42],
+   ["Galaxy (Naroda)",23.07706,72.65348,48],
+   ["Naroda GIDC",23.09675,72.67396,54],
+   ["Nana Chiloda",23.10042,72.66298,58],
+   ["GIFT City",23.16473,72.68016,65]]},
+ {code:"GIFT",label:"GSRTC GIFT City electric",a:"Shantipura",b:"GIFT City",
+  giftElectric:true,depF:[480,510,540],depR:[1050,1095,1110],
+  via:"via Sarkhej/Sanand Cross Road, ISKCON, Thaltej, Sola, Gota, Vaishnodevi, Adalaj, Sargasan, Gh-0",
+  totalF:75,totalR:80,stops:[
+   ["Shantipura",22.98774,72.47085,0],
+   ["Sarkhej Sanand Cross Road",22.98452,72.49646,5],
+   ["ISKCON Cross Road",23.02715,72.50850,16],
+   ["Rajpath Club",23.03472,72.50955,18],
+   ["Thaltej",23.05023,72.50973,22],
+   ["Sola Cross Road",23.05272,72.54691,27],
+   ["Gujarat High Court",23.07966,72.52646,31],
+   ["Gota Cross Road",23.09896,72.53169,36],
+   ["Nirma University",23.12726,72.54011,42],
+   ["Vaishnodevi Circle",23.13811,72.54301,45],
+   ["Adalaj S.T. Stand",23.17520,72.57604,52],
+   ["Sargasan Chokdi",23.19268,72.61505,58],
+   ["Infocity (Gh-0)",23.19726,72.63099,62],
+   ["Reliance Circle (Kudasan)",23.17548,72.62828,66],
+   ["Raksha Shakti Circle",23.18577,72.63841,69],
+   ["GIFT City",23.16473,72.68016,75]]},
+ {code:"GIFT",label:"GSRTC GIFT City electric",a:"Sarkhej",b:"GIFT City",
+  giftElectric:true,depF:[465,500,510],depR:[1035,1125,1155],
+  via:"from Ujala Circle via ISKCON, Thaltej, Sola, Gota, Vaishnodevi, Adalaj, Sargasan, Gh-0 (one double-decker trip each way)",
+  totalF:70,totalR:65,stops:[
+   ["Sarkhej (Ujala Circle)",22.97988,72.49233,0],
+   ["Sarkhej Sanand Cross Road",22.98452,72.49646,4],
+   ["ISKCON Cross Road",23.02715,72.50850,14],
+   ["Rajpath Club",23.03472,72.50955,16],
+   ["Thaltej",23.05023,72.50973,20],
+   ["Sola Cross Road",23.05272,72.54691,25],
+   ["Gujarat High Court",23.07966,72.52646,29],
+   ["Gota Cross Road",23.09896,72.53169,34],
+   ["Nirma University",23.12726,72.54011,40],
+   ["Vaishnodevi Circle",23.13811,72.54301,43],
+   ["Adalaj S.T. Stand",23.17520,72.57604,50],
+   ["Sargasan Chokdi",23.19268,72.61505,56],
+   ["Infocity (Gh-0)",23.19726,72.63099,60],
+   ["Reliance Circle (Kudasan)",23.17548,72.62828,64],
+   ["Raksha Shakti Circle",23.18577,72.63841,67],
+   ["GIFT City",23.16473,72.68016,70]]},
+ {code:"GIFT",label:"GSRTC GIFT City electric",a:"Paldi",b:"GIFT City",
+  giftElectric:true,depF:[490,510],depR:[1095,1110,1155],
+  via:"via Income Tax, RTO Circle, Motera, Visat, Tapovan, Koba, Bhaijipura, GNLU, PDEU",
+  totalF:60,totalR:75,stops:[
+   ["Paldi",23.01403,72.56491,0],
+   ["Income Tax Circle",23.04172,72.56974,8],
+   ["Usmanpura",23.04584,72.56498,11],
+   ["RTO Circle",23.06835,72.58108,16],
+   ["Motera Cross Road",23.09193,72.59015,23],
+   ["Visat -Gandhinagar Junction",23.09736,72.58860,26],
+   ["Tapovan Circle",23.12013,72.61580,32],
+   ["Koba Circle",23.13225,72.63104,36],
+   ["Bhaijipura",23.16114,72.63148,42],
+   ["GNLU",23.15447,72.64747,48],
+   ["PDEU",23.15486,72.66121,53],
+   ["GIFT City",23.16473,72.68016,60]]},
+ {code:"GIFT",label:"GSRTC GIFT City electric",a:"Pathikashram",b:"GIFT City",
+  giftElectric:true,depF:[530,540,780,930,1100],
+  depR:[540,560,565,570,580,750,810,960,1095,1110],
+  via:"via Sector-6/7, Gh-2, Gh-0, Reliance Circle, Raksha Shakti Circle (some double-decker trips)",
+  totalF:20,totalR:25,stops:[
+   ["Pathikashram",23.21696,72.64240,0],
+   ["Sector-6/7",23.21220,72.63835,3],
+   ["Gh-2",23.20886,72.63632,5],
+   ["Infocity (Gh-0)",23.19726,72.63099,8],
+   ["Reliance Circle (Kudasan)",23.17548,72.62828,11],
+   ["Raksha Shakti Circle",23.18577,72.63841,13],
+   ["GIFT City",23.16473,72.68016,20]]}
+];
+var GSRTC_SEQ=[];
+GSRTC_ROUTE_DEFS.forEach(function(d){
+  var revStops=d.stops.slice().reverse().map(function(s){
+    return [s[0],s[1],s[2],
+      Math.round((d.totalF-s[3])*d.totalR/d.totalF)]});
+  GSRTC_SEQ.push({id:d.code+" "+d.a+" → "+d.b,code:d.code,label:d.label,
+    towards:d.b,dir:"fwd",every:d.every||null,wait:d.wait||0,
+    fixedWait:!!d.fixedWait,giftElectric:!!d.giftElectric,
+    departures:d.depF||null,windows:d.windows||null,via:d.via,
+    note:d.note||"",stops:d.stops});
+  GSRTC_SEQ.push({id:d.code+" "+d.b+" → "+d.a,code:d.code,label:d.label,
+    towards:d.a,dir:"rev",every:d.every||null,wait:d.wait||0,
+    fixedWait:!!d.fixedWait,giftElectric:!!d.giftElectric,
+    departures:d.depR||null,windows:d.windows||null,via:d.via,
+    note:d.note||"",stops:revStops});
+});
+/* every GSRTC sequence stop joins the station index (search + chips) */
+GSRTC_SEQ.forEach(function(r){r.stops.forEach(function(s){
+  if(!GSRTC_STOPS.some(function(x){return norm(x[0])===norm(s[0])}))
+    GSRTC_STOPS.push([s[0],s[1],s[2]]);
+})});
+function gsrtcLabel(route){
+  return route&&route.label?route.label:"GSRTC";
+}
 /* unified station index. A same-name metro and BRTS station are often
    hundreds of metres apart (Kalupur ~730 m, Vadaj ~1.5 km), so each keeps
    its own pin: lat/lon = metro pin if any, brtsLat/brtsLon = BRTS pin.
@@ -2356,8 +2532,14 @@ function wirePicker(which){
         return !x.m.weak&&x.m.anchored&&
           (norm(x.st.name).indexOf(q)>-1||x.m.score>=3)})
       .sort(function(a,b){
-        return (b.m.allMatched?1:0)-(a.m.allMatched?1:0)||
-          b.m.score-a.m.score||a.st.name.localeCompare(b.st.name)})
+        /* exact name first: "Krishnanagar" is the station, not
+           Krishnanagar Workshop; shorter names beat longer ones
+           on a tie for the same reason */
+        return (norm(b.st.name)===q?1:0)-(norm(a.st.name)===q?1:0)||
+          (b.m.allMatched?1:0)-(a.m.allMatched?1:0)||
+          b.m.score-a.m.score||
+          norm(a.st.name).length-norm(b.st.name).length||
+          a.st.name.localeCompare(b.st.name)})
       .map(function(x){x.st._allMatched=x.m.allMatched;return x.st});
     /* The alias is an intended full match ("terminal 1", "hansol
        airport") even though those words are not in the station
@@ -3369,6 +3551,26 @@ var IST_WEEKDAY=(function(){try{
     .format(new Date())}catch(e){
   return ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][new Date().getDay()]}})();
 var IS_SUNDAY=IST_WEEKDAY==="Sun";
+/* IST calendar date, for services with day-of-week rules (the GIFT
+   City GSRTC electric buses do not run on Sundays or 2nd/4th
+   Saturdays, per the GIFT City timetable PDF). */
+var IST_YMD=(function(){try{
+  var parts={};
+  new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Kolkata",
+    day:"numeric",month:"numeric",year:"numeric"})
+    .formatToParts(new Date()).forEach(function(x){
+      parts[x.type]=Number(x.value)});
+  return parts;
+}catch(e){var d=new Date();
+  return {day:d.getDate(),month:d.getMonth()+1,year:d.getFullYear()}}})();
+function giftElectricRuns(dayOffset){
+  var d=new Date(Date.UTC(IST_YMD.year,IST_YMD.month-1,
+    IST_YMD.day+(dayOffset||0)));
+  var dow=d.getUTCDay(),dom=d.getUTCDate();
+  if(dow===0)return false;                       /* Sunday */
+  if(dow===6&&((dom>=8&&dom<=14)||(dom>=22&&dom<=28)))return false;
+  return true;
+}
 var IS_SATURDAY=IST_WEEKDAY==="Sat";
 var SUNDAY_WAIT=IS_SUNDAY?1/0.7:1;
 /* The timetable source is the weekday one; on a weekend the card
@@ -3522,14 +3724,18 @@ function routeWindows(mode,route,dir){
     var w=parseHoursWindow(route.hours);
     return [w||[360,1305]]; /* uncoded corridors: approx 06:00–21:45 */
   }
-  if(mode==="gsrtc")
+  if(mode==="gsrtc"){
+    if(route.windows)return route.windows;      /* E-07 hourly window */
+    if(route.departures)return [[route.departures[0],
+      route.departures[route.departures.length-1]]];
     return dir==="rev"?[[45,45],[300,1270]]:[[30,30],[270,1421]];
+  }
   return [[360,1365]];
 }
 function serviceLabel(mode,route){
   if(mode==="brts")return "BRTS "+(route.airport?route.id:route.base);
   if(mode==="ebus")return "eBus"+(route.code?" "+route.code:"");
-  if(mode==="gsrtc")return "GSRTC";
+  if(mode==="gsrtc")return gsrtcLabel(route);
   return mode;
 }
 /* Can a bus be boarded on this edge at arriveMin (IST minutes)? Mirrors
@@ -3542,7 +3748,9 @@ function serviceLabel(mode,route){
 function busBoarding(edge,arriveMin){
   var offset=edge.offset||0;
   var expected=edge.route.wait||5;
-  if(edge.mode==="gsrtc") /* corridor thins out late evening */
+  if(edge.mode==="gsrtc"&&!edge.route.fixedWait)
+    /* Pathikashram corridor thins out late evening; E-07 keeps its
+       hourly average wait (fixedWait) */
     expected=arriveMin<1200?9:arriveMin<1320?15:25;
   var label=serviceLabel(edge.mode,edge.route);
   function result(wait,board,first,last,kind){
@@ -3553,6 +3761,7 @@ function busBoarding(edge,arriveMin){
   if(edge.departures&&edge.departures.length){
     var deps=edge.departures,firstDep=deps[0]+offset,lastDep=deps[deps.length-1]+offset;
     for(var s=-1440;s<=1440;s+=1440){
+      if(edge.route.giftElectric&&!giftElectricRuns(s/1440))continue;
       for(var i=0;i<deps.length;i++){
         var dep=deps[i]+offset+s;
         if(dep<arriveMin)continue;
@@ -3612,7 +3821,7 @@ function busStatusNotes(from,to){
   var giftTrip=/gift/.test(names)||
     hav(from.lat,from.lon,23.15336,72.68555)<2500||
     hav(to.lat,to.lon,23.15336,72.68555)<2500;
-  if(giftTrip&&now>1153)return "";
+  if(giftTrip&&now>1175)return "";
   if(airportTrip&&now>=1375)
     out+='<div class="warn"><b>Airport BRTS has ended for tonight</b> — last '+
       'bus from Terminal 1 was 10:45 pm (15 to ISKCON Cross Road, 18 to '+
@@ -3657,14 +3866,19 @@ function metroStatusNotes(from,to){
      "Heads up"/ended banner (and, later at night, the generic
      last-metro box) — Motera Stadium → GIFT City at ~8:47 pm showed
      the Heads up banner with ended-for-today boxes below it. */
-  if(giftTrip&&now>1153)
-    return '<div class="warn"><b>Service '+(toGift?'to':'from')+
-      ' GIFT City has ended for today</b> — last GNLU → GIFT City train '+
+  if(giftTrip&&now>1153&&toGift)
+    return '<div class="warn"><b>Service to GIFT City has ended for today</b> — last GNLU → GIFT City train '+
       '~6:57 pm, last GIFT City → APMC train ~7:13 pm; trains resume '+
       'tomorrow ~7:36 am (GNLU → GIFT City). The midday GMRC bus '+
-      '(10:18 am–4:06 pm) has also finished and no BRTS/AMTS/eBus '+
-      'serves GIFT City tonight, so no plan below invents a GIFT City '+
-      'leg — use an auto/cab, or travel tomorrow morning.</div>';
+      '(10:18 am–4:06 pm) and the last GSRTC electric bus into GIFT City '+
+      '(Pathikashram 6:20 pm) have also finished, so no plan below '+
+      'invents a GIFT City leg — use an auto/cab, or travel tomorrow morning.</div>';
+  if(giftTrip&&now>1153&&!toGift)
+    return '<div class="warn"><b>Trains from GIFT City have ended for today</b> — '+
+      'last GIFT City → APMC train ~7:13 pm. The last GSRTC electric '+
+      'buses out are Pathikashram 6:30 pm and Narol 7:15 pm (none on '+
+      'Sundays or 2nd/4th Saturdays) — plans below only use one you '+
+      'can still catch; after that, auto/cab.</div>';
   if(now<376)
     out+='<div class="warn">Metro has not started yet — first trains ~6:16–6:20 am '+
       'in Ahmedabad, 6:40 am from Mahatma Mandir, 7:36 am GNLU → GIFT City. '+
@@ -3819,6 +4033,23 @@ GSRTC_LINKS.forEach(function(link){
   gEdge("G:"+norm(dest[0]),"G:"+norm(origin[0]),{mode:"gsrtc",
     service:"gsrtc:"+norm(dest[0]),route:route,towards:origin[0],mins:link[1],dist:d,dir:"rev",
     offset:0,windows:routeWindows("gsrtc",route,"rev"),approxWindow:true});
+});
+/* E-07 + GIFT City electric sequences: adjacent-stop edges like
+   BRTS/eBus, exact listed departures where the timetable gives them
+   (offset = estimated minutes from the origin to this stop), the
+   E-07 hourly window otherwise. */
+GSRTC_SEQ.forEach(function(r){
+  r.stops.forEach(function(s){gNode("G:"+norm(s[0]),s[0],s[1],s[2],"gsrtc")});
+  for(var i=0;i<r.stops.length-1;i++){
+    var a=r.stops[i],b=r.stops[i+1];
+    var d=hav(a[1],a[2],b[1],b[2]);
+    var mins=Math.max(1,b[3]-a[3],d/650);
+    gEdge("G:"+norm(a[0]),"G:"+norm(b[0]),{mode:"gsrtc",
+      service:"gsrtc:"+norm(r.id),route:r,towards:r.towards,mins:mins,
+      dist:d,dir:r.dir,offset:a[3],
+      windows:routeWindows("gsrtc",r,r.dir),
+      departures:r.departures||null,approxWindow:!r.departures});
+  }
 });
 /* Kalupur metro interchange, checked closely 25 Dec 2026.
    Kalupur metro is underground EAST of the Ahmedabad Junction
@@ -4483,7 +4714,8 @@ function localFareParts(legs){
         amount:ebusFare(l.dist/1000)});i++;continue;
     }
     if(l.mode==="gsrtc"){
-      parts.push({label:"GSRTC",amount:gsrtcFare(l.dist/1000)});
+      parts.push({label:gsrtcLabel(l.route),
+        amount:gsrtcFare(l.dist/1000)});
       i++;continue;
     }
     if(l.mode==="amts"){
@@ -4651,8 +4883,12 @@ function localStripHtml(legs){
         ' min · approx, no live trains</span>':"");
   }
   if(l.mode==="gsrtc")
-    return '<b>GSRTC towards '+esc(l.towards)+'</b>'+board+
-      ' <span class="strip-mut">· every ~'+l.route.every+' min · timetable estimate, no live GPS</span>';
+    return '<b>'+esc(gsrtcLabel(l.route))+' towards '+esc(l.towards)+'</b>'+board+
+      ' <span class="strip-mut">· '+(l.route.departures
+        ?'listed departure ~'+(l.boardClockMin!=null
+            ?fmtMinOfDay(l.boardClockMin):"")
+          +' · timetable, no live GPS'
+        :'every ~'+l.route.every+' min · timetable estimate, no live GPS')+'</span>';
   if(l.mode==="amts")
     return '<b>AMTS '+esc(l.route.base)+
       (l.boardClockMin!=null?' at ~'+fmtMinOfDay(l.boardClockMin):'')+
@@ -4674,7 +4910,7 @@ function localPills(legs){
     if(l.mode==="brts")pills.push({t:"BRTS "+(l.route.airport?l.route.id:l.route.base),cls:"brts",icon:"bus"});
     else if(l.mode==="ebus")pills.push({t:"eBus"+(l.route.code?" "+l.route.code:""),cls:"ebus",icon:"bus"});
     else if(l.mode==="amts")pills.push({t:"AMTS "+l.route.base,cls:"amts",icon:"bus"});
-    else pills.push({t:"GSRTC",cls:"gsrtc",icon:"bus"});
+    else pills.push({t:gsrtcLabel(l.route),cls:"gsrtc",icon:"bus"});
   });
   return pills;
 }
@@ -4726,7 +4962,7 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       :l.mode==="brts"?"BRTS "+(l.route.airport?l.route.id:l.route.base)
       :l.mode==="ebus"?(l.route.gnluBus?"the GMRC midday bus":"eBus "+(l.route.code||l.route.id))
       :l.mode==="amts"?"AMTS "+l.route.base
-      :"GSRTC"):"";
+      :gsrtcLabel(l.route)):"";
     var guideHtml=guide?'<p class="small">'+esc(guide)+'</p>':"";
     /* Match the plan clock to a real bus when one can be matched:
        for a BRTS leg boarding soon, the wait is the live ETA of the
@@ -4835,23 +5071,35 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
         (l.route.gnluBus?"":ebusLiveHtml(l.boardLat,l.boardLon,l.board,l.route.code||l.route.id))+'</div></div>';
     }
     if(l.mode==="gsrtc"){
+      var gLabel=gsrtcLabel(l.route);
+      var gExact=!!l.route.departures;
       return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
-        '<span class="pill gsrtc">GSRTC</span><div>'+
-        '<p>Board <b>GSRTC bus</b> at <b>'+esc(l.board)+
+        '<span class="pill gsrtc">'+esc(gLabel)+'</span><div>'+
+        '<p>Board <b>'+esc(gLabel)+' bus</b> at <b>'+esc(l.board)+
         '</b> towards '+esc(l.towards)+' ~'+boardAt+'</p>'+
         '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
-        '<p class="small">~'+Math.round(l.mins)+' min ride · buses roughly every ~'+
-        l.route.every+' min in daytime · allow ~'+Math.round(l.wait)+
-        ' min wait · fare ≈ ₹25–50 by bus type</p>'+
-        '<p class="small">'+(l.dir==="rev"
+        '<p class="small">'+(l.stops>1?l.stops+' stops · ':'')+
+        '~'+Math.round(l.mins)+' min ride · '+(gExact
+          ?'listed departure — be at the stop a few minutes early'
+          :'buses roughly every ~'+l.route.every+' min · allow ~'+
+            Math.round(l.wait)+' min wait')+
+        ' · fare ≈ ₹25–50 by bus type</p>'+
+        '<p class="small">'+(gExact
+          ?'GIFT City electric timetable (Aug 2025): only the listed '+
+           'morning/evening departures run, none on Sundays or 2nd/4th '+
+           'Saturdays. Intermediate stop times are estimated from the '+
+           'stop order — check the board at '+esc(l.board)+'.'
+          :l.route.code==="E-07"
+          ?esc(l.route.note||"")
+          :(l.dir==="rev"
           ?'Last listed Ahmedabad → Gandhinagar GSRTC bus ~9:10 pm; departures '+
            'thin out in the evening — check the board at '+esc(l.board)+
            ' before relying on the wait above.'
           :'Last listed Gandhinagar → Ahmedabad GSRTC bus ~11:41 pm; departures '+
            'thin out late evening — check the board at '+esc(l.board)+
-           ' before relying on the wait above.')+'</p>'+
+           ' before relying on the wait above.'))+'</p>'+
         guideHtml+serviceWarnHtml(l.busChecks)+
-        '<p class="small">Timetable estimate only — no live GPS for GSRTC intercity buses '+
+        '<p class="small">Timetable estimate only — no live GPS for GSRTC buses '+
         'in this site (its live feed is Gandhinagar city eBus only). '+
         esc(l.route.via||"")+' — check the bus board / ask the conductor. '+
         'For a specific bus, GSRTC\'s own Track Bus / live-tracking app may show it. '+
@@ -5768,7 +6016,7 @@ function legSummaryText(l){
   if(l.mode==="brts")return "BRTS "+(l.route.airport?l.route.id:l.route.base);
   if(l.mode==="ebus")return "eBus"+(l.route.code?" "+l.route.code:"");
   if(l.mode==="amts")return "AMTS "+l.route.base;
-  if(l.mode==="gsrtc")return "GSRTC";
+  if(l.mode==="gsrtc")return gsrtcLabel(l.route);
   return "Walk";
 }
 /* AMTS timetable option legs -> local leg shape (the shape
@@ -6413,7 +6661,7 @@ $("planBtn").addEventListener("click",function(){
           else if(l.mode==="brts")parts.push("BRTS "+(l.route.airport?l.route.id:l.route.base));
           else if(l.mode==="ebus")parts.push("eBus"+(l.route.code?" "+l.route.code:""));
           else if(l.mode==="amts")parts.push("AMTS "+l.route.base);
-          else if(l.mode==="gsrtc")parts.push("GSRTC");
+          else if(l.mode==="gsrtc")parts.push(gsrtcLabel(l.route));
         });
         return parts.length?parts.join(" + "):"Walk";
       }
@@ -6504,8 +6752,8 @@ $("planBtn").addEventListener("click",function(){
          timetable-estimate card if no shown plan uses GSRTC yet and it
          is not absurdly slower or walk-heavy. */
       var crossCity=(from.lat>23.13&&to.lat<23.11)||(to.lat>23.13&&from.lat<23.11)||
-        /pathikashram|gandhinagar|sargasan/.test(norm(from.name))||
-        /pathikashram|gandhinagar|sargasan/.test(norm(to.name));
+        /pathikashram|gandhinagar|sargasan|krishnanagar|narol|shantipura|gift/.test(norm(from.name))||
+        /pathikashram|gandhinagar|sargasan|krishnanagar|narol|shantipura|gift/.test(norm(to.name));
       var localHasGsrtc=localCards.some(function(c){
         return c.legs.some(function(l){return l.mode==="gsrtc"})});
       if(crossCity&&!localHasGsrtc){
@@ -6796,7 +7044,7 @@ $("planBtn").addEventListener("click",function(){
         });
         var giftEvening=(/gift/.test(norm(from.name)+norm(to.name))||
           hav(from.lat,from.lon,23.15336,72.68555)<2500||
-          hav(to.lat,to.lon,23.15336,72.68555)<2500)&&planNowMin()>1153;
+          hav(to.lat,to.lon,23.15336,72.68555)<2500)&&planNowMin()>1175;
         if(!amtsCards.length&&!mixedCards.length&&!giftEvening&&
            !busPlanDown)
           amtsCards=['<div class="warn">No AMTS timetable plan for this trip either'+
@@ -6813,7 +7061,8 @@ $("planBtn").addEventListener("click",function(){
       var nearTo=nearestStations(to.lat,to.lon)[0];
       /* GIFT City after hours: metroStatusNotes already shows the
          ended-for-today box above, so no second box here. */
-      var noService=(giftDest||giftFrom)&&planNowMin()>1153
+      var noService=(giftDest&&planNowMin()>1153)||
+          (giftFrom&&planNowMin()>1175)
         ?''
         :(planNowMin()>=1260||planNowMin()<360||
           (nearTo&&nearTo.dist<=2500&&planNowMin()>=1200))
@@ -6883,7 +7132,7 @@ function followPill(mode,leg){
   if(mode==="brts")return {t:"BRTS "+(leg.route.airport?leg.route.id:leg.route.base),cls:"brts"};
   if(mode==="ebus")return {t:leg.route&&leg.route.gnluBus?"Midday bus":"eBus",cls:"ebus"};
   if(mode==="amts")return {t:"AMTS "+leg.route.base,cls:"amts"};
-  if(mode==="gsrtc")return {t:"GSRTC",cls:"gsrtc"};
+  if(mode==="gsrtc")return {t:gsrtcLabel(leg.route),cls:"gsrtc"};
   return {t:mode,cls:"walk"};
 }
 function followSvc(mode,leg){
@@ -6893,7 +7142,7 @@ function followSvc(mode,leg){
     :mode==="ebus"&&leg.route&&leg.route.gnluBus?"GMRC midday bus (GNLU ↔ GIFT City)"
     :mode==="ebus"?"Gandhinagar eBus"+(leg.route.code?" · "+leg.route.code:"")
     :mode==="amts"?"AMTS "+leg.route.id
-    :mode==="gsrtc"?"GSRTC bus":mode;
+    :mode==="gsrtc"?gsrtcLabel(leg.route)+" bus":mode;
 }
 function followStepText(mode,leg){
   if(mode==="walk")return "Walk "+fmtDist(leg.dist)+" to "+leg.alight;
@@ -6916,7 +7165,8 @@ function markTransfers(steps){
    alight (preferring the one headed the leg's way, then the shortest
    span). Returns [{name,lat,lon}] board..alight, or null. */
 function sequenceStops(kind,board,alight,towards){
-  var seqs=kind==="ebus"?EBUS_SEQ:kind==="brts"?BRTS_SEQ:[];
+  var seqs=kind==="ebus"?EBUS_SEQ:kind==="brts"?BRTS_SEQ
+    :kind==="gsrtc"?GSRTC_SEQ:[];
   var nb=norm(board),na=norm(alight),nt=norm(towards||""),best=null;
   seqs.forEach(function(r){
     var bi=-1,ai=-1;
@@ -7061,7 +7311,8 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
     /* per-stop timetable offsets from the route sequence, when known */
     var stops=(l.stopList||[]).map(function(x){
       return {name:x.name,lat:x.lat,lon:x.lon,min:x.min}});
-    if((l.mode==="brts"||l.mode==="ebus")&&l.route&&l.route.stops){
+    if((l.mode==="brts"||l.mode==="ebus"||l.mode==="gsrtc")&&
+        l.route&&l.route.stops){
       var seqStops=sequenceStops(l.mode,l.board,l.alight,l.towards);
       if(seqStops&&seqStops.length>=stops.length)stops=seqStops;
     }
@@ -7090,7 +7341,8 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
       liveKind:l.mode==="brts"?"brts":l.mode==="ebus"?"ebus"
         :l.mode==="amts"?"amts":null,
       liveBase:(l.mode==="brts"||l.mode==="amts")?(l.route.base||""):null,
-      routeSeq:(l.mode==="brts"||l.mode==="ebus")?l.route:null,
+      routeSeq:(l.mode==="brts"||l.mode==="ebus"||l.mode==="gsrtc")
+        ?l.route:null,
       fullStops:l.fullStops||null,
       _amtsEnriched:!!(l.mode==="amts"&&l.fullStops),
       routeCode:l.route&&l.route.id?l.route.id:null};
@@ -8973,7 +9225,8 @@ function seqStopObjs(seq){
 }
 function fullSeqForLeg(step){
   if(step.routeSeq&&step.routeSeq.stops)return step.routeSeq;
-  var seqs=step.mode==="ebus"?EBUS_SEQ:step.mode==="brts"?BRTS_SEQ:[];
+  var seqs=step.mode==="ebus"?EBUS_SEQ:step.mode==="brts"?BRTS_SEQ
+    :step.mode==="gsrtc"?GSRTC_SEQ:[];
   var nb=norm(step.board),na=norm(step.alight),nt=norm(step.towards||"");
   var best=null;
   seqs.forEach(function(r){
@@ -9557,7 +9810,8 @@ function selectStep(stepIdx,fromStop){
   st.selStep=stepIdx;
   if(stepIdx===0)reanchorFirstWalk(st);
   setFollowMe(false);
-  if(step.mode==="brts"||step.mode==="ebus"||step.mode==="amts"){
+  if(step.mode==="brts"||step.mode==="ebus"||step.mode==="amts"||
+      step.mode==="gsrtc"){
     selectLegBus(stepIdx,fromStop); /* full route, your stretch purple */
     st.selStep=stepIdx;
   }else{
@@ -9601,6 +9855,7 @@ function selectLegBus(stepIdx,fromStop){
     var seq=fullSeqForLeg(step);
     if(seq)sel=selFromSeq(step.mode,
       step.mode==="brts"?"BRTS "+(step.liveBase||"")
+        :step.mode==="gsrtc"?gsrtcLabel(seq)
         :"eBus"+(seq.code?" "+seq.code:""),seq,extra);
     else{
       sel={kind:step.mode,label:step.svc||step.pill,stops:[],
@@ -10534,6 +10789,28 @@ $("brtsRoutes").innerHTML=BRTS_ROUTES.map(function(r){
   });
   $("ebusRoutes").innerHTML=rows.join("");
 })();
+(function(){
+  function depText(deps){
+    return deps.map(function(m){return fmtMinOfDay(m)}).join(", ");
+  }
+  var rows=GSRTC_ROUTE_DEFS.map(function(d){
+    var seqs=GSRTC_SEQ.filter(function(r){
+      return r.code===d.code&&
+        ((r.towards===d.b&&r.dir==="fwd")||
+         (r.towards===d.a&&r.dir==="rev"))});
+    var main=d.a+" ↔ "+d.b;
+    var meta=d.depF
+      ?"To "+d.b+": "+depText(d.depF)+" · to "+d.a+": "+depText(d.depR)+
+        " · no Sundays / 2nd & 4th Saturdays"
+      :"Approx hourly · 5:00 am–10:00 pm · ~"+d.totalF+" min";
+    var note=(d.note?d.note+" ":"")+
+      "Timetable estimate, no live GPS. "+d.via+
+      ". Intermediate stop times estimated from the stop order.";
+    return routeItemHtml(d.code,"gsrtc-num",main,meta,seqs,"#8c2f39",
+      note,"");
+  });
+  $("gsrtcRoutes").innerHTML=rows.join("");
+})();
 /* Direction choice inside an expanded route; accordion so opening one
    route closes the previous one in the same list. */
 document.addEventListener("click",function(e){
@@ -10546,7 +10823,7 @@ document.addEventListener("click",function(e){
   Array.prototype.forEach.call(box.querySelectorAll("[data-route-panel]"),function(p){
     p.classList.toggle("hidden",p.getAttribute("data-route-panel")!==idx)});
 });
-["brtsRoutes","ebusRoutes"].forEach(function(listId){
+["brtsRoutes","ebusRoutes","gsrtcRoutes"].forEach(function(listId){
   Array.prototype.forEach.call($(listId).querySelectorAll("details.route-item"),
     function(item){
       item.addEventListener("toggle",function(){
@@ -11289,7 +11566,7 @@ function showStation(name,opts){
       return '<a class="btn" style="text-decoration:none" target="_blank" rel="noopener" href="'+
         gmaps(s.name+" "+pin.mode+" station",pin.lat,pin.lon)+'">'+
         (bothFar?pin.mode+" in Google Maps":"Open in Google Maps")+"</a>"}).join("")+
-    '</div><div id="stationDeps"></div></div>';
+    '</div><div id="stationDeps"></div><div id="stationGsrtc"></div></div>';
   /* Reserve the departures block's height while it loads, so the
      controls below never jump when the answer lands. */
   var depsPlaceholder='<div class="deps-loading" role="status">'+
@@ -11298,6 +11575,46 @@ function showStation(name,opts){
     '<div class="deps-skeleton"></div>'+
     '<div class="deps-skeleton short"></div></div>';
   $("stationDeps").innerHTML=depsPlaceholder;
+  /* GSRTC timetable at this stop (E-07 window / GIFT City listed
+     departures) — the departures API below carries BRTS/eBus/AMTS
+     only, so without this a GSRTC-only stop reads as bus-less. */
+  (function(){
+    var rows=[];
+    GSRTC_SEQ.forEach(function(r){
+      var stop=r.stops.filter(function(x){
+        return norm(x[0])===norm(s.name)})[0];
+      if(!stop)return;
+      if(r.departures){
+        if(r.giftElectric&&!giftElectricRuns(0)){
+          rows.push('<p class="note" style="margin:6px 0"><b>'+
+            esc(gsrtcLabel(r))+' towards '+esc(r.towards)+
+            '</b> — no service today (Sundays / 2nd &amp; 4th Saturdays). '+
+            'Listed departures from here: '+
+            r.departures.map(function(m){
+              return fmtMinOfDay(m+stop[3])}).join(", ")+'.</p>');
+        }else{
+          rows.push('<p class="note" style="margin:6px 0"><b>'+
+            esc(gsrtcLabel(r))+' towards '+esc(r.towards)+
+            '</b> — listed departures from here: '+
+            r.departures.map(function(m){
+              return fmtMinOfDay(m+stop[3])}).join(", ")+
+            ' (intermediate times estimated).</p>');
+        }
+      }else{
+        rows.push('<p class="note" style="margin:6px 0"><b>'+
+          esc(gsrtcLabel(r))+' towards '+esc(r.towards)+
+          '</b> — approx hourly, first ~'+fmtMinOfDay(300+stop[3])+
+          ', last ~'+fmtMinOfDay(1320+stop[3])+
+          ' from here (average wait ~30 min, no published list).</p>');
+      }
+    });
+    if(rows.length)
+      $("stationGsrtc").innerHTML=
+        '<h2 style="font-size:1rem;margin:14px 0 4px">GSRTC timetable here</h2>'+
+        rows.join("")+
+        '<p class="note" style="margin:6px 0">Timetable estimate only — '+
+        'no live GPS for GSRTC here; check the bus board.</p>';
+  })();
   var pins=pinList.map(function(pin){
     return {lat:pin.lat,lon:pin.lon,label:"<b>"+esc(s.name)+"</b> · "+
       (pin.mode==="Metro"?"Metro ("+esc(s.metro.join(", "))+")"
