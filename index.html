@@ -862,7 +862,7 @@ details.fold .fold-title .ls-main{flex:1}
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
       Routes use Metro + Janmarg BRTS + Gandhinagar eBus + GSRTC (Pathikashram ↔ Ahmedabad, timetable estimate) + walking;
-      AMTS is off unless you switch it on or pick an AMTS stop as From/To. First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks are estimates: GMRC publishes first/last trains and the gap between trains (Yellow ~24 min after 8 am), not exact departures or live trains, so “next train approx ~5:38 pm” means average wait — the real train can be earlier or later. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1). For Terminal 2 (international), ride to Terminal 1 and take the free inter-terminal shuttle; Airport Circle is not a shortcut to T2.</p>
+      AMTS is off unless you switch it on or pick an AMTS stop as From/To; with it on, metro + AMTS combinations are planned too (AMTS leg from the built-in timetable). First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (last Pathikashram → Ahmedabad ~11:41 pm, Ahmedabad → Gandhinagar ~9:10 pm) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks are estimates: GMRC publishes first/last trains and the gap between trains (Yellow ~24 min after 8 am), not exact departures or live trains, so “next train approx ~5:38 pm” means average wait — the real train can be earlier or later. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1). For Terminal 2 (international), ride to Terminal 1 and take the free inter-terminal shuttle; Airport Circle is not a shortcut to T2.</p>
       </details>
     </div>
     <section id="followView" class="hidden" aria-label="Selected route: map and instructions">
@@ -4124,15 +4124,21 @@ function dijkstra(fromPoint,toPoint,profile){
      eBus, GSRTC) is checked against first/last service at
      departMin+elapsed, so a plan can never board a train or bus that
      has stopped running (or not started), and a wait never pushes
-     boarding past the last departure from that stop. */
-  var departMin=planNowMin();
+     boarding past the last departure from that stop.
+     profile.departOffsetMin plans a leg that starts later in the
+     trip (the local half of a metro+AMTS combination, boarded after
+     the AMTS half arrives); profile.collectNodes keeps exploring
+     past DEST and also returns the quickest state reaching every
+     node, so one run prices the local ride to every metro station
+     an AMTS leg could start from. */
+  var departMin=planNowMin()+(profile.departOffsetMin||0);
   var start={node:"ORIGIN",service:"",cost:0,elapsed:0,changes:0,prev:null,
     edge:null,wait:0,boarded:false,metroCheck:null,busCheck:null,through:false,dir:"",
     walkM:0,walkStretch:0};
   /* Pareto frontier per (node,service) over (cost,elapsed): with
      last-train cutoffs a cheaper-but-later arrival can miss the train
      an earlier arrival catches, so cost-only pruning is not enough. */
-  var best={},goal=null;
+  var best={},goal=null,nodeBest=profile.collectNodes?{}:null;
   best["ORIGIN||"]=[start];
   /* binary heap by cost — with 100+ route sequences a linear-scan queue
      made planning take tens of seconds */
@@ -4155,7 +4161,20 @@ function dijkstra(fromPoint,toPoint,profile){
     var cur=heapPop();
     var frontier=best[cur.node+"|"+cur.service+"|"+(cur.dir||"")]||[];
     if(frontier.indexOf(cur)===-1)continue; /* dominated since queued */
-    if(cur.node==="DEST"){goal=cur;break}
+    if(nodeBest&&cur.node!=="ORIGIN"&&cur.node!=="DEST"){
+      var nb=nodeBest[cur.node];
+      if(!nb||cur.elapsed<nb.elapsed-1e-9||
+         (cur.elapsed<=nb.elapsed+1e-9&&cur.cost<nb.cost))
+        nodeBest[cur.node]=cur;
+    }
+    if(cur.node==="DEST"){if(!goal)goal=cur;if(!nodeBest)break;continue}
+    /* collect mode only needs stations that could still win: once
+       the local plan is known, a station reached >30 min after it
+       finishes cannot head a competitive combination, and no
+       combination leg starts after 4 h — stop expanding there
+       instead of exploring the whole graph */
+    if(nodeBest&&cur.cost>(goal?goal.cost+30:320))break;
+    if(nodeBest&&goal&&cur.elapsed>goal.elapsed+30)continue;
     var edges=(GADJ[cur.node]||[]).concat(extra[cur.node]||[]);
     edges.forEach(function(e){
       var wait=0,changes=cur.changes,cost=cur.cost;
@@ -4240,14 +4259,17 @@ function dijkstra(fromPoint,toPoint,profile){
       if(!dominated){
         best[key]=front.filter(function(x){
           return !(ns.cost<=x.cost+1e-9&&ns.elapsed<=x.elapsed+1e-9)});
-        if(best[key].length<8){best[key].push(ns);heapPush(ns)}
+        /* collect mode prices stations approximately — a thinner
+           frontier is enough and keeps the extra run cheap */
+        if(best[key].length<(nodeBest?4:8)){best[key].push(ns);heapPush(ns)}
       }
     });
   }
-  if(!goal)return null;
+  if(!goal&&!nodeBest)return null;
   var steps=[],n=goal;
   while(n&&n.edge){steps.unshift(n);n=n.prev}
-  return {steps:steps,elapsed:goal.elapsed,changes:goal.changes};
+  return {steps:steps,elapsed:goal?goal.elapsed:Infinity,
+    changes:goal?goal.changes:0,nodes:nodeBest};
 }
 function nodeName(id,fromPoint,toPoint){
   if(id==="ORIGIN")return fromPoint.name;
@@ -4419,6 +4441,11 @@ function localFareParts(legs){
       parts.push({label:"GSRTC",amount:gsrtcFare(l.dist/1000)});
       i++;continue;
     }
+    if(l.mode==="amts"){
+      parts.push({label:"AMTS "+l.route.base,
+        amount:cityBusFare(l.dist/1000)});
+      i++;continue;
+    }
     i++;
   }
   return parts;
@@ -4581,6 +4608,12 @@ function localStripHtml(legs){
   if(l.mode==="gsrtc")
     return '<b>GSRTC towards '+esc(l.towards)+'</b>'+board+
       ' <span class="strip-mut">· every ~'+l.route.every+' min · timetable estimate, no live GPS</span>';
+  if(l.mode==="amts")
+    return '<b>AMTS '+esc(l.route.base)+
+      (l.boardClockMin!=null?' at ~'+fmtMinOfDay(l.boardClockMin):'')+
+      '</b>'+board+' <span class="strip-mut">'+
+      (l.route.every?'· every ~'+l.route.every+' min ':'')+
+      '· built-in timetable, beta / partial GPS</span>';
   return "";
 }
 function localPills(legs){
@@ -4595,6 +4628,7 @@ function localPills(legs){
     }
     if(l.mode==="brts")pills.push({t:"BRTS "+(l.route.airport?l.route.id:l.route.base),cls:"brts",icon:"bus"});
     else if(l.mode==="ebus")pills.push({t:"eBus"+(l.route.code?" "+l.route.code:""),cls:"ebus",icon:"bus"});
+    else if(l.mode==="amts")pills.push({t:"AMTS "+l.route.base,cls:"amts",icon:"bus"});
     else pills.push({t:"GSRTC",cls:"gsrtc",icon:"bus"});
   });
   return pills;
@@ -4634,7 +4668,10 @@ function transferGuidance(prevMode,prevAlight,nextMode,nextBoard,
 }
 function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
   opts=opts||{};
-  var legs=groupLegs(plan,fromPoint,toPoint);
+  /* opts.legs: pre-built legs for a metro+AMTS combination, whose
+     two halves come from different planners and have no single
+     dijkstra step chain to group */
+  var legs=opts.legs||groupLegs(plan,fromPoint,toPoint);
   var walkM=0,t=0,dataNotes=0;
   var html=legs.map(function(l,li){
     var start=t;
@@ -4643,6 +4680,7 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       l.mode==="metro"?l.line.name+" metro"
       :l.mode==="brts"?"BRTS "+(l.route.airport?l.route.id:l.route.base)
       :l.mode==="ebus"?(l.route.gnluBus?"the GMRC midday bus":"eBus "+(l.route.code||l.route.id))
+      :l.mode==="amts"?"AMTS "+l.route.base
       :"GSRTC"):"";
     var guideHtml=guide?'<p class="small">'+esc(guide)+'</p>':"";
     /* Match the plan clock to a real bus when one can be matched:
@@ -4775,6 +4813,25 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
         '<a href="https://gsrtc.shivrajsinh.in/ahmedabad-gandhinagar-bus" target="_blank" rel="noopener">External tracker: running GSRTC buses, countdown &amp; map ↗</a></p>'+
         '</div></div>';
     }
+    if(l.mode==="amts"){
+      return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
+        '<span class="pill amts">AMTS '+esc(l.route.id)+'</span><div>'+
+        '<p>Board <b>AMTS '+esc(l.route.id)+'</b> at <b>'+esc(l.board)+
+        '</b> towards '+esc(l.towards)+' ~'+boardAt+'</p>'+
+        '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
+        '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+
+        Math.round(l.mins)+' min ride'+
+        (l.route.every?' · buses every ~'+l.route.every+' min':'')+
+        ' · allow ~'+Math.round(l.wait)+' min wait (built-in timetable)</p>'+
+        (l.route.every&&l.route.every>=45
+          ?'<p class="small" style="color:var(--amber);font-weight:700">⚠ Only every ~'+
+           l.route.every+' min on the timetable — it may not run, especially Sundays.</p>'
+          :"")+
+        guideHtml+
+        liveRouteLine("amts",l.route.base,"AMTS "+l.route.base,{
+          extraLive:" (beta / partial GPS)",
+          extraNone:" (beta / partial GPS)"})+'</div></div>';
+    }
     var airportLeg=!!l.route.airport;
     var atAirport=norm(l.board).indexOf("domesticairport")>-1||
       norm(l.alight).indexOf("domesticairport")>-1;
@@ -4806,7 +4863,8 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
   var meta={label:label,pills:localPills(legs),fare:fare,
     fareParts:fareParts,totalMin:t,
     arrive:fmtClock(t),arriveMin:planNowMin()+t,
-    walkM:walkM,rideM:rideM,changes:plan.changes,
+    walkM:walkM,rideM:rideM,
+    changes:opts.changes!=null?opts.changes:plan.changes,
     tradeoff:opts.tradeoff||"",strip:localStripHtml(legs),
     liveInfo:firstRide&&firstRide.mode==="brts"?
       {base:firstRide.route.base,board:firstRide.board,
@@ -5376,11 +5434,19 @@ function amtsTimetable(){
   return amtsTtCache;
 }
 function amtsStopsNear(tt,lat,lon,maxM){
+  /* grid lookup (cells ~330 m) instead of scanning all ~6,200
+     stops — the metro+AMTS search asks this for every metro
+     station, both directions */
   var out=[];
-  tt.stops.forEach(function(s,i){
-    var d=hav(lat,lon,s.lat,s.lon);
-    if(d<=maxM)out.push({i:i,d:d});
-  });
+  var latR=maxM/110540,lonR=maxM/100000;
+  var gx0=Math.floor((lat-latR)/0.003),gx1=Math.floor((lat+latR)/0.003);
+  var gy0=Math.floor((lon-lonR)/0.003),gy1=Math.floor((lon+lonR)/0.003);
+  for(var gx=gx0;gx<=gx1;gx++)for(var gy=gy0;gy<=gy1;gy++){
+    (tt.grid[gx+":"+gy]||[]).forEach(function(i){
+      var s=tt.stops[i],d=hav(lat,lon,s.lat,s.lon);
+      if(d<=maxM)out.push({i:i,d:d});
+    });
+  }
   return out.sort(function(a,b){return a.d-b.d});
 }
 /* Next boarding clock at a stop, from evenly spaced departures
@@ -5403,13 +5469,22 @@ function amtsNextBoard(route,pos,clockMin){
    fares and the follow map treat both sources identically. Dijkstra
    over (stop, aboard-route) with boarding waits from the timetable
    above; access/egress walks up to 1 km, transfer walks up to
-   300 m between nearby stops, at most 2 changes. */
-function amtsTimetablePlan(from,to,excludeBase){
+   300 m between nearby stops, at most 2 changes.
+   opts.seeds / opts.egress let the same search price the AMTS half
+   of a metro+AMTS combination (mixedMetroAmts): seeds are access
+   stops already reached by a local ride (elapsed/cost/walkM carry
+   that ride, tag names the interchange station), egress entries
+   are stops near a metro station with the onward local ride priced
+   into extraMin/extraCost. Without opts this is the plain
+   AMTS-only plan, unchanged. */
+function amtsTimetablePlan(from,to,excludeBase,opts){
+  opts=opts||{};
   var tt=amtsTimetable(),now=planNowMin();
-  var access=amtsStopsNear(tt,from.lat,from.lon,1000).slice(0,30);
-  var egress={};
-  amtsStopsNear(tt,to.lat,to.lon,1000).forEach(function(x){
-    egress[x.i]=x.d});
+  var seedLegs=opts.seedLegs||0;
+  var access=opts.seeds||amtsStopsNear(tt,from.lat,from.lon,1000).slice(0,30);
+  var egress=opts.egress||{};
+  if(!opts.egress)amtsStopsNear(tt,to.lat,to.lon,1000).forEach(function(x){
+    egress[x.i]={d:x.d}});
   if(!access.length||!Object.keys(egress).length)return null;
   var best={},heap=[],goal=null,goalCost=Infinity,iters=0;
   function push(st){
@@ -5446,9 +5521,12 @@ function amtsTimetablePlan(from,to,excludeBase){
   }
   access.forEach(function(x){
     var mins=walkMins(x.d);
-    push({stop:x.i,route:-1,pos:-1,cost:walkCost(x.d),elapsed:mins,
-      legs:0,rideStops:0,walkM:x.d,transferWalkM:0,prev:null,
-      via:{t:"access",d:x.d}});
+    push({stop:x.i,route:-1,pos:-1,
+      cost:x.cost!=null?x.cost:walkCost(x.d),
+      elapsed:x.elapsed!=null?x.elapsed:mins,
+      legs:seedLegs,rideStops:0,
+      walkM:x.walkM!=null?x.walkM:x.d,transferWalkM:0,prev:null,
+      via:{t:"access",d:x.d,tag:x.tag||null}});
   });
   while(heap.length&&iters++<150000){
     var cur=pop();
@@ -5456,14 +5534,15 @@ function amtsTimetablePlan(from,to,excludeBase){
     var front=best[cur.stop+"|"+cur.route+"|"+cur.pos]||[];
     if(front.indexOf(cur)===-1)continue;
     if(cur.elapsed>300)continue;
-    if(egress[cur.stop]!=null&&cur.legs>=1&&
+    if(egress[cur.stop]!=null&&cur.legs>seedLegs&&
        (cur.route===-1||cur.rideStops>0)){
-      var eMins=walkMins(egress[cur.stop]);
-      if(cur.walkM+egress[cur.stop]>2400)continue;
-      var totalCost=cur.cost+walkCost(egress[cur.stop]);
+      var eg=egress[cur.stop];
+      var eMins=walkMins(eg.d)+(eg.extraMin||0);
+      if(cur.walkM+eg.d>2400)continue;
+      var totalCost=cur.cost+walkCost(eg.d)+(eg.extraCost||0);
       if(totalCost<goalCost){
         goalCost=totalCost;
-        goal={state:cur,egressD:egress[cur.stop],
+        goal={state:cur,egressD:eg.d,egressTag:eg.tag||null,
           totalElapsed:cur.elapsed+eMins};
       }
       continue;
@@ -5578,6 +5657,8 @@ function amtsTimetablePlan(from,to,excludeBase){
     total_min:Math.round(goal.totalElapsed),
     changes:busLegs.length-1,
     arrive:fmtMinOfDay(now+goal.totalElapsed),
+    _seedTag:chain.length&&chain[0].via?chain[0].via.tag||null:null,
+    _egressTag:goal.egressTag||null,
     _offline:true};
 }
 /* Up to two distinct built-in-timetable AMTS options: the best, and
@@ -5591,6 +5672,219 @@ function amtsTimetableOptions(from,to){
   var second=firstBus
     ?amtsTimetablePlan(from,to,amtsRouteBase(firstBus.bus)):null;
   if(second&&apiPlanSig(second)!==apiPlanSig(first))out.push(second);
+  return out;
+}
+/* Metro + AMTS combinations (26 Dec 2026: Narmada Canal -> Sola
+   Bhagwat — Gemini suggested Yellow metro to Vadaj, walk to Nava
+   Vadaj, AMTS 70/3; the app could never show it, because the local
+   graph has no AMTS stops and the AMTS planners have no metro).
+   Checked against what the app already showed that day (~11:15 am):
+   metro + BRTS 8 + BRTS 9 via Akhbarnagar/Sola Bridge ~70 min,
+   240 m walk, Rs30, 2 changes; metro + AMTS 70/3 ~74 min, ~1.1 km
+   walk, ~Rs25, 1 change — 70/3 runs only every ~42 min, so the
+   combination is slower and walkier, but cheaper with one change
+   fewer. It therefore gets no card category of its own: it is
+   planned here and competes under the same dedupe/label rules as
+   every other option, surfacing only when it wins something (time,
+   walking, changes or fare) or nearly ties the fastest.
+   Both directions are priced with one collectNodes local run
+   (quickest ride to every metro station) feeding one seeded AMTS
+   timetable search, so the interchange station is chosen by the
+   search, not hardcoded. The AMTS half always uses the built-in
+   timetable (the reclaim plan API has no metro to combine with),
+   and the card says so. */
+function chainHasMetro(state){
+  for(var n=state;n&&n.edge;n=n.prev)
+    if(n.edge.mode==="metro")return true;
+  return false;
+}
+function stateSteps(state){
+  var steps=[];
+  for(var n=state;n&&n.edge;n=n.prev)steps.unshift(n);
+  return steps;
+}
+function legRouteKey(l){
+  return l.mode==="metro"?l.line.cls
+    :l.mode==="brts"?l.route.base
+    :l.mode==="amts"?l.route.base
+    :l.mode==="gsrtc"?norm(l.route.id)
+    :(l.route.code?norm(l.route.code):norm(l.route.id));
+}
+function legSummaryText(l){
+  if(l.mode==="metro")return (l.lines||[l.line]).map(function(L){
+    return L.name.replace(" Line","")}).join("+")+" metro";
+  if(l.mode==="brts")return "BRTS "+(l.route.airport?l.route.id:l.route.base);
+  if(l.mode==="ebus")return "eBus"+(l.route.code?" "+l.route.code:"");
+  if(l.mode==="amts")return "AMTS "+l.route.base;
+  if(l.mode==="gsrtc")return "GSRTC";
+  return "Walk";
+}
+/* AMTS timetable option legs -> local leg shape (the shape
+   itineraryCard / followFromLocal render), starting at startPoint
+   (the interchange station, or the origin) with tBefore minutes
+   already elapsed, ending at endPoint. Waits are derived from the
+   timetable boarding clocks so card clocks, duration and arrival
+   agree, like apiElapsedMin does for API cards. */
+function amtsOptToLegs(opt,startPoint,endPoint,tBefore){
+  var legs=[],cursor=startPoint,t=tBefore,now=planNowMin();
+  (opt.legs||[]).forEach(function(l,idx){
+    if(!l.bus){
+      if(l.walk_m==null)return;
+      var nextBus=(opt.legs||[]).slice(idx+1)
+        .filter(function(x){return x.bus})[0];
+      var dest=l.role==="egress"||!nextBus?endPoint
+        :{name:nextBus.board,lat:nextBus.board_lat,lon:nextBus.board_lon};
+      var mins=walkMins(l.walk_m);
+      legs.push({mode:"walk",board:cursor.name,alight:dest.name,
+        boardLat:cursor.lat,boardLon:cursor.lon,
+        alightLat:dest.lat,alightLon:dest.lon,
+        stops:0,mins:mins,dist:l.walk_m,wait:0,stopList:[],
+        metroChecks:[],busChecks:[]});
+      t+=mins;cursor=dest;return;
+    }
+    var boardClock=apiClockMin(l.board_at,now+t);
+    var arriveClock=apiClockMin(l.arrive_at,
+      boardClock!=null?boardClock:now+t);
+    var wait=boardClock!=null?Math.max(0,boardClock-(now+t)):0;
+    var ride=(boardClock!=null&&arriveClock!=null)
+      ?Math.max(1,arriveClock-boardClock):10;
+    legs.push({mode:"amts",
+      route:{id:l.bus,base:amtsRouteBase(l.bus),every:l.every_min},
+      towards:l.towards,board:l.board,alight:l.alight,
+      boardLat:l.board_lat,boardLon:l.board_lon,
+      alightLat:l.alight_lat,alightLon:l.alight_lon,
+      stops:l.stops,mins:ride,
+      dist:l._stops&&l._stops.length>1?stopPathM(l._stops)
+        :hav(l.board_lat,l.board_lon,l.alight_lat,l.alight_lon),
+      wait:wait,stopList:l._stops||[],fullStops:l._fullStops||null,
+      metroChecks:[],busChecks:[]});
+    t+=wait+ride;
+    cursor={name:l.alight,lat:l.alight_lat,lon:l.alight_lon};
+  });
+  return {legs:legs,elapsed:t};
+}
+function mixedCandidate(legs){
+  /* merge adjacent walks (local walk into the station + walk to
+     the AMTS stop is one stretch on the ground) */
+  var merged=[];
+  legs.forEach(function(l){
+    var last=merged[merged.length-1];
+    if(l.mode==="walk"&&last&&last.mode==="walk"){
+      last.alight=l.alight;last.alightLat=l.alightLat;
+      last.alightLon=l.alightLon;last.dist+=l.dist;last.mins+=l.mins;
+    }else merged.push(l);
+  });
+  legs=merged.filter(function(l){
+    return !(l.mode==="walk"&&l.dist<20)});
+  var rides=legs.filter(function(l){return l.mode!=="walk"});
+  if(!rides.some(function(l){return l.mode==="metro"})||
+     !rides.some(function(l){return l.mode==="amts"}))return null;
+  var amtsStops=0,walkM=0,elapsed=0;
+  legs.forEach(function(l){
+    elapsed+=(l.wait||0)+l.mins;
+    if(l.mode==="walk")walkM+=l.dist;
+    if(l.mode==="amts")amtsStops+=l.stops;
+    if(l.mode==="walk"&&l.dist>MAX_WALK_STRETCH_M)walkM=1e9;
+  });
+  if(amtsStops<2||walkM>3000||elapsed>300)return null;
+  return {legs:legs,elapsed:elapsed,walkM:walkM,
+    changes:Math.max(0,rides.length-1),
+    fare:farePartsTotal(localFareParts(legs)),
+    summary:rides.map(legSummaryText).join(" + "),
+    key:rides.map(function(l){
+      return transitLegSig(l.mode,legRouteKey(l),l.board,l.alight);
+    }).join(";"),
+    modeKinds:rides.map(function(l){return l.mode}).join("+"),
+    busSigs:rides.map(function(l){
+      return transitLegSig(l.mode,legRouteKey(l),l.board,l.alight)})};
+}
+function mixedMetroAmts(from,to){
+  if(hav(from.lat,from.lon,to.lat,to.lon)<1200)return [];
+  var tt=amtsTimetable();
+  var metroNodes=Object.keys(GNODES)
+    .map(function(id){return GNODES[id]})
+    .filter(function(n){return n.kind==="metro"});
+  var profile={walkW:1,longWalkW:1.2,brtsW:1,change:3};
+  var out=[];
+  /* local ride first, AMTS second */
+  try{
+    var collect=dijkstra(from,to,Object.assign({},profile,
+      {collectNodes:true}));
+    /* nearest 16 stops, not 6: round Vadaj the useful 70/3
+       boarding stop (Nava Vadaj, 365 m) is only the 13th nearest
+       AMTS stop to the metro pin, behind a dozen nearer stops on
+       routes going elsewhere */
+    var seedByStop={};
+    if(collect&&collect.nodes)metroNodes.forEach(function(node){
+      var st=collect.nodes[node.id];
+      if(!st||st.elapsed>240||!chainHasMetro(st))return;
+      if(hav(node.lat,node.lon,to.lat,to.lon)<800)return;
+      amtsStopsNear(tt,node.lat,node.lon,800).slice(0,16)
+        .forEach(function(x){
+          var seed={i:x.i,d:x.d,
+            elapsed:st.elapsed+walkMins(x.d),
+            cost:st.elapsed+walkMins(x.d)*1.25+
+              (x.d>400?(x.d-400)/83*1.5:0),
+            walkM:st.walkM+x.d,
+            tag:{station:node,state:st}};
+          var cur=seedByStop[x.i];
+          if(!cur||seed.elapsed<cur.elapsed)seedByStop[x.i]=seed;
+        });
+    });
+    var seeds=Object.keys(seedByStop).map(function(k){
+      return seedByStop[k]});
+    if(seeds.length){
+      var optA=amtsTimetablePlan(from,to,null,
+        {seeds:seeds,seedLegs:1});
+      if(optA&&optA._seedTag){
+        var tagA=optA._seedTag;
+        var localLegsA=groupLegs({steps:stateSteps(tagA.state)},
+          from,to);
+        var tA=localLegsA.reduce(function(s,l){
+          return s+(l.wait||0)+l.mins},0);
+        var amtsA=amtsOptToLegs(optA,tagA.station,to,tA);
+        var candA=mixedCandidate(localLegsA.concat(amtsA.legs));
+        if(candA)out.push(candA);
+      }
+    }
+  }catch(e){}
+  /* AMTS first, local ride second: egress stops near each metro
+     station carry the reverse-priced onward ride; the winning
+     station's local leg is then re-planned for real at the clock
+     the AMTS half arrives. */
+  try{
+    var collectRev=dijkstra(to,from,Object.assign({},profile,
+      {collectNodes:true}));
+    var egress={};
+    if(collectRev&&collectRev.nodes)metroNodes.forEach(function(node){
+      var st=collectRev.nodes[node.id];
+      if(!st||st.elapsed>240||!chainHasMetro(st))return;
+      if(hav(node.lat,node.lon,from.lat,from.lon)<800)return;
+      amtsStopsNear(tt,node.lat,node.lon,800).slice(0,16)
+        .forEach(function(x){
+          var cur=egress[x.i];
+          var score=st.elapsed+walkMins(x.d);
+          if(!cur||score<cur.extraMin+walkMins(cur.d))
+            egress[x.i]={d:x.d,extraMin:st.elapsed,
+              extraCost:st.elapsed,
+              tag:{station:node,revState:st}};
+        });
+    });
+    if(Object.keys(egress).length){
+      var optB=amtsTimetablePlan(from,to,null,{egress:egress});
+      if(optB&&optB._egressTag){
+        var stationB=optB._egressTag.station;
+        var amtsB=amtsOptToLegs(optB,from,stationB,0);
+        var localPlanB=dijkstra(stationB,to,Object.assign({},profile,
+          {departOffsetMin:amtsB.elapsed}));
+        if(localPlanB&&localPlanB.steps.length){
+          var localLegsB=groupLegs(localPlanB,stationB,to);
+          var candB=mixedCandidate(amtsB.legs.concat(localLegsB));
+          if(candB)out.push(candB);
+        }
+      }
+    }
+  }catch(e){}
   return out;
 }
 /* Salvage a mixed timetable option when AMTS is off: keep its eBus/BRTS
@@ -5902,7 +6196,18 @@ function salvageBusCard(opt,from,to,wasMixed){
      22–23 timetable fallback is untouched — cache for load,
      fallback for outages. Side benefit: eBus gets real CORS
      headers on the public site, so it no longer depends on the
-     throttled reader proxy there. */
+     throttled reader proxy there.
+   25. Metro + AMTS combinations (26 Dec 2026): Narmada Canal ->
+      Sola Bhagwat via Vadaj + AMTS 70/3 could never appear — the
+      local graph has no AMTS stops and the AMTS planners have no
+      metro. It is not actually faster (~74 min, ~1.1 km walk,
+      ~Rs25, 1 change vs metro+BRTS 8+9 ~70 min, 240 m, Rs30,
+      2 changes at 11:15 am; 70/3 is every ~42 min), so it gets no
+      budget/alternative category: with AMTS on, metro+AMTS plans
+      (either order, interchange chosen by search, AMTS half from
+      the built-in timetable) compete under the same dedupe/label
+      rules and surface only when they win time, walking, changes
+      or fare, or nearly tie the fastest. */
 $("planBtn").addEventListener("click",function(){
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
@@ -6041,6 +6346,7 @@ $("planBtn").addEventListener("click",function(){
             function(L){return L.name.replace(" Line","")}).join("+")+" metro");
           else if(l.mode==="brts")parts.push("BRTS "+(l.route.airport?l.route.id:l.route.base));
           else if(l.mode==="ebus")parts.push("eBus"+(l.route.code?" "+l.route.code:""));
+          else if(l.mode==="amts")parts.push("AMTS "+l.route.base);
           else if(l.mode==="gsrtc")parts.push("GSRTC");
         });
         return parts.length?parts.join(" + "):"Walk";
@@ -6049,6 +6355,7 @@ $("planBtn").addEventListener("click",function(){
         return transitLegSig(l.mode,
           l.mode==="metro"?l.line.cls
             :l.mode==="brts"?l.route.base
+            :l.mode==="amts"?l.route.base
             :l.mode==="gsrtc"?norm(l.route.id)
             :(l.route.code?norm(l.route.code):norm(l.route.id)),
           l.board,l.alight);
@@ -6377,22 +6684,62 @@ $("planBtn").addEventListener("click",function(){
       }
       /* AMTS options — only when the toggle is on, deduped the same
          way and headed by their actual routes. */
-      var amtsCards=[];
+      var amtsCards=[],mixedCards=[];
       if(includeAmts){
         amtsCards=collectApi(busOpts.filter(function(o){
           return optKinds(o).indexOf("amts")>-1;
         }),2,function(o){return apiSummary(o)+(amtsOffline
           ?" · built-in timetable":" · beta / partial GPS")});
+        /* Metro + AMTS combinations compete under the same rules
+           as every other card — no category of their own. Kept only
+           when not a repeat of a shown plan and either near the
+           fastest time or winning something material against it
+           (less walking, fewer changes, cheaper), and never when
+           absurdly slower than the fastest shown plan. */
+        var fastestKept=keptPlans.length?keptPlans.reduce(function(a,k){
+          return k.elapsed<a.elapsed?k:a}):null;
+        mixedMetroAmts(from,to).forEach(function(cand){
+          var dup=keptPlans.some(function(k){
+            if(k.sig===cand.key)return true;
+            return k.modeKinds===cand.modeKinds&&
+              !winsSomething(cand,k)&&cand.elapsed>=k.elapsed-5;
+          });
+          if(dup)return;
+          /* strictly worse than a shown plan on time, walking,
+             changes and fare is clutter, however distinct its modes
+             (AMTS 400 + Blue metro Vijay Cross Roads -> Thaltej:
+             slower, walkier, dearer and a change more than the
+             direct metro) */
+          var dominated=keptPlans.some(function(k){
+            return cand.elapsed>=k.elapsed-2&&
+              cand.walkM>=k.walkM-50&&cand.changes>=k.changes&&
+              cand.fare>=k.fare});
+          if(dominated)return;
+          if(fastestKept&&
+             (cand.elapsed>fastestKept.elapsed+35||
+              (cand.elapsed>fastestKept.elapsed+10&&
+               !winsSomething(cand,fastestKept))))return;
+          keptPlans.push({sig:cand.key,modeKinds:cand.modeKinds,
+            elapsed:cand.elapsed,walkM:cand.walkM,
+            changes:cand.changes,fare:cand.fare,busSigs:cand.busSigs});
+          mixedCards.push(itineraryCard(
+            cand.summary+" · built-in timetable",
+            {steps:[],changes:cand.changes},from,to,live,
+            {summary:cand.summary,legs:cand.legs,
+             changes:cand.changes}));
+        });
         var giftEvening=(/gift/.test(norm(from.name)+norm(to.name))||
           hav(from.lat,from.lon,23.15336,72.68555)<2500||
           hav(to.lat,to.lon,23.15336,72.68555)<2500)&&planNowMin()>1153;
-        if(!amtsCards.length&&!giftEvening&&!busPlanDown)
+        if(!amtsCards.length&&!mixedCards.length&&!giftEvening&&
+           !busPlanDown)
           amtsCards=['<div class="warn">No AMTS timetable plan for this trip either'+
           ((planNowMin()>=1320||planNowMin()<330)
             ?' — most AMTS routes end around 11:00 pm (a few later), first buses ~5:15–6:00 am.'
             :'.')+'</div>'];
       }
-      var all=cards.concat(busCards).concat(salvageCards).concat(amtsCards);
+      var all=cards.concat(busCards).concat(salvageCards)
+        .concat(amtsCards).concat(mixedCards);
       var giftDest=/gift/.test(norm(to.name))||
         hav(to.lat,to.lon,23.15336,72.68555)<2500;
       var giftFrom=/gift/.test(norm(from.name))||
@@ -6469,6 +6816,7 @@ function followPill(mode,leg){
     return L.name.replace(" Line","")}).join(" → "),cls:leg.line.cls};
   if(mode==="brts")return {t:"BRTS "+(leg.route.airport?leg.route.id:leg.route.base),cls:"brts"};
   if(mode==="ebus")return {t:leg.route&&leg.route.gnluBus?"Midday bus":"eBus",cls:"ebus"};
+  if(mode==="amts")return {t:"AMTS "+leg.route.base,cls:"amts"};
   if(mode==="gsrtc")return {t:"GSRTC",cls:"gsrtc"};
   return {t:mode,cls:"walk"};
 }
@@ -6478,6 +6826,7 @@ function followSvc(mode,leg){
     :mode==="brts"?"BRTS "+(leg.route.airport?leg.route.id:leg.route.base)
     :mode==="ebus"&&leg.route&&leg.route.gnluBus?"GMRC midday bus (GNLU ↔ GIFT City)"
     :mode==="ebus"?"Gandhinagar eBus"+(leg.route.code?" · "+leg.route.code:"")
+    :mode==="amts"?"AMTS "+leg.route.id
     :mode==="gsrtc"?"GSRTC bus":mode;
 }
 function followStepText(mode,leg){
@@ -6644,7 +6993,8 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
     var every=l.mode==="metro"?(check?check.headway:null)
       :l.route?(l.route.every||null):null;
     /* per-stop timetable offsets from the route sequence, when known */
-    var stops=(l.stopList||[]).map(function(x){return {name:x.name,lat:x.lat,lon:x.lon}});
+    var stops=(l.stopList||[]).map(function(x){
+      return {name:x.name,lat:x.lat,lon:x.lon,min:x.min}});
     if((l.mode==="brts"||l.mode==="ebus")&&l.route&&l.route.stops){
       var seqStops=sequenceStops(l.mode,l.board,l.alight,l.towards);
       if(seqStops&&seqStops.length>=stops.length)stops=seqStops;
@@ -6671,9 +7021,12 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
       firstClockMin:check&&check.firstMin!=null?check.firstMin:null,
       lastClockMin:lastClock,lastNote:lastNote,
       gnluBus:!!(l.route&&l.route.gnluBus),
-      liveKind:l.mode==="brts"?"brts":l.mode==="ebus"?"ebus":null,
-      liveBase:l.mode==="brts"?(l.route.base||""):null,
+      liveKind:l.mode==="brts"?"brts":l.mode==="ebus"?"ebus"
+        :l.mode==="amts"?"amts":null,
+      liveBase:(l.mode==="brts"||l.mode==="amts")?(l.route.base||""):null,
       routeSeq:(l.mode==="brts"||l.mode==="ebus")?l.route:null,
+      fullStops:l.fullStops||null,
+      _amtsEnriched:!!(l.mode==="amts"&&l.fullStops),
       routeCode:l.route&&l.route.id?l.route.id:null};
   });
   if(!steps.length){
