@@ -6697,7 +6697,11 @@ function salvageBusCard(opt,from,to,wasMixed){
     var kind=legKind(leg),bc=busStopCoord(leg.board),ac=busStopCoord(leg.alight);
     if(bc)walkTo(leg.board,bc.lat,bc.lon);
     var ride=clockDiffMin(leg.board_at,leg.arrive_at);
-    total+=ride+(leg.every_min?Math.round(leg.every_min/2):5);
+    /* wait for the next bus at this boarding/change counts in the
+       total, at the canonical headway the card itself quotes */
+    var legEvery0=canonicalEvery(kind,leg.bus,leg.board,leg.alight,
+      leg.towards,leg.every_min);
+    total+=ride+(legEvery0?legEvery0/2:5);
     var pill=kind==="ebus"?'<span class="pill ebus">eBus</span>'
       :'<span class="pill brts">BRTS '+esc((leg.bus.match(/^\d+/)||[""])[0])+"</span>";
     var title=kind==="ebus"?"Gandhinagar eBus · "+esc(leg.bus)
@@ -6980,7 +6984,17 @@ function salvageBusCard(opt,from,to,wasMixed){
       card filter drops it from any source (Aeroplane Circle also
       moved off Namaste Circle's pin, 23.2450,72.6815, in GTS-11/
       GTS-12/GTS-27 — the shared pin split GTS-12 into two legs);
-      plain 15 -> 15D-IA airport is not treated as a self-transfer. */
+      plain 15 -> 15D-IA airport is not treated as a self-transfer.
+   28. Change cap + savings gate (26 Dec 2026): no 3+ change card
+      while a 0–2 change option or the Direct Auto strip exists,
+      and an extra change must save >=10 min per extra change over
+      the fastest simpler option (totals include the next-bus/train
+      wait at every change — hourly GSRTC EV/eBus waits ~30 min,
+      listed departures wait to the listed clock, a matched live
+      BRTS bus waits to its ETA). Airport -> Hanspura keeps the
+      2-change BRTS chain and drops any 3-change alternative that
+      is not >=10 min faster; a lone 3+ change chain with no
+      simpler option and no auto strip still shows. */
 $("planBtn").addEventListener("click",function(){
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
@@ -7582,8 +7596,9 @@ $("planBtn").addEventListener("click",function(){
          ' · tap one for the map and step-by-step instructions</p>'+
          '<p id="refineNote" role="status"></p></div>'+
          all.join("")+walkBanner+
-         '<p class="results-note">Times are estimates — timetable ride time plus about half '+
-         'the gap between buses, unless a live bus is matched.</p>'
+         '<p class="results-note">Times are estimates — ride and walking time plus the wait '+
+         'for the next bus/train at boarding and at every change (about half the gap '+
+         'between services, the listed departure, or a matched live bus).</p>'
         :noService);
       box.scrollIntoView({behavior:"smooth",block:"start"});
       resortOptionCards(); /* clock order from the first paint */
@@ -8944,6 +8959,44 @@ function resortOptionCards(){
     e.longWait=w>60?Math.round(w):0;
   });
   function total(e){return e.meta.totalMin!=null?e.meta.totalMin:1e9}
+  /* Change cap + time-savings gate (26 Dec 2026): a 3+ change chain
+     is suppressed whenever a 0–2 change transit option or the
+     Direct Auto strip exists, and any option with an extra change
+     must save at least 10 min per extra change over the fastest
+     simpler (fewer-change) transit option — never a 3-change route
+     slower than a 2-change one, and a transfer that buys under
+     10 min is not worth showing. Totals here already include the
+     wait for the next bus/train at boarding and at every change
+     (half the headway, the listed departure, or the live ETA where
+     matched), so an hourly GSRTC/eBus transfer costs its real wait
+     in this comparison, not just ride + walk. Direct Auto only
+     triggers the cap; it is not the gate baseline, or every transit
+     card under the strip would vanish. With no simpler option at
+     all (only 3+ change chains, no auto) the least-change options
+     stay, so a search never goes empty from the gate alone. Runs
+     here, on every re-sort, so routed-walk totals re-decide it. */
+  var hasDirectAuto=!!box.querySelector(".auto-strip");
+  var capChanges=hasDirectAuto||
+    entries.some(function(e){return (e.meta.changes||0)<=2});
+  var gated=entries.filter(function(e){
+    var ch=e.meta.changes||0;
+    if(capChanges&&ch>=3)return false;
+    var simpler=null;
+    entries.forEach(function(o){
+      if((o.meta.changes||0)<ch&&
+         (!simpler||total(o)<total(simpler)))simpler=o;});
+    if(!simpler)return true;
+    return total(e)<=total(simpler)-
+      10*(ch-(simpler.meta.changes||0));
+  });
+  /* gated can only be empty when every transit card is 3+ changes
+     and the Direct Auto strip is the option that remains */
+  if(gated.length<entries.length&&(gated.length||hasDirectAuto)){
+    entries.forEach(function(e){
+      if(gated.indexOf(e)===-1)e.el.style.display="none"});
+    entries=gated;
+  }
+  if(!entries.length)return;
   var sorted=entries.slice().sort(function(a,b){
     return total(a)-total(b)||
       (a.meta.walkM||0)-(b.meta.walkM||0)||
