@@ -7300,7 +7300,8 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
       :(check&&check.lastMin!=null?check.lastMin:null);
     var lastNote=tight&&tight.boardName&&
       norm(tight.boardName)!==norm(l.board)
-      ?"last train that still reaches "+(l.towards||l.alight):"";
+      ?"last "+(l.mode==="metro"?"train":"bus")+
+        " that still reaches "+(l.towards||l.alight):"";
     if(!lastNote&&l.mode==="brts"&&lastClock!=null&&lastClock>1395&&
         l.route&&BRTS_WINDOWS[l.route.id]&&l.route.stops&&l.route.stops[0])
       lastNote="last bus leaves "+l.route.stops[0][0]+" ~"+
