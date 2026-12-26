@@ -414,6 +414,8 @@ h1 .plus{color:var(--marigold)}
   gap:2px;text-align:right}
 .opt-right .opt-duration{font-size:1.45rem}
 .opt-right .opt-ride{color:var(--mut);font-size:.88rem;font-weight:650}
+.opt-right svg,.opt-ride svg,.opt-walk svg{width:14px;height:14px;
+  vertical-align:-2px}
 .opt-arrivals{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   margin-top:10px}
 .opt-arrivals .fare-pill{margin-left:auto}
@@ -1647,8 +1649,13 @@ BRTS_SEQ.push(
    along the sequence between known stops. Routes not on the
    official list (old GTS-01/04/10/15/17 and the unnumbered Kalol
    via Dhamasana / Pethapur / Unava corridors) were removed
-   26 Dec 2026. */
-var EBUS_SEQ=[{"id":"GTS-1B Raksha Shakti Circle To Borij Swaminarayan Mandir","code":"GTS-1B","towards":"Borij Swaminarayan Mandir","trips":12,"everyMin":36,"windows":[[445,645],[860,1060]],"hours":"07:25–10:45 & 14:20–17:40; midday charging gap, no buses 10:45–14:20","full":true,"stops":[["Raksha Shakti Circle",23.18577,72.63841,0],["Reliance Circle (Kudasan)",23.17548,72.62828,3],["Connplex Cinema",23.182,72.6245,5],["D Mart / Aaska Hospital",23.187,72.6205,7],["Sargasan Circle",23.19319,72.6155,8],["Sargasan Chokdi",23.19268,72.61505,8],["Sarthak Mall",23.1969,72.61658,10],["Neelkanth Temple Sargasan",23.19799,72.61892,10],["Origin Park Sargasan",23.20533,72.61963,12],["KH-1 RTO Road",23.20954,72.62116,13],["KH Road Sector-4",23.21376,72.62269,14],["KH-2 Sector-5",23.21798,72.62422,15],["KH-2 Sector-5 C",23.22219,72.62575,16],["KH-3 Circle Vavol Road",23.22641,72.62727,17],["Sector-13",23.23062,72.6288,18],["Gandhinagar Railway Station",23.23484,72.63033,19],["Mahatma Mandir",23.23394,72.63387,20],["Indian Institute of Teacher Education",23.23677,72.63588,21],["KH-5 / LDRP College",23.2445,72.641,23],["Surya Narayan Society / Sector-25",23.246,72.6418,23],["KH Road Sector-24",23.24527,72.64193,24],["KH-6 Circle",23.2481,72.64394,24],["Sai Baba Mandir / Sector-27",23.24684,72.64633,25],["Sector-24 Circle",23.241,72.6465,26],["Aradhana School Sector-28",23.24157,72.65193,28],["GH-6 Circle",23.24086,72.65631,28],["Sector-29/22",23.24041,72.66121,30],["Yuva Chetna Circle",23.23995,72.6661,31],["Julelal Mandir",23.2395,72.671,32],["Namaste Circle",23.24234,72.67583,33],["Akshardham Mandir Parking",23.23339,72.67256,35],["Borij / Akshardham Mandir",23.23512,72.67584,36]]},{"id":"GTS-1B Borij Swaminarayan Mandir To Raksha Shakti Circle","code":"GTS-1B","towards":"Raksha Shakti Circle","trips":12,"everyMin":36,"windows":[[445,645],[860,1060]],"hours":"07:25–10:45 & 14:20–17:40; midday charging gap, no buses 10:45–14:20","full":true,"stops":[["Borij / Akshardham Mandir",23.23512,72.67584,0],["Namaste Circle",23.24234,72.67583,2],["Julelal Mandir",23.2395,72.671,3],["Ch-5 Circle / Sector-22",23.24018,72.66366,5],["GH-6 Circle",23.24086,72.65631,7],["K.B. Institute of Pharmacy",23.24267,72.65322,7],["G Circle / Sector-24",23.24448,72.65013,8],["Sector-24/27",23.24629,72.64703,9],["KH-6 Circle",23.2481,72.64394,10],["Surya Narayan Society / Sector-25",23.246,72.6418,11],["KH-5 Gujarat Gas CNG Station",23.23866,72.63723,13],["Mahatma Mandir",23.23394,72.63387,14],["Mahatma Mandir Crossing / Sector-13",23.2286,72.63245,16],["Sector-14 Gokulpura",23.22325,72.63104,17],["KH-3 / Satya Circle",23.21791,72.62962,19],["GH Road Vavol Crossing",23.21257,72.62821,20],["KH-2 / GH-2 Sector-4",23.20723,72.62679,21],["KH Road Sector-4 BC",23.20188,72.62538,23],["R T O",23.19654,72.62396,24],["Neelkanth Temple Sargasan",23.19799,72.61892,25],["Sargasan Circle",23.19319,72.6155,27],["Sargasan Chokdi",23.19268,72.61505,27],["D Mart / Aaska Hospital",23.187,72.6205,29],["Reliance Circle (Kudasan)",23.17548,72.62828,32],["Raksha Shakti Circle",23.18577,72.63841,36]]},{"id":"GTS-05A Pathikashram To Kalol","code":"GTS-05A","towards":"Kalol","trips":30,"everyMin":30,"windows":[[385,1245]],"hours":"06:25–20:45 UP / 07:30–21:45 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram Circle",23.2152,72.639,0],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,4],["Gh-1",23.20186,72.63221,4],["Infocity (Gh-0)",23.19726,72.63099,6],["Sargasan Circle",23.19319,72.6155,10],["Swagat Mall",23.1885,72.606,13],["Tarapur Crossing",23.18373,72.59829,15],["Uvarsad Crossing",23.17709,72.58576,19],["Adalaj Crossing (NH)",23.17408,72.57922,21],["Adalaj Chokdi (Trimandir)",23.17529,72.57552,22],["Jamiyatpura Crossing",23.18145,72.56815,24],["Toll Plaza (NH)",23.18619,72.56245,26],["Kasturi Nagar",23.19163,72.55592,29],["ONGC Shertha Gam Crossing",23.19707,72.54939,31],["Shertha Gam Crossing",23.2049,72.54,34],["Saij Gam Crossing",23.2122,72.5313,37],["Swaminarayan University Crossing Kalol",23.21915,72.52606,40],["Namaste Circle / Kalol Gam Crossing",23.22597,72.51471,43],["Kalol Nagar Seva Sadan",23.23105,72.51264,45],["Kalol Civil Court Crossing",23.23648,72.50652,47],["Kalol",23.24421,72.4978,50]]},{"id":"GTS-05A Kalol To Pathikashram","code":"GTS-05A","towards":"Pathikashram","trips":30,"everyMin":30,"windows":[[450,1305]],"hours":"06:25–20:45 UP / 07:30–21:45 DN","full":true,"stops":[["Kalol",23.24421,72.4978,0],["Ghanta Ghar Kalol",23.23962,72.50298,2],["Kalol Civil Court Crossing",23.23648,72.50652,3],["Kalol Nagar Seva Sadan",23.23105,72.51264,5],["Namaste Circle / Kalol Gam Crossing",23.22597,72.51471,7],["Swaminarayan University Kalol",23.22271,72.51855,8],["GIDC Kalol",23.21796,72.52425,10],["Saij Bus Stand",23.21322,72.52994,12],["Saij Gam Stand",23.20848,72.53564,14],["Shertha Gam Crossing",23.2049,72.54,16],["Shertha Gam Bus Stand",23.199,72.54703,18],["ONGC Shertha Gam Crossing",23.19707,72.54939,19],["Kasturi Nagar",23.19163,72.55592,21],["Toll Plaza (NH)",23.18619,72.56245,24],["Shri Prabha Hanuman Mandir / Jamiyatpura Crossing",23.18003,72.56983,26],["Adalaj Chokdi (Trimandir)",23.17529,72.57552,28],["Adalaj Crossing (NH)",23.17408,72.57922,29],["Uvarsad Crossing",23.17709,72.58576,31],["Tarapur Crossing",23.18373,72.59829,35],["Sargasan Circle",23.19319,72.6155,40],["R T O",23.19654,72.62396,42],["Infocity (Gh-0)",23.19726,72.63099,44],["Gh-1",23.20186,72.63221,46],["Gh Dedh (1.5)",23.20447,72.63354,46],["Gh-2",23.20886,72.63632,48],["Pathikashram",23.21606,72.63977,50]]},{"id":"GTS-05B Pathikashram To Chhatral Crossing (Kadi)","code":"GTS-05B","towards":"Chhatral Crossing (Kadi)","trips":14,"everyMin":40,"windows":[[395,655],[840,1100]],"hours":"06:35–10:55 & 14:00–18:20; midday charging gap, no buses 10:55–14:00","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram Circle",23.2152,72.639,0],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,4],["Gh-1",23.20186,72.63221,4],["Infocity (Gh-0)",23.19726,72.63099,6],["Sargasan Circle",23.19319,72.6155,10],["Swagat Mall",23.1885,72.606,13],["Tarapur Crossing",23.18373,72.59829,15],["Uvarsad Crossing",23.17709,72.58576,19],["Adalaj Crossing (NH)",23.17408,72.57922,21],["Adalaj Chokdi (Trimandir)",23.17529,72.57552,22],["Jamiyatpura Crossing",23.18145,72.56815,24],["Toll Plaza (NH)",23.18619,72.56245,26],["Kasturi Nagar",23.19163,72.55592,28],["ONGC Shertha Gam Crossing",23.19707,72.54939,31],["Shertha Gam Crossing",23.2049,72.54,34],["Saij Gam Crossing",23.2122,72.5313,37],["Swaminarayan Crossing Kalol",23.21756,72.5218,40],["Namaste Circle / Kalol Gam Crossing",23.22597,72.51471,43],["Police Station Kalol",23.22963,72.50645,45],["Ambika Nagar Bus Stand",23.23725,72.49676,49],["Ambika Nagar Police Chokdi",23.24171,72.4911,50],["D-Mart Kalol",23.24818,72.48288,53],["Oswal Industry Stand",23.25379,72.47575,56],["Bahuchar Restaurant",23.26156,72.46588,59],["Mahal Complex Chhatral",23.26701,72.45894,61],["Chhatral Crossing",23.2719,72.45272,63],["Chhatral Crossing (Kadi)",23.27794,72.44505,66]]},{"id":"GTS-05B Chhatral Crossing (Kadi) To Pathikashram","code":"GTS-05B","towards":"Pathikashram","trips":14,"everyMin":40,"windows":[[395,655],[840,1100]],"hours":"06:35–10:55 & 14:00–18:20; midday charging gap, no buses 10:55–14:00","full":true,"stops":[["Chhatral Crossing (Kadi)",23.27794,72.44505,0],["Chhatral Gam",23.27305,72.45126,2],["Mahal Complex Chhatral",23.26701,72.45894,5],["Bahuchar Restaurant",23.26156,72.46588,7],["Som Tiles Chhatral",23.25839,72.4699,8],["Sargasan Complex Kalol",23.2535,72.47611,11],["D-Mart Kalol",23.24818,72.48288,13],["Janta Nagar",23.24372,72.48854,15],["Ambika Nagar Bus Stand",23.23725,72.49676,18],["ITI Kalol",23.23395,72.50097,19],["Namaste Circle / Kalol Gam Crossing",23.22597,72.51471,23],["Swaminarayan University Kalol",23.22271,72.51855,24],["GIDC Kalol",23.21796,72.52425,26],["Saij Bus Stand",23.21322,72.52994,28],["Saij Gam Stand",23.20848,72.53564,30],["Shertha Gam Crossing",23.2049,72.54,32],["Shertha Gam Bus Stand",23.199,72.54703,34],["ONGC Shertha Gam Crossing",23.19707,72.54939,35],["Kasturi Nagar",23.19163,72.55592,37],["Toll Plaza (NH)",23.18619,72.56245,40],["Shri Prabha Hanuman Mandir / Jamiyatpura Crossing",23.18003,72.56983,42],["Adalaj Chokdi (Trimandir)",23.17529,72.57552,44],["Adalaj Crossing (NH)",23.17408,72.57922,45],["Uvarsad Crossing",23.17709,72.58576,47],["Tarapur Crossing",23.18373,72.59829,51],["Sargasan Circle",23.19319,72.6155,56],["R T O",23.19654,72.62396,58],["Infocity (Gh-0)",23.19726,72.63099,60],["Gh-1",23.20186,72.63221,62],["Gh Dedh (1.5)",23.20447,72.63354,62],["Gh-2",23.20886,72.63632,64],["Pathikashram",23.21606,72.63977,66]]},{"id":"Pathikashram To Chandkheda","code":"GTS-06","towards":"Chandkheda","trips":60,"everyMin":15,"windows":[[350,1260]],"hours":"05:50–21:00 UP / 06:35–21:45 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,4],["Gh-1",23.20186,72.63221,5],["Infocity (Gh-0)",23.19726,72.63099,6],["Sargasan Circle",23.19319,72.6155,11],["Swagat Mall",23.1885,72.606,14],["Tarapur Crossing",23.18373,72.59829,17],["Uvarsad Crossing",23.17709,72.58576,21],["Balapir Chowk",23.16689,72.58701,24],["Shreenath",23.16128,72.58779,26],["Central Warehouse",23.15269,72.5876,28],["Canal",23.14466,72.58733,31],["Kalpataru",23.13625,72.58642,34],["Zundal Gam",23.13119,72.58551,35],["DCIS Circle / Zundal Circle",23.12613,72.5846,37],["Gokuldham / Sarthi Bungalow",23.12107,72.58369,38],["Chandkheda",23.11601,72.58278,40]]},{"id":"Chandkheda To Pathikashram","code":"GTS-06","towards":"Pathikashram","trips":60,"everyMin":15,"windows":[[395,1305]],"hours":"05:50–21:00 UP / 06:35–21:45 DN","full":true,"stops":[["Chandkheda",23.11601,72.58278,0],["Gokuldham / Sarthi Bungalow",23.12107,72.58369,2],["DCIS Circle / Zundal Circle",23.12613,72.5846,3],["Zundal Gam",23.13119,72.58551,5],["Kalpataru",23.13625,72.58642,6],["Canal",23.14466,72.58733,9],["Central Warehouse",23.15269,72.5876,11],["Diamond Sky Society",23.15879,72.58714,13],["Shreenath",23.16128,72.58779,14],["Adalaj Crossing",23.16916,72.58548,17],["Uvarsad Crossing",23.17709,72.58576,19],["Tarapur Crossing",23.18373,72.59829,23],["Swagat Mall",23.1885,72.606,26],["Sargasan Circle",23.19319,72.6155,29],["R T O",23.19654,72.62396,32],["Infocity (Gh-0)",23.19726,72.63099,34],["Gh-1",23.20186,72.63221,35],["Gh Dedh (1.5)",23.20447,72.63354,36],["Gh-2",23.20886,72.63632,38],["Sector-6/7",23.2122,72.63835,39],["Pathikashram",23.21606,72.63977,40]]},{"id":"GTS-07B Pathikashram To Lekwada","code":"GTS-07B","towards":"Lekwada","trips":18,"everyMin":33,"windows":[[425,705],[845,1125]],"hours":"07:05–11:45 & 14:05–18:45; midday charging gap, no buses 11:45–14:05","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,3],["Gh-1",23.20186,72.63221,4],["Infocity (Gh-0)",23.19726,72.63099,5],["Sargasan Circle",23.19319,72.6155,9],["D Mart / Aaska Hospital",23.187,72.6205,11],["Reliance Circle (Kudasan)",23.17548,72.62828,15],["Raksha Shakti Circle",23.18577,72.63841,19],["Dholakuva Circle",23.18594,72.64332,20],["Randesan Gam Crossing",23.1735,72.657,24],["GIFT City Circle",23.1565,72.678,31],["Basan Gam",23.17594,72.68086,36],["IIT Gate No. 2",23.19538,72.68371,41],["IIT Main Gate",23.21482,72.68657,47],["Palaj Gam",23.22276,72.68752,49],["NIPER College",23.23071,72.68848,51],["Air Force Station",23.23866,72.68944,53],["Lekwada",23.2466,72.69039,55]]},{"id":"GTS-07B Lekwada To Pathikashram","code":"GTS-07B","towards":"Pathikashram","trips":18,"everyMin":33,"windows":[[425,705],[845,1125]],"hours":"07:05–11:45 & 14:05–18:45; midday charging gap, no buses 11:45–14:05","full":true,"stops":[["Lekwada",23.2466,72.69039,0],["Air Force Station",23.23866,72.68944,2],["NIPER College",23.23071,72.68848,4],["Palaj Gam",23.22276,72.68752,6],["IIT Main Gate",23.21482,72.68657,8],["IIT Gate No. 2",23.19538,72.68371,14],["Basan Gam",23.17594,72.68086,19],["GIFT City Circle",23.1565,72.678,24],["Randesan Gam Crossing",23.1735,72.657,31],["Dholakuva Circle",23.18594,72.64332,35],["Raksha Shakti Circle",23.18577,72.63841,36],["Reliance Circle (Kudasan)",23.17548,72.62828,40],["Connplex Cinema",23.182,72.6245,42],["D Mart / Aaska Hospital",23.187,72.6205,44],["Sargasan Circle",23.19319,72.6155,46],["R T O",23.19654,72.62396,48],["Infocity (Gh-0)",23.19726,72.63099,50],["Gh-1",23.20186,72.63221,51],["Gh Dedh (1.5)",23.20447,72.63354,52],["Gh-2",23.20886,72.63632,53],["Sector-6/7",23.2122,72.63835,54],["Pathikashram",23.21606,72.63977,55]]},{"id":"GTS-08A Pathikashram To Dabhoda Gam","code":"GTS-08A","towards":"Dabhoda Gam","trips":24,"everyMin":30,"windows":[[400,1160]],"hours":"06:40–19:20 UP / 07:50–20:30 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,3],["Gh-1",23.20186,72.63221,4],["Infocity (Gh-0)",23.19726,72.63099,6],["Sargasan Circle",23.19319,72.6155,10],["D Mart / Aaska Hospital",23.187,72.6205,12],["Reliance Circle (Kudasan)",23.17548,72.62828,15],["Raksha Shakti Circle",23.18577,72.63841,19],["Dholakuva Circle",23.18594,72.64332,20],["Randesan Gam Crossing",23.1735,72.657,25],["Shahpur Village",23.16631,72.66644,28],["GIFT City Circle",23.1565,72.678,32],["Shahpur Crossing",23.16006,72.68093,33],["Gujarat Biotechnology University (GBU)",23.16363,72.68386,34],["GIFT One Tower",23.16718,72.68679,35],["SBI / Hotel Grand Mercure",23.17075,72.68972,37],["Lilavati Hospital (GIFT City)",23.17431,72.69266,38],["JNS School",23.17788,72.69558,39],["Janadhar Housing Complex",23.18143,72.69851,40],["GIFT City East Gate",23.18499,72.70144,42],["Lavarpur Highway Crossing",23.19027,72.70578,43],["Otaji na Chhapara",23.19382,72.70871,44],["Dabhoda Modi Nagar",23.19739,72.71164,46],["Prantiya Crossing",23.20095,72.71457,47],["Dabhoda Gam",23.16472,72.74358,59]]},{"id":"GTS-08A Dabhoda Gam To Pathikashram","code":"GTS-08A","towards":"Pathikashram","trips":24,"everyMin":30,"windows":[[470,1230]],"hours":"06:40–19:20 UP / 07:50–20:30 DN","full":true,"stops":[["Dabhoda Gam",23.16472,72.74358,0],["Prantiya Crossing",23.20095,72.71457,12],["Dabhoda Modi Nagar",23.19739,72.71164,13],["Otaji na Chhapara",23.19382,72.70871,15],["Lavarpur Highway Crossing",23.19027,72.70578,16],["Jethipura Village",23.18727,72.70332,17],["GIFT City East Gate",23.18499,72.70144,17],["Janadhar Housing Complex",23.18143,72.69851,19],["JNS School",23.17788,72.69558,20],["Lilavati Hospital (GIFT City)",23.17431,72.69266,21],["SBI / Hotel Grand Mercure",23.17075,72.68972,22],["GIFT One Tower",23.16718,72.68679,23],["Gujarat Biotechnology University (GBU)",23.16363,72.68386,25],["Shahpur Crossing",23.16006,72.68093,26],["GIFT City Circle",23.1565,72.678,27],["Shahpur Village",23.16631,72.66644,31],["Randesan Gam Crossing",23.1735,72.657,34],["Dholakuva Circle",23.18594,72.64332,39],["Raksha Shakti Circle",23.18577,72.63841,40],["Reliance Circle (Kudasan)",23.17548,72.62828,44],["Connplex Cinema",23.182,72.6245,46],["D Mart / Aaska Hospital",23.187,72.6205,47],["Sargasan Circle",23.19319,72.6155,49],["R T O",23.19654,72.62396,52],["Infocity (Gh-0)",23.19726,72.63099,53],["Gh-1",23.20186,72.63221,55],["Gh Dedh (1.5)",23.20447,72.63354,56],["Gh-2",23.20886,72.63632,57],["Sector-6/7",23.2122,72.63835,58],["Pathikashram",23.21606,72.63977,59]]},{"id":"Pathikashram To Chiloda","code":"GTS-11","towards":"Chiloda","trips":21,"everyMin":35,"windows":[[545,1275]],"hours":"09:05–21:15 UP / 09:40–21:55 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram (GSRTC Depot)",23.21696,72.6424,1],["Ch-3",23.21467,72.64417,2],["Suman Tower",23.21635,72.65035,4],["Vidhan Sabha",23.22045,72.6529,5],["GMC Office / Fire Brigade",23.2215,72.656,6],["Juna Sachivalaya",23.22893,72.65942,9],["Ch-5",23.22999,72.65887,9],["Panchdev Temple",23.23412,72.66148,11],["Ch-6",23.23727,72.66427,12],["Julelal Mandir",23.2395,72.671,14],["Namaste Circle",23.24234,72.67583,16],["Akshardham Mandir",23.23342,72.67579,19],["Aeroplane Circle",23.24234,72.67583,22],["Lekwada",23.2466,72.69039,26],["CRPF Camp",23.2472,72.69461,27],["BSF HQ Gate",23.24623,72.69802,28],["Alampur Gam Crossing",23.2401,72.70827,32],["Gandhinagar Military Station",23.23294,72.72008,36],["Chiloda",23.22672,72.73047,40]]},{"id":"Chiloda To Pathikashram","code":"GTS-11","towards":"Pathikashram","trips":21,"everyMin":35,"windows":[[580,1315]],"hours":"09:05–21:15 UP / 09:40–21:55 DN","full":true,"stops":[["Chiloda",23.22672,72.73047,0],["Gandhinagar Military Station",23.23294,72.72008,4],["Alampur Gam Crossing",23.2401,72.70827,8],["South Western Air Command",23.24365,72.70144,10],["CRPF Camp",23.2472,72.69461,12],["Lekwada",23.2466,72.69039,14],["Aeroplane Circle",23.24234,72.67583,18],["Borij Village",23.23512,72.67584,20],["Akshardham Mandir",23.23342,72.67579,21],["Namaste Circle",23.24234,72.67583,24],["Julelal Mandir",23.2395,72.671,25],["Ch-6",23.23727,72.66427,28],["Panchdev Temple",23.23412,72.66148,29],["Ch-5",23.22999,72.65887,30],["Juna Sachivalaya",23.22893,72.65942,31],["GMC Office / Fire Brigade",23.2215,72.656,33],["Nawa Sachivalaya",23.2175,72.6565,35],["Nirman Bhavan",23.21657,72.64973,37],["Ch-3",23.21467,72.64417,38],["Pathikashram (GSRTC Depot)",23.21696,72.6424,39],["Pathikashram",23.21606,72.63977,40]]},{"id":"GTS-12 Pathikashram To Dahegam","code":"GTS-12","towards":"Dahegam","trips":27,"everyMin":30,"windows":[[385,1170]],"hours":"06:25–19:30 UP / 07:45–20:45 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram (GSRTC Depot)",23.21696,72.6424,1],["Ch-3",23.21467,72.64417,1],["Suman Tower",23.21635,72.65035,3],["Vidhan Sabha",23.22045,72.6529,4],["GMC Office / Fire Brigade",23.2215,72.656,4],["Juna Sachivalaya",23.22893,72.65942,6],["Ch-5",23.22999,72.65887,7],["Panchdev Temple",23.23412,72.66148,8],["Ch-6",23.23727,72.66427,9],["Julelal Mandir",23.2395,72.671,10],["Namaste Circle",23.24234,72.67583,12],["Akshardham Mandir",23.23342,72.67579,14],["Aeroplane Circle",23.24234,72.67583,16],["Lekwada",23.2466,72.69039,19],["CRPF Camp",23.2472,72.69461,20],["BSF HQ Gate",23.24623,72.69802,21],["Alampur Gam Crossing",23.2401,72.70827,23],["Chiloda",23.22672,72.73047,29],["Isanpur Mota Crossing",23.2217,72.74259,32],["Dahegam-Dabhoda Crossing",23.21668,72.75473,35],["Monte Carlo School",23.21165,72.76685,38],["Magodi Village",23.20743,72.77704,40],["Police HQ Magodi",23.20161,72.79111,43],["Badodra",23.19779,72.80033,46],["Magodi Lat Bus Stop",23.19416,72.80906,48],["Solankipura Crossing",23.18914,72.82118,51],["Nandol Dahegam Railway Crossing",23.18413,72.83332,53],["ITI Dahegam",23.1791,72.84545,56],["Nehru Chokdi Dahegam",23.17408,72.85757,59],["Anaj Mandi Dahegam",23.16905,72.8697,62],["Dahegam",23.16403,72.88183,65]]},{"id":"GTS-12 Dahegam To Pathikashram","code":"GTS-12","towards":"Pathikashram","trips":27,"everyMin":30,"windows":[[465,1245]],"hours":"06:25–19:30 UP / 07:45–20:45 DN","full":true,"stops":[["Dahegam",23.16403,72.88183,0],["Anaj Mandi Dahegam",23.16905,72.8697,3],["Nehru Chokdi Dahegam",23.17408,72.85757,6],["ITI Dahegam",23.1791,72.84545,9],["Nandol Dahegam Railway Crossing",23.18413,72.83332,11],["Solankipura Crossing",23.18914,72.82118,14],["Magodi Lat Bus Stop",23.19416,72.80906,17],["Police HQ Magodi",23.20161,72.79111,21],["Magodi / Isanpur Village",23.20582,72.78092,24],["Monte Carlo School",23.21165,72.76685,27],["Dahegam-Dabhoda Crossing",23.21668,72.75473,30],["Isanpur Mota Crossing",23.2217,72.74259,33],["Chiloda",23.22672,72.73047,36],["Gandhinagar Military Station",23.23294,72.72008,38],["Alampur Gam Crossing",23.2401,72.70827,41],["South Western Air Command",23.24365,72.70144,43],["CRPF Camp",23.2472,72.69461,45],["Lekwada",23.2466,72.69039,46],["Aeroplane Circle",23.24234,72.67583,49],["Borij Village",23.23512,72.67584,51],["Akshardham Mandir",23.23342,72.67579,51],["Namaste Circle",23.24234,72.67583,53],["Julelal Mandir",23.2395,72.671,54],["Ch-6",23.23727,72.66427,56],["Panchdev Temple",23.23412,72.66148,57],["Ch-5",23.22999,72.65887,58],["Juna Sachivalaya",23.22893,72.65942,58],["GMC Office / Fire Brigade",23.2215,72.656,60],["Nawa Sachivalaya",23.2175,72.6565,61],["Nirman Bhavan",23.21657,72.64973,62],["Ch-3",23.21467,72.64417,64],["Pathikashram (GSRTC Depot)",23.21696,72.6424,64],["Pathikashram",23.21606,72.63977,65]]},{"id":"GTS-14B Sargasan Depot To Old/New Sachivalay","code":"GTS-14B","towards":"Old/New Sachivalay","trips":2,"everyMin":60,"departures":[580,590],"hours":"09:40 & 09:50 only (peak shuttle)","full":true,"stops":[["Sargasan Depot",23.195,72.6135,0],["Royal Circle",23.19473,72.61394,0],["Pramukh Horizon",23.1946,72.61415,0],["Surya Circle",23.1944,72.61447,0],["Sargasan Crossing",23.1942,72.6148,0],["Origin Park (KH Road)",23.19661,72.61795,1],["Sector-4 (KH Road)",23.19902,72.62111,3],["Sector-5/4 (Road No. 2)",23.20191,72.62489,4],["G-2 Circle",23.20497,72.62889,5],["Sector-3/6",23.20706,72.63162,6],["GH-2 Circle Road Sector-7",23.20979,72.6352,7],["Sector-6/7",23.2122,72.63835,9],["Pathikashram",23.21606,72.63977,10],["Pathikashram (GSRTC Depot)",23.21696,72.6424,10],["Sector-7/11",23.21602,72.64593,11],["St. Xavier's School",23.21508,72.64946,12],["Karmyogi Bhavan",23.21414,72.65299,13],["Vidhan Sabha",23.22045,72.6529,15],["GMC Office / Fire Brigade",23.2215,72.656,16],["Old/New Sachivalay",23.21507,72.65875,18]]},{"id":"GTS-14B Old/New Sachivalay To Sargasan Depot","code":"GTS-14B","towards":"Sargasan Depot","trips":2,"everyMin":60,"departures":[1100,1110],"hours":"18:20 & 18:30 only (peak shuttle)","full":true,"stops":[["Old/New Sachivalay",23.21507,72.65875,0],["Vidhan Sabha",23.22045,72.6529,2],["Karmyogi Bhavan",23.21414,72.65299,4],["St. Xavier's School",23.21508,72.64946,5],["Sector-7/11",23.21602,72.64593,6],["Pathikashram (GSRTC Depot)",23.21696,72.6424,7],["Sector-6/7",23.2122,72.63835,9],["GH-2 Circle Road Sector-7",23.20979,72.6352,10],["Sector-6/3",23.2077,72.63246,11],["G-2 Circle",23.20497,72.62889,12],["Sector-4/5",23.2032,72.62658,13],["Sector-4 T-Point",23.20095,72.62363,14],["Sector-4 (KH Road)",23.19902,72.62111,15],["Origin Park (KH Road)",23.19661,72.61795,16],["Sargasan Crossing",23.1942,72.6148,18],["Surya Circle",23.1944,72.61447,18],["Pramukh Horizon",23.1946,72.61415,18],["Royal Circle",23.19473,72.61394,18],["Sargasan Depot",23.195,72.6135,18]]},{"id":"GTS-20 PDEU To Vaishnodevi Circle","code":"GTS-20","towards":"Vaishnodevi Circle","trips":8,"everyMin":55,"windows":[[415,610],[920,1110]],"hours":"06:55–10:10 & 15:20–18:30; midday charging gap, no buses 10:10–15:20","full":true,"stops":[["PDEU",23.15486,72.66121,0],["GNLU",23.15447,72.64747,3],["PDEU Circle",23.1555,72.654,4],["Bhaijipura",23.16114,72.63148,9],["Raysan Crossing",23.166,72.633,11],["Randesan Crossing",23.172,72.635,12],["Kudasan Crossing",23.179,72.637,14],["Raksha Shakti Circle",23.18577,72.63841,15],["Reliance Circle (Kudasan)",23.17548,72.62828,19],["Connplex Cinema",23.182,72.6245,20],["D Mart / Aaska Hospital",23.187,72.6205,22],["Sargasan Circle",23.19319,72.6155,24],["Swagat Mall",23.1885,72.606,26],["Tarapur Crossing",23.18373,72.59829,28],["Uvarsad Crossing",23.17709,72.58576,31],["Adalaj Crossing (NH)",23.17408,72.57922,33],["Container Yard",23.16263,72.56702,36],["Khoraj Gam",23.1554,72.55765,39],["Jaspura Crossing",23.145,72.549,42],["Vaishno Devi Mandir",23.1405,72.5455,43],["Vaishnodevi Circle",23.13811,72.54301,44]]},{"id":"GTS-20 Vaishnodevi Circle To PDEU","code":"GTS-20","towards":"PDEU","trips":8,"everyMin":55,"windows":[[415,610],[920,1110]],"hours":"06:55–10:10 & 15:20–18:30; midday charging gap, no buses 10:10–15:20","full":true,"stops":[["Vaishnodevi Circle",23.13811,72.54301,0],["Vaishno Devi Mandir",23.1405,72.5455,1],["Jaspura Crossing",23.145,72.549,2],["Shantigram",23.13745,72.54263,4],["Khoraj Gam",23.1554,72.55765,9],["Container Yard",23.16263,72.56702,11],["Adalaj Crossing (NH)",23.17408,72.57922,14],["Uvarsad Crossing",23.17709,72.58576,16],["Tarapur Crossing",23.18373,72.59829,19],["Swagat Mall",23.1885,72.606,21],["Sargasan Circle",23.19319,72.6155,23],["D Mart / Aaska Hospital",23.187,72.6205,24],["Reliance Circle (Kudasan)",23.17548,72.62828,27],["Raksha Shakti Circle",23.18577,72.63841,30],["Kudasan Crossing",23.179,72.637,32],["Randesan Crossing",23.172,72.635,33],["Raysan Crossing",23.166,72.633,34],["Bhaijipura",23.16114,72.63148,35],["PDEU Circle",23.1555,72.654,40],["GNLU",23.15447,72.64747,41],["PDEU",23.15486,72.66121,44]]},{"id":"GTS-21 Pathikashram To Indira Circle","code":"GTS-21","towards":"Indira Circle","trips":24,"everyMin":27,"windows":[[390,690],[820,1140]],"hours":"06:30–11:30 & 13:40–19:00; midday charging gap, no buses 11:30–13:40","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,3],["Gh-1",23.20186,72.63221,3],["Infocity (Gh-0)",23.19726,72.63099,4],["Infocity Campus Gate-A",23.1935,72.6375,6],["Infocity Campus Gate-B",23.1928,72.6355,6],["TCS Garima Park",23.1905,72.6335,7],["DAIICT",23.18844,72.62987,8],["Reliance Circle (Kudasan)",23.17548,72.62828,11],["Raksha Shakti Circle",23.18577,72.63841,14],["Kudasan Crossing",23.179,72.637,15],["Randesan Crossing",23.172,72.635,17],["Raysan Crossing",23.166,72.633,18],["Bhaijipura",23.16114,72.63148,19],["Koba Village",23.14,72.635,24],["Kamalam BJP Office",23.14552,72.6305,25],["Shri Mahavir Jain Aradhya Kendra",23.13771,72.63001,27],["Nabhoi / Koba Circle",23.13225,72.63104,28],["Swaminarayan University",23.118,72.6275,31],["Apollo Hospital (Bhat)",23.11076,72.62627,33],["Shree Swaminarayan Vishranti Bhavan",23.10718,72.62617,33],["Bhat Gam",23.102,72.627,34],["Kanoriya Hospital",23.1,72.6265,35],["Mother Dairy (Bhat)",23.09643,72.62588,36],["Indira Circle",23.08592,72.62991,38]]},{"id":"GTS-21 Indira Circle To Pathikashram","code":"GTS-21","towards":"Pathikashram","trips":25,"everyMin":27,"windows":[[390,690],[820,1140]],"hours":"06:30–11:30 & 13:40–19:00; midday charging gap, no buses 11:30–13:40","full":true,"stops":[["Indira Circle",23.08592,72.62991,0],["Mother Dairy (Bhat)",23.09643,72.62588,3],["Kanoriya Hospital",23.1,72.6265,3],["Bhat / Motera",23.102,72.627,4],["Shree Swaminarayan Vishranti Bhavan",23.10718,72.62617,5],["Apollo Hospital (Bhat)",23.11076,72.62627,6],["Swaminarayan University",23.118,72.6275,8],["Nabhoi / Koba Circle",23.13225,72.63104,11],["Koba Circle",23.13225,72.63104,11],["Shri Mahavir Jain Aradhya Kendra",23.13771,72.63001,12],["Kamalam BJP Office",23.14552,72.6305,14],["Preksha Bharti",23.15392,72.63137,16],["Bhaijipura",23.16114,72.63148,18],["Raysan Crossing",23.166,72.633,19],["Randesan Crossing",23.172,72.635,20],["Kudasan Crossing",23.179,72.637,22],["Raksha Shakti Circle",23.18577,72.63841,23],["Reliance Circle (Kudasan)",23.17548,72.62828,27],["DAIICT",23.18844,72.62987,30],["TCS Garima Park",23.1905,72.6335,31],["Infocity Campus Gate-A",23.1935,72.6375,32],["Infocity (Gh-0)",23.19726,72.63099,33],["Gh-1",23.20186,72.63221,34],["Gh Dedh (1.5)",23.20447,72.63354,35],["Gh-2",23.20886,72.63632,36],["Sector-6/7",23.2122,72.63835,37],["Pathikashram",23.21606,72.63977,38]]},{"id":"01S Sargasan Depot To Pathikashram","code":"01S","towards":"Pathikashram","trips":114,"everyMin":7,"windows":[[300,1110]],"hours":"05:00–18:30 UP / 09:05–22:40 DN","full":true,"stops":[["Sargasan Depot",23.195,72.6135,0],["City Square Mall / Divine Hospital",23.194,72.6148,0],["Sargasan Circle",23.19319,72.6155,1],["R T O",23.19654,72.62396,3],["Infocity (Gh-0)",23.19726,72.63099,5],["Gh-1",23.20186,72.63221,6],["Gh Dedh (1.5)",23.20447,72.63354,7],["Gh-2",23.20886,72.63632,9],["Sector-6/7",23.2122,72.63835,10],["Pathikashram",23.21606,72.63977,11]]},{"id":"01S Pathikashram To Sargasan Depot","code":"01S","towards":"Sargasan Depot","trips":114,"everyMin":7,"windows":[[545,1360]],"hours":"05:00–18:30 UP / 09:05–22:40 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,3],["Gh-1",23.20186,72.63221,4],["Infocity Campus",23.1935,72.6375,6],["Sargasan Circle",23.19319,72.6155,10],["Sargasan Depot",23.195,72.6135,11]]},{"id":"1BS Sargasan Depot To Raksha Shakti Circle","code":"1BS","towards":"Raksha Shakti Circle","trips":4,"everyMin":60,"departures":[425,465,840,880],"hours":"07:05, 07:45, 14:00, 14:40 UP / 11:20, 12:00, 18:15, 18:55 DN","full":true,"stops":[["Sargasan Depot",23.195,72.6135,0],["City Square Mall / Divine Hospital",23.194,72.6148,0],["Sargasan Circle",23.19319,72.6155,1],["D Mart / Aaska Hospital",23.187,72.6205,3],["Reliance Circle (Kudasan)",23.17548,72.62828,6],["Raksha Shakti Circle",23.18577,72.63841,10]]},{"id":"1BS Raksha Shakti Circle To Sargasan Depot","code":"1BS","towards":"Sargasan Depot","trips":4,"everyMin":60,"departures":[680,720,1095,1135],"hours":"07:05, 07:45, 14:00, 14:40 UP / 11:20, 12:00, 18:15, 18:55 DN","full":true,"stops":[["Raksha Shakti Circle",23.18577,72.63841,0],["Reliance Circle (Kudasan)",23.17548,72.62828,4],["Connplex Cinema",23.182,72.6245,6],["D Mart / Aaska Hospital",23.187,72.6205,7],["Sargasan Circle",23.19319,72.6155,9],["Sargasan Depot",23.195,72.6135,10]]},{"id":"14S Pathikashram To Old/New Sachivalay","code":"14S","towards":"Old/New Sachivalay","trips":2,"everyMin":60,"departures":[615,630],"hours":"10:15 & 10:30 only (peak shuttle)","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram (GSRTC Depot)",23.21696,72.6424,1],["Ch-3",23.21467,72.64417,2],["Suman Tower",23.21635,72.65035,4],["Vidhan Sabha",23.22045,72.6529,6],["GMC Office / Fire Brigade",23.2215,72.656,7],["Old/New Sachivalay",23.21507,72.65875,9]]},{"id":"14S Old/New Sachivalay To Pathikashram","code":"14S","towards":"Pathikashram","trips":2,"everyMin":60,"departures":[1085,1095],"hours":"18:05 & 18:15 only (peak shuttle)","full":true,"stops":[["Old/New Sachivalay",23.21507,72.65875,0],["Vidhan Sabha",23.22045,72.6529,2],["Nirman Bhavan",23.21657,72.64973,4],["Ch-3",23.21467,72.64417,5],["Pathikashram (GSRTC Depot)",23.21696,72.6424,6],["Sector-6/7",23.2122,72.63835,8],["Pathikashram",23.21606,72.63977,9]]},{"id":"GTS-16 Sargasan Depot To PDEU","code":"GTS-16","towards":"PDEU","trips":4,"everyMin":60,"departures":[380,455,885,955],"hours":"06:20, 07:35, 14:45, 15:55 UP / 10:55, 12:05, 19:25, 20:30 DN","full":true,"stops":[["Sargasan Depot",23.195,72.6135,0],["Sargasan Circle",23.19319,72.6155,1],["D Mart / Aaska Hospital",23.187,72.6205,3],["Reliance Circle (Kudasan)",23.17548,72.62828,6],["Raksha Shakti Circle",23.18577,72.63841,9],["Kudasan Crossing",23.179,72.637,11],["Randesan Crossing",23.172,72.635,13],["Raysan Crossing",23.166,72.633,15],["Bhaijipura",23.16114,72.63148,16],["GNLU",23.15447,72.64747,20],["PDEU",23.15486,72.66121,23]]},{"id":"GTS-16 PDEU To Sargasan Depot","code":"GTS-16","towards":"Sargasan Depot","trips":4,"everyMin":60,"departures":[655,725,1165,1230],"hours":"06:20, 07:35, 14:45, 15:55 UP / 10:55, 12:05, 19:25, 20:30 DN","full":true,"stops":[["PDEU",23.15486,72.66121,0],["GNLU",23.15447,72.64747,3],["PDEU Circle",23.1555,72.654,4],["Bhaijipura",23.16114,72.63148,9],["Raysan Crossing",23.166,72.633,10],["Randesan Crossing",23.172,72.635,11],["Kudasan Crossing",23.179,72.637,13],["Raksha Shakti Circle",23.18577,72.63841,14],["Reliance Circle (Kudasan)",23.17548,72.62828,18],["Connplex Cinema",23.182,72.6245,19],["D Mart / Aaska Hospital",23.187,72.6205,21],["Sargasan Circle",23.19319,72.6155,22],["Sargasan Chokdi",23.19268,72.61505,22],["Sargasan Crossing",23.1942,72.6148,23],["Royal Circle",23.19473,72.61394,23],["Sargasan Depot",23.195,72.6135,23]]}];
+   26 Dec 2026. Palaj Gam / NIPER College / Air Force Station
+   pins checked against OSM 26 Dec 2026: the interpolated pins
+   sat in the Sabarmati; they now sit on the east-bank
+   Palaj-Lekawada road (Palaj village centre / road at the
+   same latitude). Lekwada, Alampur and Chiloda already sit
+   on NH147/NH48. */
+var EBUS_SEQ=[{"id":"GTS-1B Raksha Shakti Circle To Borij Swaminarayan Mandir","code":"GTS-1B","towards":"Borij Swaminarayan Mandir","trips":12,"everyMin":36,"windows":[[445,645],[860,1060]],"hours":"07:25–10:45 & 14:20–17:40; midday charging gap, no buses 10:45–14:20","full":true,"stops":[["Raksha Shakti Circle",23.18577,72.63841,0],["Reliance Circle (Kudasan)",23.17548,72.62828,3],["Connplex Cinema",23.182,72.6245,5],["D Mart / Aaska Hospital",23.187,72.6205,7],["Sargasan Circle",23.19319,72.6155,8],["Sargasan Chokdi",23.19268,72.61505,8],["Sarthak Mall",23.1969,72.61658,10],["Neelkanth Temple Sargasan",23.19799,72.61892,10],["Origin Park Sargasan",23.20533,72.61963,12],["KH-1 RTO Road",23.20954,72.62116,13],["KH Road Sector-4",23.21376,72.62269,14],["KH-2 Sector-5",23.21798,72.62422,15],["KH-2 Sector-5 C",23.22219,72.62575,16],["KH-3 Circle Vavol Road",23.22641,72.62727,17],["Sector-13",23.23062,72.6288,18],["Gandhinagar Railway Station",23.23484,72.63033,19],["Mahatma Mandir",23.23394,72.63387,20],["Indian Institute of Teacher Education",23.23677,72.63588,21],["KH-5 / LDRP College",23.2445,72.641,23],["Surya Narayan Society / Sector-25",23.246,72.6418,23],["KH Road Sector-24",23.24527,72.64193,24],["KH-6 Circle",23.2481,72.64394,24],["Sai Baba Mandir / Sector-27",23.24684,72.64633,25],["Sector-24 Circle",23.241,72.6465,26],["Aradhana School Sector-28",23.24157,72.65193,28],["GH-6 Circle",23.24086,72.65631,28],["Sector-29/22",23.24041,72.66121,30],["Yuva Chetna Circle",23.23995,72.6661,31],["Julelal Mandir",23.2395,72.671,32],["Namaste Circle",23.24234,72.67583,33],["Akshardham Mandir Parking",23.23339,72.67256,35],["Borij / Akshardham Mandir",23.23512,72.67584,36]]},{"id":"GTS-1B Borij Swaminarayan Mandir To Raksha Shakti Circle","code":"GTS-1B","towards":"Raksha Shakti Circle","trips":12,"everyMin":36,"windows":[[445,645],[860,1060]],"hours":"07:25–10:45 & 14:20–17:40; midday charging gap, no buses 10:45–14:20","full":true,"stops":[["Borij / Akshardham Mandir",23.23512,72.67584,0],["Namaste Circle",23.24234,72.67583,2],["Julelal Mandir",23.2395,72.671,3],["Ch-5 Circle / Sector-22",23.24018,72.66366,5],["GH-6 Circle",23.24086,72.65631,7],["K.B. Institute of Pharmacy",23.24267,72.65322,7],["G Circle / Sector-24",23.24448,72.65013,8],["Sector-24/27",23.24629,72.64703,9],["KH-6 Circle",23.2481,72.64394,10],["Surya Narayan Society / Sector-25",23.246,72.6418,11],["KH-5 Gujarat Gas CNG Station",23.23866,72.63723,13],["Mahatma Mandir",23.23394,72.63387,14],["Mahatma Mandir Crossing / Sector-13",23.2286,72.63245,16],["Sector-14 Gokulpura",23.22325,72.63104,17],["KH-3 / Satya Circle",23.21791,72.62962,19],["GH Road Vavol Crossing",23.21257,72.62821,20],["KH-2 / GH-2 Sector-4",23.20723,72.62679,21],["KH Road Sector-4 BC",23.20188,72.62538,23],["R T O",23.19654,72.62396,24],["Neelkanth Temple Sargasan",23.19799,72.61892,25],["Sargasan Circle",23.19319,72.6155,27],["Sargasan Chokdi",23.19268,72.61505,27],["D Mart / Aaska Hospital",23.187,72.6205,29],["Reliance Circle (Kudasan)",23.17548,72.62828,32],["Raksha Shakti Circle",23.18577,72.63841,36]]},{"id":"GTS-05A Pathikashram To Kalol","code":"GTS-05A","towards":"Kalol","trips":30,"everyMin":30,"windows":[[385,1245]],"hours":"06:25–20:45 UP / 07:30–21:45 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram Circle",23.2152,72.639,0],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,4],["Gh-1",23.20186,72.63221,4],["Infocity (Gh-0)",23.19726,72.63099,6],["Sargasan Circle",23.19319,72.6155,10],["Swagat Mall",23.1885,72.606,13],["Tarapur Crossing",23.18373,72.59829,15],["Uvarsad Crossing",23.17709,72.58576,19],["Adalaj Crossing (NH)",23.17408,72.57922,21],["Adalaj Chokdi (Trimandir)",23.17529,72.57552,22],["Jamiyatpura Crossing",23.18145,72.56815,24],["Toll Plaza (NH)",23.18619,72.56245,26],["Kasturi Nagar",23.19163,72.55592,29],["ONGC Shertha Gam Crossing",23.19707,72.54939,31],["Shertha Gam Crossing",23.2049,72.54,34],["Saij Gam Crossing",23.2122,72.5313,37],["Swaminarayan University Crossing Kalol",23.21915,72.52606,40],["Namaste Circle / Kalol Gam Crossing",23.22597,72.51471,43],["Kalol Nagar Seva Sadan",23.23105,72.51264,45],["Kalol Civil Court Crossing",23.23648,72.50652,47],["Kalol",23.24421,72.4978,50]]},{"id":"GTS-05A Kalol To Pathikashram","code":"GTS-05A","towards":"Pathikashram","trips":30,"everyMin":30,"windows":[[450,1305]],"hours":"06:25–20:45 UP / 07:30–21:45 DN","full":true,"stops":[["Kalol",23.24421,72.4978,0],["Ghanta Ghar Kalol",23.23962,72.50298,2],["Kalol Civil Court Crossing",23.23648,72.50652,3],["Kalol Nagar Seva Sadan",23.23105,72.51264,5],["Namaste Circle / Kalol Gam Crossing",23.22597,72.51471,7],["Swaminarayan University Kalol",23.22271,72.51855,8],["GIDC Kalol",23.21796,72.52425,10],["Saij Bus Stand",23.21322,72.52994,12],["Saij Gam Stand",23.20848,72.53564,14],["Shertha Gam Crossing",23.2049,72.54,16],["Shertha Gam Bus Stand",23.199,72.54703,18],["ONGC Shertha Gam Crossing",23.19707,72.54939,19],["Kasturi Nagar",23.19163,72.55592,21],["Toll Plaza (NH)",23.18619,72.56245,24],["Shri Prabha Hanuman Mandir / Jamiyatpura Crossing",23.18003,72.56983,26],["Adalaj Chokdi (Trimandir)",23.17529,72.57552,28],["Adalaj Crossing (NH)",23.17408,72.57922,29],["Uvarsad Crossing",23.17709,72.58576,31],["Tarapur Crossing",23.18373,72.59829,35],["Sargasan Circle",23.19319,72.6155,40],["R T O",23.19654,72.62396,42],["Infocity (Gh-0)",23.19726,72.63099,44],["Gh-1",23.20186,72.63221,46],["Gh Dedh (1.5)",23.20447,72.63354,46],["Gh-2",23.20886,72.63632,48],["Pathikashram",23.21606,72.63977,50]]},{"id":"GTS-05B Pathikashram To Chhatral Crossing (Kadi)","code":"GTS-05B","towards":"Chhatral Crossing (Kadi)","trips":14,"everyMin":40,"windows":[[395,655],[840,1100]],"hours":"06:35–10:55 & 14:00–18:20; midday charging gap, no buses 10:55–14:00","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram Circle",23.2152,72.639,0],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,4],["Gh-1",23.20186,72.63221,4],["Infocity (Gh-0)",23.19726,72.63099,6],["Sargasan Circle",23.19319,72.6155,10],["Swagat Mall",23.1885,72.606,13],["Tarapur Crossing",23.18373,72.59829,15],["Uvarsad Crossing",23.17709,72.58576,19],["Adalaj Crossing (NH)",23.17408,72.57922,21],["Adalaj Chokdi (Trimandir)",23.17529,72.57552,22],["Jamiyatpura Crossing",23.18145,72.56815,24],["Toll Plaza (NH)",23.18619,72.56245,26],["Kasturi Nagar",23.19163,72.55592,28],["ONGC Shertha Gam Crossing",23.19707,72.54939,31],["Shertha Gam Crossing",23.2049,72.54,34],["Saij Gam Crossing",23.2122,72.5313,37],["Swaminarayan Crossing Kalol",23.21756,72.5218,40],["Namaste Circle / Kalol Gam Crossing",23.22597,72.51471,43],["Police Station Kalol",23.22963,72.50645,45],["Ambika Nagar Bus Stand",23.23725,72.49676,49],["Ambika Nagar Police Chokdi",23.24171,72.4911,50],["D-Mart Kalol",23.24818,72.48288,53],["Oswal Industry Stand",23.25379,72.47575,56],["Bahuchar Restaurant",23.26156,72.46588,59],["Mahal Complex Chhatral",23.26701,72.45894,61],["Chhatral Crossing",23.2719,72.45272,63],["Chhatral Crossing (Kadi)",23.27794,72.44505,66]]},{"id":"GTS-05B Chhatral Crossing (Kadi) To Pathikashram","code":"GTS-05B","towards":"Pathikashram","trips":14,"everyMin":40,"windows":[[395,655],[840,1100]],"hours":"06:35–10:55 & 14:00–18:20; midday charging gap, no buses 10:55–14:00","full":true,"stops":[["Chhatral Crossing (Kadi)",23.27794,72.44505,0],["Chhatral Gam",23.27305,72.45126,2],["Mahal Complex Chhatral",23.26701,72.45894,5],["Bahuchar Restaurant",23.26156,72.46588,7],["Som Tiles Chhatral",23.25839,72.4699,8],["Sargasan Complex Kalol",23.2535,72.47611,11],["D-Mart Kalol",23.24818,72.48288,13],["Janta Nagar",23.24372,72.48854,15],["Ambika Nagar Bus Stand",23.23725,72.49676,18],["ITI Kalol",23.23395,72.50097,19],["Namaste Circle / Kalol Gam Crossing",23.22597,72.51471,23],["Swaminarayan University Kalol",23.22271,72.51855,24],["GIDC Kalol",23.21796,72.52425,26],["Saij Bus Stand",23.21322,72.52994,28],["Saij Gam Stand",23.20848,72.53564,30],["Shertha Gam Crossing",23.2049,72.54,32],["Shertha Gam Bus Stand",23.199,72.54703,34],["ONGC Shertha Gam Crossing",23.19707,72.54939,35],["Kasturi Nagar",23.19163,72.55592,37],["Toll Plaza (NH)",23.18619,72.56245,40],["Shri Prabha Hanuman Mandir / Jamiyatpura Crossing",23.18003,72.56983,42],["Adalaj Chokdi (Trimandir)",23.17529,72.57552,44],["Adalaj Crossing (NH)",23.17408,72.57922,45],["Uvarsad Crossing",23.17709,72.58576,47],["Tarapur Crossing",23.18373,72.59829,51],["Sargasan Circle",23.19319,72.6155,56],["R T O",23.19654,72.62396,58],["Infocity (Gh-0)",23.19726,72.63099,60],["Gh-1",23.20186,72.63221,62],["Gh Dedh (1.5)",23.20447,72.63354,62],["Gh-2",23.20886,72.63632,64],["Pathikashram",23.21606,72.63977,66]]},{"id":"Pathikashram To Chandkheda","code":"GTS-06","towards":"Chandkheda","trips":60,"everyMin":15,"windows":[[350,1260]],"hours":"05:50–21:00 UP / 06:35–21:45 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,4],["Gh-1",23.20186,72.63221,5],["Infocity (Gh-0)",23.19726,72.63099,6],["Sargasan Circle",23.19319,72.6155,11],["Swagat Mall",23.1885,72.606,14],["Tarapur Crossing",23.18373,72.59829,17],["Uvarsad Crossing",23.17709,72.58576,21],["Balapir Chowk",23.16689,72.58701,24],["Shreenath",23.16128,72.58779,26],["Central Warehouse",23.15269,72.5876,28],["Canal",23.14466,72.58733,31],["Kalpataru",23.13625,72.58642,34],["Zundal Gam",23.13119,72.58551,35],["DCIS Circle / Zundal Circle",23.12613,72.5846,37],["Gokuldham / Sarthi Bungalow",23.12107,72.58369,38],["Chandkheda",23.11601,72.58278,40]]},{"id":"Chandkheda To Pathikashram","code":"GTS-06","towards":"Pathikashram","trips":60,"everyMin":15,"windows":[[395,1305]],"hours":"05:50–21:00 UP / 06:35–21:45 DN","full":true,"stops":[["Chandkheda",23.11601,72.58278,0],["Gokuldham / Sarthi Bungalow",23.12107,72.58369,2],["DCIS Circle / Zundal Circle",23.12613,72.5846,3],["Zundal Gam",23.13119,72.58551,5],["Kalpataru",23.13625,72.58642,6],["Canal",23.14466,72.58733,9],["Central Warehouse",23.15269,72.5876,11],["Diamond Sky Society",23.15879,72.58714,13],["Shreenath",23.16128,72.58779,14],["Adalaj Crossing",23.16916,72.58548,17],["Uvarsad Crossing",23.17709,72.58576,19],["Tarapur Crossing",23.18373,72.59829,23],["Swagat Mall",23.1885,72.606,26],["Sargasan Circle",23.19319,72.6155,29],["R T O",23.19654,72.62396,32],["Infocity (Gh-0)",23.19726,72.63099,34],["Gh-1",23.20186,72.63221,35],["Gh Dedh (1.5)",23.20447,72.63354,36],["Gh-2",23.20886,72.63632,38],["Sector-6/7",23.2122,72.63835,39],["Pathikashram",23.21606,72.63977,40]]},{"id":"GTS-07B Pathikashram To Lekwada","code":"GTS-07B","towards":"Lekwada","trips":18,"everyMin":33,"windows":[[425,705],[845,1125]],"hours":"07:05–11:45 & 14:05–18:45; midday charging gap, no buses 11:45–14:05","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,3],["Gh-1",23.20186,72.63221,4],["Infocity (Gh-0)",23.19726,72.63099,5],["Sargasan Circle",23.19319,72.6155,9],["D Mart / Aaska Hospital",23.187,72.6205,11],["Reliance Circle (Kudasan)",23.17548,72.62828,15],["Raksha Shakti Circle",23.18577,72.63841,19],["Dholakuva Circle",23.18594,72.64332,20],["Randesan Gam Crossing",23.1735,72.657,24],["GIFT City Circle",23.1565,72.678,31],["Basan Gam",23.17594,72.68086,36],["IIT Gate No. 2",23.19538,72.68371,41],["IIT Main Gate",23.21482,72.68657,47],["Palaj Gam",23.21971,72.69472,49],["NIPER College",23.23071,72.69334,51],["Air Force Station",23.23866,72.69069,53],["Lekwada",23.2466,72.69039,55]]},{"id":"GTS-07B Lekwada To Pathikashram","code":"GTS-07B","towards":"Pathikashram","trips":18,"everyMin":33,"windows":[[425,705],[845,1125]],"hours":"07:05–11:45 & 14:05–18:45; midday charging gap, no buses 11:45–14:05","full":true,"stops":[["Lekwada",23.2466,72.69039,0],["Air Force Station",23.23866,72.69069,2],["NIPER College",23.23071,72.69334,4],["Palaj Gam",23.21971,72.69472,6],["IIT Main Gate",23.21482,72.68657,8],["IIT Gate No. 2",23.19538,72.68371,14],["Basan Gam",23.17594,72.68086,19],["GIFT City Circle",23.1565,72.678,24],["Randesan Gam Crossing",23.1735,72.657,31],["Dholakuva Circle",23.18594,72.64332,35],["Raksha Shakti Circle",23.18577,72.63841,36],["Reliance Circle (Kudasan)",23.17548,72.62828,40],["Connplex Cinema",23.182,72.6245,42],["D Mart / Aaska Hospital",23.187,72.6205,44],["Sargasan Circle",23.19319,72.6155,46],["R T O",23.19654,72.62396,48],["Infocity (Gh-0)",23.19726,72.63099,50],["Gh-1",23.20186,72.63221,51],["Gh Dedh (1.5)",23.20447,72.63354,52],["Gh-2",23.20886,72.63632,53],["Sector-6/7",23.2122,72.63835,54],["Pathikashram",23.21606,72.63977,55]]},{"id":"GTS-08A Pathikashram To Dabhoda Gam","code":"GTS-08A","towards":"Dabhoda Gam","trips":24,"everyMin":30,"windows":[[400,1160]],"hours":"06:40–19:20 UP / 07:50–20:30 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,3],["Gh-1",23.20186,72.63221,4],["Infocity (Gh-0)",23.19726,72.63099,6],["Sargasan Circle",23.19319,72.6155,10],["D Mart / Aaska Hospital",23.187,72.6205,12],["Reliance Circle (Kudasan)",23.17548,72.62828,15],["Raksha Shakti Circle",23.18577,72.63841,19],["Dholakuva Circle",23.18594,72.64332,20],["Randesan Gam Crossing",23.1735,72.657,25],["Shahpur Village",23.16631,72.66644,28],["GIFT City Circle",23.1565,72.678,32],["Shahpur Crossing",23.16006,72.68093,33],["Gujarat Biotechnology University (GBU)",23.16363,72.68386,34],["GIFT One Tower",23.16718,72.68679,35],["SBI / Hotel Grand Mercure",23.17075,72.68972,37],["Lilavati Hospital (GIFT City)",23.17431,72.69266,38],["JNS School",23.17788,72.69558,39],["Janadhar Housing Complex",23.18143,72.69851,40],["GIFT City East Gate",23.18499,72.70144,42],["Lavarpur Highway Crossing",23.19027,72.70578,43],["Otaji na Chhapara",23.19382,72.70871,44],["Dabhoda Modi Nagar",23.19739,72.71164,46],["Prantiya Crossing",23.20095,72.71457,47],["Dabhoda Gam",23.16472,72.74358,59]]},{"id":"GTS-08A Dabhoda Gam To Pathikashram","code":"GTS-08A","towards":"Pathikashram","trips":24,"everyMin":30,"windows":[[470,1230]],"hours":"06:40–19:20 UP / 07:50–20:30 DN","full":true,"stops":[["Dabhoda Gam",23.16472,72.74358,0],["Prantiya Crossing",23.20095,72.71457,12],["Dabhoda Modi Nagar",23.19739,72.71164,13],["Otaji na Chhapara",23.19382,72.70871,15],["Lavarpur Highway Crossing",23.19027,72.70578,16],["Jethipura Village",23.18727,72.70332,17],["GIFT City East Gate",23.18499,72.70144,17],["Janadhar Housing Complex",23.18143,72.69851,19],["JNS School",23.17788,72.69558,20],["Lilavati Hospital (GIFT City)",23.17431,72.69266,21],["SBI / Hotel Grand Mercure",23.17075,72.68972,22],["GIFT One Tower",23.16718,72.68679,23],["Gujarat Biotechnology University (GBU)",23.16363,72.68386,25],["Shahpur Crossing",23.16006,72.68093,26],["GIFT City Circle",23.1565,72.678,27],["Shahpur Village",23.16631,72.66644,31],["Randesan Gam Crossing",23.1735,72.657,34],["Dholakuva Circle",23.18594,72.64332,39],["Raksha Shakti Circle",23.18577,72.63841,40],["Reliance Circle (Kudasan)",23.17548,72.62828,44],["Connplex Cinema",23.182,72.6245,46],["D Mart / Aaska Hospital",23.187,72.6205,47],["Sargasan Circle",23.19319,72.6155,49],["R T O",23.19654,72.62396,52],["Infocity (Gh-0)",23.19726,72.63099,53],["Gh-1",23.20186,72.63221,55],["Gh Dedh (1.5)",23.20447,72.63354,56],["Gh-2",23.20886,72.63632,57],["Sector-6/7",23.2122,72.63835,58],["Pathikashram",23.21606,72.63977,59]]},{"id":"Pathikashram To Chiloda","code":"GTS-11","towards":"Chiloda","trips":21,"everyMin":35,"windows":[[545,1275]],"hours":"09:05–21:15 UP / 09:40–21:55 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram (GSRTC Depot)",23.21696,72.6424,1],["Ch-3",23.21467,72.64417,2],["Suman Tower",23.21635,72.65035,4],["Vidhan Sabha",23.22045,72.6529,5],["GMC Office / Fire Brigade",23.2215,72.656,6],["Juna Sachivalaya",23.22893,72.65942,9],["Ch-5",23.22999,72.65887,9],["Panchdev Temple",23.23412,72.66148,11],["Ch-6",23.23727,72.66427,12],["Julelal Mandir",23.2395,72.671,14],["Namaste Circle",23.24234,72.67583,16],["Akshardham Mandir",23.23342,72.67579,19],["Aeroplane Circle",23.24234,72.67583,22],["Lekwada",23.2466,72.69039,26],["CRPF Camp",23.2472,72.69461,27],["BSF HQ Gate",23.24623,72.69802,28],["Alampur Gam Crossing",23.2401,72.70827,32],["Gandhinagar Military Station",23.23294,72.72008,36],["Chiloda",23.22672,72.73047,40]]},{"id":"Chiloda To Pathikashram","code":"GTS-11","towards":"Pathikashram","trips":21,"everyMin":35,"windows":[[580,1315]],"hours":"09:05–21:15 UP / 09:40–21:55 DN","full":true,"stops":[["Chiloda",23.22672,72.73047,0],["Gandhinagar Military Station",23.23294,72.72008,4],["Alampur Gam Crossing",23.2401,72.70827,8],["South Western Air Command",23.24365,72.70144,10],["CRPF Camp",23.2472,72.69461,12],["Lekwada",23.2466,72.69039,14],["Aeroplane Circle",23.24234,72.67583,18],["Borij Village",23.23512,72.67584,20],["Akshardham Mandir",23.23342,72.67579,21],["Namaste Circle",23.24234,72.67583,24],["Julelal Mandir",23.2395,72.671,25],["Ch-6",23.23727,72.66427,28],["Panchdev Temple",23.23412,72.66148,29],["Ch-5",23.22999,72.65887,30],["Juna Sachivalaya",23.22893,72.65942,31],["GMC Office / Fire Brigade",23.2215,72.656,33],["Nawa Sachivalaya",23.2175,72.6565,35],["Nirman Bhavan",23.21657,72.64973,37],["Ch-3",23.21467,72.64417,38],["Pathikashram (GSRTC Depot)",23.21696,72.6424,39],["Pathikashram",23.21606,72.63977,40]]},{"id":"GTS-12 Pathikashram To Dahegam","code":"GTS-12","towards":"Dahegam","trips":27,"everyMin":30,"windows":[[385,1170]],"hours":"06:25–19:30 UP / 07:45–20:45 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram (GSRTC Depot)",23.21696,72.6424,1],["Ch-3",23.21467,72.64417,1],["Suman Tower",23.21635,72.65035,3],["Vidhan Sabha",23.22045,72.6529,4],["GMC Office / Fire Brigade",23.2215,72.656,4],["Juna Sachivalaya",23.22893,72.65942,6],["Ch-5",23.22999,72.65887,7],["Panchdev Temple",23.23412,72.66148,8],["Ch-6",23.23727,72.66427,9],["Julelal Mandir",23.2395,72.671,10],["Namaste Circle",23.24234,72.67583,12],["Akshardham Mandir",23.23342,72.67579,14],["Aeroplane Circle",23.24234,72.67583,16],["Lekwada",23.2466,72.69039,19],["CRPF Camp",23.2472,72.69461,20],["BSF HQ Gate",23.24623,72.69802,21],["Alampur Gam Crossing",23.2401,72.70827,23],["Chiloda",23.22672,72.73047,29],["Isanpur Mota Crossing",23.2217,72.74259,32],["Dahegam-Dabhoda Crossing",23.21668,72.75473,35],["Monte Carlo School",23.21165,72.76685,38],["Magodi Village",23.20743,72.77704,40],["Police HQ Magodi",23.20161,72.79111,43],["Badodra",23.19779,72.80033,46],["Magodi Lat Bus Stop",23.19416,72.80906,48],["Solankipura Crossing",23.18914,72.82118,51],["Nandol Dahegam Railway Crossing",23.18413,72.83332,53],["ITI Dahegam",23.1791,72.84545,56],["Nehru Chokdi Dahegam",23.17408,72.85757,59],["Anaj Mandi Dahegam",23.16905,72.8697,62],["Dahegam",23.16403,72.88183,65]]},{"id":"GTS-12 Dahegam To Pathikashram","code":"GTS-12","towards":"Pathikashram","trips":27,"everyMin":30,"windows":[[465,1245]],"hours":"06:25–19:30 UP / 07:45–20:45 DN","full":true,"stops":[["Dahegam",23.16403,72.88183,0],["Anaj Mandi Dahegam",23.16905,72.8697,3],["Nehru Chokdi Dahegam",23.17408,72.85757,6],["ITI Dahegam",23.1791,72.84545,9],["Nandol Dahegam Railway Crossing",23.18413,72.83332,11],["Solankipura Crossing",23.18914,72.82118,14],["Magodi Lat Bus Stop",23.19416,72.80906,17],["Police HQ Magodi",23.20161,72.79111,21],["Magodi / Isanpur Village",23.20582,72.78092,24],["Monte Carlo School",23.21165,72.76685,27],["Dahegam-Dabhoda Crossing",23.21668,72.75473,30],["Isanpur Mota Crossing",23.2217,72.74259,33],["Chiloda",23.22672,72.73047,36],["Gandhinagar Military Station",23.23294,72.72008,38],["Alampur Gam Crossing",23.2401,72.70827,41],["South Western Air Command",23.24365,72.70144,43],["CRPF Camp",23.2472,72.69461,45],["Lekwada",23.2466,72.69039,46],["Aeroplane Circle",23.24234,72.67583,49],["Borij Village",23.23512,72.67584,51],["Akshardham Mandir",23.23342,72.67579,51],["Namaste Circle",23.24234,72.67583,53],["Julelal Mandir",23.2395,72.671,54],["Ch-6",23.23727,72.66427,56],["Panchdev Temple",23.23412,72.66148,57],["Ch-5",23.22999,72.65887,58],["Juna Sachivalaya",23.22893,72.65942,58],["GMC Office / Fire Brigade",23.2215,72.656,60],["Nawa Sachivalaya",23.2175,72.6565,61],["Nirman Bhavan",23.21657,72.64973,62],["Ch-3",23.21467,72.64417,64],["Pathikashram (GSRTC Depot)",23.21696,72.6424,64],["Pathikashram",23.21606,72.63977,65]]},{"id":"GTS-14B Sargasan Depot To Old/New Sachivalay","code":"GTS-14B","towards":"Old/New Sachivalay","trips":2,"everyMin":60,"departures":[580,590],"hours":"09:40 & 09:50 only (peak shuttle)","full":true,"stops":[["Sargasan Depot",23.195,72.6135,0],["Royal Circle",23.19473,72.61394,0],["Pramukh Horizon",23.1946,72.61415,0],["Surya Circle",23.1944,72.61447,0],["Sargasan Crossing",23.1942,72.6148,0],["Origin Park (KH Road)",23.19661,72.61795,1],["Sector-4 (KH Road)",23.19902,72.62111,3],["Sector-5/4 (Road No. 2)",23.20191,72.62489,4],["G-2 Circle",23.20497,72.62889,5],["Sector-3/6",23.20706,72.63162,6],["GH-2 Circle Road Sector-7",23.20979,72.6352,7],["Sector-6/7",23.2122,72.63835,9],["Pathikashram",23.21606,72.63977,10],["Pathikashram (GSRTC Depot)",23.21696,72.6424,10],["Sector-7/11",23.21602,72.64593,11],["St. Xavier's School",23.21508,72.64946,12],["Karmyogi Bhavan",23.21414,72.65299,13],["Vidhan Sabha",23.22045,72.6529,15],["GMC Office / Fire Brigade",23.2215,72.656,16],["Old/New Sachivalay",23.21507,72.65875,18]]},{"id":"GTS-14B Old/New Sachivalay To Sargasan Depot","code":"GTS-14B","towards":"Sargasan Depot","trips":2,"everyMin":60,"departures":[1100,1110],"hours":"18:20 & 18:30 only (peak shuttle)","full":true,"stops":[["Old/New Sachivalay",23.21507,72.65875,0],["Vidhan Sabha",23.22045,72.6529,2],["Karmyogi Bhavan",23.21414,72.65299,4],["St. Xavier's School",23.21508,72.64946,5],["Sector-7/11",23.21602,72.64593,6],["Pathikashram (GSRTC Depot)",23.21696,72.6424,7],["Sector-6/7",23.2122,72.63835,9],["GH-2 Circle Road Sector-7",23.20979,72.6352,10],["Sector-6/3",23.2077,72.63246,11],["G-2 Circle",23.20497,72.62889,12],["Sector-4/5",23.2032,72.62658,13],["Sector-4 T-Point",23.20095,72.62363,14],["Sector-4 (KH Road)",23.19902,72.62111,15],["Origin Park (KH Road)",23.19661,72.61795,16],["Sargasan Crossing",23.1942,72.6148,18],["Surya Circle",23.1944,72.61447,18],["Pramukh Horizon",23.1946,72.61415,18],["Royal Circle",23.19473,72.61394,18],["Sargasan Depot",23.195,72.6135,18]]},{"id":"GTS-20 PDEU To Vaishnodevi Circle","code":"GTS-20","towards":"Vaishnodevi Circle","trips":8,"everyMin":55,"windows":[[415,610],[920,1110]],"hours":"06:55–10:10 & 15:20–18:30; midday charging gap, no buses 10:10–15:20","full":true,"stops":[["PDEU",23.15486,72.66121,0],["GNLU",23.15447,72.64747,3],["PDEU Circle",23.1555,72.654,4],["Bhaijipura",23.16114,72.63148,9],["Raysan Crossing",23.166,72.633,11],["Randesan Crossing",23.172,72.635,12],["Kudasan Crossing",23.179,72.637,14],["Raksha Shakti Circle",23.18577,72.63841,15],["Reliance Circle (Kudasan)",23.17548,72.62828,19],["Connplex Cinema",23.182,72.6245,20],["D Mart / Aaska Hospital",23.187,72.6205,22],["Sargasan Circle",23.19319,72.6155,24],["Swagat Mall",23.1885,72.606,26],["Tarapur Crossing",23.18373,72.59829,28],["Uvarsad Crossing",23.17709,72.58576,31],["Adalaj Crossing (NH)",23.17408,72.57922,33],["Container Yard",23.16263,72.56702,36],["Khoraj Gam",23.1554,72.55765,39],["Jaspura Crossing",23.145,72.549,42],["Vaishno Devi Mandir",23.1405,72.5455,43],["Vaishnodevi Circle",23.13811,72.54301,44]]},{"id":"GTS-20 Vaishnodevi Circle To PDEU","code":"GTS-20","towards":"PDEU","trips":8,"everyMin":55,"windows":[[415,610],[920,1110]],"hours":"06:55–10:10 & 15:20–18:30; midday charging gap, no buses 10:10–15:20","full":true,"stops":[["Vaishnodevi Circle",23.13811,72.54301,0],["Vaishno Devi Mandir",23.1405,72.5455,1],["Jaspura Crossing",23.145,72.549,2],["Shantigram",23.13745,72.54263,4],["Khoraj Gam",23.1554,72.55765,9],["Container Yard",23.16263,72.56702,11],["Adalaj Crossing (NH)",23.17408,72.57922,14],["Uvarsad Crossing",23.17709,72.58576,16],["Tarapur Crossing",23.18373,72.59829,19],["Swagat Mall",23.1885,72.606,21],["Sargasan Circle",23.19319,72.6155,23],["D Mart / Aaska Hospital",23.187,72.6205,24],["Reliance Circle (Kudasan)",23.17548,72.62828,27],["Raksha Shakti Circle",23.18577,72.63841,30],["Kudasan Crossing",23.179,72.637,32],["Randesan Crossing",23.172,72.635,33],["Raysan Crossing",23.166,72.633,34],["Bhaijipura",23.16114,72.63148,35],["PDEU Circle",23.1555,72.654,40],["GNLU",23.15447,72.64747,41],["PDEU",23.15486,72.66121,44]]},{"id":"GTS-21 Pathikashram To Indira Circle","code":"GTS-21","towards":"Indira Circle","trips":24,"everyMin":27,"windows":[[390,690],[820,1140]],"hours":"06:30–11:30 & 13:40–19:00; midday charging gap, no buses 11:30–13:40","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,3],["Gh-1",23.20186,72.63221,3],["Infocity (Gh-0)",23.19726,72.63099,4],["Infocity Campus Gate-A",23.1935,72.6375,6],["Infocity Campus Gate-B",23.1928,72.6355,6],["TCS Garima Park",23.1905,72.6335,7],["DAIICT",23.18844,72.62987,8],["Reliance Circle (Kudasan)",23.17548,72.62828,11],["Raksha Shakti Circle",23.18577,72.63841,14],["Kudasan Crossing",23.179,72.637,15],["Randesan Crossing",23.172,72.635,17],["Raysan Crossing",23.166,72.633,18],["Bhaijipura",23.16114,72.63148,19],["Koba Village",23.14,72.635,24],["Kamalam BJP Office",23.14552,72.6305,25],["Shri Mahavir Jain Aradhya Kendra",23.13771,72.63001,27],["Nabhoi / Koba Circle",23.13225,72.63104,28],["Swaminarayan University",23.118,72.6275,31],["Apollo Hospital (Bhat)",23.11076,72.62627,33],["Shree Swaminarayan Vishranti Bhavan",23.10718,72.62617,33],["Bhat Gam",23.102,72.627,34],["Kanoriya Hospital",23.1,72.6265,35],["Mother Dairy (Bhat)",23.09643,72.62588,36],["Indira Circle",23.08592,72.62991,38]]},{"id":"GTS-21 Indira Circle To Pathikashram","code":"GTS-21","towards":"Pathikashram","trips":25,"everyMin":27,"windows":[[390,690],[820,1140]],"hours":"06:30–11:30 & 13:40–19:00; midday charging gap, no buses 11:30–13:40","full":true,"stops":[["Indira Circle",23.08592,72.62991,0],["Mother Dairy (Bhat)",23.09643,72.62588,3],["Kanoriya Hospital",23.1,72.6265,3],["Bhat / Motera",23.102,72.627,4],["Shree Swaminarayan Vishranti Bhavan",23.10718,72.62617,5],["Apollo Hospital (Bhat)",23.11076,72.62627,6],["Swaminarayan University",23.118,72.6275,8],["Nabhoi / Koba Circle",23.13225,72.63104,11],["Koba Circle",23.13225,72.63104,11],["Shri Mahavir Jain Aradhya Kendra",23.13771,72.63001,12],["Kamalam BJP Office",23.14552,72.6305,14],["Preksha Bharti",23.15392,72.63137,16],["Bhaijipura",23.16114,72.63148,18],["Raysan Crossing",23.166,72.633,19],["Randesan Crossing",23.172,72.635,20],["Kudasan Crossing",23.179,72.637,22],["Raksha Shakti Circle",23.18577,72.63841,23],["Reliance Circle (Kudasan)",23.17548,72.62828,27],["DAIICT",23.18844,72.62987,30],["TCS Garima Park",23.1905,72.6335,31],["Infocity Campus Gate-A",23.1935,72.6375,32],["Infocity (Gh-0)",23.19726,72.63099,33],["Gh-1",23.20186,72.63221,34],["Gh Dedh (1.5)",23.20447,72.63354,35],["Gh-2",23.20886,72.63632,36],["Sector-6/7",23.2122,72.63835,37],["Pathikashram",23.21606,72.63977,38]]},{"id":"01S Sargasan Depot To Pathikashram","code":"01S","towards":"Pathikashram","trips":114,"everyMin":7,"windows":[[300,1110]],"hours":"05:00–18:30 UP / 09:05–22:40 DN","full":true,"stops":[["Sargasan Depot",23.195,72.6135,0],["City Square Mall / Divine Hospital",23.194,72.6148,0],["Sargasan Circle",23.19319,72.6155,1],["R T O",23.19654,72.62396,3],["Infocity (Gh-0)",23.19726,72.63099,5],["Gh-1",23.20186,72.63221,6],["Gh Dedh (1.5)",23.20447,72.63354,7],["Gh-2",23.20886,72.63632,9],["Sector-6/7",23.2122,72.63835,10],["Pathikashram",23.21606,72.63977,11]]},{"id":"01S Pathikashram To Sargasan Depot","code":"01S","towards":"Sargasan Depot","trips":114,"everyMin":7,"windows":[[545,1360]],"hours":"05:00–18:30 UP / 09:05–22:40 DN","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["GH Road / Sector-7",23.2136,72.6388,1],["Sector-6/7",23.2122,72.63835,1],["Gh-2",23.20886,72.63632,2],["Gh Dedh (1.5)",23.20447,72.63354,3],["Gh-1",23.20186,72.63221,4],["Infocity Campus",23.1935,72.6375,6],["Sargasan Circle",23.19319,72.6155,10],["Sargasan Depot",23.195,72.6135,11]]},{"id":"1BS Sargasan Depot To Raksha Shakti Circle","code":"1BS","towards":"Raksha Shakti Circle","trips":4,"everyMin":60,"departures":[425,465,840,880],"hours":"07:05, 07:45, 14:00, 14:40 UP / 11:20, 12:00, 18:15, 18:55 DN","full":true,"stops":[["Sargasan Depot",23.195,72.6135,0],["City Square Mall / Divine Hospital",23.194,72.6148,0],["Sargasan Circle",23.19319,72.6155,1],["D Mart / Aaska Hospital",23.187,72.6205,3],["Reliance Circle (Kudasan)",23.17548,72.62828,6],["Raksha Shakti Circle",23.18577,72.63841,10]]},{"id":"1BS Raksha Shakti Circle To Sargasan Depot","code":"1BS","towards":"Sargasan Depot","trips":4,"everyMin":60,"departures":[680,720,1095,1135],"hours":"07:05, 07:45, 14:00, 14:40 UP / 11:20, 12:00, 18:15, 18:55 DN","full":true,"stops":[["Raksha Shakti Circle",23.18577,72.63841,0],["Reliance Circle (Kudasan)",23.17548,72.62828,4],["Connplex Cinema",23.182,72.6245,6],["D Mart / Aaska Hospital",23.187,72.6205,7],["Sargasan Circle",23.19319,72.6155,9],["Sargasan Depot",23.195,72.6135,10]]},{"id":"14S Pathikashram To Old/New Sachivalay","code":"14S","towards":"Old/New Sachivalay","trips":2,"everyMin":60,"departures":[615,630],"hours":"10:15 & 10:30 only (peak shuttle)","full":true,"stops":[["Pathikashram",23.21606,72.63977,0],["Pathikashram (GSRTC Depot)",23.21696,72.6424,1],["Ch-3",23.21467,72.64417,2],["Suman Tower",23.21635,72.65035,4],["Vidhan Sabha",23.22045,72.6529,6],["GMC Office / Fire Brigade",23.2215,72.656,7],["Old/New Sachivalay",23.21507,72.65875,9]]},{"id":"14S Old/New Sachivalay To Pathikashram","code":"14S","towards":"Pathikashram","trips":2,"everyMin":60,"departures":[1085,1095],"hours":"18:05 & 18:15 only (peak shuttle)","full":true,"stops":[["Old/New Sachivalay",23.21507,72.65875,0],["Vidhan Sabha",23.22045,72.6529,2],["Nirman Bhavan",23.21657,72.64973,4],["Ch-3",23.21467,72.64417,5],["Pathikashram (GSRTC Depot)",23.21696,72.6424,6],["Sector-6/7",23.2122,72.63835,8],["Pathikashram",23.21606,72.63977,9]]},{"id":"GTS-16 Sargasan Depot To PDEU","code":"GTS-16","towards":"PDEU","trips":4,"everyMin":60,"departures":[380,455,885,955],"hours":"06:20, 07:35, 14:45, 15:55 UP / 10:55, 12:05, 19:25, 20:30 DN","full":true,"stops":[["Sargasan Depot",23.195,72.6135,0],["Sargasan Circle",23.19319,72.6155,1],["D Mart / Aaska Hospital",23.187,72.6205,3],["Reliance Circle (Kudasan)",23.17548,72.62828,6],["Raksha Shakti Circle",23.18577,72.63841,9],["Kudasan Crossing",23.179,72.637,11],["Randesan Crossing",23.172,72.635,13],["Raysan Crossing",23.166,72.633,15],["Bhaijipura",23.16114,72.63148,16],["GNLU",23.15447,72.64747,20],["PDEU",23.15486,72.66121,23]]},{"id":"GTS-16 PDEU To Sargasan Depot","code":"GTS-16","towards":"Sargasan Depot","trips":4,"everyMin":60,"departures":[655,725,1165,1230],"hours":"06:20, 07:35, 14:45, 15:55 UP / 10:55, 12:05, 19:25, 20:30 DN","full":true,"stops":[["PDEU",23.15486,72.66121,0],["GNLU",23.15447,72.64747,3],["PDEU Circle",23.1555,72.654,4],["Bhaijipura",23.16114,72.63148,9],["Raysan Crossing",23.166,72.633,10],["Randesan Crossing",23.172,72.635,11],["Kudasan Crossing",23.179,72.637,13],["Raksha Shakti Circle",23.18577,72.63841,14],["Reliance Circle (Kudasan)",23.17548,72.62828,18],["Connplex Cinema",23.182,72.6245,19],["D Mart / Aaska Hospital",23.187,72.6205,21],["Sargasan Circle",23.19319,72.6155,22],["Sargasan Chokdi",23.19268,72.61505,22],["Sargasan Crossing",23.1942,72.6148,23],["Royal Circle",23.19473,72.61394,23],["Sargasan Depot",23.195,72.6135,23]]}];
 /* GMRC midday bus GNLU <-> GIFT City, in the Violet Line gap:
    GMRC timetable lists the bus 10:18-16:06 (exactly the Violet
    morning/evening split above); Moovit's BUS-3 shows it every
@@ -4527,22 +4534,26 @@ function verifiedWalkPts(info,a,b){
   }
 })();
 function accessEdges(point,isOrigin){
-  /* walk from an arbitrary point to stations within 2 km, plus the
-     nearest stop of each mode up to MAX_WALK_STRETCH_M. Beyond that
-     there is no walk access at all — the endpoint is outside the
-     walkable network and the results say so (auto/AMTS instead of a
-     multi-kilometre "walk"). */
+  /* Walk from an arbitrary point to stations within 2 km
+     straight-line. Beyond that there is no walk access at all —
+     the endpoint is outside the walkable network and the results
+     say so (auto/AMTS instead of a multi-kilometre "walk"). The
+     old extension to the nearest stop of each mode up to 2.5 km
+     is gone: it proposed Palaj Gam -> Akshardham metro, 2.4 km
+     straight west across the Sabarmati with no bridge, as a
+     35 min walk (26 Dec 2026); the real road route via a bridge
+     is 8.8 km+. A checked verified walk may still reach past
+     2 km, at its real distance. */
   var cands=Object.keys(GNODES).map(function(id){
       var n=GNODES[id];return {n:n,d:hav(point.lat,point.lon,n.lat,n.lon)}})
     .sort(function(a,b){return a.d-b.d});
   var near=cands.filter(function(c){return c.d<=2000});
-  /* plus the nearest stop of each mode within the walk cap, so an
-     eBus/BRTS option is considered even when a metro station is
-     closer — eBus legs must be reachable from station, place and
-     pin endpoints alike */
   ["metro","brts","ebus","gsrtc"].forEach(function(kind){
     var best=cands.filter(function(c){return c.n.kind===kind})[0];
-    if(best&&best.d<=MAX_WALK_STRETCH_M&&near.indexOf(best)===-1)near.push(best);
+    if(!best||near.indexOf(best)>-1)return;
+    var real=verifiedWalkM(null,point.lat,point.lon,
+      best.n.id,best.n.lat,best.n.lon);
+    if(real!=null&&real<=MAX_WALK_STRETCH_M)near.push(best);
   });
   return near.map(function(c){
     var real=verifiedWalkM(null,point.lat,point.lon,c.n.id,c.n.lat,c.n.lon);
@@ -4575,7 +4586,11 @@ function dijkstra(fromPoint,toPoint,profile){
   var directReal=verifiedWalkM(null,fromPoint.lat,fromPoint.lon,
     null,toPoint.lat,toPoint.lon);
   if(directReal!=null)direct=directReal;
-  if(direct<=2500)(extra.ORIGIN=extra.ORIGIN||[]).push(
+  /* an unverified point-to-point "walk" is capped at 2 km
+     straight-line like access walks — past that it can cross a
+     river/highway with no crossing (Palaj Gam, 26 Dec 2026) */
+  if(directReal!=null?direct<=MAX_WALK_STRETCH_M:direct<=2000)
+    (extra.ORIGIN=extra.ORIGIN||[]).push(
     {to:"DEST",mode:"walk",service:"walk",
      mins:Math.max(1,directReal!=null?direct/83:walkMins(direct)),
      dist:direct,access:true});
@@ -4827,6 +4842,10 @@ function groupLegs(plan,fromPoint,toPoint){
      access/egress: keep it, so the card total, Details and steps
      all count it (the 19 m end walk that vanished, 26 Dec 2026). */
   return legs.filter(function(l,i){
+    /* start (or finish) is the stop itself: no walk step at all,
+       not a "~0 m, route unverified" one (Palaj Gam, 26 Dec 2026) */
+    if(l.mode==="walk"&&legs.length>1&&l.dist<20&&
+       norm(l.board)===norm(l.alight))return false;
     return !(l.mode==="walk"&&l.dist<20&&i>0&&i<legs.length-1)});
 }
 /* Fare slabs checked 25 Dec 2026. Metro (GMRC): Rs5 to 2.5 km, then
@@ -5001,6 +5020,12 @@ var ICON={
  signal:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M5 12a10 10 0 0 1 14 0M8.5 15.5a5.5 5.5 0 0 1 7 0"/><circle cx="12" cy="19" r="1.4" fill="currentColor" stroke="none"/></svg>',
  auto:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 16l1.5-6A2 2 0 0 1 8.4 8.5h7.2a2 2 0 0 1 1.9 1.5L19 16M4 16h16v4h-2.5M4 20h2.5"/><circle cx="7.5" cy="18" r="1.6"/><circle cx="16.5" cy="18" r="1.6"/></svg>'
 };
+/* Metro-only route (every ride pill is a metro line): its distance
+   gets the train icon, never the bus icon. */
+function metroOnlyPills(pills){
+  return !!(pills&&pills.length&&pills.every(function(p){
+    return p.icon==="metro"}));
+}
 function routePillsHtml(pills){
   if(!pills||!pills.length)
     return '<span class="route-pill walk">'+ICON.walk+'Walk</span>';
@@ -5046,7 +5071,9 @@ function optionCardHtml(o){
     '</div>'+
     '<div class="opt-right">'+
     (dur!=null?'<div class="opt-duration">~'+dur+' <small>min</small></div>':"")+
-    (o.rideM?'<span class="opt-ride">'+fmtDist(o.rideM)+'</span>':"")+
+    (o.rideM?'<span class="opt-ride">'+
+      (metroOnlyPills(o.pills)?ICON.metro:ICON.bus)+' '+
+      fmtDist(o.rideM)+'</span>':"")+
     (o.idx>-1?'<button type="button" class="opt-open" data-follow-btn="'+o.idx+
       '" aria-label="Open map and steps"><span aria-hidden="true">\u203A</span></button>':"")+
     '</div>'+
@@ -5452,6 +5479,48 @@ function apiLegSig(leg){
 }
 function apiBusLegs(opt){return (opt.legs||[]).filter(function(l){return l.bus})}
 function apiPlanSig(opt){return apiBusLegs(opt).map(apiLegSig).join(";")}
+/* Route identity per ride leg, in ride order, shared by local legs
+   and timetable-API legs so the two sources compare alike. BRTS
+   airport workings keep their own id: plain 15 -> 15D-IA is a real
+   change onto the airport bus, not a self-transfer. */
+function localRouteKeys(legs){
+  var keys=[];
+  (legs||[]).forEach(function(l){
+    if(l.mode==="walk"||l.mode==="auto")return;
+    if(l.mode==="metro"){
+      (l.lines||[l.line]).forEach(function(L){
+        keys.push("metro|"+L.cls)});
+    }else if(l.mode==="brts")
+      keys.push("brts|"+(l.route.airport?l.route.id:l.route.base));
+    else if(l.mode==="amts")keys.push("amts|"+l.route.base);
+    else if(l.mode==="gsrtc")keys.push("gsrtc|"+norm(l.route.id));
+    else keys.push(l.mode+"|"+norm(l.route.code||l.route.id));
+  });
+  return keys;
+}
+function apiRouteKeys(opt){
+  return apiBusLegs(opt).map(function(l){
+    var kind=legKind(l);
+    return kind+"|"+(kind==="brts"&&isAirportApiLeg(l)
+      ?l.bus:busRouteBase(l.bus,kind));
+  });
+}
+/* A same-route self-transfer ("BRTS 1 + BRTS 1": consecutive ride
+   legs on one route) is redundant when another option rides that
+   route in a single leg — suppress it, whichever source built it.
+   With no direct option it stays: it may be the only way through. */
+function isRedundantSelfTransfer(keys,otherKeyLists){
+  var self=[];
+  for(var i=1;i<keys.length;i++)
+    if(keys[i]===keys[i-1]&&self.indexOf(keys[i])===-1)
+      self.push(keys[i]);
+  if(!self.length)return false;
+  return self.some(function(k){
+    return (otherKeyLists||[]).some(function(o){
+      return o&&o.filter(function(x){return x===k}).length===1;
+    });
+  });
+}
 function apiModeKinds(opt){
   return apiBusLegs(opt).map(legKind).join("+")||"walk";
 }
@@ -6740,7 +6809,14 @@ function salvageBusCard(opt,from,to,wasMixed){
       and are clamped inside the map box instead of clipping at
       the edge; weekend cards/departures caveat the weekday
       timetable ("Saturday service may differ…") instead of
-      reading as if today were a weekday. */
+      reading as if today were a weekday.
+   27. Card polish (26 Dec 2026): a Metro-only collapsed card shows
+      the train icon beside its ride distance on the right (bus
+      icon otherwise, sheet summary and distance patching agree);
+      a same-route self-transfer ("BRTS 1 + BRTS 1") is suppressed
+      whenever a direct single-leg option on that route exists in
+      any source, but kept when it is the only way through, and
+      plain 15 -> 15D-IA airport is not treated as a self-transfer. */
 $("planBtn").addEventListener("click",function(){
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
@@ -6918,7 +6994,7 @@ $("planBtn").addEventListener("click",function(){
         var card={label:label,plan:plan,legs:legs,walkM:walkM,
           longestWalk:longestWalk,elapsed:plan.elapsed,
           fare:planFare(legs),summary:modeSummary(legs),key:localSig(legs),
-          modeKinds:localModeKinds(legs),
+          modeKinds:localModeKinds(legs),routeKeys:localRouteKeys(legs),
           busSigs:legs.filter(function(l){
             return l.mode==="brts"||l.mode==="ebus"||l.mode==="gsrtc"}).map(localLegSig),
           changes:plan.changes};
@@ -6929,6 +7005,9 @@ $("planBtn").addEventListener("click",function(){
           if(label==="Fewest changes"&&plan.changes>=fastest.changes)return null;
           if(label==="Cheapest"&&card.fare>=fastest.fare)return null;
         }
+        if(isRedundantSelfTransfer(card.routeKeys,
+             localCards.map(function(c){return c.routeKeys})))
+          return null;
         var nearDup=localCards.some(function(c){
           if(c.key===card.key)return true; /* same ride, any wait estimate */
           /* Same mode combination (e.g. metro+BRTS again via another
@@ -6989,11 +7068,14 @@ $("planBtn").addEventListener("click",function(){
           var fElapsed=localCards.length?localCards[0].elapsed:gPlan.elapsed;
           if(gLegs.some(function(l){return l.mode==="gsrtc"})&&
              gPlan.elapsed<=fElapsed+(yellowEnded?75:50)&&
-             gWalk<=(yellowEnded?6000:3500)){
+             gWalk<=(yellowEnded?6000:3500)&&
+             !isRedundantSelfTransfer(localRouteKeys(gLegs),
+               localCards.map(function(c){return c.routeKeys}))){
             localCards.push({label:"GSRTC option",plan:gPlan,legs:gLegs,walkM:gWalk,
               longestWalk:0,elapsed:gPlan.elapsed,fare:planFare(gLegs),
               summary:modeSummary(gLegs)+" · timetable estimate",
               key:localSig(gLegs),modeKinds:localModeKinds(gLegs),
+              routeKeys:localRouteKeys(gLegs),
               busSigs:gLegs.filter(function(l){
                 return l.mode==="brts"||l.mode==="ebus"||l.mode==="gsrtc"}).map(localLegSig),
               changes:gPlan.changes});
@@ -7072,6 +7154,24 @@ $("planBtn").addEventListener("click",function(){
       localCards.sort(function(a,b){
         return a.elapsed-b.elapsed||a.walkM-b.walkM||
           a.changes-b.changes});
+      /* A self-transfer kept before its direct option turned up (a
+         later profile, or a timetable-API option below) is still
+         redundant once that direct option exists — drop it here,
+         before any card is rendered. */
+      var directKeyLists=localCards.map(function(c){
+          return c.routeKeys})
+        .concat(busOpts.filter(function(o){
+          var k=apiBusLegs(o).map(legKind);
+          return k.length&&(includeAmts||k.indexOf("amts")===-1)&&
+            apiOptionUsable(o);
+        }).map(apiRouteKeys));
+      var hadFastest=localCards.some(function(c){
+        return c.label==="Fastest"});
+      localCards=localCards.filter(function(c){
+        return !isRedundantSelfTransfer(c.routeKeys,directKeyLists)});
+      if(hadFastest&&localCards.length&&
+         !localCards.some(function(c){return c.label==="Fastest"}))
+        localCards[0].label="Fastest";
       /* A timetable-API card below can also beat every local card;
          then the local winner must not claim Fastest — the API card
          gets the label instead (apiLabel), or no card does if that
@@ -7125,7 +7225,8 @@ $("planBtn").addEventListener("click",function(){
       function optKinds(o){return apiBusLegs(o).map(legKind)}
       var keptPlans=localCards.map(function(c){
         return {sig:c.key,modeKinds:c.modeKinds,elapsed:c.elapsed,
-          walkM:c.walkM,changes:c.changes,fare:c.fare,busSigs:c.busSigs};
+          walkM:c.walkM,changes:c.changes,fare:c.fare,busSigs:c.busSigs,
+          routeKeys:c.routeKeys};
       });
       function apiFare(opt){
         return farePartsTotal(apiFareParts(opt));
@@ -7137,7 +7238,11 @@ $("planBtn").addEventListener("click",function(){
         var cand={sig:apiPlanSig(opt),modeKinds:apiModeKinds(opt),
           elapsed:apiElapsedMin(opt),walkM:apiWalkM(opt),
           changes:opt.changes!=null?opt.changes:legs.length-1,
-          fare:apiFare(opt),busSigs:legs.map(apiLegSig)};
+          fare:apiFare(opt),busSigs:legs.map(apiLegSig),
+          routeKeys:apiRouteKeys(opt)};
+        if(isRedundantSelfTransfer(cand.routeKeys,
+             keptPlans.map(function(k){return k.routeKeys})))
+          return false;
         var dup=keptPlans.some(function(k){
           if(k.sig===cand.sig)return true;
           /* bus legs already shown as part of a kept plan */
@@ -7160,6 +7265,13 @@ $("planBtn").addEventListener("click",function(){
         return summary+" · timetable";
       }
       function collectApi(opts,limit,labelFn){
+        /* order-independent within the batch: a self-transfer is
+           dropped when a direct option on that route is anywhere
+           in it (or already kept), not only when it came first */
+        var allKeys=keptPlans.map(function(k){return k.routeKeys})
+          .concat(opts.map(apiRouteKeys));
+        opts=opts.filter(function(o){
+          return !isRedundantSelfTransfer(apiRouteKeys(o),allKeys)});
         var out=[];
         opts.forEach(function(o){
           if(out.length<limit&&acceptApi(o))
@@ -7196,7 +7308,9 @@ $("planBtn").addEventListener("click",function(){
           var salvageSig=keptLegs.map(apiLegSig).join(";");
           var repeats=keptPlans.some(function(k){
             return k.sig===salvageSig||keptLegs.every(function(l){
-              return k.busSigs.indexOf(apiLegSig(l))>-1})});
+              return k.busSigs.indexOf(apiLegSig(l))>-1})})||
+            isRedundantSelfTransfer(apiRouteKeys({legs:keptLegs}),
+              keptPlans.map(function(k){return k.routeKeys}));
           if(!repeats){
             var sc=salvageBusCard(mixed,from,to,
               optKinds(mixed).indexOf("amts")>-1);
@@ -7221,6 +7335,8 @@ $("planBtn").addEventListener("click",function(){
         var fastestKept=keptPlans.length?keptPlans.reduce(function(a,k){
           return k.elapsed<a.elapsed?k:a}):null;
         mixedMetroAmts(from,to).forEach(function(cand){
+          if(isRedundantSelfTransfer(localRouteKeys(cand.legs),
+               keptPlans.map(function(k){return k.routeKeys})))return;
           var dup=keptPlans.some(function(k){
             if(k.sig===cand.key)return true;
             return k.modeKinds===cand.modeKinds&&
@@ -7243,7 +7359,8 @@ $("planBtn").addEventListener("click",function(){
                !winsSomething(cand,fastestKept))))return;
           keptPlans.push({sig:cand.key,modeKinds:cand.modeKinds,
             elapsed:cand.elapsed,walkM:cand.walkM,
-            changes:cand.changes,fare:cand.fare,busSigs:cand.busSigs});
+            changes:cand.changes,fare:cand.fare,busSigs:cand.busSigs,
+            routeKeys:localRouteKeys(cand.legs)});
           mixedCards.push(itineraryCard(
             cand.summary+" · built-in timetable",
             {steps:[],changes:cand.changes},from,to,live,
@@ -7612,7 +7729,10 @@ function followFromApi(opt,from,to,label){
     var d=vwApi?vwApi.w.dist
       :apiWalk&&apiWalk.walk_m!=null?apiWalk.walk_m
       :(toCoord&&cursor.lat!=null?hav(cursor.lat,cursor.lon,toCoord.lat,toCoord.lon):null);
-    if(d!=null&&d<20&&!apiWalk)return;
+    /* start is the boarding stop itself (or a ~0 m walk): omit the
+       step entirely, even when the timetable supplied it */
+    if(d!=null&&d<20&&(!apiWalk||d<5||
+       norm(cursor.name)===norm(toName)))return;
     if(d==null&&norm(cursor.name)===norm(toName))return;
     var mode=d!=null?connectorMode(d):"walk";
     var mins=vwApi?Math.max(1,Math.round(d/83))
@@ -7752,9 +7872,14 @@ function registerFollow(opt){
    Road routed 920 m west round Airport Circle and back along the
    other carriageway, in both routers) is cut out, so the walk
    shown is the short crossing people actually make, not the loop.
-   If both fail,
-   the dotted line stays but is labelled straight-line-only in
-   the step text. The routed distance/time/turns also replace the
+   Verification (26 Dec 2026, Palaj Gam -> Akshardham): a straight
+   dotted line is NEVER drawn as a walk. The routed geometry is
+   the truth — if the road route is over the 2.5 km walk cap
+   (e.g. 8.8 km via a Sabarmati bridge for a 2.4 km straight
+   line), the leg is reclassified as auto/rickshaw at the routed
+   road distance; if both routers fail after a retry, the leg is
+   marked unverified in its step text and no line is drawn.
+   The routed distance/time/turns also replace the
    card's straight-line walk estimate in the follow steps, so the
    HUD counts down the walk you will really do. Results are cached
    in memory per endpoint pair; nothing is stored. */
@@ -7929,7 +8054,8 @@ function routeWalkSegmentInner(seg){
   /* Identical ends are missing coordinates, not a 0 m walk: leave
      the step's own distance standing; rebuildStepSegment redraws
      the line once the real endpoints land. */
-  if(straight<1){seg.routeFailed=true;return Promise.resolve(seg)}
+  if(straight<1){seg.routeFailed=true;seg.unverified=true;
+    return Promise.resolve(seg)}
   if(straight<40){seg.routed=true;seg.distM=straight;seg.mins=straight/83;
     return Promise.resolve(seg)}
   /* A verified walk (Kalupur through-station, skywalks, barrier
@@ -7966,74 +8092,91 @@ function routeWalkSegmentInner(seg){
     });
   }
   var key=a[0].toFixed(5)+","+a[1].toFixed(5)+">"+b[0].toFixed(5)+","+b[1].toFixed(5);
+  function markUnverified(){
+    /* No verified road route: keep the endpoints for pins/path
+       bookkeeping, but draw NO line and say so in the step
+       (applyWalkRoutesToSteps). Never a straight dotted "walk"
+       across a river/highway (Palaj Gam, 26 Dec 2026). */
+    seg.pts=[a,b];seg.routeFailed=true;seg.unverified=true;
+    seg.directions=[];
+    return seg;
+  }
   function apply(res){
     /* A router that snapped both ends to the same road point
        returns ~0 m / empty geometry for a real 50-150 m walk
-       (AMTS stop across the road): that must not overwrite the
-       step's distance or collapse the line. Fall back to the
-       dashed straight line between the exact endpoints. */
+       (AMTS stop across the road): that is not a route. */
     if(straight>15&&(!res.pts||res.pts.length<2||
-        !(res.distM>=Math.max(10,straight*0.35)))){
-      seg.pts=[a,b];seg.routed=true;seg.distM=straight;
-      seg.mins=straight/83;seg.directions=[];
-      seg.routeSource="straight";
-      return seg;
-    }
+        !(res.distM>=Math.max(10,straight*0.35))))
+      return markUnverified();
     /* keep the exact ends (station door / destination pin) and join
        them to the routed line, which starts at the nearest path */
     seg.pts=[a].concat(res.pts).concat([b]);
-    seg.routed=true;seg.distM=res.distM;seg.mins=res.mins;
-    seg.directions=res.directions||[];
+    seg.routed=true;seg.distM=res.distM;
     seg.routeSource=res.source||"osm";
     walkRouteCache[key]=res;
+    if(res.distM>MAX_WALK_STRETCH_M){
+      /* The road route is real but it is not a walk: a barrier
+         detour (river/railway/highway with the crossing far away)
+         or simply too long. Reclassify as auto/rickshaw at the
+         routed road distance instead of presenting the
+         straight-line figure as a walk. Geometry already follows
+         roads, so the auto leg needs no re-routing. */
+      seg.convertedAuto=true;seg.mode="auto";
+      seg.color=followColor("auto");seg.roadRouted=true;
+      seg.mins=autoMins(res.distM);seg.directions=[];
+    }else{
+      seg.mins=res.mins;
+      seg.directions=res.directions||[];
+    }
     return seg;
   }
-  /* A "route" more than twice the straight line (and 800 m+ longer)
-     from ONE router alone, even after any there-and-back loop is
-     cut, is not presented as fact — it may be that router refusing
-     a crossing the other allows. But when BOTH routers, loop-trimmed,
-     agree on a long detour (within 30%), the barrier is real and the
-     detour is the walk (a river, a railway yard with no public
-     crossing). Rejecting that would leave a dotted line across the
-     barrier labelled with the straight-line distance. (Kalupur
+  /* A routed geometry is accepted as the truth about the road
+     network, however long the detour — rejecting a long detour
+     used to leave the straight line drawn across the barrier
+     (Palaj Gam -> Akshardham: straight 2.4 km, Valhalla 8.8 km /
+     OSRM 16 km via a bridge, both rejected, dotted line across
+     the Sabarmati shown as a 35 min walk). What is rejected:
+     snap failures (~0 m for ends >15 m apart), geometry whose
+     snapped ends land far from the real endpoints (the joining
+     stub could itself cross the barrier), and absurdities
+     (>8x the straight line and >6 km, or >20 km) that mean a
+     wrong snap, not a detour. A long-but-real route is then
+     reclassified by apply() above, not discarded. (Kalupur
      metro is the exception handled above: there IS a public
-     through-station path the routers cannot see.) Bounded so an
-     agreed absurdity
-     still fails: at most ~4x the straight line, at most 4 km. */
+     through-station path the routers cannot see.) */
   function plausible(res){
     if(!res||!res.pts||res.pts.length<2)return false;
-    /* ~0 m for a walk whose ends are >15 m apart is a snap
-       failure, not a route — reject it so the other router (or
-       the straight-line fallback) wins instead. */
     if(straight>15&&!(res.distM>=Math.max(10,straight*0.35)))
       return false;
-    return !((res.distM>straight*2.2&&res.distM-straight>800)||
-      res.distM>4000);
-  }
-  function agreedDetour(v,o){
-    if(!v||!o||straight<300)return false;
-    var hi=Math.max(v.distM,o.distM),lo=Math.min(v.distM,o.distM);
-    return hi<=lo*1.3&&hi<=straight*4+500&&hi<=4000;
+    var snapMax=Math.max(500,straight*0.2);
+    var p0=res.pts[0],p1=res.pts[res.pts.length-1];
+    if(hav(a[0],a[1],p0[0],p0[1])>snapMax||
+       hav(b[0],b[1],p1[0],p1[1])>snapMax)return false;
+    return res.distM<=20000&&
+      !(res.distM>straight*8&&res.distM>6000);
   }
   if(walkRouteCache[key])return Promise.resolve(apply(walkRouteCache[key]));
   /* Ask both OpenStreetMap pedestrian routers: either one alone can
      loop round a divided road or a one-way system the other crosses
-     sensibly, and the first answer used to be accepted unchecked.
-     Cut any there-and-back loop from each, then take the shorter
-     plausible route — keeping Valhalla unless OSRM is clearly
-     shorter (>15% and >80 m), as its turn text reads better. */
+     sensibly. Cut any there-and-back loop from each, then take the
+     shorter plausible route — keeping Valhalla unless OSRM is
+     clearly shorter (>15% and >80 m), as its turn text reads
+     better. A failed request is retried once before the leg is
+     declared unverified. */
   function attempt(fn){
     return fn().then(function(res){return finishWalkRoute(res,a,b)})
-      .catch(function(){return null});
+      .catch(function(){
+        return fn().then(function(res){
+          return finishWalkRoute(res,a,b)});
+      }).catch(function(){return null});
   }
   return Promise.all([attempt(function(){return valhallaWalk(a,b)}),
                       attempt(function(){return osrmWalk(a,b)})])
     .then(function(res){
-      var agreed=agreedDetour(res[0],res[1]);
-      var v=(agreed||plausible(res[0]))?res[0]:null,
-          o=(agreed||plausible(res[1]))?res[1]:null,best=v||o;
+      var v=plausible(res[0])?res[0]:null,
+          o=plausible(res[1])?res[1]:null,best=v||o;
       if(v&&o&&o.distM<v.distM*0.85&&v.distM-o.distM>80)best=o;
-      if(!best){seg.routeFailed=true;return seg}
+      if(!best)return markUnverified();
       return apply(best);
     });
 }
@@ -8238,10 +8381,16 @@ function isRoadSeg(s){
   return (s.mode==="brts"||s.mode==="ebus"||s.mode==="amts"||
     s.mode==="gsrtc"||s.mode==="auto")&&s.pts&&s.pts.length>1;
 }
-/* Push each routed walk's true distance/time/turns into its step. */
+/* Push each routed walk's true distance/time/turns into its step,
+   and each failed verification into its step as plain text: a leg
+   whose road route exceeds the walk cap becomes an auto/rickshaw
+   leg at the routed distance, and a leg no router could verify
+   says so instead of quoting the straight line as a walk. */
 function applyWalkRoutesToSteps(opt){
   opt.segments.forEach(function(seg){
-    if(seg.mode!=="walk"||!seg.routed||seg.distM==null)return;
+    var isWalkSeg=seg.mode==="walk"||seg.convertedAuto||seg.unverified;
+    if(!isWalkSeg||(!seg.routed&&!seg.unverified))return;
+    if(!seg.pts||seg.pts.length<2)return;
     var a=seg.pts[0],b=seg.pts[seg.pts.length-1],best=null,bd=Infinity;
     if(seg.stepIndex!=null&&opt.steps[seg.stepIndex]&&
        (opt.steps[seg.stepIndex].mode==="walk"||
@@ -8254,11 +8403,36 @@ function applyWalkRoutesToSteps(opt){
             hav(b[0],b[1],s.alightLat,s.alightLon);
       if(d<bd){bd=d;best=s}
     });
-    if(best&&bd<400){
-      if(!best.routedWalk){
-        best.origDist=best._apiDist!=null?best._apiDist:best.dist;
-        best.origMins=best._apiMins!=null?best._apiMins:best.mins}
-      best.routedWalk=true;
+    if(!best||bd>=400)return;
+    if(!best.routedWalk){
+      best.origDist=best._apiDist!=null?best._apiDist:best.dist;
+      best.origMins=best._apiMins!=null?best._apiMins:best.mins}
+    best.routedWalk=true;
+    var straight=seg.straightM!=null?seg.straightM
+      :hav(a[0],a[1],b[0],b[1]);
+    if(seg.convertedAuto){
+      best.mode="auto";best.pill="Auto";best.pillCls="auto";
+      best.transfer=false;best.walkUnverified=false;
+      best.dist=seg.distM;best.mins=Math.max(1,seg.mins);
+      best.text="Auto/rickshaw ~"+fmtDist(seg.distM)+" to "+
+        best.alight+" — too far to walk by road ("+
+        fmtDist(straight)+" straight-line); auto fare extra";
+      best.directions=[];
+    }else if(seg.unverified){
+      best.walkUnverified=true;best.directions=[];
+      if(straight>2000){
+        /* long and unverified: do not present it as a walk at all */
+        best.mode="auto";best.pill="Auto";best.pillCls="auto";
+        best.transfer=false;
+        best.text="Auto/rickshaw to "+best.alight+
+          " — walking route unverified (no road route found; "+
+          fmtDist(straight)+" straight-line, road will be longer)";
+      }else{
+        best.text="Walk to "+best.alight+
+          " — route unverified (no road route found; ~"+
+          fmtDist(straight)+" straight-line)";
+      }
+    }else if(seg.distM!=null){
       best.dist=seg.distM;best.mins=Math.max(1,seg.mins);
       best.text=(best.transfer?"Transfer — walk ":"Walk ")+
         fmtDist(seg.distM)+" to "+best.alight;
@@ -8293,11 +8467,16 @@ function patchOptHeader(root,meta){
     w.innerHTML=ICON.walk+" "+fmtDist(meta.walkM)+" walk";
   var r=root.querySelector(".opt-ride");
   if(r&&meta.rideM!=null)
-    r.innerHTML=ICON.bus+" "+fmtDist(meta.rideM)+" ride";
+    /* collapsed card: icon + distance; sheet summary adds "ride" */
+    r.innerHTML=(metroOnlyPills(meta.pills)?ICON.metro:ICON.bus)+
+      " "+fmtDist(meta.rideM)+
+      (r.closest&&r.closest(".opt-right")?"":" ride");
   var fp=root.querySelector(".fare-pill");
   if(fp&&meta.fare!=null)fp.textContent="\u2248 \u20B9"+meta.fare;
   var lab=root.querySelector(".opt-label");
   if(lab&&meta.label)lab.textContent=meta.label;
+  var rp=root.querySelector(".route-pills");
+  if(rp&&meta.pills)rp.innerHTML=routePillsHtml(meta.pills);
   var tr=root.querySelector(".opt-tradeoff");
   if(tr)tr.remove();
 }
@@ -8338,7 +8517,10 @@ function patchDetailHtml(rootEl,opt){
   var legs=Array.prototype.slice.call(rootEl.querySelectorAll(".leg"));
   var walkLegs=legs.filter(function(leg){
     var pill=leg.querySelector(".pill");
-    return pill&&pill.classList.contains("walk")});
+    /* walk-origin: a walk leg reclassified as auto after road
+       routing keeps its place in this pairing */
+    return pill&&(pill.classList.contains("walk")||
+      pill.classList.contains("walk-origin"))});
   /* Pair each routed walk with its OWN Details leg, by position
      among all walk steps — not among routed ones. A short first
      walk (73 m, under the routing threshold) is never routed, so
@@ -8346,7 +8528,8 @@ function patchDetailHtml(rootEl,opt){
      906 m on the first leg of an AMTS option. When the leg count
      differs (a walk step with no Details leg), match by the
      walk's destination instead. */
-  var walkSteps=opt.steps.filter(function(st){return st.mode==="walk"});
+  var walkSteps=opt.steps.filter(function(st){
+    return st.mode==="walk"||(st.mode==="auto"&&st.routedWalk)});
   walkSteps.forEach(function(step,i){
     if(!step.routedWalk)return;
     var leg=null;
@@ -8359,13 +8542,23 @@ function patchDetailHtml(rootEl,opt){
       leg=matches[nth]||null;
     }
     if(!leg)return;
-    var b=leg.querySelector("p b");
-    if(b)b.textContent=fmtDist(step.dist);
+    if(step.mode==="auto"||step.walkUnverified){
+      /* reclassified/unverified leg: Details must say the same
+         as the step, not keep quoting the straight-line walk */
+      var pill=leg.querySelector(".pill");
+      if(pill&&step.mode==="auto"){
+        pill.className="pill auto walk-origin";pill.textContent="Auto";}
+      var head=leg.querySelector("p:not(.small)");
+      if(head)head.textContent=step.text;
+    }else{
+      var b=leg.querySelector("p b");
+      if(b)b.textContent=fmtDist(step.dist);
+    }
     var small=leg.querySelector(".small");
     if(small){
       small.textContent=small.textContent.replace(/~\d+ min/,
         "~"+Math.max(1,Math.round(step.mins))+" min");
-      if(step.dist<800)
+      if(step.dist<800||step.mode==="auto"||step.walkUnverified)
         small.textContent=small.textContent.replace(/ · long walk.*$/,"");
     }
   });
@@ -8377,7 +8570,8 @@ function patchDetailHtml(rootEl,opt){
       clock.textContent=fmtMinOfDay(st.startClockMin);
     Array.prototype.forEach.call(leg.querySelectorAll("p"),function(par){
       if(par.classList.contains("small")){
-        if(st.mode==="walk"&&st.alightClockMin!=null)
+        if((st.mode==="walk"||(st.mode==="auto"&&st.routedWalk))&&
+           st.alightClockMin!=null)
           par.textContent=par.textContent.replace(
             /arrive ~\d{1,2}:\d{2} [ap]m/,
             "arrive ~"+fmtMinOfDay(st.alightClockMin));
@@ -8413,11 +8607,18 @@ function syncRoutedWalkTotals(opt){
        included), so header, trade-off line, Details and steps can
        never quote different totals. Base+delta is only a fallback
        when a walk step has no distance to sum. */
-    var stepWalkM=0,stepWalkKnown=true;
+    var stepWalkM=0,stepWalkKnown=true,converted=false;
     opt.steps.forEach(function(s){
+      if(s.mode==="auto"&&s.routedWalk)converted=true;
       if(s.mode!=="walk")return; /* an auto connector is not walking */
       if(s.dist==null)stepWalkKnown=false;else stepWalkM+=s.dist;});
-    if(stepWalkKnown&&stepWalkM>0)meta.walkM=stepWalkM;
+    /* converted: every walk became an auto leg, so 0 m walking is
+       the true total — base+delta would quote the auto road
+       distance as walking */
+    if(stepWalkKnown&&(stepWalkM>0||converted))meta.walkM=stepWalkM;
+    if(converted&&meta.pills&&!meta.pills.some(function(p){
+        return p.cls==="auto"}))
+      meta.pills=[{t:"Auto",cls:"auto",icon:"auto"}].concat(meta.pills);
     else if(meta._baseWalkM!=null)
       meta.walkM=Math.max(0,meta._baseWalkM+dM);
     if(meta._baseTotalMin!=null)
@@ -8571,6 +8772,13 @@ function routeNoteText(opt){
         (s.boardLat==null||s.alightLat==null)}))
     bits.push("One walking stretch couldn't be placed on the map "+
       "just now — follow its step text to the stop.");
+  if(opt.segments.some(function(s){return s.unverified}))
+    bits.push("One stretch couldn't be verified on roads, so no "+
+      "line is drawn for it — it is marked unverified in its step; "+
+      "use the walking-directions link or take an auto/rickshaw.");
+  else if(opt.segments.some(function(s){return s.convertedAuto}))
+    bits.push("One stretch was too long to walk by road, so it is "+
+      "shown as an auto/rickshaw leg at the real road distance.");
   return bits.join(" ");
 }
 /* External walking directions appear only for a stretch the map
@@ -8579,7 +8787,7 @@ function routeNoteText(opt){
 function updateWalkFallback(st){
   var link=$("followWalkDir");
   var seg=st.opt.segments.filter(function(s){
-    return s.mode==="walk"&&s.routeFailed})[0];
+    return s.unverified||(s.mode==="walk"&&s.routeFailed)})[0];
   if(!seg){link.classList.add("hidden");return}
   var end=seg.pts[seg.pts.length-1],name="";
   st.opt.steps.forEach(function(s){
@@ -8994,8 +9202,10 @@ function amtsRouteDirs(code){
 function rebuildStepSegment(opt,i){
   var s=opt.steps[i],seg=opt.segments[i];
   if(!s||!seg)return;
-  seg.mode=s.mode;
-  seg.color=followColor(s.mode,s.lineCls||s.pillCls);
+  /* a walk already reclassified auto by road routing stays auto
+     even if enrichment rebuilds before the step is patched */
+  seg.mode=seg.convertedAuto?"auto":s.mode;
+  seg.color=followColor(seg.mode,s.lineCls||s.pillCls);
   seg.stepIndex=i;
   if(s.mode==="metro"){
     /* keep the along-track geometry (and line colour above): the
@@ -9030,6 +9240,7 @@ function rebuildStepSegment(opt,i){
     if(!endsOk){
       seg.pts=[[s.boardLat,s.boardLon],[s.alightLat,s.alightLon]];
       seg.routed=false;seg.routeFailed=false;
+      seg.unverified=false;seg.convertedAuto=false;
       seg.directions=[]; /* endpoints just landed: route it now */
     }
   }
@@ -9228,9 +9439,13 @@ function enrichAmtsSteps(st){
         s.alightLat=next.boardLat;s.alightLon=next.boardLon}
       if(s.dist==null&&s.boardLat!=null&&s.alightLat!=null){
         s.dist=hav(s.boardLat,s.boardLon,s.alightLat,s.alightLon);
-        s.mins=Math.max(1,Math.round(walkMins(s.dist)));
-        s.text=(s.transfer?"Transfer — walk ":"Walk ")+fmtDist(s.dist)+
-          " to "+s.alight;
+        s.mins=s.mode==="auto"?autoMins(s.dist)
+          :Math.max(1,Math.round(walkMins(s.dist)));
+        s.text=s.mode==="auto"
+          ?"Auto/rickshaw ~"+fmtDist(s.dist)+" to "+s.alight+
+           " — too far to walk"
+          :(s.transfer?"Transfer — walk ":"Walk ")+fmtDist(s.dist)+
+           " to "+s.alight;
       }
     });
     opt.steps.forEach(function(s){
@@ -9906,10 +10121,17 @@ function reanchorFirstWalk(st){
   if(seg&&step.alightLat!=null){
     seg.pts=[[lat,lon],[step.alightLat,step.alightLon]];
     seg.routed=false;seg.routeFailed=false;seg.directions=[];
+    seg.unverified=false;seg.convertedAuto=false;
     seg.roadRouted=false;seg.roadFailed=false;seg._roadFrom=null;
     seg._roadPromise=null;
     step.routedWalk=false;step.directions=[];
+    step.walkUnverified=false;
     step.dist=hav(lat,lon,step.alightLat,step.alightLon);
+    /* a leg reclassified auto/unverified from the planned origin
+       is judged afresh from where you actually are */
+    if(step.mode==="auto"&&step.dist<=2000){
+      step.mode="walk";step.pill="Walk";step.pillCls="walk";}
+    seg.mode=step.mode;seg.color=followColor(step.mode);
     step.origDist=step.dist;
     step.mins=step.mode==="auto"?autoMins(step.dist)
       :Math.max(1,Math.round(walkMins(step.dist)));
@@ -10057,26 +10279,36 @@ function drawFollowRoute(fit){
      where the two share a road, hiding the walk (26 Dec 2026). */
   function drawSeg(s,segIdx){
     if(!s.pts||s.pts.length<2){
-      /* Never leave a walk undrawn when its endpoints are known:
-         dashed straight line origin -> boarding stop (or alighting
-         stop -> destination) until/unless road routing replaces it. */
       var wst=st.opt.steps[s.stepIndex!=null?s.stepIndex:segIdx];
-      if(s.mode==="walk"&&wst&&wst.boardLat!=null&&
-         wst.alightLat!=null)
+      if((s.mode==="walk"||s.mode==="auto")&&wst&&
+         wst.boardLat!=null&&wst.alightLat!=null)
         s.pts=[[wst.boardLat,wst.boardLon],
                [wst.alightLat,wst.alightLon]];
       else return;
     }
-    /* a stretch not yet replaced by its road-by-road route (walk
-       or ride) is drawn faint — it is a placeholder joining the
-       endpoints, not the path taken. When a step is selected,
-       every other leg dims so the chosen walk/ride is the one
-       highlighted line on the map. */
-    var placeholder=(s.mode==="walk"&&!s.routed)||
-      (isRoadSeg(s)&&!s.roadRouted&&!s.roadFailed);
     var stepIdx=s.stepIndex!=null?s.stepIndex:segIdx;
     var dimmed=st.selStep!=null&&st.selStep!==stepIdx;
     var chosen=st.selStep!=null&&st.selStep===stepIdx;
+    /* A walk/auto stretch with no verified road route draws NO
+       line — only its endpoint dots. The old straight dotted
+       placeholder read as a real path and cut across the
+       Sabarmati at Palaj Gam (26 Dec 2026). Once routing lands
+       (or fails and the step says unverified) this resolves. */
+    if((s.mode==="walk"&&!s.routed)||
+       (s.mode==="auto"&&!s.roadRouted)||s.unverified){
+      if(!dimmed)
+        [s.pts[0],s.pts[s.pts.length-1]].forEach(function(p){
+          L.circleMarker(p,{radius:chosen?7:5.5,color:"#fff",
+            weight:2,fillColor:chosen?"#9333ea":s.color,
+            fillOpacity:1,interactive:false}).addTo(followLayer);
+        });
+      return;
+    }
+    /* a ride stretch not yet replaced by its road-by-road route
+       is drawn faint — a placeholder joining the stops. When a
+       step is selected, every other leg dims so the chosen
+       walk/ride is the one highlighted line on the map. */
+    var placeholder=isRoadSeg(s)&&!s.roadRouted&&!s.roadFailed;
     /* a selected bus step's stretch is drawn again by
        drawSelectedBusRoute — thin purple over the thick whole
        route — so the segment itself is not drawn at all here:
@@ -10578,7 +10810,9 @@ function openFollow(idx){
     '<div class="opt-meta">'+
     (m.walkM!=null?'<span class="opt-walk">'+ICON.walk+' '+fmtDist(m.walkM)+' walk</span>':"")+
     (m.walkM!=null&&m.rideM?'<span class="sep"></span>':"")+
-    (m.rideM?'<span class="opt-ride">'+ICON.bus+' '+fmtDist(m.rideM)+' ride</span>':"")+
+    (m.rideM?'<span class="opt-ride">'+
+      (metroOnlyPills(m.pills)?ICON.metro:ICON.bus)+' '+
+      fmtDist(m.rideM)+' ride</span>':"")+
     (m.changes!=null?'<span class="sep"></span><span>'+
       (m.changes?m.changes+' change'+(m.changes>1?'s':''):'No changes')+
       '</span>':"")+'</div>'+
