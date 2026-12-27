@@ -6385,7 +6385,8 @@ function routePillsHtml(pills){
       '<span class="route-pill '+p.cls+'">'+(ICON[p.icon]||ICON.bus)+esc(p.t)+'</span>';
   }).join("");
 }
-/* Recommended ordering: shown minutes plus a transfer penalty
+/* Recommended ordering: shown minutes plus change / walk /
+   fare penalties
    (27 Dec 2026, Income Tax -> Sector-1 twice over: AMTS 85sh +
    metro and metro alone both ~71 min arriving 6:33 pm, and the
    bus card took FASTEST purely because it walked less although
@@ -6395,23 +6396,43 @@ function routePillsHtml(pills){
    minute bought with two changes, more walking and a dearer
    fare is not the better plan). Each change adds
    CHANGE_PENALTY_MIN to the minute actually shown (rounded
-   total, so two cards reading ~71 min tie on the clock); ties
-   then go to fewer changes, the cheaper fare, less walking and
-   the exact total. A card only outranks a simpler one when it
-   saves more than the penalty for its extra changes. This is a
-   ranking score, not the clock: callers must not label the
-   winner Fastest unless it is also quickest by shown minutes
-   (clockFirstCompare). a/b carry changes/fare/walkM; the minutes
-   are passed separately because callers name them elapsed or
-   totalMin. */
+   total, so two cards reading ~71 min tie on the clock).
+   But the penalty must not outweigh a large walk or fare gap
+   (27 Dec 2026, Sector-1 -> GIFT City 09:00: eBus GTS-07B
+   ~70 min / 1.67 km walk / no changes / Rs20 ranked above
+   Yellow + Violet metro ~67 min / 0 m walk / 1 change / Rs15
+   purely because 70 < 67+5). Walking time is already inside
+   the shown minutes, so it is weighted only a little again —
+   WALK_PENALTY_PER_KM per km walked (~1.25x walk time in
+   all): a few hundred metres is ~1 min and changes nothing,
+   but 1.67 km adds ~5, as much as a change. Fare counts at
+   FARE_MIN_PER_RUPEE (Rs10 ~ 1 min), so only a large fare gap
+   moves the order. Ordinary gaps leave the change penalty in
+   charge (direct AMTS 53 ~54 min / no changes still leads
+   Blue + AMTS 53 ~52 min / 1 change, which keeps Fastest);
+   a kilometre-plus of extra walking or a much dearer fare
+   outweighs it. Ties then go to fewer changes, the cheaper
+   fare, less walking and the exact total. This is a ranking
+   score, not the clock: callers must not label the winner
+   Fastest unless it is also quickest by shown minutes
+   (clockFirstCompare, whose equal-minute tie goes to the
+   better ranking score so two cards never both read Fastest).
+   a/b carry changes/fare/walkM; the minutes are passed
+   separately because callers name them elapsed or totalMin.
+   Unknown walk/fare (null) adds no penalty. */
 var CHANGE_PENALTY_MIN=5;
+var WALK_PENALTY_PER_KM=3,FARE_MIN_PER_RUPEE=0.1;
 function rankScore(min,o){
-  return Math.round(min)+CHANGE_PENALTY_MIN*(o.changes||0);
+  var walkPen=(o.walkM||0)/1000*WALK_PENALTY_PER_KM;
+  return Math.round((Math.round(min)+
+    CHANGE_PENALTY_MIN*(o.changes||0)+walkPen+
+    (o.fare||0)*FARE_MIN_PER_RUPEE)*1000)/1000;
 }
 function clockFirstCompare(aMin,a,bMin,b){
   var fa=a.fare==null?Infinity:a.fare;
   var fb=b.fare==null?Infinity:b.fare;
   return Math.round(aMin)-Math.round(bMin)||
+    rankScore(aMin,a)-rankScore(bMin,b)||
     (a.changes||0)-(b.changes||0)||
     (fa<fb?-1:fa>fb?1:0)||
     (a.walkM||0)-(b.walkM||0)||aMin-bMin;
@@ -9637,7 +9658,8 @@ $("planBtn").addEventListener("click",function(){
          profile penalises long walks beyond their minutes, so the
          fewest-changes profile found a genuinely quicker trip).
          First place goes by the ranking score (shown minutes plus
-         the transfer penalty), so a simpler card a minute slower
+         the change / long-walk / fare penalties), so a simpler
+         card a minute slower
          than a 2-change card leads — but it is labelled by what
          it wins against the true quickest (Fewest changes /
          Less walking / Cheapest / Recommended), never Fastest
@@ -10315,8 +10337,10 @@ $("planBtn").addEventListener("click",function(){
          '<p class="results-note">Times are estimates — ride and walking time plus the wait '+
          'for the next bus/train at boarding and at every change (about half the gap '+
          'between services, the listed departure, or a matched live bus). Options are '+
-         'ordered with a few minutes added per change, so a slightly quicker trip with '+
-         'extra changes can sit below a simpler one.</p>'
+         'ordered with a few minutes added per change — and for a long walk or a '+
+         'much higher fare — so a slightly quicker trip with extra changes can sit '+
+         'below a simpler one, and a no-change trip with a very long walk can sit '+
+         'below a quicker one that changes once.</p>'
         :noService);
       box.scrollIntoView({behavior:"smooth",block:"start"});
       resortOptionCards(); /* recommended order from the first paint */
@@ -11823,8 +11847,9 @@ function resortOptionCards(){
      BRTS 12+1 to Ghuma Gam, the same-arrival AMTS 58+53 to
      Rancharda, and a metro+AMTS card that was both quicker
      and less walking than the direct metro. Distinct options
-     now stay, ordered by shown minutes plus the transfer
-     penalty; only a card dominated on every axis at once
+     now stay, ordered by shown minutes plus the change /
+     long-walk / fare penalties; only a card dominated on
+     every axis at once
      (much slower than a simpler/equal option while walking,
      costing and changing no less), or quicker than a simpler
      option by less than the penalty for its extra changes
@@ -11942,9 +11967,10 @@ function resortOptionCards(){
     entries=keep;
   }
   if(!entries.length){updateMoreOptions(null);return}
-  /* Recommended order: shown minutes plus the transfer penalty,
-     so a same-minute bus+metro card that walks less but changes
-     once and costs more no longer outranks the direct metro
+  /* Recommended order: shown minutes plus the change /
+     long-walk / fare penalties, so a same-minute bus+metro
+     card that walks less but changes once and costs more no
+     longer outranks the direct metro
      (Income Tax -> Sector-1, both ~71 min, 27 Dec 2026), and
      neither does a 2-change card a minute quicker than the
      direct metro (the ~80 vs ~81 min pair later that day; that
