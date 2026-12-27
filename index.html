@@ -406,8 +406,13 @@ h1 .plus{color:var(--marigold)}
    Shown only when fresh-GPS buses actually match the first boarding
    leg; hidden (not a timetable guess) otherwise. */
 .live-chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
+  max-width:100%;
   background:var(--blue-soft);color:var(--navy-ink);font-weight:750;
   font-size:.86rem;line-height:1.25;padding:3px 10px;border-radius:999px}
+/* Destination-labelled metro chip (two train patterns, see
+   metroChipSegments) is too long for one line on a phone: let it
+   wrap inside the pill instead of overflowing the card. */
+.live-chip.wrap{white-space:normal;border-radius:14px;line-height:1.3}
 .live-chip[hidden]{display:none}
 .live-chip svg{width:14px;height:14px;flex:none;color:var(--marigold)}
 /* Next-three arrivals: GREEN only for fresh-GPS live buses, GRAY for
@@ -677,6 +682,7 @@ body.sheet-open #followView{visibility:visible}
 .follow-steps .step-chip-row{margin-top:6px;max-width:100%}
 .follow-steps .live-chip{font-size:min(.71rem,2.55vw);line-height:1.3;
   white-space:nowrap;padding:3px 7px;gap:4px;max-width:100%}
+.follow-steps .live-chip.wrap{white-space:normal}
 .follow-steps .live-chip svg{width:12px;height:12px}
 /* Full "~51, ~72, ~93 min" on one line — never ellipsis-truncated;
    the smaller font above is what makes it fit. */
@@ -1015,7 +1021,7 @@ details.fold .fold-title .ls-main{flex:1}
       landmark or station in Ahmedabad–Gandhinagar and pick it from the list.
       Pasting a full Google Maps link, or coordinates like <i>23.04, 72.51</i>, works too.
       Routes use Metro + Janmarg BRTS + Gandhinagar eBus + GSRTC (Pathikashram ↔ Ahmedabad corridor, GSRTC AC Electric (Krishnanagar ↔ Pathikashram), and the listed GIFT City electric buses from Narol / Shantipura / Sarkhej / Paldi / Pathikashram — all timetable estimates, no live GPS) + walking;
-      AMTS is off unless you switch it on or pick an AMTS stop as From/To; with it on, metro + AMTS combinations are planned too (AMTS leg from the built-in timetable). First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (Pathikashram corridor last ~11:41 pm to Ahmedabad / ~9:10 pm back; GSRTC AC Electric (Krishnanagar ↔ Pathikashram) approx hourly 5:00 am–10:00 pm (buses display Krishnanagar / Pathikashram with placard codes like E-03 or E-07); GIFT City electric buses only at their listed morning/evening departures, none on Sundays or 2nd/4th Saturdays) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks: Mahatma Mandir and GIFT City through trains are boarded at GMRC's listed times (34 + 8 a day each way, through Koteshwar Road and GNLU — board a train marked for your destination; Koteshwar Road trains end at Koteshwar Road, and changing there catches the same onward train). Blue line and Koteshwar Road workings use the published gap between trains, so “next train approx” there means average wait. No live trains either way — the station board wins. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”), and the timetable average otherwise. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1). For Terminal 2 (international), ride to Terminal 1 and take the free inter-terminal shuttle; Airport Circle is not a shortcut to T2.</p>
+      AMTS is off unless you switch it on or pick an AMTS stop as From/To; with it on, metro + AMTS combinations are planned too (AMTS leg from the built-in timetable). First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (Pathikashram corridor last ~11:41 pm to Ahmedabad / ~9:10 pm back; GSRTC AC Electric (Krishnanagar ↔ Pathikashram) approx hourly 5:00 am–10:00 pm (buses display Krishnanagar / Pathikashram with placard codes like E-03 or E-07); GIFT City electric buses only at their listed morning/evening departures, none on Sundays or 2nd/4th Saturdays) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks: Mahatma Mandir and GIFT City through trains are boarded at GMRC's listed times (34 + 8 a day each way, through Koteshwar Road and GNLU — board a train marked for your destination; Koteshwar Road trains end at Koteshwar Road, and changing there catches the same onward train). Blue line trains and Koteshwar Road workings have no published departure list, so they are placed on the published gap between trains from the first train of the day — “next train approx” there is that estimate, and changing onto a through train still catches the same onward train. No live trains either way — the station board wins. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”); otherwise buses are placed on their timetable gap from the first bus of the day, so a shortcut to a later stop never beats staying on the same bus. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1). For Terminal 2 (international), ride to Terminal 1 and take the free inter-terminal shuttle; Airport Circle is not a shortcut to T2.</p>
       </details>
     </div>
     <section id="followView" class="hidden" aria-label="Selected route: map and instructions">
@@ -1861,7 +1867,7 @@ var GSRTC_LINKS=[
    "Pathika - Indira Bridge - Krishnanagar", seen 26 Dec 2026;
    published Krishnanagar <-> Gandhinagar lists give approx hourly,
    5:00 am-10:00 pm). No exact departure list is published, so it is
-   routed as an hourly window with a ~30 min average wait — never as
+   routed as an hourly window on a phase grid — never as
    a departure board.
    GIFT City electric buses: exact listed departures + stop lists
    from GIFT City's GSRTC timetable PDF (Aug 2025, checked
@@ -3959,6 +3965,99 @@ function etaMinsText(etas){
    live feed here, so they are always the gray timetable estimate,
    never dressed up as live. Accepts a follow step (mode/liveBase/
    everyMin) or a card liveInfo (kind/base/every). */
+/* Destination segments for a metro chip whose listed departures are
+   only ONE train pattern. A bare "Timetable · ~27, ~52, ~77 min" on
+   a Mahatma Mandir leg read as "next metro in 27 min" (Usmanpura,
+   27 Dec 2026) although a GIFT City train left in ~15 min and a
+   change at Koteshwar Road caught that same Mahatma Mandir train —
+   same arrival. So the chip names the pattern ("Mahatma Mandir
+   ~27, ~52, ~77 min") and, when another pattern's train leaves
+   catchably earlier (after the rider reaches the station), leads
+   with it: "GIFT City ~15 (change) · Mahatma Mandir ~27, ~52 min".
+   The Koteshwar Road variant card is the mirror image: its chip
+   names the Koteshwar Rd train and the through train behind it.
+   Returns [{label,mins,change}] in departure order, or null for
+   non-metro / all-trains legs (BRTS, GSRTC, Blue/Red headway),
+   whose chip stays the plain timetable list. */
+function metroChipSegments(step,listed,nowM){
+  if(!step||step.mode!=="metro"||!step.pattern)return null;
+  var pat=step.pattern;
+  if(pat!=="mahatma"&&pat!=="gift"&&pat!=="red")return null;
+  var dir=step.towards==="APMC"?"rev":"fwd";
+  if(pat==="red"&&(dir!=="fwd"||!step.endsAtKoteshwar))return null;
+  function label(p){
+    if(p==="mahatma")
+      return dir==="rev"?"from Mahatma Mandir":"Mahatma Mandir";
+    if(p==="gift")return dir==="rev"?"from GIFT City":"GIFT City";
+    return "Koteshwar Rd";
+  }
+  var ready=Math.max(nowM,
+    step.startClockMin!=null?step.startClockMin:nowM);
+  var planned=listed[0],other=null;
+  try{
+    var cands=[];
+    ["mahatma","gift"].forEach(function(p){
+      if(p===pat)return;
+      var deps=metroPatternDepartures(p,dir,step.board)||[];
+      deps.forEach(function(d,i){
+        cands.push({pat:p,dep:d,nextDep:deps[i+1]!=null?deps[i+1]:null})});
+    });
+    /* Koteshwar Road workings only depart Red-segment stations;
+       at Koteshwar Road itself they terminate, never depart. */
+    if(dir==="fwd"&&pat!=="red"&&step.lineCls==="red")
+      (koteshwarWorkingsDepartures(step.board)||[])
+        .forEach(function(d){cands.push({pat:"red",dep:d})});
+    cands.sort(function(a,b){return a.dep-b.dep});
+    for(var i=0;i<cands.length;i++){
+      var c=cands[i];
+      if(c.dep<ready-0.5)continue;
+      if(pat==="red"){
+        /* the through train behind the planned Koteshwar Rd train */
+        if(c.dep>planned+45)break;
+        if(listed[1]!=null&&c.dep>=listed[1])break;
+        if(Math.abs(c.dep-planned)<=2)continue;
+      }else if(c.dep>=planned-2)break;
+      other=c;break;
+    }
+  }catch(e){other=null}
+  /* Where the patterns diverge: Koteshwar Rd workings end at
+     Koteshwar Road; Mahatma Mandir / GIFT City trains part at
+     GNLU. An earlier other-pattern train needs a change only
+     when this leg alights past that divergence — and boarding
+     at/past GNLU, the other pattern no longer serves the
+     destination at all, so it is not shown. */
+  var pastGnlu=["raysan","randesan","dholakuvacircle","infocity",
+    "sector1","sector10a","sachivalaya","akshardham",
+    "junasachivalaya","sector16","sector24","mahatmamandir",
+    "pdeu","giftcity"];
+  var pastKoteshwar=pastGnlu.concat(["vishwakarmacollege",
+    "tapovancircle","narmadacanal","kobacircle","mahavirpuram",
+    "kobagam","gnlu"]);
+  var alightPastGnlu=pastGnlu.indexOf(norm(step.alight))>-1;
+  if(other&&dir==="fwd"&&pat!=="red"&&other.pat!=="red"&&
+     alightPastGnlu&&(norm(step.board)==="gnlu"||
+       pastGnlu.indexOf(norm(step.board))>-1))
+    other=null;
+  var segs=[{label:label(pat),
+    mins:listed.slice(0,other?(pat==="red"?1:2):3)
+      .map(function(d){return d-nowM}),
+    change:pat==="red"&&!!other}];
+  if(other){
+    var change=false;
+    if(dir==="fwd"&&pat!=="red")
+      change=other.pat==="red"
+        ?pastKoteshwar.indexOf(norm(step.alight))>-1
+        :alightPastGnlu;
+    var otherMins=[other.dep-nowM];
+    if(pat==="red"&&other.nextDep!=null&&
+       other.nextDep-nowM<=180)
+      otherMins.push(other.nextDep-nowM);
+    segs.push({label:label(other.pat),mins:otherMins,
+      change:change});
+    segs.sort(function(a,b){return a.mins[0]-b.mins[0]});
+  }
+  return segs;
+}
 function nextThree(step){
   if(!step)return null;
   var mode=step.mode||step.kind;
@@ -3975,16 +4074,20 @@ function nextThree(step){
       return e.etaMin})};
   /* Listed departures (GMRC through trains): quote the planned
      train and the following listed ones, never a headway grid
-     invented around the boarding clock. */
+     invented around the boarding clock. Metro pattern legs also
+     carry destination segments (metroChipSegments) so a subset
+     list never reads as the next train overall. */
   if(step.departures&&step.departures.length){
     var nowM=planNowMin();
     var fromM=step.boardClockMin!=null
       ?Math.max(step.boardClockMin-1,nowM-0.5):nowM-0.5;
-    var listedMins=step.departures
+    var listed=step.departures
       .filter(function(d){return d>=fromM&&d-nowM<=180})
-      .slice(0,3)
-      .map(function(d){return d-nowM});
-    return listedMins.length?{live:false,mins:listedMins}:null;
+      .slice(0,3);
+    if(!listed.length)return null;
+    return {live:false,
+      mins:listed.map(function(d){return d-nowM}),
+      segments:metroChipSegments(step,listed,nowM)};
   }
   var every=step.everyMin||step.every||null;
   var boardClock=step.boardClockMin!=null?step.boardClockMin:null;
@@ -4015,16 +4118,31 @@ function nextThree(step){
 function nextThreeChipHtml(step){
   var n=nextThree(step);
   if(!n||!n.mins.length)return "";
-  var text=n.live
-    ?"Live · "+n.mins.map(function(m){
+  var text,title;
+  if(n.live){
+    text="Live · "+n.mins.map(function(m){
         return m<1?"&lt;1":String(Math.max(1,Math.round(m)))}).join(", ")
-      +" min"
-    :"Timetable · "+n.mins.map(function(m){
+      +" min";
+    title="Next live buses at "+(step.board||"boarding stop");
+  }else if(n.segments&&n.segments.length){
+    text=n.segments.map(function(s){
+      return s.label+" "+s.mins.map(function(m){
+        return "~"+Math.max(1,Math.round(m))}).join(", ")
+        +(s.change?" (change)":"");
+    }).join(" · ")+" min";
+    title="Next trains at "+(step.board||"boarding stop")+
+      " by destination, timetable estimate"+
+      (n.segments.some(function(s){return s.change})
+        ?" — the marked train needs a change and arrives the same time"
+        :"");
+  }else{
+    text="Timetable · "+n.mins.map(function(m){
         return "~"+Math.max(1,Math.round(m))}).join(", ")+" min";
-  return {cls:n.live?"live":"tt",
-    html:ICON.signal+"<span>"+text+"</span>",
-    title:(n.live?"Next live buses":"Next buses/trains, timetable estimate")
-      +" at "+(step.board||"boarding stop")};
+    title="Next buses/trains, timetable estimate at "+
+      (step.board||"boarding stop");
+  }
+  return {cls:(n.live?"live":"tt")+(text.length>42?" wrap":""),
+    html:ICON.signal+"<span>"+text+"</span>",title:title};
 }
 function firstRideStep(opt){
   if(!opt||!opt.steps)return null;
@@ -4417,43 +4535,63 @@ function fmtHoursText(s){
     });
 }
 /* Can a train be boarded on this metro edge at arriveMin (IST minutes)?
-   Returns {wait,boardMin,firstMin,lastMin,headway,kind} or null when the
-   last train has passed (or the next one is over an hour away, e.g. the
-   Violet midday gap / before first trains) — the planner then routes
-   around the metro instead of suggesting a train that is not running.
-   kind: "first" = waiting for the first train, "next" = waiting out a
-   service gap, "normal" otherwise. Expected wait is half the headway,
-   capped at the last departure so arriving just before it still boards. */
+   Returns {wait,boardMin,firstMin,lastMin,headway,kind,depId} or null
+   when the last train has passed (or the next one is over an hour
+   away, e.g. the Violet midday gap / before first trains) — the
+   planner then routes around the metro instead of suggesting a train
+   that is not running. kind: "first" = waiting for the first train,
+   "next" = waiting out a service gap, "normal" otherwise.
+   Every metro pattern boards on ONE clock (27 Dec 2026, Income Tax
+   -> Sector-1: Red + BRTS 7 + Red/Yellow rejoined the same Mahatma
+   Mandir train yet arrived a minute before the direct Red/Yellow
+   card, because the Red leg boarded at arrival + half the headway
+   with an invented phase and the ride minutes did not match the
+   listed anchor times). Mahatma Mandir / GIFT City trains board at
+   their listed GMRC times; Red-pattern trains board at the next
+   actual Red departure at this station (listed through trains plus
+   the Koteshwar Road workings interleaved between them, extended
+   past the last through train to the last Red train); Blue trains
+   board on a headway grid anchored at the first train from the
+   terminus, so the same train passes every station at grid +
+   ride-offset. No leg boards at arrival + half a headway any more,
+   and the ride to the get-down station is that train's own time
+   there (metroTrainTime in dijkstraSearch), so a detour that
+   rejoins the same train can never arrive earlier than staying on. */
 function metroBoarding(edge,arriveMin){
-  /* A through train (Mahatma Mandir / GIFT City pattern) boards at
-     its listed GMRC time at this station — the wait is exact, not
-     half a headway, and the next-three chip quotes the following
-     listed trains. A wait over 75 min is not offered (the GIFT City
-     midday gap): the planner routes via the midday bus / another
-     mode instead. 75, not 60, covers the 63 min evening gap
-     between the last two Mahatma Mandir trains. */
+  /* A wait over 75 min is not offered (the GIFT City midday gap):
+     the planner routes via the midday bus / another mode instead.
+     75, not 60, covers the 63 min evening gap between the last two
+     Mahatma Mandir trains. Before the first Blue/Red train the old
+     hour cap stands. */
   if(edge.departures&&edge.departures.length){
     var deps=edge.departures;
     for(var d=0;d<deps.length;d++){
       if(deps[d]>=arriveMin-0.01){
         var waitD=Math.max(0,deps[d]-arriveMin);
         if(waitD>75)return null;
-        /* Estimated departures (the Koteshwar Road workings, whose
-           phase is derived between listed through trains, below)
-           quote an approx boarding clock only: no first/last-train
-           claim and no anchored clock, because Red trains run
-           later than the last estimated working. */
         var est=!!edge.departuresEstimated;
+        var endsK=!!edge.endsAtKoteshwar;
+        if(d===0&&waitD>60&&
+           (edge.pattern==="blue"||edge.pattern==="red"))
+          return null;
+        /* The change-at-Koteshwar variant's workings-only list
+           quotes an approx boarding clock only: no first/last
+           claim, because Red trains run later than the last
+           estimated working. The full Red/Blue grids do carry
+           real first/last trains at this station. */
         return{wait:waitD,boardMin:deps[d],
-          firstMin:est?null:deps[0],
-          lastMin:est?null:deps[deps.length-1],headway:null,
-          departures:deps,pattern:edge.pattern,anchored:!est,
-          estimated:est,
-          kind:est?"normal":d===0?"first"
+          firstMin:endsK?null:deps[0],
+          lastMin:endsK?null:deps[deps.length-1],
+          headway:(edge.pattern==="blue"||edge.pattern==="red")&&!endsK
+            ?metroHeadway(edge.line.cls,deps[d]):null,
+          departures:deps,pattern:edge.pattern,anchored:true,
+          estimated:est,endsAtKoteshwar:endsK,
+          depId:edge.depIds?edge.depIds[d]:null,
+          kind:endsK?"normal":d===0?"first"
             :(deps[d]-deps[d-1]>90?"next":"normal")};
       }
     }
-    return null; /* last through train has passed this station */
+    return null; /* last train has passed this station */
   }
   var spec=METRO_HOURS[edge.line.cls];
   if(!spec)return{wait:5,boardMin:arriveMin+5,firstMin:null,lastMin:null,
@@ -4480,9 +4618,11 @@ function metroBoarding(edge,arriveMin){
 /* ---------- bus operating hours (BRTS / eBus / GSRTC; AMTS via API) ----------
    Same rule as the metro, for every bus mode: a boarding is offered only
    between the first and last bus *at that stop in that direction* — the
-   terminus first/last shifted by the stop's timetable offset — and the
-   expected wait is capped at the last departure, so a wait can never
-   push boarding past the last bus (the 22:57 airport bug: BRTS 15U-AI
+   terminus first/last shifted by the cumulative ride minutes to the
+   stop — and boarding is on the service's own clock (listed
+   departure, API anchor, or phase grid from the first bus), never
+   arrival + half a headway, so a wait can never push boarding past
+   the last bus (the 22:57 airport bug: BRTS 15U-AI
    was suggested boarding 23:19 though its last airport bus is 22:45).
    Before the first bus, a plan may wait for it only if it is under an
    hour away, labelled as the first bus; after the last bus the leg is
@@ -4554,10 +4694,18 @@ var BUS_WAIT_CAP=45; /* sparse-timetable wait cap; dijkstra retries at 60 only w
 /* API departure anchors for local BRTS/eBus legs, set for the length
    of one plan search from that search's timetable-API options (see
    busApiAnchors below) and cleared when it renders. Empty whenever
-   the API is down, so the built-in average wait stands alone then. */
+   the API is down, so the built-in phase grid stands alone then. */
 var BUS_API_ANCHORS=[];
 function busBoarding(edge,arriveMin){
-  var offset=edge.offset||0;
+  /* Boarding clocks are origin departure + cumulative ride minutes
+     to this stop (rideOffset), not the timetable stop offset: the
+     ride minutes carry a distance floor the timetable offsets do
+     not, and mixing the two clocks let a detour rejoining the same
+     bus downstream arrive earlier than staying on it (the metro
+     Red/BRTS 7 bug, 27 Dec 2026, checked across modes). One clock
+     per service: listed departure, API anchor or phase grid at the
+     origin, plus the same ride minutes the leg then rides. */
+  var offset=edge.rideOffset!=null?edge.rideOffset:(edge.offset||0);
   var expected=edge.route.wait||5;
   if(edge.mode==="gsrtc"&&!edge.route.fixedWait)
     /* Pathikashram corridor thins out late evening; E-07 keeps its
@@ -4604,7 +4752,6 @@ function busBoarding(edge,arriveMin){
          :Math.min(BUS_WAIT_CAP,Math.max(30,expected*2))))return null;
       return result(first-arriveMin,first,first,last,"first");
     }
-    var board=Math.min(arriveMin+expected,last);
     /* One clock per BRTS/eBus route number, the AMTS rule (item 32)
        extended to the local graph (27 Dec 2026): a local leg's
        average wait (half the headway, phase invented) could board
@@ -4613,12 +4760,11 @@ function busBoarding(edge,arriveMin){
        GTS-12 and BRTS 8 + 15 both beat their direct API cards on
        that phantom. When the API gives a boarding clock for this
        number/direction, the local leg boards the same physical
-       bus at its own stop (anchor clock plus the stop-offset
+       bus at its own stop (anchor clock plus the ride-offset
        difference) or a headway multiple of it, never a departure
        implying an earlier future bus at the API's stop. Listed-
        departure legs returned above and first-bus waits are exact
-       already and stay unanchored; metro/GSRTC have no API clock
-       to anchor to and keep their own estimates. */
+       already and stay unanchored. */
     if((edge.mode==="brts"||edge.mode==="ebus")&&
        BUS_API_ANCHORS.length&&!edge.route.limited&&
        !edge.route.gnluBus){
@@ -4638,12 +4784,40 @@ function busBoarding(edge,arriveMin){
           return null;
         }
         if(dep-arriveMin>BUS_WAIT_CAP)return null; /* sparse cap */
-        board=Math.min(dep,last); /* offset rounding at the last bus */
-        return result(Math.max(0,board-arriveMin),board,first,last,
-          "normal",true);
+        var anchoredBoard=Math.min(dep,last);
+        return result(Math.max(0,anchoredBoard-arriveMin),
+          anchoredBoard,first,last,"normal",true);
       }
     }
-    return result(board-arriveMin,board,first,last,"normal");
+    /* No API clock for this number (API down, or GSRTC): board on a
+       consistent phase grid — departures from the origin at the
+       window's first bus plus headway multiples, reaching this
+       stop rideOffset minutes later — never arrival + half the
+       headway. The same bus therefore passes every stop at grid +
+       ride-offset, so boarding it downstream after a shortcut or
+       detour arrives exactly when staying on it would, not
+       earlier. The last bus itself is on the grid even when the
+       headway does not divide the window. Sparse grids keep the
+       same wait cap as listed/anchored departures. */
+    var originFirst=first-offset,originLast=last-offset,depOrigin;
+    if(edge.mode==="gsrtc"&&!edge.route.fixedWait&&!edge.route.code){
+      /* Pathikashram corridor grid thins with the evening, like
+         the average waits it replaces (18 / 30 / 50 min gaps) */
+      depOrigin=originFirst;
+      while(depOrigin<originLast&&
+            depOrigin+offset<arriveMin-0.01)
+        depOrigin+=depOrigin<1200?18:depOrigin<1320?30:50;
+      if(depOrigin>originLast)depOrigin=originLast;
+    }else{
+      var step=edge.route.every||expected*2;
+      var k=Math.ceil((arriveMin-0.01-offset-originFirst)/step);
+      depOrigin=originFirst+Math.max(0,k)*step;
+      if(depOrigin>originLast)depOrigin=originLast;
+    }
+    var board=depOrigin+offset;
+    if(board-arriveMin>BUS_WAIT_CAP)return null; /* sparse cap */
+    return result(Math.max(0,board-arriveMin),board,first,last,
+      "normal",true);
   }
   return null;
 }
@@ -4817,15 +4991,38 @@ function metroSegDistM(L,a,b){
    Mahatma Mandir train -> GIFT City train at GNLU, GIFT City train
    -> Mahatma Mandir train at GNLU) is a real change with the exact
    wait for the onward listed train. Patterns:
-     blue    Thaltej Gam <-> Vastral Gam (headway estimate)
-     red     APMC <-> Koteshwar Road workings (headway estimate;
-             any northbound/southbound Red train serves these stops,
-             through trains included, so the ~12 min gap stands)
+     blue    Thaltej Gam <-> Vastral Gam (headway grid anchored
+             at the first train)
+     red     APMC <-> Koteshwar Road (every Red train: listed
+             through trains plus interleaved workings, so the
+             ~12 min gap stands)
      mahatma APMC <-> Mahatma Mandir (listed departures)
      gift    APMC <-> GIFT City (listed departures)
    Segment minutes are scaled to GMRC's published end-to-end times
-   (Red 35, Yellow 43, Violet 6 min in the trip list) so a listed
-   boarding clock plus the ride lands near the listed arrival. */
+   (Red 35, Yellow 43, Violet 6 min in the trip list), then rescaled
+   direction by direction so each anchor-to-anchor stretch sums to
+   its mean listed duration in METRO_THROUGH (southbound Yellow is
+   genuinely slower: Mahatma Mandir -> Koteshwar Road ~46 min
+   against 43 northbound). The exact ride on a boarded train uses
+   that train's own station times (metroTrainTime); these segment
+   minutes are the interpolation weights between anchors and the
+   fallback, so they must not carry a second clock of their own. */
+var METRO_ANCHOR_MINS={
+ red:{fwd:[["APMC","Old High Court",14],
+           ["Old High Court","Motera Stadium",18.1],
+           ["Motera Stadium","Koteshwar Road",3]],
+      rev:[["Koteshwar Road","Motera Stadium",3],
+           ["Motera Stadium","Old High Court",18.1],
+           ["Old High Court","APMC",13.9]]},
+ yellow:{fwd:[["Koteshwar Road","GNLU",15],["GNLU","Infocity",9],
+              ["Infocity","Sachivalaya",8],
+              ["Sachivalaya","Mahatma Mandir",11]],
+         rev:[["Mahatma Mandir","Sachivalaya",11.9],
+              ["Sachivalaya","Infocity",7.2],
+              ["Infocity","GNLU",10.9],
+              ["GNLU","Koteshwar Road",16.4]]},
+ violet:{fwd:[["GNLU","GIFT City",6.1]],
+         rev:[["GIFT City","GNLU",7]]}};
 var METRO_LINE_BY_CLS={};
 METRO_LINES.forEach(function(L){
   METRO_LINE_BY_CLS[L.cls]=L;
@@ -4841,9 +5038,29 @@ METRO_LINES.forEach(function(L){
     var raw=segMins.reduce(function(t,m){return t+m},0);
     segMins=segMins.map(function(m){return m*target/raw});
   }
-  L._segMins=segMins;
-  L._cum=[0];
-  segMins.forEach(function(m){L._cum.push(L._cum[L._cum.length-1]+m)});
+  function rescale(dir){
+    var seg=segMins.slice();
+    var anchors=(METRO_ANCHOR_MINS[L.cls]||{})[dir]||[];
+    var idx={};
+    L.stations.forEach(function(s,i){idx[norm(s[0])]=i});
+    anchors.forEach(function(pair){
+      var i1=idx[norm(pair[0])],i2=idx[norm(pair[1])];
+      if(i1==null||i2==null)return;
+      var lo=Math.min(i1,i2),hi=Math.max(i1,i2),sum=0;
+      for(var j=lo;j<hi;j++)sum+=seg[j];
+      if(sum>0)for(var k=lo;k<hi;k++)seg[k]*=pair[2]/sum;
+    });
+    return seg;
+  }
+  L._segFwd=rescale("fwd");
+  L._segRev=rescale("rev");
+  L._segMins=L._segFwd;
+  L._cumFwd=[0];L._cumRev=[0];
+  L._segFwd.forEach(function(m){
+    L._cumFwd.push(L._cumFwd[L._cumFwd.length-1]+m)});
+  L._segRev.forEach(function(m){
+    L._cumRev.push(L._cumRev[L._cumRev.length-1]+m)});
+  L._cum=L._cumFwd;
 });
 /* Station sequence + cumulative ride minutes for a pattern/direction,
    and its listed departures at one station (anchor times from
@@ -4865,8 +5082,8 @@ function metroPatternSeq(pattern,dir){
   var segOf={};
   METRO_LINES.forEach(function(L){
     for(var i=0;i<L.stations.length-1;i++){
-      segOf[norm(L.stations[i][0])+"|"+norm(L.stations[i+1][0])]=L._segMins[i];
-      segOf[norm(L.stations[i+1][0])+"|"+norm(L.stations[i][0])]=L._segMins[i];
+      segOf[norm(L.stations[i][0])+"|"+norm(L.stations[i+1][0])]=L._segFwd[i];
+      segOf[norm(L.stations[i+1][0])+"|"+norm(L.stations[i][0])]=L._segRev[i];
     }
   });
   var cum=[0];
@@ -4899,40 +5116,127 @@ function metroPatternDepartures(pattern,dir,station){
   METRO_PATTERN_DEPS[key]=deps;
   return deps;
 }
-/* Northbound Koteshwar Road workings (the Red trains that end at
-   Koteshwar Road) have no listed times — GMRC publishes only the
-   ~12 min Red frequency and the through-train list. But the phase
-   is still knowable approximately: through trains (Mahatma Mandir
-   + GIFT City) run every ~24 min and the workings interleave
-   between them, so workings are estimated evenly through each
-   through-train gap at this station, as many as the ~12 min Red
-   headway implies (one midway in a ~24 min gap, none in a gap
-   the through trains already fill, several in the long evening
-   gap before the last Mahatma Mandir train). That is enough to
-   answer the question the
-   card must answer — is the NEXT train a Koteshwar Road train
-   (board it, change at Koteshwar Road for the listed Mahatma
-   Mandir train, same arrival) or the Mahatma Mandir train itself
-   (stay on)? The boarding clock stays labelled approx (~); the
-   onward train at Koteshwar Road is listed and exact. */
-var KOTESHWAR_WORKINGS_DEPS={};
-function koteshwarWorkingsDepartures(station){
-  var key=norm(station);
-  if(KOTESHWAR_WORKINGS_DEPS[key])return KOTESHWAR_WORKINGS_DEPS[key];
-  var through=(metroPatternDepartures("mahatma","fwd",station)||[])
-    .concat(metroPatternDepartures("gift","fwd",station)||[])
-    .sort(function(a,b){return a-b});
-  var deps=[];
-  for(var i=0;i<through.length-1;i++){
-    var gap=through[i+1]-through[i];
-    var n=Math.max(0,Math.round(gap/12)-1);
-    for(var k=1;k<=n;k++)deps.push(through[i]+gap*k/(n+1));
+/* Every metro pattern's departures at one station, each with a
+   train id that is the same train at every station it passes —
+   the anchor that stops a detour rejoining a train from arriving
+   earlier than staying on it (27 Dec 2026).
+   - mahatma / gift: the listed GMRC times (metroPatternDepartures).
+   - red: every Red train. The Koteshwar Road workings have no
+     listed times — GMRC publishes only the ~12 min Red frequency
+     and the through-train list — but their phase is knowable
+     approximately: through trains run every ~24 min and the
+     workings interleave between them, estimated evenly through
+     each through-train gap, as many as the ~12 min headway
+     implies (one midway in a ~24 min gap, none in a gap the
+     through trains already fill, several in the long evening gap
+     before the last Mahatma Mandir train). Before the first
+     through train (southbound mornings) and after the last one
+     (Red trains run to ~11:10 pm, through trains end ~8:45 pm)
+     the grid continues from the first/last Red train at the
+     canonical terminus (APMC northbound, Koteshwar Road
+     southbound), 12 min apart, 20 after 10 pm. A working's time
+     at a station interpolates between the same two through
+     trains there, so one working is one train along the line.
+   - blue: no listed times either, so a headway grid anchored at
+     the first train from the terminus (20 min early/late, peak
+     and Sunday gaps from metroHeadway), shifted by the ride
+     offset to this station. Same train, same phase, every
+     station — never arrival + half a headway. */
+var METRO_DEPS={};
+function metroDepartures(pattern,dir,station){
+  var key=pattern+"|"+dir+"|"+norm(station);
+  if(METRO_DEPS[key])return METRO_DEPS[key];
+  var times=[],ids=[],estimated=false;
+  if(pattern==="mahatma"||pattern==="gift"){
+    times=metroPatternDepartures(pattern,dir,station)||[];
+    ids=times.map(function(t,i){return pattern+"#"+i});
+  }else if(pattern==="blue"){
+    estimated=true;
+    var blue=METRO_LINE_BY_CLS.blue;
+    var bIdx=blue.stations.map(function(s){return norm(s[0])})
+      .indexOf(norm(station));
+    var win=METRO_HOURS.blue[dir][0];
+    var bOffset=dir==="fwd"?blue._cumFwd[bIdx]
+      :blue._cumRev[blue.stations.length-1]-blue._cumRev[bIdx];
+    var grid=[],gt=win[0];
+    while(gt<=win[1]){grid.push(gt);gt+=metroHeadway("blue",gt)}
+    if(win[1]-grid[grid.length-1]>2)grid.push(win[1]);
+    times=grid.map(function(g){return g+bOffset});
+    ids=grid.map(function(g,i){return "blue#"+i});
+  }else if(pattern==="red"){
+    estimated=true;
+    var red=METRO_LINE_BY_CLS.red;
+    var rIdx=red.stations.map(function(s){return norm(s[0])})
+      .indexOf(norm(station));
+    var canonStation=dir==="fwd"?"APMC":"Koteshwar Road";
+    var through=[],stationDeps={};
+    ["mahatma","gift"].forEach(function(pat){
+      stationDeps[pat]=metroPatternDepartures(pat,dir,station)||[];
+      (metroPatternDepartures(pat,dir,canonStation)||[])
+        .forEach(function(t,i){
+          through.push({id:pat+"#"+i,pat:pat,i:i,canon:t})});
+    });
+    through.sort(function(a,b){return a.canon-b.canon});
+    function throughTime(e){return stationDeps[e.pat][e.i]}
+    var entries=through.map(function(e){
+      return {t:throughTime(e),id:e.id}});
+    for(var g=0;g<through.length-1;g++){
+      var gap=through[g+1].canon-through[g].canon;
+      var n=Math.max(0,Math.round(gap/12)-1);
+      var t0=throughTime(through[g]),t1=throughTime(through[g+1]);
+      for(var k=1;k<=n;k++)
+        entries.push({t:t0+(t1-t0)*k/(n+1),id:"work#"+g+"_"+k});
+    }
+    var offsetFromCanon=dir==="fwd"?red._cumFwd[rIdx]
+      :red._cumRev[red.stations.length-1]-red._cumRev[rIdx];
+    var firstRed=dir==="fwd"?380:376,lastRed=dir==="fwd"?1390:1380;
+    var preK=0;
+    for(var pt=firstRed;pt<through[0].canon-6;pt+=12)
+      entries.push({t:pt+offsetFromCanon,id:"pre#"+(preK++)});
+    var postCanon=[],ct=through[through.length-1].canon;
+    while(ct+(ct>=1320?20:12)<=lastRed){
+      ct+=ct>=1320?20:12;postCanon.push(ct);
+    }
+    if(lastRed-(postCanon.length?postCanon[postCanon.length-1]
+        :through[through.length-1].canon)>2)
+      postCanon.push(lastRed);
+    postCanon.forEach(function(t,i){
+      entries.push({t:t+offsetFromCanon,id:"post#"+i})});
+    entries.sort(function(a,b){return a.t-b.t});
+    times=entries.map(function(e){return e.t});
+    ids=entries.map(function(e){return e.id});
   }
-  KOTESHWAR_WORKINGS_DEPS[key]=deps;
-  return deps;
+  var byId={};
+  ids.forEach(function(id,i){byId[id]=times[i]});
+  var out={times:times,ids:ids,byId:byId,estimated:estimated};
+  METRO_DEPS[key]=out;
+  return out;
+}
+/* What time train `id` passes `station` in this direction — the
+   exact ride clock for a boarded train, whatever pattern leg the
+   rider is on (a Mahatma Mandir train boarded as a Red leg keeps
+   its listed times). Null when the train does not serve it. */
+function metroTrainTime(dir,station,id){
+  if(!id)return null;
+  var pat=id.split("#")[0];
+  if(pat==="work"||pat==="pre"||pat==="post")pat="red";
+  var t=metroDepartures(pat,dir,station).byId[id];
+  return t==null?null:t;
+}
+/* Northbound Koteshwar Road workings only (the change-at-
+   Koteshwar variant and the destination chip): the estimated
+   interleaved trains from the Red departure list above. */
+function koteshwarWorkingsEntries(station){
+  var deps=metroDepartures("red","fwd",station),times=[],ids=[];
+  deps.ids.forEach(function(id,i){
+    if(id.indexOf("work#")===0){times.push(deps.times[i]);ids.push(id)}});
+  return {times:times,ids:ids};
+}
+function koteshwarWorkingsDepartures(station){
+  return koteshwarWorkingsEntries(station).times;
 }
 METRO_LINES.forEach(function(L){
-  var segMins=L._segMins,cum=L._cum,total=cum[cum.length-1];
+  var totalRev=L._cumRev[L._cumRev.length-1];
   var gnluIdx=L.stations.map(function(s){return norm(s[0])})
     .indexOf(norm("GNLU"));
   for(var j=0;j<L.stations.length-1;j++){
@@ -4951,23 +5255,25 @@ METRO_LINES.forEach(function(L){
         :L.stations[L.stations.length-1][0];
       var termRev=(pattern==="mahatma"||pattern==="gift")?"APMC"
         :L.stations[0][0];
-      var listed=(pattern==="mahatma"||pattern==="gift");
-      /* dir/offset: which terminus the train came from and how many
-         minutes into its run this boarding station is —
-         metroBoarding() shifts the terminus first/last times by
-         offset for the headway patterns (blue/red). */
+      /* Every pattern boards from its departure list at the
+         boarding station (metroDepartures): listed through
+         trains, the full Red list, the Blue phase grid. Segment
+         minutes are direction-specific; the exact ride on the
+         boarded train comes from its own station times. */
+      var depsF=metroDepartures(pattern,"fwd",x[0]);
+      var depsR=metroDepartures(pattern,"rev",y[0]);
       gEdge("M:"+norm(x[0]),"M:"+norm(y[0]),{mode:"metro",
         service:"metro:"+pattern,pattern:pattern,line:L,
-        towards:termFwd,mins:segMins[j],dist:dist,
-        dir:"fwd",offset:cum[j],
-        departures:listed
-          ?metroPatternDepartures(pattern,"fwd",x[0]):null});
+        towards:termFwd,mins:L._segFwd[j],dist:dist,
+        dir:"fwd",offset:L._cumFwd[j],
+        departures:depsF.times,depIds:depsF.ids,
+        departuresEstimated:depsF.estimated});
       gEdge("M:"+norm(y[0]),"M:"+norm(x[0]),{mode:"metro",
         service:"metro:"+pattern,pattern:pattern,line:L,
-        towards:termRev,mins:segMins[j],dist:dist,
-        dir:"rev",offset:total-cum[j+1],
-        departures:listed
-          ?metroPatternDepartures(pattern,"rev",y[0]):null});
+        towards:termRev,mins:L._segRev[j],dist:dist,
+        dir:"rev",offset:totalRev-L._cumRev[j+1],
+        departures:depsR.times,depIds:depsR.ids,
+        departuresEstimated:depsR.estimated});
     });
   }
 });
@@ -4978,6 +5284,11 @@ BRTS_SEQ.forEach(function(r){
     :r.everyMin?Math.min(20,r.everyMin/2)
     :Math.min(12,Math.max(3,(1020/r.trips)/2)))*SUNDAY_WAIT;
   r.stops.forEach(function(s){gNode("B:"+norm(s[0]),s[0],s[1],s[2],"brts")});
+  /* _rideCum: cumulative ride minutes from the origin to each
+     stop, on the same floored minutes the edges ride — boarding
+     clocks (listed / API-anchored / phase grid) shift by this,
+     not the timetable offset, so one bus keeps one clock. */
+  r._rideCum=[0];
   for(var i=0;i<r.stops.length-1;i++){
     var a=r.stops[i],b=r.stops[i+1];
     var d=hav(a[1],a[2],b[1],b[2]);
@@ -4986,8 +5297,10 @@ BRTS_SEQ.forEach(function(r){
        on Camp Hanuman -> Airport Circle, so the floor, not the printed
        minute, sets that leg (audit 20 Dec 2026) */
     gEdge("B:"+norm(a[0]),"B:"+norm(b[0]),{mode:"brts",service:"brts:"+r.id,route:r,
-      towards:r.towards,mins:mins,dist:d,offset:a[3],boardName:a[0],
+      towards:r.towards,mins:mins,dist:d,offset:a[3],
+      rideOffset:r._rideCum[i],boardName:a[0],
       windows:routeWindows("brts",r),departures:BRTS_DEPARTURES[r.id]||null});
+    r._rideCum.push(r._rideCum[i]+mins);
   }
 });
 EBUS_SEQ.forEach(function(r){
@@ -4999,6 +5312,7 @@ EBUS_SEQ.forEach(function(r){
   r.every=r.departures?null:Math.round(r.everyBase*SUNDAY_WAIT);
   r.wait=r.departures?0:Math.min(40,r.every/2);
   r.stops.forEach(function(s){gNode("E:"+norm(s[0]),s[0],s[1],s[2],"ebus")});
+  r._rideCum=[0];
   for(var i=0;i<r.stops.length-1;i++){
     var a=r.stops[i],b=r.stops[i+1];
     var d=hav(a[1],a[2],b[1],b[2]);
@@ -5007,8 +5321,10 @@ EBUS_SEQ.forEach(function(r){
     var mins=Math.max(0.7,b[3]-a[3],d/650);
     gEdge("E:"+norm(a[0]),"E:"+norm(b[0]),{mode:"ebus",
       service:"ebus:"+r.id+"|"+r.towards,route:r,towards:r.towards,mins:mins,dist:d,
-      offset:a[3],boardName:a[0],windows:routeWindows("ebus",r),
+      offset:a[3],rideOffset:r._rideCum[i],boardName:a[0],
+      windows:routeWindows("ebus",r),
       departures:r.departures||null,approxWindow:!r.hours});
+    r._rideCum.push(r._rideCum[i]+mins);
   }
 });
 GSRTC_LINKS.forEach(function(link){
@@ -5020,10 +5336,10 @@ GSRTC_LINKS.forEach(function(link){
   var d=hav(origin[1],origin[2],dest[1],dest[2]);
   gEdge("G:"+norm(origin[0]),"G:"+norm(dest[0]),{mode:"gsrtc",
     service:"gsrtc:"+norm(dest[0]),route:route,towards:dest[0],mins:link[1],dist:d,dir:"fwd",
-    offset:0,windows:routeWindows("gsrtc",route,"fwd"),approxWindow:true});
+    offset:0,rideOffset:0,boardName:origin[0],windows:routeWindows("gsrtc",route,"fwd"),approxWindow:true});
   gEdge("G:"+norm(dest[0]),"G:"+norm(origin[0]),{mode:"gsrtc",
     service:"gsrtc:"+norm(dest[0]),route:route,towards:origin[0],mins:link[1],dist:d,dir:"rev",
-    offset:0,windows:routeWindows("gsrtc",route,"rev"),approxWindow:true});
+    offset:0,rideOffset:0,boardName:dest[0],windows:routeWindows("gsrtc",route,"rev"),approxWindow:true});
 });
 /* E-07 + GIFT City electric sequences: adjacent-stop edges like
    BRTS/eBus, exact listed departures where the timetable gives them
@@ -5031,15 +5347,18 @@ GSRTC_LINKS.forEach(function(link){
    E-07 hourly window otherwise. */
 GSRTC_SEQ.forEach(function(r){
   r.stops.forEach(function(s){gNode("G:"+norm(s[0]),s[0],s[1],s[2],"gsrtc")});
+  r._rideCum=[0];
   for(var i=0;i<r.stops.length-1;i++){
     var a=r.stops[i],b=r.stops[i+1];
     var d=hav(a[1],a[2],b[1],b[2]);
     var mins=Math.max(1,b[3]-a[3],d/650);
     gEdge("G:"+norm(a[0]),"G:"+norm(b[0]),{mode:"gsrtc",
       service:"gsrtc:"+norm(r.id),route:r,towards:r.towards,mins:mins,
-      dist:d,dir:r.dir,offset:a[3],
+      dist:d,dir:r.dir,offset:a[3],rideOffset:r._rideCum[i],
+      boardName:a[0],
       windows:routeWindows("gsrtc",r,r.dir),
       departures:r.departures||null,approxWindow:!r.departures});
+    r._rideCum.push(r._rideCum[i]+mins);
   }
 });
 /* Kalupur metro interchange, checked closely 25 Dec 2026.
@@ -5516,7 +5835,7 @@ function dijkstraSearch(fromPoint,toPoint,profile){
   var start={node:"ORIGIN",service:"",cost:0,elapsed:0,changes:0,prev:null,
     edge:null,wait:0,boarded:false,metroCheck:null,busCheck:null,through:false,dir:"",
     walkM:0,walkStretch:0,walkUnverified:false,routeKey:"",
-    legWait:0,legMins:0,legDist:0};
+    legWait:0,legMins:0,legDist:0,trainId:null};
   /* current leg is still a wait>>ride micro-hop if it ended here;
      part of the frontier key so such a state cannot dominate (or
      be dominated by) a state whose leg is already a real ride */
@@ -5580,11 +5899,16 @@ function dijkstraSearch(fromPoint,toPoint,profile){
     edges.forEach(function(e){
       var wait=0,changes=cur.changes,cost=cur.cost;
       var metroCheck=null,busCheck=null,isBoarding=false;
+      var effMins=e.mins,trainId=null;
       if(e.mode==="walk"){
         /* alighting ends the leg: a wait>>ride micro-hop may not
            be completed by getting down here */
         if(microFlag(cur)==="1")return;
-        cost+=e.mins*profile.walkW;
+        /* +0.5 min-equivalent per walk km as a tiebreak: walking
+           downstream to board the same bus/train a stop later
+           arrives no earlier on the anchored clock, and must not
+           win the tie over boarding where you stand */
+        cost+=e.mins*profile.walkW+e.dist*0.0005;
         /* Long walk stretches cost more than their minutes alone (heat,
            luggage, a 1.1 km transfer is not just 13 min): penalise the
            part of the whole stretch beyond 600 m, access walks
@@ -5646,11 +5970,13 @@ function dijkstraSearch(fromPoint,toPoint,profile){
                (e.pattern==="mahatma"||e.pattern==="gift"))return;
             var boardEdge=e;
             if(profile.changeAtKoteshwar&&e.dir==="fwd"&&
-               e.pattern==="red"&&GNODES[cur.node])
+               e.pattern==="red"&&GNODES[cur.node]){
+              var workings=koteshwarWorkingsEntries(
+                GNODES[cur.node].name);
               boardEdge=Object.assign({},e,{
-                departures:koteshwarWorkingsDepartures(
-                  GNODES[cur.node].name),
-                departuresEstimated:true});
+                departures:workings.times,depIds:workings.ids,
+                departuresEstimated:true,endsAtKoteshwar:true});
+            }
             metroCheck=metroBoarding(boardEdge,
               departMin+cur.elapsed);
             if(!metroCheck)return; /* no train running: route around it */
@@ -5665,14 +5991,35 @@ function dijkstraSearch(fromPoint,toPoint,profile){
             wait=busCheck.wait;
           }
           if(e.service!==cur.service&&cur.service&&cur.service!=="walk"){
-            changes++;cost+=profile.change}
+            /* +0.01 per change even at change:0 profiles: hopping
+               patterns on the same physical train (gift -> red ->
+               gift, wait 0 each time) must not tie with staying on */
+            changes++;cost+=profile.change+0.01}
+        }
+        /* A boarded metro train rides its own clock: this
+           segment takes exactly the train's time between the two
+           stations (listed / interleaved / grid), not the generic
+           segment minutes. Boarding the same train further along
+           therefore lands at its time at the get-down station —
+           identical to staying on it — so no detour that rejoins
+           a train can invent an earlier arrival. */
+        if(e.mode==="metro"){
+          trainId=isBoarding?(metroCheck?metroCheck.depId:null)
+            :cur.trainId;
+          if(trainId&&GNODES[cur.node]&&GNODES[e.to]){
+            var tFrom=metroTrainTime(e.dir,
+              GNODES[cur.node].name,trainId);
+            var tTo=metroTrainTime(e.dir,GNODES[e.to].name,trainId);
+            if(tFrom!=null&&tTo!=null&&tTo>tFrom&&tTo-tFrom<30)
+              effMins=tTo-tFrom;
+          }
         }
         /* +0.1 min-equivalent per ride km as a tiebreak: riding
            south to intercept the same listed train northbound
            (Sector-1 -> Tapovan Circle -> GIFT City) arrives no
            earlier than changing at GNLU, and must not win the tie
            on interpolation rounding. */
-        cost+=wait+e.mins*(e.mode==="metro"?(profile.metroW||1):e.mode==="gsrtc"?(profile.gsrtcW||1):profile.brtsW)
+        cost+=wait+effMins*(e.mode==="metro"?(profile.metroW||1):e.mode==="gsrtc"?(profile.gsrtcW||1):profile.brtsW)
           +e.dist*0.0001; /* brtsW = bus weight */
         if(profile.fareW){
           /* rough fare in minute-equivalents: boarding slab + per-km,
@@ -5704,15 +6051,16 @@ function dijkstraSearch(fromPoint,toPoint,profile){
       if(walkUnverified&&
          walkStretch>MAX_UNVERIFIED_WALK_STRETCH_M)return;
       var ns={node:e.to,service:e.mode==="walk"?cur.service:e.service,cost:cost,
-        elapsed:cur.elapsed+wait+e.mins,changes:changes,prev:cur,edge:e,wait:wait,
+        elapsed:cur.elapsed+wait+effMins,changes:changes,prev:cur,edge:e,wait:wait,
+        effMins:effMins,trainId:trainId,
         fromNode:cur.node,boarded:e.mode!=="walk",walkM:walkM,
         walkStretch:walkStretch,walkUnverified:walkUnverified,
         metroCheck:metroCheck,busCheck:busCheck,
         routeKey:e.mode==="walk"?cur.routeKey:edgeRouteKey(e),
         dir:e.mode==="walk"?cur.dir:(e.dir||""),
         legWait:e.mode==="walk"?0:(isBoarding?wait:cur.legWait),
-        legMins:e.mode==="walk"?0:(isBoarding?e.mins
-          :cur.legMins+e.mins),
+        legMins:e.mode==="walk"?0:(isBoarding?effMins
+          :cur.legMins+effMins),
         legDist:e.mode==="walk"?0:(isBoarding?e.dist
           :cur.legDist+e.dist)};
       var key=stateKey(ns);
@@ -5798,7 +6146,7 @@ function groupLegs(plan,fromPoint,toPoint){
     if(last&&e.mode!=="walk"&&last.service===e.service&&
         (last.dir||"")===(e.dir||"")){
       last.alight=to;last.alightLat=toC.lat;last.alightLon=toC.lon;
-      last.stops++;last.mins+=e.mins+st.wait;last.dist+=e.dist;
+      last.stops++;last.mins+=(st.effMins!=null?st.effMins:e.mins)+st.wait;last.dist+=e.dist;
       last.stopList.push({name:to,lat:toC.lat,lon:toC.lon});
       if(st.metroCheck)last.metroChecks.push(st.metroCheck);
       if(st.busCheck)last.busChecks.push(st.busCheck);
@@ -5831,11 +6179,11 @@ function groupLegs(plan,fromPoint,toPoint){
       legs.push({mode:e.mode,service:e.service,line:e.line,route:e.route,towards:e.towards,
         board:from,alight:to,boardLat:fromC.lat,boardLon:fromC.lon,
         alightLat:toC.lat,alightLon:toC.lon,
-        stops:e.mode==="walk"?0:1,mins:e.mins,dist:e.dist,wait:st.wait,
+        stops:e.mode==="walk"?0:1,mins:st.effMins!=null?st.effMins:e.mins,dist:e.dist,wait:st.wait,
         stopList:e.mode==="walk"?[]:[{name:from,lat:fromC.lat,lon:fromC.lon},
           {name:to,lat:toC.lat,lon:toC.lon}],
         through:false,throughAts:[],pattern:e.pattern||null,
-        estimatedDeps:!!(st.metroCheck&&st.metroCheck.estimated),
+        estimatedDeps:!!(st.metroCheck&&st.metroCheck.endsAtKoteshwar),
         dir:e.dir||"",
         _vw:e.mode==="walk"&&stepVerifiedWalk(st,fromC,toC),
         metroChecks:st.metroCheck?[st.metroCheck]:[],
@@ -6037,25 +6385,63 @@ function routePillsHtml(pills){
       '<span class="route-pill '+p.cls+'">'+(ICON[p.icon]||ICON.bus)+esc(p.t)+'</span>';
   }).join("");
 }
-/* Fastest ordering, tie-break included (27 Dec 2026: Income Tax ->
-   Sector-1, AMTS 85sh + metro and metro alone both ~71 min arriving
-   6:33 pm, and the bus card took FASTEST purely because it walked
-   less, although it changed once and cost Rs5 more). Cards are
-   compared first by the minute actually shown (rounded total), so
-   two cards reading ~71 min are a tie even if their unrounded
-   totals differ by a fraction; a tie goes to fewer changes, then
-   the cheaper fare, then less walking, then the exact total. A
-   card a whole displayed minute quicker still wins outright,
-   however many changes it makes. a/b carry changes/fare/walkM;
-   the minutes are passed separately because callers name them
-   elapsed or totalMin. */
-function fastestFirstCompare(aMin,a,bMin,b){
+/* Recommended ordering: shown minutes plus a transfer penalty
+   (27 Dec 2026, Income Tax -> Sector-1 twice over: AMTS 85sh +
+   metro and metro alone both ~71 min arriving 6:33 pm, and the
+   bus card took FASTEST purely because it walked less although
+   it changed once and cost Rs5 more; later Red + BRTS 7 + Red/
+   Yellow read ~80 min / 1.1 km walk / 2 changes / Rs40 above the
+   direct Red/Yellow ~81 min / 820 m / no changes / Rs30 — one
+   minute bought with two changes, more walking and a dearer
+   fare is not the better plan). Each change adds
+   CHANGE_PENALTY_MIN to the minute actually shown (rounded
+   total, so two cards reading ~71 min tie on the clock); ties
+   then go to fewer changes, the cheaper fare, less walking and
+   the exact total. A card only outranks a simpler one when it
+   saves more than the penalty for its extra changes. This is a
+   ranking score, not the clock: callers must not label the
+   winner Fastest unless it is also quickest by shown minutes
+   (clockFirstCompare). a/b carry changes/fare/walkM; the minutes
+   are passed separately because callers name them elapsed or
+   totalMin. */
+var CHANGE_PENALTY_MIN=5;
+function rankScore(min,o){
+  return Math.round(min)+CHANGE_PENALTY_MIN*(o.changes||0);
+}
+function clockFirstCompare(aMin,a,bMin,b){
   var fa=a.fare==null?Infinity:a.fare;
   var fb=b.fare==null?Infinity:b.fare;
   return Math.round(aMin)-Math.round(bMin)||
     (a.changes||0)-(b.changes||0)||
     (fa<fb?-1:fa>fb?1:0)||
     (a.walkM||0)-(b.walkM||0)||aMin-bMin;
+}
+function fastestFirstCompare(aMin,a,bMin,b){
+  return rankScore(aMin,a)-rankScore(bMin,b)||
+    clockFirstCompare(aMin,a,bMin,b);
+}
+/* A quicker card that buys its saving with extra changes while
+   winning nothing material back — under 200 m less walking and
+   no fare saving — is not a main-list option when the saving
+   does not even clear the transfer penalty (the ~80 min /
+   2-change / 1.1 km / Rs40 card above next to the ~81 min
+   direct metro): it demotes to More options. A card that walks
+   materially less or costs materially less for its extra
+   change stays in the main list (the less-walking metro+BRTS
+   options), as does one saving more than the penalty, and a
+   slower card is judged by the dominated/diversity rules, not
+   this one. Both sides are {elapsed,walkM,changes,fare}. */
+function notWorthExtraChanges(cand,kept){
+  if(!cand||!kept||cand.elapsed==null||kept.elapsed==null||
+     cand.walkM==null||kept.walkM==null||
+     cand.fare==null||kept.fare==null)return false;
+  var extra=(cand.changes||0)-(kept.changes||0);
+  if(extra<=0)return false;
+  var saving=Math.round(kept.elapsed)-Math.round(cand.elapsed);
+  if(saving<0||saving>=CHANGE_PENALTY_MIN*extra)return false;
+  if(kept.walkM-cand.walkM>=200)return false;
+  if(cand.fare<=kept.fare-5)return false;
+  return cand.fare>=kept.fare;
 }
 /* One neat, brief card per option (not selected): mode pills,
    board -> get down, duration + ride distance on the right, and the
@@ -6225,7 +6611,7 @@ function localStripHtml(legs){
         ?' <span class="strip-mut">· '+(l.boardClockMin!=null
            ?fmtMinOfDay(l.boardClockMin)+" \u00b7 ":"")+
          esc(l.towards)+' train</span>'
-        :chk&&chk.estimated
+        :chk&&chk.endsAtKoteshwar
         ?' <span class="strip-mut">· next train approx ~'+
          (l.boardClockMin!=null?fmtMinOfDay(l.boardClockMin):"")+
          ' · change at Koteshwar Road</span>'
@@ -7814,6 +8200,8 @@ function busApiAnchors(busOpts){
         accessClock:accessClock,every:l.every_min||null,
         seq:found.seq,boardPos:found.boardPos,
         boardOff:found.seq.stops[found.boardPos][3],
+        boardRideOff:found.seq._rideCum
+          ?found.seq._rideCum[found.boardPos]:null,
         reachPos:found.towardsPos>-1?found.towardsPos
           :found.alightPos,
         airport:isAirportApiLeg(l)});
@@ -7862,7 +8250,12 @@ function anchoredBusBoardClock(edge,readyClock){
     if(terminusPos<0&&a.seq!==edge.route)return;
     if(terminusPos>-1&&a.reachPos>-1&&terminusPos>a.reachPos)
       return; /* anchor bus ends before this leg's terminus */
-    var offDiff=a.seq.stops[bi][3]-a.boardOff;
+    /* ride-cumulative offsets, not timetable offsets: the local
+       leg rides floored minutes, so the same bus reaches this
+       stop anchor-clock + ride minutes between the stops */
+    var offDiff=(a.seq._rideCum&&a.boardRideOff!=null)
+      ?a.seq._rideCum[bi]-a.boardRideOff
+      :a.seq.stops[bi][3]-a.boardOff;
     var anchorAtBoard=a.clock+offDiff;
     /* Grid spacing is the API's own headway for the anchored
        departure, as in the AMTS rule: the embedded trips-derived
@@ -8785,7 +9178,7 @@ $("planBtn").addEventListener("click",function(){
          waits, labels and order all use the one clock per number
          (busBoarding / busApiAnchors). Cleared after rendering;
          with the API down there are no anchors and the built-in
-         average wait stands, labelled timetable estimate. */
+         phase grid stands, labelled timetable estimate. */
       BUS_API_ANCHORS=busPlanDown?[]:busApiAnchors(busOpts);
       live=liveBrts;
       var liveDown=!liveOk.brts;
@@ -9045,10 +9438,13 @@ $("planBtn").addEventListener("click",function(){
         });
         if(nearDup){offerLocalMore(card);return null}
         /* dominated by an already-picked card ending on the same
-           final route: More options, even if this profile adds a
-           mode the main list does not show yet */
+           final route, or quicker only by less than the transfer
+           penalty while walking and costing no less than a
+           simpler picked card: More options, even if this
+           profile adds a mode the main list does not show yet */
         if(localCards.some(function(c){
-             return dominatedSameFinal(card,c)})){
+             return dominatedSameFinal(card,c)||
+               notWorthExtraChanges(card,c)})){
           offerLocalMore(card);return null}
         localCards.push(card);return card;
       }
@@ -9178,8 +9574,12 @@ $("planBtn").addEventListener("click",function(){
                 return m.mode==="metro"&&
                   m.board==="Koteshwar Road"})})});
         if(already)return;
+        /* buses priced out: this search exists to find the
+           Koteshwar Road working + onward through train, and a
+           grid-timed GSRTC/eBus plan winning it would silently
+           drop the Next train card */
         var plan2=dijkstra(from,to,{walkW:1,longWalkW:1.2,
-          brtsW:1,change:0,changeAtKoteshwar:true});
+          brtsW:3,gsrtcW:3,change:0,changeAtKoteshwar:true});
         if(!plan2)return;
         var legs2=groupLegs(plan2,from,to);
         var walkM2=0,longestWalk2=0;
@@ -9235,43 +9635,63 @@ $("planBtn").addEventListener("click",function(){
          a 111-min card read FASTEST above a 99-min FEWEST CHANGES card,
          because each profile optimises a weighted cost — the Fastest
          profile penalises long walks beyond their minutes, so the
-         fewest-changes profile found a genuinely quicker trip). The
-         quickest card by elapsed minutes is Fastest and goes first;
-         the displaced profile winner is relabelled by what it actually
-         wins (usually less walking), and every other label is
-         re-checked against the true fastest. */
+         fewest-changes profile found a genuinely quicker trip).
+         First place goes by the ranking score (shown minutes plus
+         the transfer penalty), so a simpler card a minute slower
+         than a 2-change card leads — but it is labelled by what
+         it wins against the true quickest (Fewest changes /
+         Less walking / Cheapest / Recommended), never Fastest
+         unless it is quickest by shown minutes too. The true
+         quickest keeps the Fastest label wherever it sits, the
+         displaced profile winner is relabelled by what it
+         actually wins, and every other claim is re-checked
+         against the card in first place. Special labels (Next
+         train, GSRTC option, Bus option) are not claims and stay. */
+      var localQuickest=localCards.length?localCards.reduce(
+        function(a,c){
+          return clockFirstCompare(c.elapsed,c,a.elapsed,a)<0?c:a})
+        :null;
       if(localCards.length>1){
-        /* quickest by the shown minute, tie-broken fewer changes /
-           cheaper / less walking (fastestFirstCompare) — a same-
-           minute card that changes less takes Fastest from the
-           profile winner even when it walks more */
-        var quickest=localCards.reduce(function(a,c){
+        var recommended=localCards.reduce(function(a,c){
           return fastestFirstCompare(c.elapsed,c,a.elapsed,a)<0?c:a});
-        if(quickest!==localCards[0]){
-          localCards.splice(localCards.indexOf(quickest),1);
-          localCards.unshift(quickest);
-          quickest.label="Fastest";
-          localCards.slice(1).forEach(function(c){
-            if(c.label==="Fastest")
-              c.label=quickest.walkM-c.walkM>=200?"Less walking"
-                :c.changes<quickest.changes?"Fewest changes"
-                :c.fare<quickest.fare?"Cheapest":"Alternative";
-            else if((c.label==="Least walking"||
-                     c.label==="Less walking")&&
-                    quickest.walkM-c.walkM<150)
-              c.label="Alternative";
-            else if(c.label==="Fewest changes"&&
-                    c.changes>=quickest.changes)
-              c.label="Alternative";
-            else if(c.label==="Cheapest"&&c.fare>=quickest.fare)
-              c.label="Alternative";
-          });
-        }
+        localCards.splice(localCards.indexOf(recommended),1);
+        localCards.unshift(recommended);
+        if(!/^(Next train|GSRTC option|Bus option)/.test(
+             recommended.label))
+          recommended.label=
+            Math.round(recommended.elapsed)<=
+              Math.round(localQuickest.elapsed)?"Fastest"
+            :recommended.changes<localQuickest.changes
+              ?"Fewest changes"
+            :localQuickest.walkM-recommended.walkM>=200
+              ?"Less walking"
+            :recommended.fare<localQuickest.fare?"Cheapest"
+            :"Recommended";
+        localCards.slice(1).forEach(function(c){
+          if(c===localQuickest&&
+             !/^(Next train|GSRTC option|Bus option)/.test(c.label))
+            c.label="Fastest";
+          else if(c.label==="Fastest"||c.label==="Recommended")
+            c.label=recommended.walkM-c.walkM>=200?"Less walking"
+              :c.changes<recommended.changes?"Fewest changes"
+              :c.fare<recommended.fare?"Cheapest":"Alternative";
+          else if((c.label==="Least walking"||
+                   c.label==="Less walking")&&
+                  recommended.walkM-c.walkM<150)
+            c.label="Alternative";
+          else if(c.label==="Fewest changes"&&
+                  c.changes>=recommended.changes)
+            c.label="Alternative";
+          else if(c.label==="Cheapest"&&c.fare>=recommended.fare)
+            c.label="Alternative";
+        });
       }
-      /* Order by the clock, not profile order: a card that is both
-         slower and walks more than the one below it (Less walking
-         ~59 min / 859 m above Least walking ~58 min / 230 m,
-         Kankariya Lake -> Thaltej) must not sit above it. */
+      /* Order by the ranking score, not profile order: a card that
+         is both slower and walks more than the one below it (Less
+         walking ~59 min / 859 m above Least walking ~58 min /
+         230 m, Kankariya Lake -> Thaltej) must not sit above it,
+         and neither must a card whose small saving is bought
+         with extra changes. */
       localCards.sort(function(a,b){
         return fastestFirstCompare(a.elapsed,a,b.elapsed,b)});
       /* A local transfer onto a BRTS/eBus number the API already
@@ -9305,7 +9725,7 @@ $("planBtn").addEventListener("click",function(){
             elapsed:apiElapsedMin(o),walkM:apiWalkM(o),changes:0,
             fare:farePartsTotal(apiFareParts(o))};
         }).filter(function(d){
-          return !absurdVs(d,localCards[0])});
+          return !absurdVs(d,localQuickest)});
         if(apiDirects.length)
           localCards=localCards.filter(function(c){
             var fin=c.routeKeys[c.routeKeys.length-1];
@@ -9333,8 +9753,13 @@ $("planBtn").addEventListener("click",function(){
       localCards=localCards.filter(function(c){
         return !isRedundantSelfTransfer(c.routeKeys,directKeyLists)});
       if(hadFastest&&localCards.length&&
-         !localCards.some(function(c){return c.label==="Fastest"}))
-        localCards[0].label="Fastest";
+         !localCards.some(function(c){return c.label==="Fastest"})){
+        var newQuickest=localCards.reduce(function(a,c){
+          return clockFirstCompare(c.elapsed,c,a.elapsed,a)<0?c:a});
+        if(!/^(Next train|GSRTC option|Bus option)/.test(
+             newQuickest.label))
+          newQuickest.label="Fastest";
+      }
       /* A timetable-API card below can also beat every local card;
          then the local winner must not claim Fastest — the API card
          gets the label instead (apiLabel), or no card does if that
@@ -9352,39 +9777,48 @@ $("planBtn").addEventListener("click",function(){
       /* Reverse-order sweep: a mode-variety slot (eBus/GSRTC
          leaning) or a later profile can pick the dominator after
          the dominated card, so judge every local card against
-         every other once selection is complete. The dominator is
-         faster and walks less, so Fastest / Least walking labels
-         are never the ones removed. */
+         every other once selection is complete. This is also
+         where the Fastest-profile card itself demotes when a
+         later profile found the simpler plan it barely beats
+         (Red + BRTS 7 + Red/Yellow ~80 min / 2 changes next to
+         the direct metro ~81 min): More options, not the top
+         card. The next-train change-at-Koteshwar variant is
+         exempt — boarding the earlier train is its whole point,
+         at the same arrival. */
       localCards=localCards.filter(function(c){
+        if(/^Next train/.test(c.label))return true;
         var dominated=localCards.some(function(o){
-          return o!==c&&dominatedSameFinal(c,o)});
+          return o!==c&&(dominatedSameFinal(c,o)||
+            notWorthExtraChanges(c,o))});
         if(dominated)offerLocalMore(c);
         return !dominated;
       });
-      /* Walking trade-off, stated below the cards when the fastest plan has a
-         long walk stretch and another plan walks materially less:
-         least-walking is highlighted second, less-walking third. */
-      var fastestCard=localCards[0]||null;
+      /* Walking trade-off, stated below the cards when the first
+         (recommended) plan has a long walk stretch and another
+         plan walks materially less: least-walking is highlighted
+         second, less-walking third. */
+      var firstCard=localCards[0]||null;
       var walkBanner="";
-      if(fastestCard&&fastestCard.longestWalk>=800){
+      if(firstCard&&firstCard.longestWalk>=800){
         var alts=localCards.slice(1).filter(function(c){
-          return fastestCard.walkM-c.walkM>=250});
+          return firstCard.walkM-c.walkM>=250});
         if(alts.length){
-          walkBanner='<div class="tradeoff walk-banner"><b>Long walk in the fastest plan:</b> '+
-            fmtDist(fastestCard.walkM)+' walking in total, longest stretch '+
-            fmtDist(fastestCard.longestWalk)+'. '+
+          walkBanner='<div class="tradeoff walk-banner"><b>Long walk in the recommended plan:</b> '+
+            fmtDist(firstCard.walkM)+' walking in total, longest stretch '+
+            fmtDist(firstCard.longestWalk)+'. '+
             alts.map(function(c){
-              var extra=Math.round(c.elapsed-fastestCard.elapsed);
+              var extra=Math.round(c.elapsed-firstCard.elapsed);
               return '<b>'+esc(c.label)+'</b> walks '+fmtDist(c.walkM)+
-                ' in total'+(extra>0?' (~'+extra+' min longer)':"");
+                ' in total'+(extra>0?' (~'+extra+' min longer)'
+                  :extra<0?' (~'+(-extra)+' min quicker)':"");
             }).join("; ")+'.</div>';
         }
       }
       var cards=localCards.map(function(c){
         return itineraryCard(c.label,c.plan,from,to,live,{
           summary:c.summary,
-          highlight:c.label==="Least walking"&&!!fastestCard&&
-            fastestCard.walkM-c.walkM>=250});
+          highlight:c.label==="Least walking"&&!!firstCard&&
+            firstCard.walkM-c.walkM>=250});
       });
       /* Timetable options from reclaim.city, classified by leg:
          pure eBus/BRTS always; AMTS-containing only with the toggle on;
@@ -9434,6 +9868,10 @@ $("planBtn").addEventListener("click",function(){
              51T, Vijay Char Rasta -> Rancharda) — its slot belongs
              to a different number (53 / 51sh) */
           if(redundantSameFinalTransfer(cand,k))return true;
+          /* quicker than a simpler kept plan only by less than
+             the transfer penalty, walking and costing no less:
+             More options, not a main slot above it */
+          if(notWorthExtraChanges(cand,k))return true;
           return nearIdentical(cand,k);
         });
         if(dup){offerApiMore(opt,distinctSupplement
@@ -9707,9 +10145,14 @@ $("planBtn").addEventListener("click",function(){
             candFinal.indexOf("amts|")===0&&
             amtsFinals.indexOf(candFinal.slice(5))===-1;
           var dominated=keptPlans.some(function(k){
-            return cand.elapsed>=k.elapsed+(distinctFinal?30:15)&&
+            return (cand.elapsed>=k.elapsed+(distinctFinal?30:15)&&
               cand.walkM>=k.walkM+200&&cand.changes>k.changes&&
-              cand.fare>=k.fare});
+              cand.fare>=k.fare)||
+              /* a distinct final number keeps its main slot even
+                 for a small saving; any other combination that
+                 barely beats a simpler kept plan while walking
+                 and costing no less demotes to More options */
+              (!distinctFinal&&notWorthExtraChanges(candInfo,k))});
           if(dominated){offerMixedMore(cand);return}
           /* Same apples-to-oranges gap as the supplement: a
              distinct-final built-in combination (Blue + 53)
@@ -9871,10 +10314,12 @@ $("planBtn").addEventListener("click",function(){
          all.join("")+walkBanner+moreHtml+
          '<p class="results-note">Times are estimates — ride and walking time plus the wait '+
          'for the next bus/train at boarding and at every change (about half the gap '+
-         'between services, the listed departure, or a matched live bus).</p>'
+         'between services, the listed departure, or a matched live bus). Options are '+
+         'ordered with a few minutes added per change, so a slightly quicker trip with '+
+         'extra changes can sit below a simpler one.</p>'
         :noService);
       box.scrollIntoView({behavior:"smooth",block:"start"});
-      resortOptionCards(); /* clock order from the first paint */
+      resortOptionCards(); /* recommended order from the first paint */
       refineOptionCards();
       BUS_API_ANCHORS=[]; /* anchors belong to this search only */
     });
@@ -10121,6 +10566,8 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
       lineCls:l.line?l.line.cls:null,
       pattern:l.pattern||null,
       departures:check&&check.departures?check.departures:null,
+      departuresEstimated:!!(check&&check.estimated),
+      endsAtKoteshwar:!!(check&&check.endsAtKoteshwar),
       directions:dirTexts.map(function(t){return {text:t,distM:0}}),
       text:followStepText(l.mode,l),board:l.board,alight:l.alight,
       svc:l.mode==="walk"?null:followSvc(l.mode,l),towards:l.towards||"",
@@ -11376,18 +11823,23 @@ function resortOptionCards(){
      BRTS 12+1 to Ghuma Gam, the same-arrival AMTS 58+53 to
      Rancharda, and a metro+AMTS card that was both quicker
      and less walking than the direct metro. Distinct options
-     now stay, sorted by the clock; only a card dominated on
-     every axis at once (much slower than a simpler/equal
-     option while walking, costing and changing no less) leaves
-     the main list — into More options when still sensible
-     (<=2 changes, <=3.5 km walking, within 90 min of the
-     fastest kept plan), hidden outright when it is a trap —
-     and the main list caps at eight cards
-     (least-walking / fewest-changes always retained). Totals
-     include the wait at boarding and at every change, so a
-     sparse-service transfer already costs its real wait in
-     the ordering. Runs here, on every re-sort, so routed-walk
-     totals re-decide it. */
+     now stay, ordered by shown minutes plus the transfer
+     penalty; only a card dominated on every axis at once
+     (much slower than a simpler/equal option while walking,
+     costing and changing no less), or quicker than a simpler
+     option by less than the penalty for its extra changes
+     while walking and costing no less (Red + BRTS 7 + Red/
+     Yellow ~80 min / 2 changes / 1.1 km / Rs40 next to the
+     direct metro ~81 min / 820 m / Rs30, Income Tax ->
+     Sector-1), leaves the main list — into More options when
+     still sensible (<=2 changes, <=3.5 km walking, within
+     90 min of the fastest kept plan), hidden outright when it
+     is a trap — and the main list caps at eight cards
+     (least-walking / fewest-changes / quickest always
+     retained). Totals include the wait at boarding and at
+     every change, so a sparse-service transfer already costs
+     its real wait in the ordering. Runs here, on every
+     re-sort, so routed-walk totals re-decide it. */
   var hasDirectAuto=!!box.querySelector(".auto-strip");
   var capChanges=hasDirectAuto||
     entries.some(function(e){return (e.meta.changes||0)<=2});
@@ -11421,7 +11873,21 @@ function resortOptionCards(){
           {routeKeys:o.meta.routeKeys,elapsed:total(o),
            walkM:o.meta.walkM,changes:o.meta.changes||0,
            fare:o.meta.fare});
-      return sameFinalDominated||(o!==e&&!apiVsSupplement&&
+      /* quicker than a simpler card only by less than the
+         transfer penalty, walking and costing no less:
+         More options. A long-wait card cannot be the simpler
+         plan that demotes it, and the next-train change-at-
+         Koteshwar variant stays (earlier boarding, same
+         arrival, is its point). */
+      var notWorth=o!==e&&!apiVsSupplement&&!o.longWait&&
+        !/^Next train/.test(e.meta.label||"")&&
+        notWorthExtraChanges(
+          {elapsed:total(e),walkM:e.meta.walkM,changes:ch,
+           fare:e.meta.fare},
+          {elapsed:total(o),walkM:o.meta.walkM,
+           changes:o.meta.changes||0,fare:o.meta.fare});
+      return sameFinalDominated||notWorth||
+        (o!==e&&!apiVsSupplement&&
         (((o.meta.changes||0)<=ch&&
         total(o)<total(e)-45&&
         (o.meta.walkM||0)<=(e.meta.walkM||0)+100&&
@@ -11459,7 +11925,12 @@ function resortOptionCards(){
         8-card cap must not undo it on a busy corridor */
      entries.filter(function(e){
        return e.meta.distinctSupplement||
-         e.meta.distinctFinalBuiltIn})[0]
+         e.meta.distinctFinalBuiltIn})[0],
+     /* and the true quickest by shown minutes, so the Fastest
+        label always has its card in the main list */
+     entries.slice().sort(function(a,b){
+       return clockFirstCompare(total(a),a.meta,
+         total(b),b.meta)})[0]
     ].forEach(function(must){
       if(must&&keep.indexOf(must)===-1&&mustSlot>=0){
         keep[mustSlot--]=must;}});
@@ -11471,17 +11942,36 @@ function resortOptionCards(){
     entries=keep;
   }
   if(!entries.length){updateMoreOptions(null);return}
-  /* Shown-minute order with the Fastest tie-break (fewer changes,
-     then cheaper, then less walking): sorted[0] takes the Fastest
-     label below, so a same-minute bus+metro card that walks less
-     but changes once and costs more no longer outranks the direct
-     metro — it relabels Less walking instead (Income Tax ->
-     Sector-1, both ~71 min, 27 Dec 2026). */
+  /* Recommended order: shown minutes plus the transfer penalty,
+     so a same-minute bus+metro card that walks less but changes
+     once and costs more no longer outranks the direct metro
+     (Income Tax -> Sector-1, both ~71 min, 27 Dec 2026), and
+     neither does a 2-change card a minute quicker than the
+     direct metro (the ~80 vs ~81 min pair later that day; that
+     card demotes to More options above). First place is not
+     automatically Fastest: the label belongs to the quickest
+     shown minute overall — including a sensible More-options
+     card, so the direct metro leading the main list reads
+     Fewest changes, not Fastest, while the ~80 min card sits
+     in More. A quicker card that stays in the main list (it
+     walks or costs materially less) keeps Fastest in second
+     place; the leader is labelled by what it wins against it.
+     Other claims are checked against the leader, the card the
+     reader compares them with. */
   var sorted=entries.slice().sort(function(a,b){
     return fastestFirstCompare(total(a),a.meta,total(b),b.meta)});
-  var fastest=sorted[0];
   var labelTarget=sorted.filter(function(e){
-    return !e.longWait})[0]||fastest;
+    return !e.longWait})[0]||sorted[0];
+  var quickestMain=entries.slice().sort(function(a,b){
+    return clockFirstCompare(total(a),a.meta,total(b),b.meta)})[0];
+  var overallQuickest=entries.concat(moreEntries.filter(
+    function(e){
+      return !hasAuto(e)&&(e.meta.walkM||0)<=3500&&
+        (e.meta.changes||0)<=2&&firstWait(e)<=60&&
+        total(e)<=total(quickestMain)+90;
+    })).sort(function(a,b){
+      return clockFirstCompare(total(a),a.meta,
+        total(b),b.meta)})[0];
   var leastWalk=entries.slice().sort(function(a,b){
     return (a.meta.walkM||0)-(b.meta.walkM||0)||
       fastestFirstCompare(total(a),a.meta,total(b),b.meta)})[0];
@@ -11489,13 +11979,15 @@ function resortOptionCards(){
     return String(label||"").replace(
       /^(Long wait · ~\d+ min for bus|Fastest|Least walking|Less walking|Fewest changes|Cheapest|Recommended|Alternative)( · )?/,"");
   }
-  function winsLabel(e){
-    if(fastest.meta.walkM-e.meta.walkM>=200)return "Less walking";
-    if((e.meta.changes||0)<(fastest.meta.changes||0))
-      return "Fewest changes";
-    if(e.meta.fare!=null&&fastest.meta.fare!=null&&
-       e.meta.fare<fastest.meta.fare)return "Cheapest";
-    return "Alternative";
+  function winsLabel(e,ref,preferFewest){
+    var lessWalk=ref.meta.walkM-e.meta.walkM>=200;
+    var fewer=(e.meta.changes||0)<(ref.meta.changes||0);
+    if(preferFewest&&fewer)return "Fewest changes";
+    if(lessWalk)return "Less walking";
+    if(fewer)return "Fewest changes";
+    if(e.meta.fare!=null&&ref.meta.fare!=null&&
+       e.meta.fare<ref.meta.fare)return "Cheapest";
+    return preferFewest?"Recommended":"Alternative";
   }
   entries.forEach(function(e){
     var rest=labelRest(e.meta.label);
@@ -11507,24 +11999,35 @@ function resortOptionCards(){
       e.meta.warnLabel=true;
     }
     else if(e===labelTarget){
+      e.meta.label=(Math.round(total(e))<=
+          Math.round(total(overallQuickest))?"Fastest"
+        :winsLabel(e,overallQuickest,true))+
+        (rest?" · "+rest:"");
+      e.meta.warnLabel=false;
+    }
+    else if(e===quickestMain&&
+            Math.round(total(e))<=
+              Math.round(total(overallQuickest))&&
+            !/^Next train/.test(e.meta.label||"")){
       e.meta.label="Fastest"+(rest?" · "+rest:"");
       e.meta.warnLabel=false;
     }
     else if(base==="Fastest"||base==="Recommended"||
             base==="Long wait")
-      e.meta.label=winsLabel(e)+(rest?" · "+rest:"");
+      e.meta.label=winsLabel(e,labelTarget)+(rest?" · "+rest:"");
     else if((base==="Least walking"&&e!==leastWalk)||
             (base==="Less walking"&&
-             fastest.meta.walkM-e.meta.walkM<150)||
+             labelTarget.meta.walkM-e.meta.walkM<150)||
             (base==="Fewest changes"&&
-             (e.meta.changes||0)>=(fastest.meta.changes||0))||
+             (e.meta.changes||0)>=(labelTarget.meta.changes||0))||
             (base==="Cheapest"&&
-             !(e.meta.fare<fastest.meta.fare)))
-      e.meta.label=winsLabel(e)+(rest?" · "+rest:"");
+             !(e.meta.fare!=null&&labelTarget.meta.fare!=null&&
+               e.meta.fare<labelTarget.meta.fare)))
+      e.meta.label=winsLabel(e,labelTarget)+(rest?" · "+rest:"");
     e.meta.tradeoff="";
     e.el.classList.toggle("highlight",
-      e===leastWalk&&e!==fastest&&
-      fastest.meta.walkM-e.meta.walkM>=250);
+      e===leastWalk&&e!==labelTarget&&
+      labelTarget.meta.walkM-e.meta.walkM>=250);
     patchOptHeader(e.el,e.meta);
   });
   if(followState&&followState.opt&&followState.opt.cardMeta)
@@ -11532,19 +12035,20 @@ function resortOptionCards(){
   var banner=box.querySelector(".walk-banner");
   if(banner){
     var longest=0;
-    fastest.opt.steps.forEach(function(st){
+    labelTarget.opt.steps.forEach(function(st){
       if(st.mode==="walk")longest=Math.max(longest,st.dist||0)});
     var alts=sorted.slice(1).filter(function(e){
       return !e.meta.directAuto&&
-        fastest.meta.walkM-e.meta.walkM>=250});
+        labelTarget.meta.walkM-e.meta.walkM>=250});
     if(longest>=800&&alts.length){
-      banner.innerHTML="<b>Long walk in the fastest plan:</b> "+
-        fmtDist(fastest.meta.walkM)+" walking in total, longest stretch "+
+      banner.innerHTML="<b>Long walk in the recommended plan:</b> "+
+        fmtDist(labelTarget.meta.walkM)+" walking in total, longest stretch "+
         fmtDist(longest)+". "+alts.map(function(e){
-          var extra=Math.round(total(e)-total(fastest));
+          var extra=Math.round(total(e)-total(labelTarget));
           return "<b>"+esc(e.meta.label.split(" · ")[0])+"</b> walks "+
             fmtDist(e.meta.walkM)+" in total"+
-            (extra>0?" (~"+extra+" min longer)":"");
+            (extra>0?" (~"+extra+" min longer)"
+              :extra<0?" (~"+(-extra)+" min quicker)":"");
         }).join("; ")+".";
       banner.classList.remove("hidden");
     }else banner.classList.add("hidden");
@@ -11557,7 +12061,7 @@ function resortOptionCards(){
     box.querySelector(".results-note")||
     cards[cards.length-1].nextSibling;
   sorted.forEach(function(e){box.insertBefore(e.el,anchor)});
-  updateMoreOptions(total(fastest));
+  updateMoreOptions(total(quickestMain));
 }
 /* Road-route every shown option's walks (not just the opened one),
    then sync totals/clocks and re-sort. Short transfer walks are
@@ -11996,7 +12500,7 @@ function stepLiveHtml(s){
     return liveOk.ebus?"No live e-bus in the feed right now"
       :"Live eBus feed unreachable";
   }
-  if(s.mode==="metro")return s.departures
+  if(s.mode==="metro")return s.departures&&!s.departuresEstimated
     ?(s.boardClockMin!=null?fmtMinOfDay(s.boardClockMin)+" \u00b7 ":"")+
       s.towards+" train"
     :s.everyMin?s.towards+" trains every ~"+Math.round(s.everyMin)+" min"
@@ -12013,7 +12517,7 @@ function stepTimingHtml(s){
     return bits.length?'<span class="step-time">'+bits.join(" · ")+"</span>":"";
   }
   if(s.boardClockMin!=null)
-    bits.push("Board "+(s.mode==="metro"&&s.departures?"":"~")+
+    bits.push("Board "+(s.mode==="metro"&&s.departures&&!s.departuresEstimated?"":"~")+
       fmtMinOfDay(s.boardClockMin)+" at "+esc(s.board));
   if(s.alightClockMin!=null)
     bits.push("get down ~"+fmtMinOfDay(s.alightClockMin));
@@ -14985,6 +15489,7 @@ function showStation(name,opts){
       var stop=r.stops.filter(function(x){
         return norm(x[0])===norm(s.name)})[0];
       if(!stop)return;
+      var stopOff=r._rideCum?r._rideCum[r.stops.indexOf(stop)]:stop[3];
       if(r.departures){
         if(r.giftElectric&&!giftElectricRuns(0)){
           rows.push('<p class="note" style="margin:6px 0"><b>'+
@@ -14992,21 +15497,21 @@ function showStation(name,opts){
             '</b> — no service today (Sundays / 2nd &amp; 4th Saturdays). '+
             'Listed departures from here: '+
             r.departures.map(function(m){
-              return fmtMinOfDay(m+stop[3])}).join(", ")+'.</p>');
+              return fmtMinOfDay(m+stopOff)}).join(", ")+'.</p>');
         }else{
           rows.push('<p class="note" style="margin:6px 0"><b>'+
             esc(gsrtcLabel(r))+' towards '+esc(r.towards)+
             '</b> — listed departures from here: '+
             r.departures.map(function(m){
-              return fmtMinOfDay(m+stop[3])}).join(", ")+
+              return fmtMinOfDay(m+stopOff)}).join(", ")+
             ' (intermediate times estimated).</p>');
         }
       }else{
         rows.push('<p class="note" style="margin:6px 0"><b>'+
           esc(gsrtcLabel(r))+' towards '+esc(r.towards)+
-          '</b> — approx hourly, first ~'+fmtMinOfDay(300+stop[3])+
-          ', last ~'+fmtMinOfDay(1320+stop[3])+
-          ' from here (average wait ~30 min, no published list).</p>');
+          '</b> — approx hourly, first ~'+fmtMinOfDay(300+stopOff)+
+          ', last ~'+fmtMinOfDay(1320+stopOff)+
+          ' from here (no published departure list).</p>');
       }
     });
     if(rows.length)
