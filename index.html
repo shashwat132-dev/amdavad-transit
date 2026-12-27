@@ -6924,7 +6924,10 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
         goal={state:cur,egressD:eg.d,egressTag:eg.tag||null,
           totalElapsed:cur.elapsed+eMins};
       }
-      continue;
+      /* on foot here: done. Aboard: keep riding — a later stop on
+         this route may sit much closer to the destination than
+         this first stop inside the 1 km egress radius */
+      if(cur.route===-1)continue;
     }
     if(cur.route>-1){
       var route=tt.routes[cur.route];
@@ -6972,9 +6975,13 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
         if(dep==null)return;
         var wait=Math.max(0,dep-(now+cur.elapsed));
         if(wait>120)return;
+        /* cost-only: prefer an all-day route over a 3-trip/day
+           variant that merely phases well right now; elapsed (and
+           so every boarding clock) stays exact */
+        var freqPen=r.trips<6?10:r.trips<12?4:0;
         push({stop:cur.stop,route:hit.r,pos:hit.pos,
           lastBase:amtsRouteBase(r.code),
-          cost:cur.cost+wait+(cur.legs?4:0),
+          cost:cur.cost+wait+(cur.legs?4:0)+freqPen,
           elapsed:cur.elapsed+wait,legs:cur.legs+1,rideStops:0,
           walkM:cur.walkM,transferWalkM:0,prev:cur,
           legWait:wait,legMins:0,legDist:0,
