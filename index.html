@@ -1939,40 +1939,87 @@ function gsrtcPill(route){
    its own pin: lat/lon = metro pin if any, brtsLat/brtsLon = BRTS pin.
    Never let the BRTS pin overwrite the metro one. */
 var STATIONS={};
+/* Same normalised name, different place: a stop pin over 2 km from
+   the entry already carrying that name is a different station, not
+   another mode of it — Jantanagar BRTS (Chandkheda) vs Janta Nagar
+   eBus (Kalol, 18 km away) merged into one Stations card mixing
+   both, and the Vastral BRTS pin sits 2.6 km from Vastral metro
+   (27 Dec 2026). Such stops get their own entry (key "name~2");
+   search shows both rows, told apart by their mode tags, and a
+   route-stop tap resolves by the stop's own coordinates
+   (showStation). Genuine same-hub pins stay merged (Vadaj metro /
+   BRTS ~1.5 km, GIFT City GSRTC ~1.4 km — the card already warns
+   the pins are apart). */
+function stationEntry(name,lat,lon){
+  var k=norm(name),s=STATIONS[k];
+  if(s&&hav(s.lat,s.lon,lat,lon)>2000){
+    for(var i=2;;i++){
+      var sk=k+"~"+i,ss=STATIONS[sk];
+      if(!ss)return STATIONS[sk]={key:sk,name:name,lat:lat,lon:lon,
+        metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,
+        ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,
+        gsrtcLon:null};
+      if(hav(ss.lat,ss.lon,lat,lon)<=2000)return ss;
+    }
+  }
+  if(!s)s=STATIONS[k]={key:k,name:name,lat:lat,lon:lon,metro:[],
+    brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,
+    ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
+  return s;
+}
 METRO_LINES.forEach(function(L){L.stations.forEach(function(s){
-  var k=norm(s[0]);
-  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
-  STATIONS[k].metro.push(L.name);})});
-BRTS_STATIONS.forEach(function(s){var k=norm(s[0]);
-  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
-  STATIONS[k].brts=true; STATIONS[k].brtsLat=s[1]; STATIONS[k].brtsLon=s[2];
-  if(!STATIONS[k].metro.length){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});
-BRTS_SEQ.forEach(function(r){r.stops.forEach(function(s){var k=norm(s[0]);
-  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
-  STATIONS[k].brts=true;STATIONS[k].brtsLat=s[1];STATIONS[k].brtsLon=s[2];
-  if(!STATIONS[k].metro.length){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});});
-EBUS_SEQ.forEach(function(r){r.stops.forEach(function(s){var k=norm(s[0]);
-  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
-  STATIONS[k].ebus=true;STATIONS[k].ebusLat=s[1];STATIONS[k].ebusLon=s[2];
-  if(!STATIONS[k].metro.length&&!STATIONS[k].brts){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});});
-GSRTC_STOPS.forEach(function(s){var k=norm(s[0]);
-  if(!STATIONS[k])STATIONS[k]={name:s[0],lat:s[1],lon:s[2],metro:[],brts:false,brtsLat:null,brtsLon:null,ebus:false,ebusLat:null,ebusLon:null,gsrtc:false,gsrtcLat:null,gsrtcLon:null};
-  STATIONS[k].gsrtc=true;STATIONS[k].gsrtcLat=s[1];STATIONS[k].gsrtcLon=s[2];
-  if(!STATIONS[k].metro.length&&!STATIONS[k].brts&&!STATIONS[k].ebus){STATIONS[k].lat=s[1];STATIONS[k].lon=s[2];}});
+  stationEntry(s[0],s[1],s[2]).metro.push(L.name);})});
+BRTS_STATIONS.forEach(function(s){var st=stationEntry(s[0],s[1],s[2]);
+  st.brts=true;st.brtsLat=s[1];st.brtsLon=s[2];
+  if(!st.metro.length){st.lat=s[1];st.lon=s[2];}});
+BRTS_SEQ.forEach(function(r){r.stops.forEach(function(s){
+  var st=stationEntry(s[0],s[1],s[2]);
+  st.brts=true;st.brtsLat=s[1];st.brtsLon=s[2];
+  if(!st.metro.length){st.lat=s[1];st.lon=s[2];}});});
+EBUS_SEQ.forEach(function(r){r.stops.forEach(function(s){
+  var st=stationEntry(s[0],s[1],s[2]);
+  st.ebus=true;st.ebusLat=s[1];st.ebusLon=s[2];
+  if(!st.metro.length&&!st.brts){st.lat=s[1];st.lon=s[2];}});});
+GSRTC_STOPS.forEach(function(s){var st=stationEntry(s[0],s[1],s[2]);
+  st.gsrtc=true;st.gsrtcLat=s[1];st.gsrtcLon=s[2];
+  if(!st.metro.length&&!st.brts&&!st.ebus){st.lat=s[1];st.lon=s[2];}});
 /* eBus stop lookup by normalised name, for live-nearest and salvage legs */
 var EBUS_STOPS={};
 EBUS_SEQ.forEach(function(r){r.stops.forEach(function(s){
   EBUS_STOPS[norm(s[0])]={name:s[0],lat:s[1],lon:s[2]};});});
 var STATION_LIST=Object.keys(STATIONS).map(function(k){return STATIONS[k]})
   .sort(function(a,b){return a.name.localeCompare(b.name)});
-/* Renamed metro stations: old names still resolve in search. */
+/* Renamed metro stations: old names still resolve in search.
+   "RTO" alone means Ahmedabad's RTO Circle, not the Gandhinagar
+   eBus stop literally named "R T O" 15 km away — the exact-name
+   match hijacked typed queries before Google Places ever saw them
+   (27 Dec 2026). The Gandhinagar stop stays reachable by picking
+   its eBus row in the suggestions, or typing "RTO Gandhinagar". */
 var STATION_SEARCH_ALIASES={"gurukulroad":"shreeswaminarayangurukul",
-  "junakoba":"mahavirpuram"};
+  "junakoba":"mahavirpuram",
+  "rto":"rtocircle","rtoahmedabad":"rtocircle",
+  "ahmedabadrto":"rtocircle",
+  "rtogandhinagar":"rto","gandhinagarrto":"rto"};
 function findStation(text){
-  var k=norm(text); if(STATIONS[k])return STATIONS[k];
+  var k=norm(text);
   if(STATION_SEARCH_ALIASES[k]&&STATIONS[STATION_SEARCH_ALIASES[k]])
     return STATIONS[STATION_SEARCH_ALIASES[k]];
-  var hit=STATION_LIST.filter(function(s){return norm(s.name).indexOf(k)>-1||k.indexOf(norm(s.name))>-1});
+  if(STATIONS[k])return STATIONS[k];
+  /* Fuzzy fallback, only when Google Places already failed: a
+     partial station name ("iskcon cross"), or a station name plus
+     a generic type word ("kalupur railway station"). A station
+     name buried inside a longer place name is NOT that place —
+     "sabarmati ashram" used to resolve to Sabarmati metro 3 km
+     north of the ashram, "akshardham temple" to Akshardham metro
+     2 km from the temple (27 Dec 2026). Those return null here so
+     the OpenStreetMap lookup (or an honest not-found) decides. */
+  var GENERIC=/^(station|metro|brts|busstop|stop|railway|railwaystation|terminus|junction)+$/;
+  var hit=STATION_LIST.filter(function(s){
+    var n=norm(s.name);
+    if(n.indexOf(k)>-1)return true;
+    var at=k.indexOf(n);
+    return at>-1&&GENERIC.test(k.slice(0,at)+k.slice(at+n.length));
+  });
   return hit.length===1?hit[0]:null;
 }
 /* Janmarg route ids: digit(s)+letter (3U, 1D, 9D-ML, 101-C). AMTS uses hyphens (75-D) — excluded. */
@@ -2809,6 +2856,11 @@ function wirePicker(which){
           (b.m.allMatched?1:0)-(a.m.allMatched?1:0)||
           b.m.score-a.m.score||
           norm(a.st.name).length-norm(b.st.name).length||
+          /* same name, different place (Jantanagar BRTS vs Janta
+             Nagar eBus, Kalol): the Ahmedabad metro/BRTS row first,
+             the eBus-only namesake below it */
+          ((b.st.metro.length||b.st.brts)?1:0)-
+            ((a.st.metro.length||a.st.brts)?1:0)||
           a.st.name.localeCompare(b.st.name)})
       .map(function(x){x.st._allMatched=x.m.allMatched;return x.st});
     /* The alias is an intended full match ("terminal 1", "hansol
@@ -4740,7 +4792,44 @@ var VERIFIED_WALKS=[
   {ids:["M:randesan","E:dholakuvacircle"],pts:[[23.17908,72.64729],[23.18594,72.64332]],dist:1300,via:[[23.18574,72.6475],[23.18556,72.64294],[23.18601,72.64291]]},
   {ids:["B:swagatcity","E:centralwarehouse"],pts:[[23.16035,72.58791],[23.15269,72.5876]],dist:1200,via:[[23.16189,72.58765]]},
   {ids:["M:sector24","E:gandhinagarrailwaystation"],pts:[[23.23851,72.64148],[23.23484,72.63033]],dist:1750,via:[[23.23882,72.64096],[23.23768,72.64024],[23.2383,72.63883],[23.23597,72.63737],[23.23808,72.6342],[23.23541,72.63259],[23.23566,72.63192],[23.23488,72.63148],[23.2353,72.63073]]},
-  {ids:["M:sector1","E:ghdedh15"],pts:[[23.20491,72.64315],[23.20447,72.63354]],dist:1380,via:[[23.20457,72.64306],[23.20472,72.64259],[23.20657,72.63896],[23.20521,72.6381],[23.20538,72.63776],[23.20435,72.63711],[23.20456,72.63672],[23.20332,72.63592],[23.20339,72.63492],[23.20419,72.63341]]}
+  {ids:["M:sector1","E:ghdedh15"],pts:[[23.20491,72.64315],[23.20447,72.63354]],dist:1380,via:[[23.20457,72.64306],[23.20472,72.64259],[23.20657,72.63896],[23.20521,72.6381],[23.20538,72.63776],[23.20435,72.63711],[23.20456,72.63672],[23.20332,72.63592],[23.20339,72.63492],[23.20419,72.63341]]},
+  /* Barrier pairs (27 Dec 2026): straight lines across the
+     Sabarmati / SP Ring Road at Bhat and across the airport
+     perimeter were costed as walks — Apollo Hospital (Bhat) ->
+     Tapovan Circle read 1.5 km / 23 min at midday, Indira Circle
+     -> Terminal 1 read 1.4 km / 21 min. Road distances below are
+     estimates (labelled as such in the notes), not router-checked
+     like the entries above; several exceed the 2.5 km walk cap, so
+     the planner routes around them (bus/auto) instead of dressing
+     a ring-road or perimeter trek up as a walk. The GSRTC twins
+     (G:tapovancircle, G:indirabridge share the metro/eBus pins)
+     and the neighbouring access pairs across the same barrier are
+     listed too, or the same trap reappears one stop along. */
+  {ids:["M:tapovancircle","E:apollohospitalbhat"],pts:[[23.12013,72.6158],[23.11076,72.62627]],dist:2950,toNote:"No direct walk: the Sabarmati and SP Ring Road are between Tapovan Circle metro and Apollo Hospital (Bhat) — ~2.9 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch.",fromNote:"No direct walk: the Sabarmati and SP Ring Road are between Apollo Hospital (Bhat) and Tapovan Circle metro — ~2.9 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch."},
+  {ids:["G:tapovancircle","E:apollohospitalbhat"],pts:[[23.12013,72.6158],[23.11076,72.62627]],dist:2950,toNote:"No direct walk: the Sabarmati and SP Ring Road are between Tapovan Circle and Apollo Hospital (Bhat) — ~2.9 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch.",fromNote:"No direct walk: the Sabarmati and SP Ring Road are between Apollo Hospital (Bhat) and Tapovan Circle — ~2.9 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch."},
+  {ids:["M:tapovancircle","E:swaminarayanuniversity"],pts:[[23.12013,72.6158],[23.118,72.6275]],dist:2600,toNote:"No direct walk: the Sabarmati and SP Ring Road are between Tapovan Circle metro and Swaminarayan University — ~2.6 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch.",fromNote:"No direct walk: the Sabarmati and SP Ring Road are between Swaminarayan University and Tapovan Circle metro — ~2.6 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch."},
+  {ids:["G:tapovancircle","E:swaminarayanuniversity"],pts:[[23.12013,72.6158],[23.118,72.6275]],dist:2600,toNote:"No direct walk: the Sabarmati and SP Ring Road are between Tapovan Circle and Swaminarayan University — ~2.6 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch.",fromNote:"No direct walk: the Sabarmati and SP Ring Road are between Swaminarayan University and Tapovan Circle — ~2.6 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch."},
+  {ids:["M:narmadacanal","E:swaminarayanuniversity"],pts:[[23.12515,72.6221],[23.118,72.6275]],dist:2200,via:[[23.128,72.628],[23.122,72.629]],toNote:"Not the 970 m the straight line suggests: SP Ring Road is between Narmada Canal metro and Swaminarayan University — ~2.2 km by road (estimate) along a high-speed ring road with no real footpath. The eBus (GTS-21) or an auto is usually better for this stretch.",fromNote:"Not the 970 m the straight line suggests: SP Ring Road is between Swaminarayan University and Narmada Canal metro — ~2.2 km by road (estimate) along a high-speed ring road with no real footpath. The eBus (GTS-21) or an auto is usually better for this stretch."},
+  {ids:["M:narmadacanal","E:apollohospitalbhat"],pts:[[23.12515,72.6221],[23.11076,72.62627]],dist:2800,toNote:"No direct walk: SP Ring Road is between Narmada Canal metro and Apollo Hospital (Bhat) — ~2.8 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch.",fromNote:"No direct walk: SP Ring Road is between Apollo Hospital (Bhat) and Narmada Canal metro — ~2.8 km by road (estimate) along a high-speed ring road with no real footpath. Use the eBus (GTS-21) or an auto for this stretch."},
+  {ids:["M:vishwakarmacollege","E:apollohospitalbhat"],pts:[[23.1142,72.60839],[23.11076,72.62627]],dist:3400,toNote:"No direct walk: the Sabarmati and SP Ring Road are between Vishwakarma College metro and Apollo Hospital (Bhat) — ~3.4 km by road (estimate). Use the eBus (GTS-21) or an auto for this stretch.",fromNote:"No direct walk: the Sabarmati and SP Ring Road are between Apollo Hospital (Bhat) and Vishwakarma College metro — ~3.4 km by road (estimate). Use the eBus (GTS-21) or an auto for this stretch."},
+  {ids:["M:vishwakarmacollege","E:swaminarayanuniversity"],pts:[[23.1142,72.60839],[23.118,72.6275]],dist:3200,toNote:"No direct walk: the Sabarmati and SP Ring Road are between Vishwakarma College metro and Swaminarayan University — ~3.2 km by road (estimate). Use the eBus (GTS-21) or an auto for this stretch.",fromNote:"No direct walk: the Sabarmati and SP Ring Road are between Swaminarayan University and Vishwakarma College metro — ~3.2 km by road (estimate). Use the eBus (GTS-21) or an auto for this stretch."},
+  {ids:["B:naranghat","G:rtocircle"],pts:[[23.05912,72.58689],[23.06835,72.58108]],dist:2000,via:[[23.0615,72.584],[23.0615,72.5805],[23.068,72.581]],toNote:"The river is between Naranghat BRTS and RTO Circle — ~2.0 km by road (estimate) via the bridge south of here, not the 1.2 km straight line. Stay on the bus to the RTO Circle / Ranip side instead.",fromNote:"The river is between RTO Circle and Naranghat BRTS — ~2.0 km by road (estimate) via the bridge south of here, not the 1.2 km straight line."},
+  {ids:["B:naranghat","B:rtocircle"],pts:[[23.05912,72.58689],[23.06822,72.58144]],dist:2000,via:[[23.0615,72.584],[23.0615,72.5805],[23.068,72.581]],toNote:"The river is between Naranghat and RTO Circle BRTS — ~2.0 km by road (estimate) via the bridge south of here, not the 1.2 km straight line. Stay on the bus to the RTO Circle / Ranip side instead.",fromNote:"The river is between RTO Circle and Naranghat BRTS — ~2.0 km by road (estimate) via the bridge south of here, not the 1.2 km straight line."},
+  {ids:["B:naranghat","M:ranip"],pts:[[23.05912,72.58689],[23.06767,72.57408]],dist:2600,toNote:"No direct walk: the river is between Naranghat BRTS and Ranip metro — ~2.6 km by road (estimate) via the bridge south of here. Stay on the bus to the RTO Circle / Ranip side instead.",fromNote:"No direct walk: the river is between Ranip metro and Naranghat BRTS — ~2.6 km by road (estimate) via the bridge south of here."},
+  /* Airport perimeter: Indira Circle / Indira Bridge (eBus GTS-21
+     and GSRTC EV terminus) to Terminal 1 is ~2.6 km by road via
+     Airport Circle (estimate), not the 1.4 km straight line across
+     the perimeter. Two bare ends: the Terminal 1 place pin and the
+     BRTS airport stop pin, whichever the traveller picked. */
+  {ids:["E:indiracircle",null],pts:[[23.08592,72.62991],[23.0734,72.6266]],dist:2600,toNote:"Indira Circle is not a walk-in airport drop-off: Terminal 1 is ~2.6 km by road via Airport Circle (estimate), across the airport perimeter — take an auto from Indira Circle, or stay on transit to the Terminal 1 BRTS stop (15/18).",fromNote:"Indira Circle is ~2.6 km by road via Airport Circle (estimate), across the airport perimeter — take an auto, or the Terminal 1 BRTS stop (15/18) instead of walking."},
+  {ids:["G:indirabridge",null],pts:[[23.08592,72.62991],[23.0734,72.6266]],dist:2600,toNote:"Indira Bridge is not a walk-in airport drop-off: Terminal 1 is ~2.6 km by road via Airport Circle (estimate), across the airport perimeter — take an auto from Indira Bridge, or stay on transit to the Terminal 1 BRTS stop (15/18).",fromNote:"Indira Bridge is ~2.6 km by road via Airport Circle (estimate), across the airport perimeter — take an auto, or the Terminal 1 BRTS stop (15/18) instead of walking."},
+  {ids:["E:indiracircle",null],pts:[[23.08592,72.62991],[23.07177,72.62108]],dist:2700,toNote:"Indira Circle is not a walk-in airport drop-off: the Terminal 1 BRTS stop is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto from Indira Circle instead.",fromNote:"Indira Circle is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto instead of walking."},
+  {ids:["G:indirabridge",null],pts:[[23.08592,72.62991],[23.07177,72.62108]],dist:2700,toNote:"Indira Bridge is not a walk-in airport drop-off: the Terminal 1 BRTS stop is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto from Indira Bridge instead.",fromNote:"Indira Bridge is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto instead of walking."},
+  {ids:["B:airportcircle",null],pts:[[23.08132,72.6164],[23.0734,72.6266]],dist:1750,via:[[23.0773,72.62611]],toNote:"Airport Circle is not a shortcut to Terminal 1 (~1.75 km by road, estimate). Stay on the bus to the Terminal 1 BRTS stop instead.",fromNote:"For BRTS, board at the Terminal 1 stop — Airport Circle is ~1.75 km on foot (estimate)."},
+  {ids:["E:indiracircle","B:airportcircle"],pts:[[23.08592,72.62991],[23.08132,72.6164]],dist:1900,via:[[23.0845,72.622]],toNote:"~1.9 km by road along the airport perimeter (estimate), not the 1.5 km straight line — an auto is usually better for this stretch.",fromNote:"~1.9 km by road along the airport perimeter (estimate), not the 1.5 km straight line — an auto is usually better for this stretch."},
+  {ids:["B:saijpurtowers",null],pts:[[23.06142,72.63985],[23.0734,72.6266]],dist:3000,toNote:"No direct walk: the airport perimeter is between Saijpur Towers and Terminal 1 — ~3.0 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto.",fromNote:"No direct walk: the airport perimeter is between Terminal 1 and Saijpur Towers — ~3.0 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto."},
+  {ids:["B:narodastworkshop",null],pts:[[23.06459,72.64295],[23.0734,72.6266]],dist:3100,toNote:"No direct walk: the airport perimeter is between Naroda S. T. Workshop and Terminal 1 — ~3.1 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto.",fromNote:"No direct walk: the airport perimeter is between Terminal 1 and Naroda S. T. Workshop — ~3.1 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto."},
+  {ids:["G:krishnanagarworkshop",null],pts:[[23.06419,72.64273],[23.0734,72.6266]],dist:3000,toNote:"No direct walk: the airport perimeter is between Krishnanagar Workshop and Terminal 1 — ~3.0 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto.",fromNote:"No direct walk: the airport perimeter is between Terminal 1 and Krishnanagar Workshop — ~3.0 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto."}
 ];
 /* aId/bId may be null for a bare point; a bare end matches a table
    end when it sits within 120 m of it (the station pin itself).
@@ -4907,6 +4996,26 @@ function edgeRouteKey(e){
   if(e.mode==="gsrtc")return "gsrtc|"+norm(e.route.id);
   return e.mode+"|"+norm(e.route.code||e.route.id);
 }
+/* Wait >> ride micro-hop: nobody waits half an hour or more for a
+   ride a fraction as long — that leg only exists to burn time
+   until a later service's wait drops under the boarding cap
+   (GIFT City -> Thaltej at 6 am: walk 850 m, wait 60 min for
+   GTS-08A, ride it 496 m, walk back to the metro; 27 Dec 2026).
+   The ratio, not a fixed 2 min / 600 m, is the test: with a fixed
+   cap the search just rides one stop further (994 m) and walks
+   back. Every planner rejects such a leg: the local graph and
+   the AMTS timetable search track the current leg's wait/ride in
+   their state, timetable-API and combination cards are filtered
+   on their grouped legs. A long wait for a real ride (first bus
+   of the day, hourly GSRTC, listed airport departures) is
+   untouched — those rides run well past wait/6. */
+function isMicroHop(wait,rideMins,rideDist){
+  return wait>=30&&rideMins*6<=wait&&rideDist<3000;
+}
+function hasMicroHop(legs){
+  return (legs||[]).some(function(l){
+    return l.mode!=="walk"&&isMicroHop(l.wait||0,l.mins,l.dist)});
+}
 function dijkstra(fromPoint,toPoint,profile){
   var extra={};
   accessEdges(fromPoint,true).concat(accessEdges(toPoint,false)).forEach(function(x){
@@ -4937,7 +5046,18 @@ function dijkstra(fromPoint,toPoint,profile){
   var departMin=planNowMin()+(profile.departOffsetMin||0);
   var start={node:"ORIGIN",service:"",cost:0,elapsed:0,changes:0,prev:null,
     edge:null,wait:0,boarded:false,metroCheck:null,busCheck:null,through:false,dir:"",
-    walkM:0,walkStretch:0,routeKey:""};
+    walkM:0,walkStretch:0,routeKey:"",legWait:0,legMins:0,legDist:0};
+  /* current leg is still a wait>>ride micro-hop if it ended here;
+     part of the frontier key so such a state cannot dominate (or
+     be dominated by) a state whose leg is already a real ride */
+  function microFlag(st){
+    return st.boarded&&isMicroHop(st.legWait,st.legMins,st.legDist)
+      ?"1":"0";
+  }
+  function stateKey(st){
+    return st.node+"|"+st.service+"|"+(st.dir||"")+"|"+
+      (st.boarded?"1":"0")+"|"+microFlag(st);
+  }
   /* Pareto frontier per (node,service,boarded) over (cost,elapsed):
      with last-train cutoffs a cheaper-but-later arrival can miss the
      train an earlier arrival catches, so cost-only pruning is not
@@ -4945,7 +5065,7 @@ function dijkstra(fromPoint,toPoint,profile){
      state may not re-board its route (below) and must not dominate
      the stay-on-board state at the same stop. */
   var best={},goal=null,nodeBest=profile.collectNodes?{}:null;
-  best["ORIGIN|||0"]=[start];
+  best[stateKey(start)]=[start];
   /* binary heap by cost — with 100+ route sequences a linear-scan queue
      made planning take tens of seconds */
   var heap=[start];
@@ -4965,10 +5085,10 @@ function dijkstra(fromPoint,toPoint,profile){
   }
   while(heap.length){
     var cur=heapPop();
-    var frontier=best[cur.node+"|"+cur.service+"|"+(cur.dir||"")+
-      "|"+(cur.boarded?"1":"0")]||[];
+    var frontier=best[stateKey(cur)]||[];
     if(frontier.indexOf(cur)===-1)continue; /* dominated since queued */
-    if(nodeBest&&cur.node!=="ORIGIN"&&cur.node!=="DEST"){
+    if(nodeBest&&cur.node!=="ORIGIN"&&cur.node!=="DEST"&&
+       microFlag(cur)==="0"){
       var nb=nodeBest[cur.node];
       if(!nb||cur.elapsed<nb.elapsed-1e-9||
          (cur.elapsed<=nb.elapsed+1e-9&&cur.cost<nb.cost))
@@ -4985,8 +5105,11 @@ function dijkstra(fromPoint,toPoint,profile){
     var edges=(GADJ[cur.node]||[]).concat(extra[cur.node]||[]);
     edges.forEach(function(e){
       var wait=0,changes=cur.changes,cost=cur.cost;
-      var metroCheck=null,busCheck=null,through=false;
+      var metroCheck=null,busCheck=null,through=false,isBoarding=false;
       if(e.mode==="walk"){
+        /* alighting ends the leg: a wait>>ride micro-hop may not
+           be completed by getting down here */
+        if(microFlag(cur)==="1")return;
         cost+=e.mins*profile.walkW;
         /* Long walk stretches cost more than their minutes alone (heat,
            luggage, a 1.1 km transfer is not just 13 min): penalise the
@@ -5015,8 +5138,12 @@ function dijkstra(fromPoint,toPoint,profile){
            conjure one up. */
         var boarding=e.service!==cur.service||!cur.boarded||
           (e.dir&&cur.dir&&e.dir!==cur.dir);
+        isBoarding=boarding;
         if(boarding){
           through=isThrough(cur.service,e.service,cur.node);
+          /* changing (or reversing) ends the leg the same way;
+             a through train continues it, so it is exempt */
+          if(!through&&microFlag(cur)==="1")return;
           /* Never re-board the exact same route code (eBus GTS-12
              -> short walk -> eBus GTS-12, 26 Dec 2026, when
              Aeroplane Circle shared Namaste Circle's pin and the
@@ -5070,8 +5197,13 @@ function dijkstra(fromPoint,toPoint,profile){
         fromNode:cur.node,boarded:e.mode!=="walk",walkM:walkM,walkStretch:walkStretch,
         metroCheck:metroCheck,busCheck:busCheck,through:through,
         routeKey:e.mode==="walk"?cur.routeKey:edgeRouteKey(e),
-        dir:e.mode==="walk"?cur.dir:(e.dir||"")};
-      var key=e.to+"|"+ns.service+"|"+ns.dir+"|"+(ns.boarded?"1":"0");
+        dir:e.mode==="walk"?cur.dir:(e.dir||""),
+        legWait:e.mode==="walk"?0:(isBoarding&&!through?wait:cur.legWait),
+        legMins:e.mode==="walk"?0:(isBoarding&&!through?e.mins
+          :cur.legMins+e.mins+(through?wait:0)),
+        legDist:e.mode==="walk"?0:(isBoarding&&!through?e.dist
+          :cur.legDist+e.dist)};
+      var key=stateKey(ns);
       var front=best[key]||(best[key]=[]);
       var dominated=front.some(function(x){
         return x.cost<=ns.cost+1e-9&&x.elapsed<=ns.elapsed+1e-9});
@@ -5855,7 +5987,9 @@ function resolveEndpoint(text,which){
   if(parsed&&parsed.outside)return Promise.resolve({outside:true});
   var query=(parsed&&parsed.gname)?parsed.gname:text;
   var k=norm(query);
-  var st=STATIONS[k];
+  /* aliases first: typed "RTO" is RTO Circle (Ahmedabad), not the
+     Gandhinagar eBus stop named "R T O" — see STATION_SEARCH_ALIASES */
+  var st=STATIONS[STATION_SEARCH_ALIASES[k]||k];
   if(st)return Promise.resolve({name:st.name,lat:st.lat,lon:st.lon});
   if(k.indexOf("terminal1")>-1||k.indexOf("hansol")>-1||
      k.indexOf("domesticairport")>-1||k==="airport"){
@@ -6094,8 +6228,49 @@ function apiWalkTooLong(opt){
     return !l.bus&&l.walk_m!=null&&l.walk_m>MAX_WALK_STRETCH_M})||
     apiWalkM(opt)>5000;
 }
-function apiOptionUsable(opt){
+/* Wait/ride per timetable leg, from its own clocks: ready time
+   walks forward through access/transfer walks and earlier rides,
+   so a transfer wait counts the same as a first-bus wait. */
+function apiLegWaits(opt){
+  var ready=planNowMin(),out=[];
+  (opt.legs||[]).forEach(function(l){
+    if(!l.bus){ready+=l.walk_min||0;return}
+    var board=apiClockMin(l.board_at,ready);
+    var arrive=apiClockMin(l.arrive_at,board!=null?board:ready);
+    if(board==null||arrive==null)return;
+    out.push({leg:l,wait:Math.max(0,board-ready),
+      ride:Math.max(0,arrive-board),dist:apiLegRideM(l)});
+    ready=arrive;
+  });
+  return out;
+}
+function apiHasMicroHop(opt,onlyLegs){
+  return apiLegWaits(opt).some(function(x){
+    return (!onlyLegs||onlyLegs.indexOf(x.leg)>-1)&&
+      isMicroHop(x.wait,x.ride,x.dist)});
+}
+function apiOptionUsable(opt,from,to){
   if(apiWalkTooLong(opt))return false; /* never a multi-km "walk" leg */
+  if(apiHasMicroHop(opt))return false; /* wait >> ride micro-hop */
+  /* a timetable walk leg across a known barrier (river/ring road,
+     airport perimeter) is costed straight-line by the API; when
+     the verified road distance is past the walk cap the option
+     is not a walk at all (Indira Circle -> Terminal 1) */
+  var legs=opt.legs||[];
+  for(var i=0;i<legs.length;i++){
+    var l=legs[i];
+    if(l.bus)continue;
+    var prev=null,next=null,j;
+    for(j=i-1;j>=0;j--)if(legs[j].bus){prev=legs[j];break}
+    for(j=i+1;j<legs.length;j++)if(legs[j].bus){next=legs[j];break}
+    var aLat=prev?prev.alight_lat:(from?from.lat:null);
+    var aLon=prev?prev.alight_lon:(from?from.lon:null);
+    var bLat=next?next.board_lat:(to?to.lat:null);
+    var bLon=next?next.board_lon:(to?to.lon:null);
+    if(aLat==null||bLat==null)continue;
+    var info=verifiedWalkInfo(aLat,aLon,bLat,bLon);
+    if(info&&info.dist>MAX_WALK_STRETCH_M)return false;
+  }
   return apiBusLegs(opt).every(function(l){return apiLegCheck(l).ok});
 }
 /* One headway figure per route/stop, whichever source built the
@@ -6553,11 +6728,21 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
     egress[x.i]={d:x.d}});
   if(!access.length||!Object.keys(egress).length)return null;
   var best={},heap=[],goal=null,goalCost=Infinity,iters=0;
+  /* current leg is still a wait>>ride micro-hop if it ended here
+     (see isMicroHop); in the key for the same reason as lastBase */
+  function micro(st){
+    return st.route>-1&&st.rideStops>0&&
+      isMicroHop(st.legWait||0,st.legMins||0,st.legDist||0);
+  }
+  function stateKey(st){
+    return st.stop+"|"+st.route+"|"+st.pos+"|"+(st.lastBase||"")+
+      "|"+(micro(st)?"1":"0");
+  }
   function push(st){
     /* lastBase in the key: an on-foot state that just alighted from
        a route may not re-board it (below), so it must not dominate
        an on-foot state that arrived on a different route */
-    var key=st.stop+"|"+st.route+"|"+st.pos+"|"+(st.lastBase||"");
+    var key=stateKey(st);
     var front=best[key]||(best[key]=[]);
     var dominated=front.some(function(x){
       return x.cost<=st.cost+1e-9&&x.elapsed<=st.elapsed+1e-9});
@@ -6600,12 +6785,11 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
   while(heap.length&&iters++<150000){
     var cur=pop();
     if(cur.cost>goalCost+3)break;
-    var front=best[cur.stop+"|"+cur.route+"|"+cur.pos+"|"+
-      (cur.lastBase||"")]||[];
+    var front=best[stateKey(cur)]||[];
     if(front.indexOf(cur)===-1)continue;
     if(cur.elapsed>300)continue;
     if(egress[cur.stop]!=null&&cur.legs>seedLegs&&
-       (cur.route===-1||cur.rideStops>0)){
+       (cur.route===-1||cur.rideStops>0)&&!micro(cur)){
       var eg=egress[cur.stop];
       var eMins=walkMins(eg.d)+(eg.extraMin||0);
       if(cur.walkM+eg.d>2400)continue;
@@ -6632,10 +6816,16 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
           pos:cur.pos+1,cost:cur.cost+ride,elapsed:cur.elapsed+ride,
           legs:cur.legs,rideStops:cur.rideStops+1,walkM:cur.walkM,
           transferWalkM:cur.transferWalkM,prev:cur,
+          legWait:cur.legWait||0,legMins:(cur.legMins||0)+ride,
+          legDist:(cur.legDist||0)+hav(tt.stops[cur.stop].lat,
+            tt.stops[cur.stop].lon,
+            tt.stops[route.stops[cur.pos+1]].lat,
+            tt.stops[route.stops[cur.pos+1]].lon),
           via:{t:"ride",pos:cur.pos+1}});
       }
-      /* get down here */
-      if(cur.rideStops>0)
+      /* get down here — unless the leg so far is a wait>>ride
+         micro-hop, which may not be completed by alighting */
+      if(cur.rideStops>0&&!micro(cur))
         push({stop:cur.stop,route:-1,pos:-1,lastBase:cur.lastBase,
           cost:cur.cost,
           elapsed:cur.elapsed,legs:cur.legs,rideStops:0,
@@ -6661,7 +6851,9 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
           lastBase:amtsRouteBase(r.code),
           cost:cur.cost+wait+(cur.legs?4:0),
           elapsed:cur.elapsed+wait,legs:cur.legs+1,rideStops:0,
-          walkM:cur.walkM,transferWalkM:0,prev:cur,via:{t:"board",route:hit.r,pos:hit.pos,
+          walkM:cur.walkM,transferWalkM:0,prev:cur,
+          legWait:wait,legMins:0,legDist:0,
+          via:{t:"board",route:hit.r,pos:hit.pos,
             clock:now+cur.elapsed+wait}});
       });
     }
@@ -6858,6 +7050,7 @@ function mixedCandidate(legs){
     }else merged.push(l);
   });
   legs=dropSameStopWalks(merged);
+  if(hasMicroHop(legs))return null; /* wait >> ride micro-hop */
   var rides=legs.filter(function(l){return l.mode!=="walk"});
   if(!rides.some(function(l){return l.mode==="metro"})||
      !rides.some(function(l){return l.mode==="amts"}))return null;
@@ -7007,12 +7200,18 @@ function salvageBusCard(opt,from,to,wasMixed){
   var kept=(opt.legs||[]).filter(function(l){
     return l.bus&&legKind(l)!=="amts"});
   if(!kept.length)return "";
+  if(apiHasMicroHop(opt,kept))return ""; /* wait >> ride micro-hop */
   if(!kept.every(function(l){return apiLegCheck(l).ok}))return "";
   var total=0,html="",walkM=0,usedAuto=false;
   var cursor={name:from.name,lat:from.lat,lon:from.lon};
   function walkTo(name,lat,lon){
     if(lat==null)return;
     var d=hav(cursor.lat,cursor.lon,lat,lon);
+    /* barrier pairs (river/ring road, airport perimeter) cost at
+       their verified road distance, so a 1.4 km straight line
+       across the airport becomes the auto stretch it really is */
+    var vw=verifiedWalkInfo(cursor.lat,cursor.lon,lat,lon);
+    if(vw)d=vw.dist;
     if(d<40){cursor={name:name,lat:lat,lon:lon};return}
     if(connectorMode(d)==="auto"){
       /* The gap this connector fills was a bus leg (or a walk the
@@ -7033,6 +7232,7 @@ function salvageBusCard(opt,from,to,wasMixed){
         '<p>Walk <b>'+fmtDist(d)+'</b> to <b>'+esc(name)+'</b></p>'+
         '<p class="small">~'+mins+' min'+
         (d>2000?' · long walk — consider an auto/rickshaw for this stretch':'')+
+        (vw&&vw.note?' · '+esc(vw.note):'')+
         '</p></div></div>';
     }
     cursor={name:name,lat:lat,lon:lon};
@@ -7338,7 +7538,30 @@ function salvageBusCard(opt,from,to,wasMixed){
       BRTS bus waits to its ETA). Airport -> Hanspura keeps the
       2-change BRTS chain and drops any 3-change alternative that
       is not >=10 min faster; a lone 3+ change chain with no
-      simpler option and no auto strip still shows. */
+      simpler option and no auto strip still shows.
+   29. Commuter traps (27 Dec 2026): typing "RTO" resolves to RTO
+      Circle, Ahmedabad — not the Gandhinagar eBus stop named
+      "R T O" ("RTO Gandhinagar" / its eBus suggestion row still
+      reach that stop); with Google Places down, "Sabarmati
+      Ashram" / "Akshardham Temple" no longer fuzzy-resolve to the
+      same-named metro kilometres away. Jantanagar BRTS
+      (Chandkheda) and Janta Nagar eBus (Kalol) are separate
+      station cards/rows, as is the Vastral BRTS pin vs Vastral
+      metro. No walk across the Sabarmati / SP Ring Road at Bhat
+      (Apollo Hospital / Swaminarayan University <-> Tapovan
+      Circle / Narmada Canal / Vishwakarma College, incl. the
+      GSRTC Tapovan twin) or across the airport perimeter (Indira
+      Circle / Indira Bridge -> Terminal 1, Saijpur Towers /
+      Naroda S.T. Workshop / Krishnanagar Workshop -> Terminal 1):
+      barrier entries cost those at estimated road distance, most
+      past the walk cap, so Apollo -> SP Stadium at 12:30 waits
+      for the post-gap GTS-21 and Pathikashram -> Airport rides
+      to the Terminal 1 BRTS stop. No wait>>ride micro-hop in any
+      planner (wait >=30 min for a ride <= wait/6 and <3 km):
+      GIFT City -> Thaltej at 6 am no longer walks to GIFT City
+      Circle, waits an hour for GTS-08A and rides it 496 m back
+      to the metro — it honestly shows the first-train note
+      instead. */
 $("planBtn").addEventListener("click",function(){
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
@@ -7707,7 +7930,7 @@ $("planBtn").addEventListener("click",function(){
         .concat(busOpts.filter(function(o){
           var k=apiBusLegs(o).map(legKind);
           return k.length&&(includeAmts||k.indexOf("amts")===-1)&&
-            apiOptionUsable(o);
+            apiOptionUsable(o,from,to);
         }).map(apiRouteKeys));
       var hadFastest=localCards.some(function(c){
         return c.label==="Fastest"});
@@ -7778,7 +8001,7 @@ $("planBtn").addEventListener("click",function(){
       function acceptApi(opt){
         var legs=apiBusLegs(opt);
         if(!legs.length)return false;
-        if(!apiOptionUsable(opt))return false; /* first/last-bus check */
+        if(!apiOptionUsable(opt,from,to))return false; /* first/last-bus check */
         var cand={sig:apiPlanSig(opt),modeKinds:apiModeKinds(opt),
           elapsed:apiElapsedMin(opt),walkM:apiWalkM(opt),
           changes:opt.changes!=null?opt.changes:legs.length-1,
@@ -11894,7 +12117,9 @@ if(/^#st-(metro|brts|amts|airport|ebus|gsrtc)$/.test(location.hash)){
   if(location.hash==="#st-airport")activate("stations");
 }
 function stationTags(name,skipLine){
-  var st=STATIONS[norm(name)];if(!st)return "";
+  /* an entry object, for split same-name stations (Jantanagar) */
+  var st=(name&&typeof name==="object")?name:STATIONS[norm(name)];
+  if(!st)return "";
   var tags=[];
   st.metro.forEach(function(m){
     if(m!==skipLine)tags.push('<span class="tag metro">'+esc(m.replace(" Line",""))+"</span>")});
@@ -11915,7 +12140,8 @@ $("metroLines").innerHTML=METRO_LINES.map(function(L){
     '<ol class="line-stops">'+L.stations.map(function(s,i){
       var term=i===0||i===L.stations.length-1;
       return '<li><button type="button" class="line-stop'+(term?" terminus":"")+
-        '" data-station="'+esc(s[0])+'"><span class="stop-ring"></span>'+
+        '" data-station="'+esc(s[0])+'" data-station-lat="'+s[1]+
+        '" data-station-lon="'+s[2]+'"><span class="stop-ring"></span>'+
         '<span class="stop-name">'+esc(s[0])+"</span>"+
         '<span class="stop-tags">'+stationTags(s[0],L.name)+"</span></button></li>"}).join("")+
     "</ol></div></details>";
@@ -11955,7 +12181,8 @@ function routeExpandHtml(seqs,color,note){
       seq.stops.map(function(s,j){
         var term=j===0||j===seq.stops.length-1;
         return '<li><button type="button" class="line-stop'+(term?" terminus":"")+
-          '" data-station="'+esc(s[0])+'"><span class="stop-ring"></span>'+
+          '" data-station="'+esc(s[0])+'" data-station-lat="'+s[1]+
+          '" data-station-lon="'+s[2]+'"><span class="stop-ring"></span>'+
           '<span class="stop-name">'+esc(s[0])+"</span>"+
           '<span class="amts-stop-time">+'+esc(s[3])+" min</span></button></li>";
       }).join("")+"</ol></div></div>";
@@ -12101,7 +12328,8 @@ $("brtsCount").textContent="· "+BRTS_STATIONS.length+" stations";
 $("brtsChips").innerHTML=BRTS_STATIONS.slice()
   .sort(function(a,b){return a[0].localeCompare(b[0])})
   .map(function(s){
-    return '<button type="button" data-station="'+esc(s[0])+'"><span>'+
+    return '<button type="button" data-station="'+esc(s[0])+
+      '" data-station-lat="'+s[1]+'" data-station-lon="'+s[2]+'"><span>'+
       esc(s[0])+'</span><span class="chev">›</span></button>'}).join("");
 /* ---------- AMTS in Stations: comprehensive, search-first, folded ----------
    The reclaim.city "amts" system is the combined Ahmedabad feed
@@ -12787,9 +13015,10 @@ $("stationSearch").addEventListener("input",function(){
   function paint(amtsStops){
     if(seq!==stationSearchSeq||$("stationSearch").value.trim()!==raw)return;
     box.innerHTML=(hits.length?hits.map(function(st){
-      return '<button type="button" class="st-result" data-station="'+esc(st.name)+'">'+
+      return '<button type="button" class="st-result" data-station="'+esc(st.name)+
+        '" data-station-key="'+esc(st.key)+'">'+
         "<span>"+esc(st.name)+'</span><span class="tags">'+
-        stationTags(st.name,null)+"</span></button>"}).join("")
+        stationTags(st,null)+"</span></button>"}).join("")
       :'<p class="note" style="margin:4px 0">No station matches “'+esc(raw)+'”.</p>')
       +(amtsStops||[]).map(function(pl){
         return '<button type="button" class="st-result" data-amts-stop="'+
@@ -12811,7 +13040,20 @@ $("stationSearch").addEventListener("input",function(){
 var stationMap=null,stationMarker=null,stationBackend=null,lastStationName=null;
 function showStation(name,opts){
   opts=opts||{};
-  var s=STATIONS[norm(name)];if(!s)return;
+  /* Split same-name stations (Jantanagar BRTS vs Janta Nagar eBus
+     in Kalol): the search row carries the entry key, a route-stop
+     tap carries that stop's coordinates — either picks the right
+     card instead of the primary entry sharing the name. */
+  var s=(opts.key&&STATIONS[opts.key])||STATIONS[norm(name)];
+  if(s&&isFinite(opts.lat)&&isFinite(opts.lon)){
+    var near=STATION_LIST.filter(function(x){
+      return norm(x.name)===norm(name)});
+    if(near.length>1)s=near.sort(function(a,b){
+      return hav(opts.lat,opts.lon,a.lat,a.lon)-
+        hav(opts.lat,opts.lon,b.lat,b.lon)})[0];
+  }
+  if(!s)return;
+  name=s.key; /* identity for the async guards below */
   lastStationName=name;
   var tags=(s.metro.length?'<span class="tag metro">Metro · '+esc(s.metro.join(", "))+"</span>":"")+
            (s.brts?' <span class="tag brts">Janmarg BRTS</span>':"")+
@@ -12954,8 +13196,8 @@ function showStation(name,opts){
     var mapTries=0;
     (function retryStationMap(){
       if(lastStationName!==name||stationMap)return;
-      if(window.L){showStation(name,Object.assign({},opts,
-        {_mapRetry:true,noScroll:true}));return}
+      if(window.L){showStation(s.name,Object.assign({},opts,
+        {key:s.key,_mapRetry:true,noScroll:true}));return}
       if(++mapTries<40)setTimeout(retryStationMap,300);
     })();
   }
@@ -12965,6 +13207,11 @@ function showStation(name,opts){
          itself, not the same-name metro/BRTS station */
       setPoint(which,{name:s.name+" GSRTC",lat:s.gsrtcLat,
         lon:s.gsrtcLon,label:s.name+" GSRTC",source:"gsrtc"});
+    }else if(s.key.indexOf("~")>-1){
+      /* split same-name station: the name alone resolves to the
+         primary entry kilometres away, so carry this pin */
+      setPoint(which,{name:s.name,lat:s.lat,lon:s.lon,
+        label:s.name,source:"station"});
     }else{
       setPoint(which,null);$(which+"Input").value=s.name;
     }
@@ -13006,6 +13253,9 @@ function showStation(name,opts){
     var nearPin=pinList.some(function(pin){
       return isFinite(stopLat)&&isFinite(stopLon)&&
         hav(pin.lat,pin.lon,stopLat,stopLon)<=700;});
+    /* split same-name station: if the feed matched the namesake
+       kilometres away, its departures are not this stop's */
+    if(s.key.indexOf("~")>-1&&isFinite(stopLat)&&!nearPin)routes=[];
     var groups=nearPin?amtsGroups(all):[];
     var amtsHtml="";
     if(groups.length){
@@ -13049,7 +13299,10 @@ document.addEventListener("click",function(e){
   if(g){showStation(g.getAttribute("data-station-gsrtc"),
     {fromGsrtc:true});return}
   var b=e.target.closest?e.target.closest("[data-station]"):null;
-  if(b)showStation(b.getAttribute("data-station"));
+  if(b)showStation(b.getAttribute("data-station"),
+    {key:b.getAttribute("data-station-key")||null,
+     lat:parseFloat(b.getAttribute("data-station-lat")),
+     lon:parseFloat(b.getAttribute("data-station-lon"))});
 });
 /* Double-tap reset for Stations: back to the opening view — Metro
    selected, both searches and any station/AMTS detail cleared, every
