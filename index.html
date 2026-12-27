@@ -6147,7 +6147,8 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       {kind:"amts",base:firstRide.route.base,board:firstRide.board,
        alight:firstRide.alight,routeCode:firstRide.route.id,
        fullStops:firstRide.fullStops,every:firstRide.route.every}:null,
-    highlight:!!opts.highlight};
+    highlight:!!opts.highlight,
+    distinctFinalBuiltIn:!!opts.distinctFinalBuiltIn};
   var fo=followFromLocal(label,opts.summary,plan,legs,fromPoint,toPoint,t);
   fo.detailHtml=html;fo.cardMeta=meta;
   meta.idx=registerFollow(fo);
@@ -6668,7 +6669,7 @@ function enrichApiCardRide(opt,meta,fo){
     }
   }).catch(function(){});
 }
-function busPlanCard(opt,label,from,to){
+function busPlanCard(opt,label,from,to,opts){
   stripSameStopWalks(opt,from,to);
   var fareParts=apiFareParts(opt),fare=farePartsTotal(fareParts);
   /* Header arrival = final leg's arrival (+ egress walk), so it can
@@ -6781,6 +6782,10 @@ function busPlanCard(opt,label,from,to){
     walkM:apiWalkM(opt),rideM:rideM2,
     changes:opt.changes!=null?opt.changes:Math.max(0,apiBusLegs(opt).length-1),
     strip:strip2,liveInfo:liveInfo2,
+    /* tagged so resortOptionCards can tell a supplemented
+       distinct-final built-in card from a Reclaim API card */
+    distinctSupplement:!!(opts&&opts.distinctSupplement),
+    apiCard:!!(opts&&opts.apiCard),
     warnLabel:/partial GPS/i.test(label)};
   var fo2=followFromApi(opt,from,to,label);
   fo2.detailHtml=html;fo2.cardMeta=meta2;
@@ -7354,8 +7359,21 @@ function mixedCandidate(legs){
     busSigs:rides.map(function(l){
       return transitLegSig(l.mode,legRouteKey(l),l.board,l.alight)})};
 }
-function mixedMetroAmts(from,to){
+function mixedMetroAmts(from,to,shownAmtsFinals){
   if(hav(from.lat,from.lon,to.lat,to.lon)<1200)return [];
+  /* Final AMTS numbers already shown: when the best combination
+     ends on one of them, the caller suppresses it as a same-final
+     transfer, so a second candidate ending on a different number
+     must also be planned (Thaltej -> Rancharda Google pin: best
+     mixed was Blue + 51T, suppressed next to direct 51T, and the
+     Blue + 53 that shows for the Rancharda Gam stop never got
+     planned, 27 Dec 2026). */
+  shownAmtsFinals=shownAmtsFinals||[];
+  function finalAmtsBase(cand){
+    var rides=cand.legs.filter(function(l){return l.mode!=="walk"});
+    var last=rides[rides.length-1];
+    return last&&last.mode==="amts"?last.route.base:null;
+  }
   var tt=amtsTimetable();
   var metroNodes=Object.keys(GNODES)
     .map(function(id){return GNODES[id]})
@@ -7393,8 +7411,8 @@ function mixedMetroAmts(from,to){
       /* if the best combination fails the candidate caps
          (e.g. 4 rides), retry without its first AMTS route
          instead of showing no combination at all */
-      var exclA=[];
-      for(var tryA=0;tryA<2;tryA++){
+      var exclA=[],gotA=0;
+      for(var tryA=0;tryA<3&&gotA<2;tryA++){
         var optA=amtsTimetablePlan(from,to,
           exclA.length?exclA:null,{seeds:seeds,seedLegs:1});
         if(!optA||!optA._seedTag)break;
@@ -7405,7 +7423,14 @@ function mixedMetroAmts(from,to){
           return s+(l.wait||0)+l.mins},0);
         var amtsA=amtsOptToLegs(optA,tagA.station,to,tA);
         var candA=mixedCandidate(localLegsA.concat(amtsA.legs));
-        if(candA){out.push(candA);break}
+        if(candA){
+          out.push(candA);gotA++;
+          var finA=finalAmtsBase(candA);
+          /* distinct-final already, or no shown finals to dodge:
+             one candidate is enough */
+          if(!finA||shownAmtsFinals.indexOf(finA)===-1)break;
+          exclA.push(finA);continue;
+        }
         var fbA=optA.legs.filter(function(l){return l.bus})[0];
         if(!fbA)break;
         exclA.push(amtsRouteBase(fbA.bus));
@@ -7435,8 +7460,8 @@ function mixedMetroAmts(from,to){
         });
     });
     if(Object.keys(egress).length){
-      var exclB=[];
-      for(var tryB=0;tryB<2;tryB++){
+      var exclB=[],gotB=0;
+      for(var tryB=0;tryB<3&&gotB<2;tryB++){
         var optB=amtsTimetablePlan(from,to,
           exclB.length?exclB:null,{egress:egress});
         if(!optB||!optB._egressTag)break;
@@ -7449,7 +7474,12 @@ function mixedMetroAmts(from,to){
           var localLegsB=groupLegs(localPlanB,stationB,to);
           candB=mixedCandidate(amtsB.legs.concat(localLegsB));
         }
-        if(candB){out.push(candB);break}
+        if(candB){
+          out.push(candB);gotB++;
+          var finB=finalAmtsBase(candB);
+          if(!finB||shownAmtsFinals.indexOf(finB)===-1)break;
+          exclB.push(finB);continue;
+        }
         var fbB=optB.legs.filter(function(l){return l.bus})[0];
         if(!fbB)break;
         exclB.push(amtsRouteBase(fbB.bus));
@@ -7879,7 +7909,16 @@ function salvageBusCard(opt,from,to,wasMixed){
       list contains no different number at all, one distinct-
       final option is planned from the built-in timetable
       (labelled as such). Thaltej -> Rancharda keeps direct 53,
-      51T and 51sh as distinct options. */
+      51T and 51sh as distinct options. The supplement is judged
+      by a reasonable-time cap (fastest + 90, under 3 h), not
+      absurdVs against the API fastest — its built-in Sunday
+      phase/GTFS offsets read ~97 min for the direct 53 next to
+      the API's 32 min 51T, which silently killed it for the
+      Rancharda Google pin and Vijay Char Rasta (27 Dec 2026,
+      15:12); a rejected candidate retries with the next
+      distinct number, and metro + AMTS likewise plans a second
+      candidate ending on a different number when its best ends
+      on a shown one (Blue + 51T suppressed, Blue + 53 planned). */
 $("planBtn").addEventListener("click",function(){
   var gen=planGen;
   followOptions=[];closeFollow(true);
@@ -8369,7 +8408,7 @@ $("planBtn").addEventListener("click",function(){
       function apiFare(opt){
         return farePartsTotal(apiFareParts(opt));
       }
-      function acceptApi(opt){
+      function acceptApi(opt,distinctSupplement){
         var legs=apiBusLegs(opt);
         if(!legs.length)return false;
         if(!apiOptionUsable(opt,from,to))return false; /* first/last-bus check */
@@ -8400,9 +8439,27 @@ $("planBtn").addEventListener("click",function(){
           return nearIdentical(cand,k);
         });
         if(dup)return false;
-        if(keptPlans.length&&absurdVs(cand,
-             keptPlans.reduce(function(a,k){
-               return k.elapsed<a.elapsed?k:a})))return false;
+        if(keptPlans.length){
+          var fastestKept=keptPlans.reduce(function(a,k){
+            return k.elapsed<a.elapsed?k:a});
+          /* A distinct-final supplement comes from the built-in
+             timetable, whose evenly-spaced Sunday phase and GTFS
+             stop offsets read far slower than the API's departure
+             clocks for the same ride (Thaltej -> Rancharda direct
+             53: ~97 min built-in vs the API's 32 min direct 51T,
+             27 Dec 2026) — judging it by absurdVs against the API
+             fastest killed the very number it exists to surface.
+             It is bounded instead by a plain reasonable-time cap:
+             within 90 min of the fastest shown plan and under
+             3 h, a different direct number is a real option on a
+             sparse Sunday service, labelled built-in timetable
+             (and long-wait when its wait is). Traps far beyond
+             that (202 min next to 65) still stay out. */
+          if(distinctSupplement){
+            if(cand.elapsed>fastestKept.elapsed+90||
+               cand.elapsed>180)return false;
+          }else if(absurdVs(cand,fastestKept))return false;
+        }
         keptPlans.push(cand);return true;
       }
       function apiLabel(opt){
@@ -8451,8 +8508,12 @@ $("planBtn").addEventListener("click",function(){
         [false,true].forEach(function(secondPass){
           opts.forEach(function(o,i){
             if(deferred[i]!==secondPass)return;
-            if(out.length<limit&&acceptApi(o))
-              out.push(busPlanCard(o,labelFn(o),from,to));
+            if(out.length<limit&&acceptApi(o)){
+              var lbl=labelFn(o);
+              out.push(busPlanCard(o,lbl,from,to,
+                {apiCard:/beta \/ partial GPS|\(timetable\)/i
+                  .test(lbl)}));
+            }
           });
         });
         return out;
@@ -8507,30 +8568,80 @@ $("planBtn").addEventListener("click",function(){
         /* The reclaim list itself can spend its whole batch on one
            final route number (Vijay Char Rasta -> Rancharda: 51T
            direct, 400 + 51T, 144 + 51T — no 53 / 51sh in the list
-           at all, although both run direct via Thaltej). When the
-           shown AMTS cards are a single card or all end on the
-           same number, plan ONE distinct-final option from the
-           built-in timetable excluding the shown final number(s)
-           and let it compete under the same accept rules; it is
-           labelled built-in timetable, never beta/GPS. One extra
-           timetable search, only in this non-diverse case. */
-        if(!amtsOffline&&amtsCards.length>=1&&amtsCards.length<3&&
+           at all, although both run direct via Thaltej). Whenever
+           fewer than two distinct AMTS final numbers are shown —
+           one card, several cards all ending on the same number,
+           or no AMTS card from the API at all — plan a distinct-
+           final option from the built-in timetable excluding the
+           shown final number(s); labelled built-in timetable,
+           never beta/GPS. If that candidate is rejected (a
+           duplicate, unusable, or past the reasonable-time cap in
+           acceptApi), exclude its final number too and try the
+           next distinct number instead of giving up after one
+           shot — the first built-in candidate is not always the
+           one that can be shown. At most three timetable
+           searches, only in this non-diverse case. */
+        var amtsFinals=[],directAmtsFinals=[];
+        keptPlans.forEach(function(k){
+          var last=k.routeKeys&&k.routeKeys[k.routeKeys.length-1];
+          if(last&&last.indexOf("amts|")===0&&
+             amtsFinals.indexOf(last.slice(5))===-1)
+            amtsFinals.push(last.slice(5));
+          if(k.routeKeys&&k.routeKeys.length===1&&
+             k.routeKeys[0].indexOf("amts|")===0&&
+             directAmtsFinals.indexOf(k.routeKeys[0].slice(5))===-1)
+            directAmtsFinals.push(k.routeKeys[0].slice(5));});
+        /* Also when a second number reaches the destination only
+           by transfer (Vijay Char Rasta -> Rancharda: BRTS 12 +
+           53 at ~102 min from the API, while a direct 53 boards
+           at the same stop): the direct version of a distinct
+           number is the option, so supplement until two distinct
+           direct AMTS numbers are shown. In that case only a
+           single-leg candidate is accepted — another transfer
+           onto an already-shown final adds nothing. */
+        if(!amtsOffline&&directAmtsFinals.length<2&&
            hav(from.lat,from.lon,to.lat,to.lon)>2500){
-          var amtsFinals=[];
-          keptPlans.forEach(function(k){
-            var last=k.routeKeys&&k.routeKeys[k.routeKeys.length-1];
-            if(last&&last.indexOf("amts|")===0&&
-               amtsFinals.indexOf(last.slice(5))===-1)
-              amtsFinals.push(last.slice(5));});
-          if(amtsCards.length<2||amtsFinals.length<2){
+          var exclFinals=directAmtsFinals.slice();
+          var directOnly=amtsFinals.length>=2;
+          for(var suppTry=0;suppTry<3;suppTry++){
+            var distinctOpt=null;
             try{
-              var distinctOpt=amtsTimetablePlan(from,to,
-                amtsFinals.length?amtsFinals:null);
-              if(distinctOpt&&acceptApi(distinctOpt))
-                amtsCards.push(busPlanCard(distinctOpt,
-                  apiSummary(distinctOpt)+" · built-in timetable",
-                  from,to));
+              distinctOpt=amtsTimetablePlan(from,to,
+                exclFinals.length?exclFinals:null);
             }catch(e){}
+            if(!distinctOpt)break;
+            if((!directOnly||apiBusLegs(distinctOpt).length===1)&&
+               acceptApi(distinctOpt,true)){
+              amtsCards.push(busPlanCard(distinctOpt,
+                apiSummary(distinctOpt)+" · built-in timetable",
+                from,to,{distinctSupplement:true}));
+              var dKeys=apiRouteKeys(distinctOpt);
+              var dLast=dKeys[dKeys.length-1];
+              if(dLast&&dLast.indexOf("amts|")===0&&
+                 amtsFinals.indexOf(dLast.slice(5))===-1)
+                amtsFinals.push(dLast.slice(5));
+              /* Keep going until two distinct DIRECT numbers are
+                 shown: when Reclaim's one card is a transfer
+                 (400 + 51T) there is no direct final yet, so the
+                 first supplement can be the direct 51T itself —
+                 stopping there still leaves no 53. Exclude the
+                 number just added and supplement once more. */
+              if(dKeys.length===1&&dLast&&
+                 dLast.indexOf("amts|")===0&&
+                 directAmtsFinals.indexOf(dLast.slice(5))===-1)
+                directAmtsFinals.push(dLast.slice(5));
+              if(directAmtsFinals.length>=2||dKeys.length!==1)break;
+              if(dLast&&dLast.indexOf("amts|")===0&&
+                 exclFinals.indexOf(dLast.slice(5))===-1)
+                exclFinals.push(dLast.slice(5));
+              continue;
+            }
+            var rKeys=apiRouteKeys(distinctOpt);
+            var rLast=rKeys[rKeys.length-1];
+            var rBase=rLast&&rLast.indexOf("amts|")===0
+              ?rLast.slice(5):null;
+            if(!rBase||exclFinals.indexOf(rBase)>-1)break;
+            exclFinals.push(rBase);
           }
         }
         /* Metro + AMTS combinations compete under the same rules
@@ -8541,7 +8652,7 @@ $("planBtn").addEventListener("click",function(){
            absurdly slower than the fastest shown plan. */
         var fastestKept=keptPlans.length?keptPlans.reduce(function(a,k){
           return k.elapsed<a.elapsed?k:a}):null;
-        mixedMetroAmts(from,to).forEach(function(cand){
+        mixedMetroAmts(from,to,amtsFinals).forEach(function(cand){
           if(isRedundantSelfTransfer(localRouteKeys(cand.legs),
                keptPlans.map(function(k){return k.routeKeys})))return;
           var dup=keptPlans.some(function(k){
@@ -8566,13 +8677,30 @@ $("planBtn").addEventListener("click",function(){
              Blue metro Vijay Cross Roads -> Thaltej trap), or
              absurdly slower than the fastest card while winning
              nothing. */
+          /* ...but a combination ending on a number no shown card
+             rides is the distinct option itself: it must be much
+             slower (30 min, not 15) before the dominated gate
+             hides it, or Vijay Char Rasta -> Rancharda loses its
+             only metro + 53 to the direct 51T on every axis. */
+          var candKeys=localRouteKeys(cand.legs);
+          var candFinal=candKeys[candKeys.length-1];
+          var distinctFinal=!!candFinal&&
+            candFinal.indexOf("amts|")===0&&
+            amtsFinals.indexOf(candFinal.slice(5))===-1;
           var dominated=keptPlans.some(function(k){
-            return cand.elapsed>=k.elapsed+15&&
+            return cand.elapsed>=k.elapsed+(distinctFinal?30:15)&&
               cand.walkM>=k.walkM+200&&cand.changes>k.changes&&
               cand.fare>=k.fare});
           if(dominated)return;
+          /* Same apples-to-oranges gap as the supplement: a
+             distinct-final built-in combination (Blue + 53)
+             judged against a Reclaim direct card (51T) on a
+             +45 gate dies on the timetable's pessimistic wait
+             alone (+47-53 min, 27 Dec 2026), so it gets the
+             supplement's +90 reasonable-time cap instead. */
           if(fastestKept&&
-             cand.elapsed>fastestKept.elapsed+45&&
+             cand.elapsed>fastestKept.elapsed+
+               (distinctFinal?90:45)&&
              !winsSomething(cand,fastestKept))return;
           keptPlans.push({sig:cand.key,modeKinds:cand.modeKinds,
             elapsed:cand.elapsed,walkM:cand.walkM,
@@ -8582,7 +8710,8 @@ $("planBtn").addEventListener("click",function(){
             cand.summary+" · built-in timetable",
             {steps:[],changes:cand.changes},from,to,live,
             {summary:cand.summary,legs:cand.legs,
-             changes:cand.changes}));
+             changes:cand.changes,
+             distinctFinalBuiltIn:distinctFinal}));
         });
         var giftEvening=(/gift/.test(norm(from.name)+norm(to.name))||
           hav(from.lat,from.lon,23.15336,72.68555)<2500||
@@ -10046,12 +10175,28 @@ function resortOptionCards(){
     var ch=e.meta.changes||0;
     if(capChanges&&ch>=3)return false;
     var dominated=entries.some(function(o){
-      return o!==e&&((o.meta.changes||0)<=ch&&
+      /* A supplemented distinct-final built-in timetable card
+         (direct 53, or Blue + 53) must not be dominated away by
+         a Reclaim API card (direct 51T) on this gate: the two
+         clocks are not comparable — Reclaim quotes 51T at
+         ~32-50 min while the built-in GTFS timetable quotes 53
+         at ~85-97 min (+47-53 min, Sunday thinning), so the
+         -45 rule hid the supplement the moment it was added
+         (27 Dec 2026), and the +75/1.8x clause would do the
+         same at the far end of its +90 accept cap. acceptApi /
+         the mixed gate already bounded it to a reasonable
+         time; a built-in or local card can still dominate it. */
+      var apiVsSupplement=
+        (e.meta.distinctSupplement||e.meta.distinctFinalBuiltIn)&&
+        (o.meta.apiCard||
+         /beta \/ partial GPS|\(timetable\)/i.test(o.meta.label||""));
+      return o!==e&&!apiVsSupplement&&
+        (((o.meta.changes||0)<=ch&&
         total(o)<total(e)-45&&
         (o.meta.walkM||0)<=(e.meta.walkM||0)+100&&
         (o.meta.fare==null||e.meta.fare==null||
          o.meta.fare<=e.meta.fare))||
-        (total(e)>total(o)+75&&total(e)>total(o)*1.8);});
+        (total(e)>total(o)+75&&total(e)>total(o)*1.8));});
     return !dominated;
   });
   /* gated can only be empty when every transit card is 3+ changes
@@ -10066,14 +10211,20 @@ function resortOptionCards(){
       return total(a)-total(b)||
         (a.meta.walkM||0)-(b.meta.walkM||0)});
     var keep=ranked.slice(0,8);
+    var mustSlot=keep.length-1;
     [entries.slice().sort(function(a,b){
        return (a.meta.walkM||0)-(b.meta.walkM||0)})[0],
      entries.slice().sort(function(a,b){
        return (a.meta.changes||0)-(b.meta.changes||0)||
-         total(a)-total(b)})[0]
+         total(a)-total(b)})[0],
+     /* the distinct-final supplement is retained too — the
+        8-card cap must not undo it on a busy corridor */
+     entries.filter(function(e){
+       return e.meta.distinctSupplement||
+         e.meta.distinctFinalBuiltIn})[0]
     ].forEach(function(must){
-      if(must&&keep.indexOf(must)===-1){
-        keep[keep.length-1]=must;}});
+      if(must&&keep.indexOf(must)===-1&&mustSlot>=0){
+        keep[mustSlot--]=must;}});
     entries.forEach(function(e){
       if(keep.indexOf(e)===-1)e.el.style.display="none"});
     entries=keep;
