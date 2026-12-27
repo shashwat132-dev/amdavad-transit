@@ -4435,6 +4435,11 @@ function serviceLabel(mode,route){
    just after midnight, and tomorrow's first bus is never conjured up
    tonight. */
 var BUS_WAIT_CAP=45; /* sparse-timetable wait cap; dijkstra retries at 60 only when no route at all (below) */
+/* API departure anchors for local BRTS/eBus legs, set for the length
+   of one plan search from that search's timetable-API options (see
+   busApiAnchors below) and cleared when it renders. Empty whenever
+   the API is down, so the built-in average wait stands alone then. */
+var BUS_API_ANCHORS=[];
 function busBoarding(edge,arriveMin){
   var offset=edge.offset||0;
   var expected=edge.route.wait||5;
@@ -4443,10 +4448,11 @@ function busBoarding(edge,arriveMin){
        hourly average wait (fixedWait) */
     expected=arriveMin<1200?9:arriveMin<1320?15:25;
   var label=serviceLabel(edge.mode,edge.route);
-  function result(wait,board,first,last,kind){
+  function result(wait,board,first,last,kind,anchored){
     return {wait:wait,boardMin:board,firstMin:first,lastMin:last,kind:kind,
       mode:edge.mode,label:label,towards:edge.towards,
-      approx:!!edge.approxWindow,headway:edge.route.every||null};
+      approx:!!edge.approxWindow,headway:edge.route.every||null,
+      anchored:!!anchored};
   }
   if(edge.departures&&edge.departures.length){
     var deps=edge.departures,firstDep=deps[0]+offset,lastDep=deps[deps.length-1]+offset;
@@ -4483,6 +4489,44 @@ function busBoarding(edge,arriveMin){
       return result(first-arriveMin,first,first,last,"first");
     }
     var board=Math.min(arriveMin+expected,last);
+    /* One clock per BRTS/eBus route number, the AMTS rule (item 32)
+       extended to the local graph (27 Dec 2026): a local leg's
+       average wait (half the headway, phase invented) could board
+       a GTS-12 / BRTS 15 that the timetable API's direct card says
+       is not due at an upstream stop for half an hour — Yellow +
+       GTS-12 and BRTS 8 + 15 both beat their direct API cards on
+       that phantom. When the API gives a boarding clock for this
+       number/direction, the local leg boards the same physical
+       bus at its own stop (anchor clock plus the stop-offset
+       difference) or a headway multiple of it, never a departure
+       implying an earlier future bus at the API's stop. Listed-
+       departure legs returned above and first-bus waits are exact
+       already and stay unanchored; metro/GSRTC have no API clock
+       to anchor to and keep their own estimates. */
+    if((edge.mode==="brts"||edge.mode==="ebus")&&
+       BUS_API_ANCHORS.length&&!edge.route.limited&&
+       !edge.route.gnluBus){
+      var dep=anchoredBusBoardClock(edge,arriveMin);
+      if(dep!=null){
+        if(dep>last+3){
+          /* the anchored grid has no bus left in this window at
+             this stop (last bus already passed in phase, or the
+             next slot falls in a midday charging gap): the next
+             window's first bus is the only honest boarding, under
+             the same wait cap as a first-bus wait */
+          var next=cands[j+1];
+          if(next&&next[0]-arriveMin<=
+             Math.min(BUS_WAIT_CAP,Math.max(30,expected*2)))
+            return result(next[0]-arriveMin,next[0],next[0],
+              next[1],"first");
+          return null;
+        }
+        if(dep-arriveMin>BUS_WAIT_CAP)return null; /* sparse cap */
+        board=Math.min(dep,last); /* offset rounding at the last bus */
+        return result(Math.max(0,board-arriveMin),board,first,last,
+          "normal",true);
+      }
+    }
     return result(board-arriveMin,board,first,last,"normal");
   }
   return null;
@@ -4692,7 +4736,7 @@ BRTS_SEQ.forEach(function(r){
        on Camp Hanuman -> Airport Circle, so the floor, not the printed
        minute, sets that leg (audit 20 Dec 2026) */
     gEdge("B:"+norm(a[0]),"B:"+norm(b[0]),{mode:"brts",service:"brts:"+r.id,route:r,
-      towards:r.towards,mins:mins,dist:d,offset:a[3],
+      towards:r.towards,mins:mins,dist:d,offset:a[3],boardName:a[0],
       windows:routeWindows("brts",r),departures:BRTS_DEPARTURES[r.id]||null});
   }
 });
@@ -4713,7 +4757,7 @@ EBUS_SEQ.forEach(function(r){
     var mins=Math.max(0.7,b[3]-a[3],d/650);
     gEdge("E:"+norm(a[0]),"E:"+norm(b[0]),{mode:"ebus",
       service:"ebus:"+r.id+"|"+r.towards,route:r,towards:r.towards,mins:mins,dist:d,
-      offset:a[3],windows:routeWindows("ebus",r),
+      offset:a[3],boardName:a[0],windows:routeWindows("ebus",r),
       departures:r.departures||null,approxWindow:!r.hours});
   }
 });
@@ -7338,6 +7382,166 @@ function amtsAnchoredBoardClock(anchors,info,readyClock){
     var guard=0;
     while(dep-offDiff>a.accessClock+1&&
           dep-offDiff<a.clock-3&&guard++<12)dep+=head;
+    /* A slot more than one headway before the anchor bus is only
+       trustworthy when the previous slot is too (its implied pass
+       at the API stop is not in the invented window above):
+       otherwise the grid phase/headway disagrees with the listed
+       next departure — BRTS 15 every ~15 listed vs a grid slot
+       implying a bus at the API stop 15 min before the listed
+       one, after the API rider arrived — and the anchor bus is
+       the first departure that certainly exists. */
+    if(dep<anchorAtC-head&&a.clock-head>a.accessClock+1&&
+       a.clock-head<a.clock-3)dep=anchorAtC;
+    if(best==null||dep>best)best=dep;
+  });
+  return best;
+}
+/* The same one-clock rule for local BRTS/eBus legs (27 Dec 2026,
+   Gemini all-modes test): Metro, GSRTC and AMTS were clean, but
+   Yellow + eBus GTS-12 (local average wait) beat the direct API
+   GTS-12 card and BRTS 8 + BRTS 15 beat direct API BRTS 15 — the
+   local graph priced the final leg at half its headway with an
+   invented phase, while the API card carried the listed next
+   departure. Every BRTS/eBus boarding clock in this search's API
+   options (direct or transfer leg — either is a real listed
+   departure of that number) anchors the number: busBoarding()
+   snaps a local leg on the same number/direction to that trip
+   grid at its own stop. An anchor is usable only when the leg's
+   boarding stop sits on an embedded sequence for the number, so
+   stop offsets are known; airport workings anchor only airport
+   legs (plain 15 and 15D-IA are different buses), and a short
+   working never anchors a leg riding past its terminus. */
+function seqStopPositions(seq){
+  if(!seq._stopPos){
+    seq._stopPos={};
+    seq.stops.forEach(function(s,i){
+      var k=stopKey(s[0]);
+      (seq._stopPos[k]=seq._stopPos[k]||[]).push(i);});
+  }
+  return seq._stopPos;
+}
+function anchorSeqForLeg(kind,leg){
+  var seqs=kind==="ebus"?EBUS_SEQ:BRTS_SEQ;
+  var key=busRouteBase(leg.bus,kind),best=null;
+  seqs.forEach(function(r){
+    var rKey=kind==="ebus"?norm(r.code||r.id)
+      :(r.base||(r.id.match(/^\d+/)||[r.id])[0]);
+    if(rKey!==key)return;
+    var pos=seqStopPositions(r);
+    var boards=pos[stopKey(leg.board)]||[];
+    var alights=pos[stopKey(leg.alight)]||[];
+    var towards=pos[stopKey(leg.towards||"")]||[];
+    boards.forEach(function(bi){
+      var ai=-1;
+      alights.forEach(function(x){if(ai<0&&x>bi)ai=x});
+      var ti=-1;
+      towards.forEach(function(x){if(ti<0&&x>bi)ti=x});
+      if(ai<0&&ti<0)return; /* other direction / not this variant */
+      var score=(r.id===leg.bus?-10000:0)+
+        (ti>-1?-1000:0)+((ai>-1?ai:ti)-bi)-(r.trips||0)/100;
+      if(!best||score<best.score)
+        best={score:score,seq:r,boardPos:bi,
+          alightPos:ai,towardsPos:ti};
+    });
+  });
+  return best;
+}
+function busApiAnchors(busOpts){
+  var out=[],seen={},now=planNowMin();
+  (busOpts||[]).forEach(function(o){
+    if(!o||o._offline)return;
+    var ready=now;
+    (o.legs||[]).forEach(function(l){
+      if(!l.bus){ready+=l.walk_min||0;return}
+      var clock=apiClockMin(l.board_at,ready);
+      var arrive=apiClockMin(l.arrive_at,clock!=null?clock:ready);
+      var accessClock=ready;
+      if(arrive!=null)ready=arrive;
+      var kind=legKind(l);
+      if(kind!=="brts"&&kind!=="ebus")return;
+      if(l._offline||clock==null||clock<now-5||clock>now+180)return;
+      if(!apiLegCheck(l).ok)return;
+      var found=anchorSeqForLeg(kind,l);
+      if(!found)return;
+      var key=busRouteBase(l.bus,kind);
+      var sig=kind+"|"+key+"|"+stopKey(l.board)+"|"+clock;
+      if(seen[sig])return;seen[sig]=true;
+      out.push({kind:kind,key:key,bus:l.bus,board:l.board,
+        alight:l.alight,towards:l.towards,clock:clock,
+        accessClock:accessClock,every:l.every_min||null,
+        seq:found.seq,boardPos:found.boardPos,
+        boardOff:found.seq.stops[found.boardPos][3],
+        reachPos:found.towardsPos>-1?found.towardsPos
+          :found.alightPos,
+        airport:isAirportApiLeg(l)});
+    });
+  });
+  /* indexed by kind|number: busBoarding runs per graph expansion,
+     so it must not scan every anchor for every boarding */
+  out._byKey={};
+  out.forEach(function(a){
+    var k=a.kind+"|"+a.key;
+    (out._byKey[k]=out._byKey[k]||[]).push(a);});
+  return out;
+}
+/* Boarding clock at this edge's stop for a local BRTS/eBus leg,
+   snapped to the API trip grid for its number; null when no anchor
+   matches this number/direction/terminus. Several anchors must
+   all hold, so the latest consistent departure wins — the AMTS
+   rule in amtsAnchoredBoardClock, on embedded sequence offsets. */
+function anchoredBusBoardClock(edge,readyClock){
+  var kind=edge.mode;
+  var key=kind==="brts"?edge.route.base
+    :norm(edge.route.code||edge.route.id);
+  var boardKey=edge._boardKey||
+    (edge._boardKey=stopKey(edge.boardName||""));
+  var terminusKey=stopKey(edge.route.towards||"");
+  var best=null;
+  var anchors=BUS_API_ANCHORS._byKey
+    ?(BUS_API_ANCHORS._byKey[kind+"|"+key]||[])
+    :BUS_API_ANCHORS;
+  anchors.forEach(function(a){
+    if(a.kind!==kind||a.key!==key)return;
+    if(!!edge.route.airport!==!!a.airport)return;
+    var pos=seqStopPositions(a.seq);
+    var boards=pos[boardKey]||[];
+    if(!boards.length)return;
+    /* circular routes pass a stop twice: the occurrence whose
+       offset matches this edge's own sequence offset is the lap
+       being boarded */
+    var bi=boards[0];
+    boards.forEach(function(x){
+      if(Math.abs(a.seq.stops[x][3]-(edge.offset||0))<
+         Math.abs(a.seq.stops[bi][3]-(edge.offset||0)))bi=x;});
+    var terminusPos=-1;
+    (pos[terminusKey]||[]).forEach(function(x){
+      if(terminusPos<0&&x>bi)terminusPos=x});
+    if(terminusPos<0&&a.seq!==edge.route)return;
+    if(terminusPos>-1&&a.reachPos>-1&&terminusPos>a.reachPos)
+      return; /* anchor bus ends before this leg's terminus */
+    var offDiff=a.seq.stops[bi][3]-a.boardOff;
+    var anchorAtBoard=a.clock+offDiff;
+    /* Grid spacing is the API's own headway for the anchored
+       departure, as in the AMTS rule: the embedded trips-derived
+       every can read tighter than the listed service (BRTS 15:
+       ~14 embedded vs ~15 listed), and a tighter grid invents a
+       bus at the API stop between listed departures that the
+       guard below cannot see. Embedded/local every is only the
+       fallback when the API gives no headway. */
+    var head=a.every||a.seq.every||edge.route.every||20;
+    if(head<5)head=5;
+    var dep=anchorAtBoard+
+      Math.ceil((readyClock-0.5-anchorAtBoard)/head)*head;
+    var guard=0;
+    while(dep-offDiff>a.accessClock+1&&
+          dep-offDiff<a.clock-3&&guard++<12)dep+=head;
+    /* same backward-extrapolation guard as the AMTS rule above:
+       a slot over one headway before the anchor bus stands only
+       when the previous slot's implied pass at the API stop is
+       not an invented bus; otherwise the anchor bus is the first
+       departure that certainly exists */
+    if(dep<anchorAtBoard-head&&a.clock-head>a.accessClock+1&&
+       a.clock-head<a.clock-3)dep=anchorAtBoard;
     if(best==null||dep>best)best=dep;
   });
   return best;
@@ -8130,7 +8334,25 @@ function salvageBusCard(opt,from,to,wasMixed){
       therefore arrives with the direct bus and is suppressed as a
       same-final transfer instead of winning on a phantom phase;
       catching the previous bus downstream, where it has genuinely
-      passed the API stop, stays allowed. */
+      passed the API stop, stays allowed.
+   33. One clock per BRTS/eBus number (27 Dec 2026): the AMTS rule
+      above, extended to the local graph after Gemini's all-modes
+      test found Metro/GSRTC/AMTS clean but Yellow + eBus GTS-12
+      and BRTS 8 + BRTS 15 beating their direct API cards — local
+      legs priced the final bus at half its headway with an
+      invented phase. Local BRTS/eBus boarding now snaps to the
+      API's boarding clock for the same number/direction (direct
+      or transfer leg) at its own stop, in the graph search
+      itself, so route choice and labels use the anchored wait;
+      airport workings anchor only airport legs, short workings
+      never anchor past their terminus, listed departures and
+      first-bus waits stay exact, and an anchored wait past the
+      sparse cap or the last bus routes around instead of
+      inventing a bus. A local transfer onto a number the API
+      rides direct is then suppressed to More options under the
+      same genuinely-better exceptions as AMTS same-final
+      transfers. Anchored boardings are fixed clocks for routed
+      walks, like API legs. */
 $("planBtn").addEventListener("click",function(){
   var gen=planGen;
   followOptions=[];closeFollow(true);
@@ -8198,6 +8420,13 @@ $("planBtn").addEventListener("click",function(){
         }catch(e){}
       }
       busOpts.forEach(function(o){stripSameStopWalks(o,from,to)});
+      /* Anchor local BRTS/eBus legs to this search's API departure
+         clocks before any local profile runs, so route choice,
+         waits, labels and order all use the one clock per number
+         (busBoarding / busApiAnchors). Cleared after rendering;
+         with the API down there are no anchors and the built-in
+         average wait stands, labelled timetable estimate. */
+      BUS_API_ANCHORS=busPlanDown?[]:busApiAnchors(busOpts);
       live=liveBrts;
       var liveDown=!liveOk.brts;
       var notes="";
@@ -8602,6 +8831,50 @@ $("planBtn").addEventListener("click",function(){
       localCards.sort(function(a,b){
         return a.elapsed-b.elapsed||a.walkM-b.walkM||
           a.changes-b.changes});
+      /* A local transfer onto a BRTS/eBus number the API already
+         rides direct (Yellow + GTS-12 next to direct GTS-12,
+         BRTS 8 + 15 next to direct 15) is not a distinct main-list
+         option once its final leg is anchored to the API clock:
+         it now arrives with the direct bus, so the same-final
+         rule that suppresses 400 + 51T next to direct 51T applies
+         here too, with the same genuinely-better exceptions
+         (arrives >5 min earlier on the anchored clock — catching
+         the previous bus downstream is real — walks >=200 m less,
+         or costs >=Rs5 less). Suppressed cards go to More options,
+         not the bin. Only when the direct API card will actually
+         be considered for a main slot (usable, among the first
+         pure options collectApi takes, not absurd against the
+         fastest local plan) — otherwise the transfer stays. */
+      if(localCards.length&&!busPlanDown){
+        var pureEarly=busOpts.filter(function(o){
+          var k=apiBusLegs(o).map(legKind);
+          return k.length&&k.indexOf("amts")===-1;
+        }).sort(function(a,b){
+          var ae=apiBusLegs(a).map(legKind).indexOf("ebus")>-1?0:1;
+          var be=apiBusLegs(b).map(legKind).indexOf("ebus")>-1?0:1;
+          return ae-be||apiElapsedMin(a)-apiElapsedMin(b);
+        });
+        var apiDirects=pureEarly.slice(0,3).filter(function(o){
+          return apiBusLegs(o).length===1&&
+            apiOptionUsable(o,from,to);
+        }).map(function(o){
+          return {routeKeys:apiRouteKeys(o),
+            elapsed:apiElapsedMin(o),walkM:apiWalkM(o),changes:0,
+            fare:farePartsTotal(apiFareParts(o))};
+        }).filter(function(d){
+          return !absurdVs(d,localCards[0])});
+        if(apiDirects.length)
+          localCards=localCards.filter(function(c){
+            var fin=c.routeKeys[c.routeKeys.length-1];
+            if(c.routeKeys.length<2||!fin||
+               (fin.indexOf("brts|")!==0&&
+                fin.indexOf("ebus|")!==0))return true;
+            var dup=apiDirects.some(function(d){
+              return redundantSameFinalTransfer(c,d)});
+            if(dup)offerLocalMore(c);
+            return !dup;
+          });
+      }
       /* Any same-route self-transfer that reached the card list
          (combination/API-built legs bypass the graph guard) is
          dropped here, before any card is rendered. */
@@ -9145,6 +9418,7 @@ $("planBtn").addEventListener("click",function(){
       box.scrollIntoView({behavior:"smooth",block:"start"});
       resortOptionCards(); /* clock order from the first paint */
       refineOptionCards();
+      BUS_API_ANCHORS=[]; /* anchors belong to this search only */
     });
   }).catch(function(){
     if(gen!==planGen)return; /* reset while planning */
@@ -9404,6 +9678,13 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
         ?l.route:null,
       fullStops:l.fullStops||null,
       _amtsEnriched:!!(l.mode==="amts"&&l.fullStops),
+      /* an anchored BRTS/eBus boarding is a listed departure, like
+         an API leg's: road-routed walk deltas absorb into its
+         wait instead of shifting it off the trip grid. Its own
+         flag, not _fixedClock: that also marks timetable steps
+         whose dist is straight-line for ride-km purposes, while a
+         local leg's dist is already the stop-to-stop path */
+      _anchoredClock:!!(check&&check.anchored),
       routeCode:l.route&&l.route.id?l.route.id:null};
   });
   if(!steps.length){
@@ -10262,13 +10543,25 @@ function shiftStepClocks(opt){
     var delta=(st.routedWalk&&st.origMins!=null)
       ?st.mins-st.origMins:0;
     if(st._baseStart!=null)st.startClockMin=st._baseStart+cum;
-    if(st._fixedClock){
+    if(st._fixedClock||st._anchoredClock){
       /* timetable departure does not move because the walk to it
          routed longer — the wait absorbs the difference, and
-         downstream clocks re-anchor to the fixed arrival */
-      if(st._baseBoard!=null)st.boardClockMin=st._baseBoard;
-      if(st._baseAlight!=null)st.alightClockMin=st._baseAlight;
-      cum=0;
+         downstream clocks re-anchor to the fixed arrival. If the
+         routed walk grows past the wait, that bus is missed: the
+         boarding jumps a whole headway to the next listed slot,
+         never a shifted departure between slots. */
+      var board=st._baseBoard,alight=st._baseAlight,guard=0;
+      while(board!=null&&st.startClockMin!=null&&st.everyMin&&
+            board<st.startClockMin-0.5&&guard++<12){
+        board+=st.everyMin;
+        if(alight!=null)alight+=st.everyMin;
+      }
+      if(board!=null)st.boardClockMin=board;
+      if(alight!=null)st.alightClockMin=alight;
+      if(st.boardClockMin!=null&&st.startClockMin!=null)
+        st.wait=Math.max(0,st.boardClockMin-st.startClockMin);
+      cum=(alight!=null&&st._baseAlight!=null)
+        ?alight-st._baseAlight:0;
     }else{
       if(st._baseBoard!=null)st.boardClockMin=st._baseBoard+cum;
       if(st._baseAlight!=null)st.alightClockMin=st._baseAlight+cum+delta;
@@ -10342,6 +10635,15 @@ function patchDetailHtml(rootEl,opt){
           par.textContent=par.textContent.replace(
             /arrive ~\d{1,2}:\d{2} [ap]m/,
             "arrive ~"+fmtMinOfDay(st.alightClockMin));
+        /* a fixed-clock boarding absorbed the routed-walk delta
+           into its wait (or jumped a headway): quote that wait,
+           not the pre-routing one */
+        if((st._fixedClock||st._anchoredClock)&&st.wait!=null)
+          par.textContent=par.textContent
+            .replace(/allow ~\d+ min wait/,
+              "allow ~"+Math.round(st.wait)+" min wait")
+            .replace(/wait ~\d+ min/,
+              "wait ~"+Math.round(st.wait)+" min");
         return;
       }
       if(st.boardClockMin!=null)
