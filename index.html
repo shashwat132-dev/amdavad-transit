@@ -1465,6 +1465,41 @@ function autoMins(d){return Math.max(3,Math.round(d/420))}
    routed distance. Routed (real-road) distances use plain /83. */
 function walkMins(d){return d*1.2/83}
 function connectorMode(d){return d>MAX_WALK_STRETCH_M?"auto":"walk"}
+/* Sabarmati barrier for unverified walks (27 Dec 2026): a straight
+   line between banks (Vallabh Sadan -> Shahpur, Paldi Riverfront ->
+   Jamalpur) read as a 12-19 min walk across the river on the first
+   card, before road routing corrected it. If the segment crosses
+   the river centreline, cost it via the nearest bridge instead;
+   beside a bridge (Atal/Ellis, Nehru, Gandhi, Subhash) the via
+   distance is ~the straight line, so those walks stay as they were.
+   Verified walks are exempt — they already carry the real distance. */
+var SABARMATI_LINE=[[22.985,72.585],[22.995,72.580],[23.005,72.575],
+  [23.015,72.572],[23.025,72.572],[23.035,72.574],[23.045,72.575],
+  [23.055,72.578],[23.065,72.581],[23.075,72.582],[23.085,72.588],
+  [23.095,72.594],[23.105,72.605],[23.115,72.613],[23.125,72.620],
+  [23.135,72.628]];
+var SABARMATI_BRIDGES=[[23.105,72.610],[23.0685,72.5785],[23.0585,72.5835],
+  [23.0395,72.5765],[23.0285,72.5735],[23.0235,72.5725],[23.0115,72.5715],
+  [22.9995,72.5765],[22.989,72.582]];
+function riverWalkM(aLat,aLon,bLat,bLon){
+  function cross(oLat,oLon,pLat,pLon,qLat,qLon){
+    return (pLon-oLon)*(qLat-oLat)-(pLat-oLat)*(qLon-oLon);}
+  var crosses=false;
+  for(var i=0;i<SABARMATI_LINE.length-1&&!crosses;i++){
+    var c=SABARMATI_LINE[i],d=SABARMATI_LINE[i+1];
+    var d1=cross(c[0],c[1],d[0],d[1],aLat,aLon),
+        d2=cross(c[0],c[1],d[0],d[1],bLat,bLon),
+        d3=cross(aLat,aLon,bLat,bLon,c[0],c[1]),
+        d4=cross(aLat,aLon,bLat,bLon,d[0],d[1]);
+    crosses=((d1>0)!==(d2>0))&&((d3>0)!==(d4>0));
+  }
+  if(!crosses)return null;
+  var straight=hav(aLat,aLon,bLat,bLon),via=Infinity;
+  SABARMATI_BRIDGES.forEach(function(br){
+    via=Math.min(via,hav(aLat,aLon,br[0],br[1])+
+      hav(br[0],br[1],bLat,bLon));});
+  return via<=straight*1.15+100?straight:via;
+}
 function gmaps(name,lat,lon){return "https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(name+" Ahmedabad")+"&center="+lat+","+lon}
 
 /* ---------- data: metro — GMRC lines (54 operating stations); station
@@ -1999,7 +2034,8 @@ var STATION_SEARCH_ALIASES={"gurukulroad":"shreeswaminarayangurukul",
   "junakoba":"mahavirpuram",
   "rto":"rtocircle","rtoahmedabad":"rtocircle",
   "ahmedabadrto":"rtocircle",
-  "rtogandhinagar":"rto","gandhinagarrto":"rto"};
+  "rtogandhinagar":"rto","gandhinagarrto":"rto",
+  "gitamandir":"geetamandir","pdpu":"pdeu"};
 function findStation(text){
   var k=norm(text);
   if(STATION_SEARCH_ALIASES[k]&&STATIONS[STATION_SEARCH_ALIASES[k]])
@@ -4305,6 +4341,7 @@ function serviceLabel(mode,route){
    that reaches a late stop after midnight (101-C) can still be caught
    just after midnight, and tomorrow's first bus is never conjured up
    tonight. */
+var BUS_WAIT_CAP=45; /* sparse-timetable wait cap; dijkstra retries at 60 only when no route at all (below) */
 function busBoarding(edge,arriveMin){
   var offset=edge.offset||0;
   var expected=edge.route.wait||5;
@@ -4325,7 +4362,9 @@ function busBoarding(edge,arriveMin){
       for(var i=0;i<deps.length;i++){
         var dep=deps[i]+offset+s;
         if(dep<arriveMin)continue;
-        if(dep-arriveMin>60)return null; /* next listed bus too far: route around */
+        /* next listed bus too far: route around (first bus of the
+           day keeps the old hour: waiting for it is legitimate) */
+        if(dep-arriveMin>((i===0&&s===0)?60:BUS_WAIT_CAP))return null;
         return result(dep-arriveMin,dep,firstDep+s,lastDep+s,
           i===0&&arriveMin<dep?"first":"normal");
       }
@@ -4343,7 +4382,11 @@ function busBoarding(edge,arriveMin){
     var first=cands[j][0],last=cands[j][1];
     if(arriveMin>last)continue;
     if(arriveMin<first){
-      if(first-arriveMin>60)return null;
+      /* first window of the day keeps the old hour; a midday
+         charging-gap restart (GTS-19 at Shantigram, 55 min wait
+         into a 3 h detour, 27 Dec 2026) gets the tighter cap */
+      if(first-arriveMin>(first===wins[0][0]+offset?60
+         :Math.min(BUS_WAIT_CAP,Math.max(30,expected*2))))return null;
       return result(first-arriveMin,first,first,last,"first");
     }
     var board=Math.min(arriveMin+expected,last);
@@ -4825,6 +4868,8 @@ var VERIFIED_WALKS=[
   {ids:["G:indirabridge",null],pts:[[23.08592,72.62991],[23.0734,72.6266]],dist:2600,toNote:"Indira Bridge is not a walk-in airport drop-off: Terminal 1 is ~2.6 km by road via Airport Circle (estimate), across the airport perimeter — take an auto from Indira Bridge, or stay on transit to the Terminal 1 BRTS stop (15/18).",fromNote:"Indira Bridge is ~2.6 km by road via Airport Circle (estimate), across the airport perimeter — take an auto, or the Terminal 1 BRTS stop (15/18) instead of walking."},
   {ids:["E:indiracircle",null],pts:[[23.08592,72.62991],[23.07177,72.62108]],dist:2700,toNote:"Indira Circle is not a walk-in airport drop-off: the Terminal 1 BRTS stop is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto from Indira Circle instead.",fromNote:"Indira Circle is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto instead of walking."},
   {ids:["G:indirabridge",null],pts:[[23.08592,72.62991],[23.07177,72.62108]],dist:2700,toNote:"Indira Bridge is not a walk-in airport drop-off: the Terminal 1 BRTS stop is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto from Indira Bridge instead.",fromNote:"Indira Bridge is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto instead of walking."},
+  {ids:["E:indiracircle",null],pts:[[23.08592,72.62991],[23.07472,72.6242]],dist:2700,toNote:"Indira Circle is not a walk-in airport drop-off: Terminal 2 is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto from Indira Circle, or stay on transit to Terminal 1 BRTS (15/18) + the free inter-terminal shuttle.",fromNote:"Indira Circle is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto, or the free shuttle to Terminal 1 BRTS (15/18) instead of walking."},
+  {ids:["G:indirabridge",null],pts:[[23.08592,72.62991],[23.07472,72.6242]],dist:2700,toNote:"Indira Bridge is not a walk-in airport drop-off: Terminal 2 is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto from Indira Bridge, or stay on transit to Terminal 1 BRTS (15/18) + the free inter-terminal shuttle.",fromNote:"Indira Bridge is ~2.7 km by road via Airport Circle (estimate), across the airport perimeter — take an auto, or the free shuttle to Terminal 1 BRTS (15/18) instead of walking."},
   {ids:["B:airportcircle",null],pts:[[23.08132,72.6164],[23.0734,72.6266]],dist:1750,via:[[23.0773,72.62611]],toNote:"Airport Circle is not a shortcut to Terminal 1 (~1.75 km by road, estimate). Stay on the bus to the Terminal 1 BRTS stop instead.",fromNote:"For BRTS, board at the Terminal 1 stop — Airport Circle is ~1.75 km on foot (estimate)."},
   {ids:["E:indiracircle","B:airportcircle"],pts:[[23.08592,72.62991],[23.08132,72.6164]],dist:1900,via:[[23.0845,72.622]],toNote:"~1.9 km by road along the airport perimeter (estimate), not the 1.5 km straight line — an auto is usually better for this stretch.",fromNote:"~1.9 km by road along the airport perimeter (estimate), not the 1.5 km straight line — an auto is usually better for this stretch."},
   {ids:["B:saijpurtowers",null],pts:[[23.06142,72.63985],[23.0734,72.6266]],dist:3000,toNote:"No direct walk: the airport perimeter is between Saijpur Towers and Terminal 1 — ~3.0 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto.",fromNote:"No direct walk: the airport perimeter is between Terminal 1 and Saijpur Towers — ~3.0 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto."},
@@ -4832,7 +4877,8 @@ var VERIFIED_WALKS=[
   {ids:["G:krishnanagarworkshop",null],pts:[[23.06419,72.64273],[23.0734,72.6266]],dist:3000,toNote:"No direct walk: the airport perimeter is between Krishnanagar Workshop and Terminal 1 — ~3.0 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto.",fromNote:"No direct walk: the airport perimeter is between Terminal 1 and Krishnanagar Workshop — ~3.0 km by road (estimate). Use the Terminal 1 BRTS stop (15/18) or an auto."}
 ];
 /* aId/bId may be null for a bare point; a bare end matches a table
-   end when it sits within 120 m of it (the station pin itself).
+   end within 120 m for short hub walks, 350 m for long/barrier
+   walks (campus, hospital and terminal pins sit that far off).
    With several table entries round one hub (Geeta Mandir, Ranip,
    Sabarmati), the closest bare-end match wins, not the first. */
 var VERIFIED_BY_IDS={};
@@ -4867,7 +4913,7 @@ function verifiedWalkM(aId,aLat,aLon,bId,bLat,bLon){
         if(id){if(id!==w.ids[k]){ok=false;break}}
         else{
           var d=hav(ends[e][1],ends[e][2],w.pts[k][0],w.pts[k][1]);
-          var maxD=w.dist>MAX_WALK_STRETCH_M?350:120;
+          var maxD=w.dist>=1400?350:120; /* long/barrier walks: campus/terminal pins sit up to ~320 m off the table end (T2 Arrivals) */
           if(d>maxD){ok=false;break}
           score+=d;
         }
@@ -4893,9 +4939,10 @@ function verifiedWalkInfo(aLat,aLon,bLat,bLon){
       var p=rev?[w.pts[1],w.pts[0]]:w.pts;
       var da=hav(aLat,aLon,p[0][0],p[0][1]);
       var db=hav(bLat,bLon,p[1][0],p[1][1]);
-      var barrier=w.dist>MAX_WALK_STRETCH_M;
+      var barrier=w.dist>MAX_WALK_STRETCH_M,longW=w.dist>=1400;
       if((barrier?(da<=350&&db<=350&&da+db<=450)
-                  :(da<=220&&db<=220&&da+db<=160))&&da+db<bestScore){
+          :longW?(da<=350&&db<=350&&da+db<=450)
+                :(da<=220&&db<=220&&da+db<=160))&&da+db<bestScore){
         bestScore=da+db;best={w:w,rev:!!rev};
       }
     }
@@ -4935,6 +4982,8 @@ function verifiedWalkPts(info,a,b){
        terminal, 1.34 km straight / ~1.9 km walk) — cost it at the
        real distance instead of pretending there is no walk, or
        worse, a short one */
+    if(real==null){var river=riverWalkM(A.lat,A.lon,B.lat,B.lon);
+      if(river!=null)d=river;}
     if(d>limit&&real==null)continue;
     if(real!=null)d=real;
     var mins=Math.max(1,real!=null?d/83:walkMins(d));
@@ -4966,9 +5015,12 @@ function accessEdges(point,isOrigin){
   });
   return near.map(function(c){
     var real=verifiedWalkM(null,point.lat,point.lon,c.n.id,c.n.lat,c.n.lon);
+    var dist=c.d;
+    if(real==null){var river=riverWalkM(point.lat,point.lon,c.n.lat,c.n.lon);
+      if(river!=null)dist=river;}
     var e={mode:"walk",service:"walk",
-      mins:Math.max(0.5,real!=null?real/83:walkMins(c.d)),
-      dist:real!=null?real:c.d,access:true};
+      mins:Math.max(0.5,real!=null?real/83:walkMins(dist)),
+      dist:real!=null?real:dist,access:true};
     if(isOrigin){e.to=c.n.id;return {from:"ORIGIN",edge:e}}
     e.to="DEST";return {from:c.n.id,edge:e};
   });
@@ -5020,6 +5072,22 @@ function hasMicroHop(legs){
     return l.mode!=="walk"&&isMicroHop(l.wait||0,l.mins,l.dist)});
 }
 function dijkstra(fromPoint,toPoint,profile){
+  var plan=dijkstraSearch(fromPoint,toPoint,profile);
+  /* No route at all under the 45 min sparse-wait cap: retry at the
+     old 60 so a legitimate long wait with no alternative (sparse
+     outer eBus, GIFT City electric) still plans instead of reading
+     as no service. When any route exists the tighter cap stands,
+     so the long-wait detour cannot win. */
+  if(plan||profile.collectNodes||BUS_WAIT_CAP>45)return plan;
+  BUS_WAIT_CAP=60;
+  try{var retry=dijkstraSearch(fromPoint,toPoint,profile);
+    /* a many-change long-wait chain is the detour trap itself
+       (Nirma -> Gita Mandir via a 54 min GTS-20 wait), not a
+       legitimate sparse service: keep no-route over that */
+    return retry&&retry.changes<=1?retry:null;}
+  finally{BUS_WAIT_CAP=45}
+}
+function dijkstraSearch(fromPoint,toPoint,profile){
   var extra={};
   accessEdges(fromPoint,true).concat(accessEdges(toPoint,false)).forEach(function(x){
     (extra[x.from]=extra[x.from]||[]).push(x.edge)});
@@ -5027,6 +5095,9 @@ function dijkstra(fromPoint,toPoint,profile){
   var directReal=verifiedWalkM(null,fromPoint.lat,fromPoint.lon,
     null,toPoint.lat,toPoint.lon);
   if(directReal!=null)direct=directReal;
+  else{var directRiver=riverWalkM(fromPoint.lat,fromPoint.lon,
+      toPoint.lat,toPoint.lon);
+    if(directRiver!=null)direct=directRiver;}
   /* an unverified point-to-point "walk" is capped at 2 km
      straight-line like access walks — past that it can cross a
      river/highway with no crossing (Palaj Gam, 26 Dec 2026) */
@@ -7710,7 +7781,7 @@ $("planBtn").addEventListener("click",function(){
          also be true: Least walking walks less, Cheapest is cheaper,
          Fewest changes changes less than Fastest. */
       var profiles=[
-        ["Fastest",{walkW:1,longWalkW:1.2,brtsW:1,change:3}],
+        ["Fastest",{walkW:1,longWalkW:1.2,brtsW:1,change:7}],
         ["Least walking",{walkW:3,longWalkW:4,brtsW:1,change:4}],
         ["Less walking",{walkW:2,longWalkW:3,brtsW:1,change:8}],
         ["Fewest changes",{walkW:1.1,longWalkW:1.2,brtsW:1,change:30}],
@@ -7883,6 +7954,20 @@ $("planBtn").addEventListener("click",function(){
       localCards=localCards.filter(function(c){
         return c.legs.some(function(l){return l.mode!=="walk"})||
           hav(from.lat,from.lon,to.lat,to.lon)<=2500;
+      });
+      /* Boomerang gate, same 10 min per extra change as the card
+         re-sort below, applied before labels are handed out: a
+         quicker-but-many-change card (Mahatma Mandir -> Airport,
+         3 changes saving 8 min over the 1-change plan) must not
+         take Fastest from the simpler plan. Slower alternatives
+         (least walking etc.) are untouched. */
+      localCards=localCards.filter(function(c){
+        var simpler=null;
+        localCards.forEach(function(o){
+          if(o.changes<c.changes&&
+             (!simpler||o.elapsed<simpler.elapsed))simpler=o;});
+        return !simpler||c.elapsed>=simpler.elapsed||
+          simpler.elapsed-c.elapsed>=10*(c.changes-simpler.changes);
       });
       /* Labels must be true of the minutes on the cards (24 Dec 2026:
          a 111-min card read FASTEST above a 99-min FEWEST CHANGES card,
