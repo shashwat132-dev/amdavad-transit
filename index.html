@@ -6880,8 +6880,33 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
       var chosen=etas.filter(function(e){
         return e.etaMin>=start-1&&e.etaMin<=start+45&&e.ageS<=360})[0];
       if(chosen){
-        l.wait=Math.max(0,chosen.etaMin-start);
-        l.liveUsed=chosen;
+        /* the live wait moves every downstream clock: later ride
+           legs re-time to their next real departure (a listed
+           metro train does not slide with the bus), and when the
+           live bus would miss the last one the override is not
+           applied at all rather than inventing that train */
+        var saved=legs.slice(li+1).map(function(x){
+          var c=(x.metroChecks&&x.metroChecks[0])||
+            (x.busChecks&&x.busChecks[0])||null;
+          return {wait:x.wait,mins:x.mins,check:c,
+            boardMin:c?c.boardMin:null,checkWait:c?c.wait:null,
+            depId:c?c.depId:null};});
+        var ready=planNowMin()+start+
+          Math.max(0,chosen.etaMin-start)+l.mins,ok=true;
+        for(var di=li+1;di<legs.length&&ok;di++){
+          var dl=legs[di];
+          if(dl.mode!=="walk"&&!retimeRideLeg(dl,ready))ok=false;
+          else ready+=(dl.wait||0)+dl.mins;
+        }
+        if(ok){
+          l.wait=Math.max(0,chosen.etaMin-start);
+          l.liveUsed=chosen;
+        }else legs.slice(li+1).forEach(function(x,xi){
+          var s=saved[xi];
+          x.wait=s.wait;x.mins=s.mins;
+          if(s.check){s.check.boardMin=s.boardMin;
+            s.check.wait=s.checkWait;s.check.depId=s.depId}
+        });
       }
     }
     t+=l.wait;
@@ -8584,10 +8609,54 @@ function anchoredBusBoardClock(edge,readyClock){
   });
   return best;
 }
+/* Re-time one ride leg whose ready clock moved after the planner
+   chose it (an anchored AMTS wait upstream, a live BRTS bus): the
+   leg boards the next real departure from its own list at/after
+   the new ready clock, never the old departure shifted by the
+   upstream delta. False when that departure is gone — the last
+   train/bus has passed, or the next one is over the wait cap the
+   planner itself enforces — so the caller drops the option
+   instead of showing a boarding after the last service
+   (27 Dec 2026: ISKCON Cross Road -> Tapovan Circle boarded the
+   Mahatma Mandir train at Sabarmati ~9:22 pm although the last
+   one from there is ~9:14 pm, because reconcileMixedAmtsClocks
+   moved the AMTS wait to the anchored clock and the metro leg
+   simply slid 8 min later with it). Legs with no departure list
+   (average-wait buses) keep their wait, but still fail when the
+   shifted boarding lands past their last service. */
+function retimeRideLeg(l,readyClock){
+  var checks=(l.metroChecks&&l.metroChecks.length)?l.metroChecks
+    :(l.busChecks||[]);
+  var check=checks[0];
+  if(!check)return true;
+  if(check.departures&&check.departures.length){
+    for(var i=0;i<check.departures.length;i++){
+      if(check.departures[i]>=readyClock-0.01){
+        var wait=Math.max(0,check.departures[i]-readyClock);
+        if(wait>75)return false;
+        l.wait=wait;check.wait=wait;
+        check.boardMin=check.departures[i];
+        if(l.mode==="metro"&&(l.pattern==="mahatma"||
+           l.pattern==="gift")){
+          check.depId=l.pattern+"#"+i;
+          var tTo=metroTrainTime(l.dir,l.alight,check.depId);
+          if(tTo!=null&&tTo>check.boardMin)
+            l.mins=tTo-check.boardMin;
+        }
+        return true;
+      }
+    }
+    return false; /* last departure from this stop has passed */
+  }
+  if(check.lastMin!=null&&
+     readyClock+(l.wait||0)>check.lastMin+0.5)return false;
+  return true;
+}
 function reconcileMixedAmtsClocks(cand,anchors){
   if(!cand||!anchors||!anchors.length)return cand;
-  var now=planNowMin(),t=0,shift=0;
+  var now=planNowMin(),t=0,shifted=false,ok=true;
   cand.legs.forEach(function(l){
+    if(!ok)return;
     if(l.mode==="amts"){
       var ready=now+t;
       var dep=amtsAnchoredBoardClock(anchors,{
@@ -8598,13 +8667,20 @@ function reconcileMixedAmtsClocks(cand,anchors){
         every:l.route.every},ready);
       if(dep!=null){
         var wait=Math.max(0,dep-ready);
-        shift+=wait-(l.wait||0);
+        if(Math.abs(wait-(l.wait||0))>0.01)shifted=true;
         l.wait=wait;
       }
+    }else if(shifted&&l.mode!=="walk"){
+      /* every later ride re-times against its own departures;
+         one that misses its last train/bus kills the whole
+         combination, it is not shown shifted past the end of
+         service */
+      if(!retimeRideLeg(l,now+t)){ok=false;return}
     }
     t+=(l.wait||0)+l.mins;
   });
-  cand.elapsed+=shift;
+  if(!ok)return null;
+  cand.elapsed=t;
   return cand;
 }
 function reconcileBuiltInAmtsOpt(opt,anchors){
@@ -9445,7 +9521,20 @@ function salvageBusCard(opt,from,to,wasMixed){
       departure); and when an endpoint is itself an AMTS stop
       with still no AMTS plan, the notice names its routes,
       buses a day both directions, and last/first bus into or
-      out of it instead of a generic no-plan. */
+      out of it instead of a generic no-plan.
+   36. Shifted clocks re-time, never slide past last service
+      (27 Dec 2026): ISKCON Cross Road -> Tapovan Circle at
+      8:34 pm boarded the Mahatma Mandir train at Sabarmati
+      ~9:22 pm although the last from there is ~9:14 pm (last
+      APMC -> Mahatma Mandir ~8:45 pm) — reconcileMixedAmtsClocks
+      moved the AMTS wait to the anchored departure clock and
+      every later leg slid with it. Now a shifted ready clock
+      re-times each later ride leg to its next real departure
+      (retimeRideLeg), and a combination whose anchored AMTS bus
+      misses the last train/bus is dropped outright; the live
+      BRTS wait override in itineraryCard does the same check
+      before it moves downstream clocks. No card boards after
+      the last departure its own step quotes. */
 $("planBtn").addEventListener("click",function(){
   refreshIstDay();
   var gen=planGen;
@@ -10453,7 +10542,11 @@ $("planBtn").addEventListener("click",function(){
         var fastestKept=keptPlans.length?keptPlans.reduce(function(a,k){
           return k.elapsed<a.elapsed?k:a}):null;
         mixedMetroAmts(from,to,amtsFinals).forEach(function(cand){
-          reconcileMixedAmtsClocks(cand,amtsAnchors);
+          cand=reconcileMixedAmtsClocks(cand,amtsAnchors);
+          /* null: the anchored AMTS clock misses the last train/
+             bus of a later leg — uncatchable, not even a More
+             option */
+          if(!cand)return;
           /* the anchored wait can turn the AMTS leg into a
              wait>>ride micro-hop the built-in phase hid */
           if(hasMicroHop(cand.legs)||cand.elapsed>300)return;
