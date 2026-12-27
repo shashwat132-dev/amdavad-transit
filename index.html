@@ -473,6 +473,27 @@ h1 .plus{color:var(--marigold)}
    fare/walk); the live strip, trade-off and leg detail appear only
    after that option is selected. */
 .results-note{color:var(--mut);font-size:.88rem;margin:2px 2px 14px}
+/* More options: sensible options the main list filtered out (a
+   different bus number that lost its slot, a transfer onto a shown
+   final number, a dominated slower card) stay one tap away below
+   the results, collapsed by default — the main list stays clean
+   and traps (3+ changes, self-transfers, micro-hops, absurd or
+   walk-heavy plans) never enter it. Cards inside are the same
+   tappable opt-cards as the main list. */
+.more-options{margin:2px 0 14px}
+.more-options>summary{list-style:none;cursor:pointer;display:flex;
+  align-items:center;gap:10px;border:1px solid var(--line);
+  background:var(--card);border-radius:16px;padding:14px 16px;
+  font-weight:800;color:var(--navy-ink);min-height:3.2rem;
+  -webkit-tap-highlight-color:transparent}
+.more-options>summary::-webkit-details-marker{display:none}
+.more-options>summary .more-title{flex:1;min-width:0}
+.more-options .more-count{color:var(--mut);font-size:.88rem;
+  font-weight:750;white-space:nowrap}
+.more-options[open]>summary .chev{transform:rotate(90deg)}
+.more-note{color:var(--mut);font-size:.9rem;line-height:1.5;
+  margin:10px 2px 12px}
+.more-list .opt-card:last-child{margin-bottom:2px}
 .opt-line{display:flex;align-items:center;gap:12px;padding:13px 8px 13px 16px}
 .opt-line .opt-duration{flex:none;font-size:1.45rem}
 .opt-line .opt-main{flex:1;min-width:0;padding-top:0}
@@ -6148,7 +6169,8 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
        alight:firstRide.alight,routeCode:firstRide.route.id,
        fullStops:firstRide.fullStops,every:firstRide.route.every}:null,
     highlight:!!opts.highlight,
-    distinctFinalBuiltIn:!!opts.distinctFinalBuiltIn};
+    distinctFinalBuiltIn:!!opts.distinctFinalBuiltIn,
+    moreOption:!!opts.moreOption};
   var fo=followFromLocal(label,opts.summary,plan,legs,fromPoint,toPoint,t);
   fo.detailHtml=html;fo.cardMeta=meta;
   meta.idx=registerFollow(fo);
@@ -6785,6 +6807,7 @@ function busPlanCard(opt,label,from,to,opts){
     /* tagged so resortOptionCards can tell a supplemented
        distinct-final built-in card from a Reclaim API card */
     distinctSupplement:!!(opts&&opts.distinctSupplement),
+    moreOption:!!(opts&&opts.moreOption),
     apiCard:!!(opts&&opts.apiCard),
     warnLabel:/partial GPS/i.test(label)};
   var fo2=followFromApi(opt,from,to,label);
@@ -7918,7 +7941,18 @@ function salvageBusCard(opt,from,to,wasMixed){
       15:12); a rejected candidate retries with the next
       distinct number, and metro + AMTS likewise plans a second
       candidate ending on a different number when its best ends
-      on a shown one (Blue + 51T suppressed, Blue + 53 planned). */
+      on a shown one (Blue + 51T suppressed, Blue + 53 planned).
+   31. More options (27 Dec 2026): sensible options the main list
+      filtered out — a distinct bus number that lost its slot, a
+      suppressed same-final transfer (400 + 51T next to direct
+      51T), a dominated or cap-overflow card — collect into a
+      collapsed "More options" section below the results on the
+      same page, tappable like the main cards. The main list and
+      its labels/order are unchanged; traps stay out of both
+      (3+ changes while a simpler option exists, same-route
+      self-transfers, micro-hops, first/last-bus failures,
+      >3.5 km walking, auto-stretch access, and anything over
+      90 min slower than the fastest shown plan). */
 $("planBtn").addEventListener("click",function(){
   var gen=planGen;
   followOptions=[];closeFollow(true);
@@ -8055,6 +8089,58 @@ $("planBtn").addEventListener("click",function(){
          trades real minutes for the shortest total walk; Less walking is
          the practical middle (e.g. Sector-1 → Gh-2 instead of the
          Juna Sachivalaya detour). */
+      /* More options pool: every sensible candidate a filter below
+         removes (slot limit, same-final suppression, near-identical
+         collapse, absurd/dominated gate, mixed-combination gate)
+         is offered here instead of vanishing, then judged once
+         against the final main list before rendering — exact
+         duplicates of a shown card and traps never render. Traps
+         are not offered at all: same-route self-transfers,
+         first/last-bus or micro-hop or walk-cap failures
+         (apiOptionUsable), 3+ changes, >3.5 km walking, AMTS
+         while the toggle is off, and walk-only plans. */
+      var morePool=[];
+      function offerMore(entry){
+        if(!entry||!entry.routeKeys||!entry.routeKeys.length)return;
+        if(entry.changes>2||entry.walkM>3500)return;
+        if(isRedundantSelfTransfer(entry.routeKeys,[]))return;
+        if(morePool.some(function(m){
+             return m.sig&&entry.sig&&m.sig===entry.sig}))return;
+        morePool.push(entry);
+      }
+      function offerLocalMore(card){
+        if(!card||!card.legs.some(function(l){
+             return l.mode!=="walk"}))return;
+        if(!includeAmts&&card.legs.some(function(l){
+             return l.mode==="amts"}))return;
+        offerMore({kind:"local",card:card,sig:card.key,
+          routeKeys:card.routeKeys,elapsed:card.elapsed,
+          walkM:card.walkM,changes:card.changes,fare:card.fare});
+      }
+      function offerApiMore(opt,label){
+        var legs=apiBusLegs(opt);
+        if(!legs.length)return;
+        if(!includeAmts&&legs.some(function(l){
+             return legKind(l)==="amts"}))return;
+        if(!apiOptionUsable(opt,from,to))return;
+        var kinds=legs.map(legKind);
+        offerMore({kind:"api",opt:opt,sig:apiPlanSig(opt),
+          label:label||(apiSummary(opt)+
+            (kinds.indexOf("amts")>-1
+              ?(amtsOffline?" · built-in timetable"
+                           :" · beta / partial GPS")
+              :" · timetable")),
+          routeKeys:apiRouteKeys(opt),elapsed:apiElapsedMin(opt),
+          walkM:apiWalkM(opt),
+          changes:opt.changes!=null?opt.changes:legs.length-1,
+          fare:farePartsTotal(apiFareParts(opt))});
+      }
+      function offerMixedMore(cand){
+        offerMore({kind:"mixed",cand:cand,sig:cand.key,
+          routeKeys:localRouteKeys(cand.legs),
+          elapsed:cand.elapsed,walkM:cand.walkM,
+          changes:cand.changes,fare:cand.fare});
+      }
       /* Only distinct options are shown, labelled by what actually
          differs (Fastest / Least walking / Fewest changes / Cheapest)
          with the actual modes in the header ("Yellow metro + BRTS 15").
@@ -8175,19 +8261,22 @@ $("planBtn").addEventListener("click",function(){
               plan.changes>=fastest.changes)||
              (label==="Cheapest"&&card.fare>=fastest.fare))
             card.label="Alternative";
-          if(absurdVs(card,fastest))return null;
+          if(absurdVs(card,fastest)){offerLocalMore(card);return null}
         }
         if(isRedundantSelfTransfer(card.routeKeys,
              localCards.map(function(c){return c.routeKeys})))
           return null;
+        if(localCards.some(function(c){return c.key===card.key}))
+          return null; /* same ride, any wait estimate: not even More */
         var nearDup=localCards.some(function(c){
-          if(c.key===card.key)return true; /* same ride, any wait estimate */
           /* Same routes via another transfer stop at a similar
-             time/walk: collapse. A different route sequence in
-             the same modes is a distinct option and stays. */
+             time/walk: collapse from the main list (it can still
+             sit in More options as another boarding point). A
+             different route sequence in the same modes is a
+             distinct option and stays. */
           return nearIdentical(card,c);
         });
-        if(nearDup)return null;
+        if(nearDup){offerLocalMore(card);return null}
         localCards.push(card);return card;
       }
       profiles.forEach(function(pr){
@@ -8211,8 +8300,8 @@ $("planBtn").addEventListener("click",function(){
           else if(leaning.fare<f0.fare)leaning.label="Cheapest";
           else leaning.label="Alternative";
           if(localCards.indexOf(leaning)>-1&&
-             !leaning.legs.some(function(l){return l.mode==="ebus"||l.mode==="brts"}))
-            localCards.pop();
+             !leaning.legs.some(function(l){return l.mode==="ebus"||l.mode==="brts"})){
+            localCards.pop();offerLocalMore(leaning);}
         }
       }
       /* GSRTC Pathikashram corridor must surface on cross-city trips
@@ -8238,18 +8327,20 @@ $("planBtn").addEventListener("click",function(){
           var gWalk=0;gLegs.forEach(function(l){if(l.mode==="walk")gWalk+=l.dist});
           var fElapsed=localCards.length?localCards[0].elapsed:gPlan.elapsed;
           if(gLegs.some(function(l){return l.mode==="gsrtc"})&&
-             gPlan.elapsed<=fElapsed+(yellowEnded?75:50)&&
-             gWalk<=(yellowEnded?6000:3500)&&
              !isRedundantSelfTransfer(localRouteKeys(gLegs),
                localCards.map(function(c){return c.routeKeys}))){
-            localCards.push({label:"GSRTC option",plan:gPlan,legs:gLegs,walkM:gWalk,
+            var gCard={label:"GSRTC option",plan:gPlan,legs:gLegs,walkM:gWalk,
               longestWalk:0,elapsed:gPlan.elapsed,fare:planFare(gLegs),
               summary:modeSummary(gLegs)+" · timetable estimate",
               key:localSig(gLegs),modeKinds:localModeKinds(gLegs),
               routeKeys:localRouteKeys(gLegs),
               busSigs:gLegs.filter(function(l){
                 return l.mode==="brts"||l.mode==="ebus"||l.mode==="gsrtc"}).map(localLegSig),
-              changes:gPlan.changes});
+              changes:gPlan.changes};
+            if(gPlan.elapsed<=fElapsed+(yellowEnded?75:50)&&
+               gWalk<=(yellowEnded?6000:3500))
+              localCards.push(gCard);
+            else offerLocalMore(gCard);
           }
         }
       }
@@ -8273,6 +8364,7 @@ $("planBtn").addEventListener("click",function(){
           if(busCard.busSigs.length&&busCard.walkM<=3500&&
              busCard.elapsed<=fastestElapsed+60)break;
           localCards.splice(localCards.indexOf(busCard),1);
+          offerLocalMore(busCard);
         }
       }
       /* After the last buses/trains, dijkstra can still chain walk
@@ -8438,7 +8530,8 @@ $("planBtn").addEventListener("click",function(){
           if(redundantSameFinalTransfer(cand,k))return true;
           return nearIdentical(cand,k);
         });
-        if(dup)return false;
+        if(dup){offerApiMore(opt,distinctSupplement
+          ?apiSummary(opt)+" · built-in timetable":null);return false}
         if(keptPlans.length){
           var fastestKept=keptPlans.reduce(function(a,k){
             return k.elapsed<a.elapsed?k:a});
@@ -8457,8 +8550,11 @@ $("planBtn").addEventListener("click",function(){
              that (202 min next to 65) still stay out. */
           if(distinctSupplement){
             if(cand.elapsed>fastestKept.elapsed+90||
-               cand.elapsed>180)return false;
-          }else if(absurdVs(cand,fastestKept))return false;
+               cand.elapsed>180){
+              offerApiMore(opt,apiSummary(opt)+
+                " · built-in timetable");return false}
+          }else if(absurdVs(cand,fastestKept)){
+            offerApiMore(opt);return false}
         }
         keptPlans.push(cand);return true;
       }
@@ -8508,7 +8604,8 @@ $("planBtn").addEventListener("click",function(){
         [false,true].forEach(function(secondPass){
           opts.forEach(function(o,i){
             if(deferred[i]!==secondPass)return;
-            if(out.length<limit&&acceptApi(o)){
+            if(out.length>=limit){offerApiMore(o);return}
+            if(acceptApi(o)){
               var lbl=labelFn(o);
               out.push(busPlanCard(o,lbl,from,to,
                 {apiCard:/beta \/ partial GPS|\(timetable\)/i
@@ -8635,7 +8732,8 @@ $("planBtn").addEventListener("click",function(){
                  exclFinals.indexOf(dLast.slice(5))===-1)
                 exclFinals.push(dLast.slice(5));
               continue;
-            }
+            }else offerApiMore(distinctOpt,
+              apiSummary(distinctOpt)+" · built-in timetable");
             var rKeys=apiRouteKeys(distinctOpt);
             var rLast=rKeys[rKeys.length-1];
             var rBase=rLast&&rLast.indexOf("amts|")===0
@@ -8666,7 +8764,7 @@ $("planBtn").addEventListener("click",function(){
             return redundantSameFinalTransfer(candInfo,k)||
               nearIdentical(candInfo,k);
           });
-          if(dup)return;
+          if(dup){offerMixedMore(cand);return}
           /* A metro+AMTS combination is a distinct way to travel
              (metro to Thaltej Gam + AMTS 53 to Rancharda) even
              when a direct bus is quicker on paper — the built-in
@@ -8691,7 +8789,7 @@ $("planBtn").addEventListener("click",function(){
             return cand.elapsed>=k.elapsed+(distinctFinal?30:15)&&
               cand.walkM>=k.walkM+200&&cand.changes>k.changes&&
               cand.fare>=k.fare});
-          if(dominated)return;
+          if(dominated){offerMixedMore(cand);return}
           /* Same apples-to-oranges gap as the supplement: a
              distinct-final built-in combination (Blue + 53)
              judged against a Reclaim direct card (51T) on a
@@ -8701,7 +8799,8 @@ $("planBtn").addEventListener("click",function(){
           if(fastestKept&&
              cand.elapsed>fastestKept.elapsed+
                (distinctFinal?90:45)&&
-             !winsSomething(cand,fastestKept))return;
+             !winsSomething(cand,fastestKept)){
+            offerMixedMore(cand);return}
           keptPlans.push({sig:cand.key,modeKinds:cand.modeKinds,
             elapsed:cand.elapsed,walkM:cand.walkM,
             changes:cand.changes,fare:cand.fare,busSigs:cand.busSigs,
@@ -8734,6 +8833,90 @@ $("planBtn").addEventListener("click",function(){
           bestTransit=m;
       });
       var autoCard=directAutoCard(from,to,bestTransit);
+      /* More options, judged once against the final main list:
+         drop exact duplicates of a shown card, near-identical
+         repeats of one (same routes, similar time/walk), and
+         anything over 90 min slower than the fastest shown plan
+         (the distinct-number supplement's reasonable-time cap —
+         a 202 min card next to a 65 min one stays out). Selection
+         prefers a final route number the main list does not ride
+         first, so distinct numbers are not crowded out by
+         same-final transfers; at most six, shown by the clock.
+         Rendered after the Direct Auto comparison so a More card
+         can never become the "best transit" that triggers it, and
+         tagged moreOption so resortOptionCards never ranks,
+         relabels or promotes them into the main list. */
+      var moreCards=[];
+      if(keptPlans.length&&morePool.length){
+        var fastestKeptElapsed=keptPlans.reduce(function(a,k){
+          return Math.min(a,k.elapsed)},Infinity);
+        var mainSigs=keptPlans.map(function(k){return k.sig});
+        var pool=morePool.filter(function(m){
+          return m.elapsed<=fastestKeptElapsed+90&&
+            mainSigs.indexOf(m.sig)===-1&&
+            !keptPlans.some(function(k){
+              return nearIdentical(m,k)});
+        }).sort(function(a,b){
+          return a.elapsed-b.elapsed||a.walkM-b.walkM||
+            a.changes-b.changes});
+        var deduped=[];
+        pool.forEach(function(m){
+          if(!deduped.some(function(d){
+               return nearIdentical(m,d)||
+                 (sameRoutes(m,d)&&
+                  Math.abs(m.elapsed-d.elapsed)<=10&&
+                  Math.abs(m.walkM-d.walkM)<300)}))
+            deduped.push(m);
+        });
+        var seenFinals=keptPlans.map(function(k){
+          return k.routeKeys[k.routeKeys.length-1]});
+        var selected=[];
+        deduped.forEach(function(m){
+          var fin=m.routeKeys[m.routeKeys.length-1];
+          if(selected.length<6&&seenFinals.indexOf(fin)===-1){
+            selected.push(m);seenFinals.push(fin);}
+        });
+        deduped.forEach(function(m){
+          if(selected.length<6&&selected.indexOf(m)===-1)
+            selected.push(m);
+        });
+        selected.sort(function(a,b){
+          return a.elapsed-b.elapsed||a.walkM-b.walkM||
+            a.changes-b.changes});
+        moreCards=selected.map(function(m){
+          if(m.kind==="api")
+            return busPlanCard(m.opt,m.label,from,to,
+              {moreOption:true,
+               apiCard:/beta \/ partial GPS|\(timetable\)/i
+                 .test(m.label)});
+          if(m.kind==="mixed")
+            return itineraryCard(
+              m.cand.summary+" · built-in timetable",
+              {steps:[],changes:m.cand.changes},from,to,live,
+              {summary:m.cand.summary,legs:m.cand.legs,
+               changes:m.cand.changes,moreOption:true});
+          return itineraryCard("Alternative",m.card.plan,
+            from,to,live,{summary:m.card.summary,
+              moreOption:true});
+        });
+      }
+      /* Always rendered (hidden while empty) when results show, so
+         resortOptionCards can move a dominated / cap-overflow main
+         card into it after road-routed walks land; it updates the
+         count and visibility on every re-sort. Collapsed by
+         default — no open attribute. */
+      var moreHtml='<details class="more-options" id="moreOptions"'+
+        (moreCards.length?"":' style="display:none"')+'>'+
+        '<summary><span class="more-title">More options</span>'+
+        '<span class="more-count" data-more-count>'+
+        moreCards.length+' more</span>'+
+        '<span class="chev" aria-hidden="true">\u203A</span></summary>'+
+        '<p class="more-note">Other sensible ways for this trip '+
+        'that didn\u2019t make the main list \u2014 a different bus '+
+        'number, a transfer onto a bus already shown, or another '+
+        'alternative. Tap one for the map and step-by-step '+
+        'instructions.</p>'+
+        '<div class="more-list">'+moreCards.join("")+'</div></details>';
       var all=(autoCard?[autoCard]:[]).concat(cards).concat(busCards)
         .concat(salvageCards).concat(amtsCards).concat(mixedCards);
       var giftDest=/gift/.test(norm(to.name))||
@@ -8765,7 +8948,7 @@ $("planBtn").addEventListener("click",function(){
          '<p>'+esc(from.name)+' → '+esc(to.name)+
          ' · tap one for the map and step-by-step instructions</p>'+
          '<p id="refineNote" role="status"></p></div>'+
-         all.join("")+walkBanner+
+         all.join("")+walkBanner+moreHtml+
          '<p class="results-note">Times are estimates — ride and walking time plus the wait '+
          'for the next bus/train at boarding and at every change (about half the gap '+
          'between services, the listed departure, or a matched live bus).</p>'
@@ -10096,6 +10279,16 @@ function resortOptionCards(){
       meta:followOptions[idx]?followOptions[idx].cardMeta:null};
   }).filter(function(e){return e.meta});
   if(!entries.length)return;
+  /* More options cards are never ranked, relabelled or promoted
+     into the main list here: the main gates/labels/order below run
+     on main entries only, and updateMoreOptions (below) merely
+     re-sorts the collapsed section by the clock, trap-checks it
+     against routed totals, and refreshes its count/visibility. A
+     main card this re-sort would hide as dominated or cap-overflow
+     moves into More options instead when it is still sensible. */
+  var moreEntries=entries.filter(function(e){
+    return e.meta.moreOption});
+  entries=entries.filter(function(e){return !e.meta.moreOption});
   /* Absurd transit options are dropped, not dressed up with an
      auto leg: a card whose routed walks total >3.5 km, or that
      needs an auto stretch to reach its bus/train at all, is
@@ -10148,6 +10341,69 @@ function resortOptionCards(){
     e.longWait=w>60?Math.round(w):0;
   });
   function total(e){return e.meta.totalMin!=null?e.meta.totalMin:1e9}
+  function sensibleForMore(e,fastestTotal){
+    return !hasAuto(e)&&(e.meta.walkM||0)<=3500&&
+      (e.meta.changes||0)<=2&&
+      (fastestTotal==null||total(e)<=fastestTotal+90);
+  }
+  function moveToMore(e){
+    var list=box.querySelector(".more-options .more-list");
+    if(!list)return false;
+    e.meta.moreOption=true;
+    /* a claim that was true in the main list (Fastest, Least
+       walking...) is not claimed from inside More options */
+    e.meta.label=String(e.meta.label||"").replace(
+      /^(Fastest|Least walking|Less walking|Fewest changes|Cheapest|Recommended)( · )?/,
+      function(m0,m1,m2){return "Alternative"+(m2?" · ":"")});
+    e.el.classList.remove("highlight");
+    e.el.style.display="";
+    list.appendChild(e.el);
+    if(moreEntries.indexOf(e)===-1)moreEntries.push(e);
+    patchOptHeader(e.el,e.meta);
+    return true;
+  }
+  function updateMoreOptions(fastestTotal){
+    var section=box.querySelector(".more-options");
+    if(!section)return;
+    var list=section.querySelector(".more-list");
+    var ref=fastestTotal;
+    if(ref==null&&moreEntries.length)
+      ref=Math.min.apply(null,moreEntries.map(total));
+    var visible=0;
+    moreEntries.slice().sort(function(a,b){
+      return total(a)-total(b)||
+        (a.meta.walkM||0)-(b.meta.walkM||0)||
+        (a.meta.changes||0)-(b.meta.changes||0)
+    }).forEach(function(e){
+      /* traps stay out even after routed walks land: an auto
+         stretch, >3.5 km walking, 3+ changes, or over 90 min
+         slower than the fastest main plan hides the card */
+      var trap=hasAuto(e)||(e.meta.walkM||0)>3500||
+        (e.meta.changes||0)>2||
+        (ref!=null&&total(e)>ref+90)||visible>=8;
+      var w=firstWait(e);
+      var base=String(e.meta.label||"").replace(
+        /^Long wait · ~\d+ min for bus( · )?/,"")||"Alternative";
+      if(w>60){
+        e.meta.label="Long wait · ~"+Math.round(w)+
+          " min for bus · "+base;
+        e.meta.warnLabel=true;
+      }else{
+        e.meta.label=base;
+        e.meta.warnLabel=/partial GPS/i.test(base);
+      }
+      patchOptHeader(e.el,e.meta);
+      if(followState&&followState.opt&&
+         followState.opt.cardMeta===e.meta)
+        patchOptHeader($("followSummary"),e.meta);
+      if(list)list.appendChild(e.el);
+      e.el.style.display=trap?"none":"";
+      if(!trap)visible++;
+    });
+    var count=section.querySelector("[data-more-count]");
+    if(count)count.textContent=visible+" more";
+    section.style.display=visible?"":"none";
+  }
   /* Change cap, not a change tax (27 Dec 2026): a 3+ change
      chain is still suppressed whenever a 0-2 change transit
      option or the Direct Auto strip exists (the Mahatma
@@ -10161,8 +10417,11 @@ function resortOptionCards(){
      and less walking than the direct metro. Distinct options
      now stay, sorted by the clock; only a card dominated on
      every axis at once (much slower than a simpler/equal
-     option while walking, costing and changing no less) is
-     hidden as clutter, and the list caps at eight cards
+     option while walking, costing and changing no less) leaves
+     the main list — into More options when still sensible
+     (<=2 changes, <=3.5 km walking, within 90 min of the
+     fastest kept plan), hidden outright when it is a trap —
+     and the main list caps at eight cards
      (least-walking / fewest-changes always retained). Totals
      include the wait at boarding and at every change, so a
      sparse-service transfer already costs its real wait in
@@ -10202,8 +10461,16 @@ function resortOptionCards(){
   /* gated can only be empty when every transit card is 3+ changes
      and the Direct Auto strip is the option that remains */
   if(gated.length<entries.length&&(gated.length||hasDirectAuto)){
+    var gatedFastest=gated.length?Math.min.apply(null,
+      gated.map(total)):null;
     entries.forEach(function(e){
-      if(gated.indexOf(e)===-1)e.el.style.display="none"});
+      if(gated.indexOf(e)>-1)return;
+      /* 3+ change chains are traps and stay hidden; a dominated
+         but sensible card moves to More options instead */
+      if(gated.length&&
+         !(capChanges&&(e.meta.changes||0)>=3)&&
+         sensibleForMore(e,gatedFastest)&&moveToMore(e))return;
+      e.el.style.display="none"});
     entries=gated;
   }
   if(entries.length>8){
@@ -10225,11 +10492,14 @@ function resortOptionCards(){
     ].forEach(function(must){
       if(must&&keep.indexOf(must)===-1&&mustSlot>=0){
         keep[mustSlot--]=must;}});
+    var keepFastest=Math.min.apply(null,keep.map(total));
     entries.forEach(function(e){
-      if(keep.indexOf(e)===-1)e.el.style.display="none"});
+      if(keep.indexOf(e)>-1)return;
+      if(sensibleForMore(e,keepFastest)&&moveToMore(e))return;
+      e.el.style.display="none"});
     entries=keep;
   }
-  if(!entries.length)return;
+  if(!entries.length){updateMoreOptions(null);return}
   var sorted=entries.slice().sort(function(a,b){
     return total(a)-total(b)||
       (a.meta.walkM||0)-(b.meta.walkM||0)||
@@ -10304,8 +10574,15 @@ function resortOptionCards(){
       banner.classList.remove("hidden");
     }else banner.classList.add("hidden");
   }
-  var anchor=cards[cards.length-1].nextSibling;
+  /* Main cards re-insert before the banner / More options / note
+     — never before a More card's sibling inside the collapsed
+     section, which would pull the main list into it. */
+  var anchor=box.querySelector(".walk-banner")||
+    box.querySelector(".more-options")||
+    box.querySelector(".results-note")||
+    cards[cards.length-1].nextSibling;
   sorted.forEach(function(e){box.insertBefore(e.el,anchor)});
+  updateMoreOptions(total(fastest));
 }
 /* Road-route every shown option's walks (not just the opened one),
    then sync totals/clocks and re-sort. Short transfer walks are
