@@ -1455,6 +1455,13 @@ function hav(a,b,c,d){var R=6371000,p=Math.PI/180,x=(c-a)*p,y=(d-b)*p;
    nearest-station banner; timetable options whose own walk leg is
    longer are dropped (apiOptionUsable) rather than dressed up. */
 var MAX_WALK_STRETCH_M=2500;
+/* An unbroken walk stretch that is NOT backed by a VERIFIED_WALKS
+   entry caps at 2 km (the accessEdges straight-line cap): without
+   this, a 1,750 m unverified access walk chained into a 747 m
+   graph walk edge and read as one 2,497 m walk (Nikol -> Sardar
+   Chowk -> Vijay Park, 27 Dec 2026). A checked verified walk may
+   still run to the 2.5 km cap above at its real distance. */
+var MAX_UNVERIFIED_WALK_STRETCH_M=2000;
 function autoMins(d){return Math.max(3,Math.round(d/420))}
 /* Walking minutes from a straight-line distance: 5 km/h on the road,
    but the road is never the straight line — a 1.2x circuity allowance
@@ -1473,12 +1480,25 @@ function connectorMode(d){return d>MAX_WALK_STRETCH_M?"auto":"walk"}
    beside a bridge (Atal/Ellis, Nehru, Gandhi, Subhash) the via
    distance is ~the straight line, so those walks stay as they were.
    Verified walks are exempt — they already carry the real distance. */
+/* Northern points follow the real channel (27 Dec 2026): the old
+   line ran ~1-1.5 km too far west north of Subhash Bridge, putting
+   RTO Circle, Sabarmati Railway Station, AEC, Sabarmati and Motera
+   metro and Koba Circle on the east bank (so AEC -> Camp Hanuman
+   read as a 1.2 km walk across the river, and the 40 m RTO Circle
+   BRTS <-> GSRTC transfer cost 567 m via a bridge), and it stopped
+   at 23.135, leaving Gandhinagar (PDEU/Akshardham west bank, GIFT
+   City/IITGN/Palaj east bank) unguarded. Bridges north to south:
+   Palaj/IITGN, Indroda/Ch-0, PDEU-GIFT City, Indira, Subhash,
+   Gandhi, Nehru, Ellis/Atal, Sardar, Ambedkar, Vasna, and the
+   southern crossing. */
 var SABARMATI_LINE=[[22.985,72.585],[22.995,72.580],[23.005,72.575],
   [23.015,72.572],[23.025,72.572],[23.035,72.574],[23.045,72.575],
-  [23.055,72.578],[23.065,72.581],[23.075,72.582],[23.085,72.588],
-  [23.095,72.594],[23.105,72.605],[23.115,72.613],[23.125,72.620],
-  [23.135,72.628]];
-var SABARMATI_BRIDGES=[[23.105,72.610],[23.0685,72.5785],[23.0585,72.5835],
+  [23.055,72.579],[23.063,72.587],[23.070,72.593],[23.075,72.598],
+  [23.082,72.605],[23.086,72.615],[23.090,72.630],[23.102,72.636],
+  [23.118,72.642],[23.135,72.652],[23.155,72.668],[23.175,72.670],
+  [23.200,72.675],[23.225,72.681],[23.245,72.684]];
+var SABARMATI_BRIDGES=[[23.216,72.679],[23.194,72.674],[23.156,72.668],
+  [23.090,72.630],[23.063,72.587],[23.0585,72.5835],
   [23.0395,72.5765],[23.0285,72.5735],[23.0235,72.5725],[23.0115,72.5715],
   [22.9995,72.5765],[22.989,72.582]];
 function riverWalkM(aLat,aLon,bLat,bLon){
@@ -1624,7 +1644,7 @@ var BRTS_ROUTES=[
  ["11","LD Engg. College ↔ SP Ring Road Approach, Odhav"],
  ["12","RTO Circle ↔ Rabari Colony (via CTM Cross Road; some workings to Rameshwar Park / Odhav Talav)"],
  ["14","Sanand Circle ↔ Sarangpur Darwaja / SP Ring Road Approach (via Anjali, Geeta Mandir; check destination board)"],
- ["15","ISKCON Cross Road ↔ RTO Circle (some buses continue to Airport Terminal 1, Hansol via Camp Hanuman · airport buses 6:00 am–11:00 pm, every ~30 min, ₹50)"],
+ ["15","ISKCON Cross Road ↔ RTO Circle (some buses continue to Airport Terminal 1, Hansol via Camp Hanuman · airport buses 6:00 am–10:45 pm, every ~30 min, ₹50)"],
  ["16","Sanand Circle ↔ Nehrunagar (via ISKCON Cross Road)"],
  ["17","South Bopal ↔ Nehrunagar"],
  ["18","Maninagar ↔ Ahmedabad Domestic Airport, Terminal 1 Hansol (via Geeta Mandir, Kalupur, Camp Hanuman · 6:03 am–10:45 pm from Maninagar, every ~10–15 min at peak)"],
@@ -1687,7 +1707,7 @@ BRTS_SEQ.push(
   ["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,22],["Rambaug",22.99992,72.60069,23],
   ["Maninagar Char Rasta",22.9972,72.60645,25],["Maninagar",22.99782,72.61148,26]]},
  {id:"15D-IA",towards:"Ahmedabad Domestic Airport (Terminal 1, Hansol)",trips:31,everyMin:30,airport:true,mPerMin:550,
-  hours:"6:00 am–11:00 pm from ISKCON Cross Road",stops:[
+  hours:"6:00 am–10:45 pm from ISKCON Cross Road",stops:[
   ["ISKCON Cross Road",23.02717,72.50854,0],["Ramdevnagar",23.02753,72.51285,1],
   ["ISRO",23.02774,72.51772,3],["Star Bazaar",23.02619,72.52417,5],
   ["Jodhpur Char Rasta",23.02519,72.52742,5],["Himmatlal Park",23.02979,72.53246,8],
@@ -1700,7 +1720,7 @@ BRTS_SEQ.push(
   ["Juna Vadaj",23.05676,72.57171,30],["Gayatri Mandir",23.06199,72.59532,37],
   ["Camp Hanuman",23.0665,72.60056,39],["Ahmedabad Domestic Airport",23.07177,72.62108,50]]},
  {id:"15U-AI",towards:"ISKCON Cross Road",trips:31,everyMin:30,airport:true,mPerMin:550,
-  hours:"6:00 am–11:00 pm from the airport",stops:[
+  hours:"6:00 am–10:45 pm from the airport",stops:[
   ["Ahmedabad Domestic Airport",23.07177,72.62108,0],["Airport Circle",23.08132,72.6164,3],
   ["Camp Hanuman",23.0665,72.60056,10],["Gayatri Mandir",23.06199,72.59532,12],
   ["Juna Vadaj",23.05676,72.57171,17],["Ramapir No Tekaro",23.06172,72.57172,19],
@@ -4291,7 +4311,7 @@ function metroBoarding(edge,arriveMin,through){
    2026): Pathikashram/Gandhinagar → Ahmedabad last ~23:41, Ahmedabad
    → Gandhinagar last ~21:10 — the asymmetry is real in the listing,
    so late-evening plans to Gandhinagar must not invent a GSRTC bus. */
-var BRTS_WINDOWS={"1U":[370,1365],"1D":[360,1365],"2U-IO":[360,1365],"2D-OI":[360,1365],"3U":[370,1365],"3D":[360,1365],"4U-AL":[360,1365],"4D-LA":[364,1278],"5U-VN":[361,1365],"5D-NV":[360,1365],"6U":[360,1320],"6D":[365,1310],"7U-SN":[360,1365],"7D-NS":[360,1365],"8U-BN":[360,1365],"8D-NB":[360,1365],"9U-VM":[360,1365],"9D-MV":[360,1365],"11U-LO":[420,1345],"11D-OL":[360,1305],"12U-RP":[582,1365],"12D-PR":[355,1045],"14U-SS":[380,1281],"14D-SS":[430,1365],"15U":[425,1342],"15D":[375,1365],"16U-SN":[380,1328],"16D-NS":[380,1365],"17U":[375,1338],"17D":[385,1366],"101-C":[360,1365],"201":[425,1260],"12D-OR":[359,933],"12D-RR":[430,1365],"12U-RL":[360,1162],"12U-RO":[608,1256],"14D-OS":[345,1151],"14U-SO":[626,1365],"15E-IJ":[643,1374],"15S-JI":[360,1007],"16U-CN":[373,1098],"16U-SK":[760,1365],"17E-BJ":[758,1374],"17S":[365,1094],"1E-GK":[652,1365],"1E-MS":[1142,1363],"1S-CG":[360,996],"1S-SM":[360,492],"2S-CI":[362,1044],"3E-MO":[1250,1361],"4D-LZ":[380,1365],"4E-LK":[643,1318],"4S-CL":[410,1246],"4U-ZL":[360,1302],"5E-HW":[1038,1308],"5S-CV":[360,1033],"5S-WH":[360,510],"7D-RD":[360,425],"7D-SZ":[360,1320],"7S-RN":[350,1030],"7U-DR":[1100,1202],"7U-ZS":[365,1365],"8E-NC":[637,1317],"8E-NO":[721,1352],"8S-CN":[777,1081],"8S-ON":[837,1101],"8S-SN":[350,509],"9D-LV":[566,1242],"9S-JV":[360,1020],"9U-VL":[442,1369],"18D":[363,1365],"18U":[360,1365],"15D-IA":[360,1380],"15U-AI":[360,1380],"18S":[360,887],"18E":[708,1375],"15S-PA":[360,887],"15E-AS":[708,1375]}; /* 15S-PA / 15E-AS are the official portal aliases for 18S / 18E */
+var BRTS_WINDOWS={"1U":[370,1365],"1D":[360,1365],"2U-IO":[360,1365],"2D-OI":[360,1365],"3U":[370,1365],"3D":[360,1365],"4U-AL":[360,1365],"4D-LA":[364,1278],"5U-VN":[361,1365],"5D-NV":[360,1365],"6U":[360,1320],"6D":[365,1310],"7U-SN":[360,1365],"7D-NS":[360,1365],"8U-BN":[360,1365],"8D-NB":[360,1365],"9U-VM":[360,1365],"9D-MV":[360,1365],"11U-LO":[420,1345],"11D-OL":[360,1305],"12U-RP":[582,1365],"12D-PR":[355,1045],"14U-SS":[380,1281],"14D-SS":[430,1365],"15U":[425,1342],"15D":[375,1365],"16U-SN":[380,1328],"16D-NS":[380,1365],"17U":[375,1338],"17D":[385,1366],"101-C":[360,1365],"201":[425,1260],"12D-OR":[359,933],"12D-RR":[430,1365],"12U-RL":[360,1162],"12U-RO":[608,1256],"14D-OS":[345,1151],"14U-SO":[626,1365],"15E-IJ":[643,1374],"15S-JI":[360,1007],"16U-CN":[373,1098],"16U-SK":[760,1365],"17E-BJ":[758,1374],"17S":[365,1094],"1E-GK":[652,1365],"1E-MS":[1142,1363],"1S-CG":[360,996],"1S-SM":[360,492],"2S-CI":[362,1044],"3E-MO":[1250,1361],"4D-LZ":[380,1365],"4E-LK":[643,1318],"4S-CL":[410,1246],"4U-ZL":[360,1302],"5E-HW":[1038,1308],"5S-CV":[360,1033],"5S-WH":[360,510],"7D-RD":[360,425],"7D-SZ":[360,1320],"7S-RN":[350,1030],"7U-DR":[1100,1202],"7U-ZS":[365,1365],"8E-NC":[637,1317],"8E-NO":[721,1352],"8S-CN":[777,1081],"8S-ON":[837,1101],"8S-SN":[350,509],"9D-LV":[566,1242],"9S-JV":[360,1020],"9U-VL":[442,1369],"18D":[363,1365],"18U":[360,1365],"15D-IA":[360,1365],"15U-AI":[360,1365],"18S":[360,887],"18E":[708,1375],"15S-PA":[360,887],"15E-AS":[708,1375]}; /* 15S-PA / 15E-AS are the official portal aliases for 18S / 18E */
 var BRTS_DEPARTURES={
   "18S":[360,372,444,514,797,823,845,887],          /* Pragatinagar → Airport */
   "18E":[708,822,845,870,1242,1285,1332,1375]};     /* Airport → Shastrinagar */
@@ -4988,8 +5008,10 @@ function verifiedWalkPts(info,a,b){
     if(d>limit&&real==null)continue;
     if(real!=null)d=real;
     var mins=Math.max(1,real!=null?d/83:walkMins(d));
-    gEdge(A.id,B.id,{mode:"walk",service:"walk",mins:mins,dist:d});
-    gEdge(B.id,A.id,{mode:"walk",service:"walk",mins:mins,dist:d});
+    gEdge(A.id,B.id,{mode:"walk",service:"walk",mins:mins,dist:d,
+      verified:real!=null});
+    gEdge(B.id,A.id,{mode:"walk",service:"walk",mins:mins,dist:d,
+      verified:real!=null});
   }
 })();
 function accessEdges(point,isOrigin){
@@ -5021,7 +5043,7 @@ function accessEdges(point,isOrigin){
       if(river!=null)dist=river;}
     var e={mode:"walk",service:"walk",
       mins:Math.max(0.5,real!=null?real/83:walkMins(dist)),
-      dist:real!=null?real:dist,access:true};
+      dist:real!=null?real:dist,access:true,verified:real!=null};
     if(isOrigin){e.to=c.n.id;return {from:"ORIGIN",edge:e}}
     e.to="DEST";return {from:c.n.id,edge:e};
   });
@@ -5106,7 +5128,7 @@ function dijkstraSearch(fromPoint,toPoint,profile){
     (extra.ORIGIN=extra.ORIGIN||[]).push(
     {to:"DEST",mode:"walk",service:"walk",
      mins:Math.max(1,directReal!=null?direct/83:walkMins(direct)),
-     dist:direct,access:true});
+     dist:direct,access:true,verified:directReal!=null});
   /* Absolute IST minute the trip starts: every boarding (metro, BRTS,
      eBus, GSRTC) is checked against first/last service at
      departMin+elapsed, so a plan can never board a train or bus that
@@ -5121,7 +5143,8 @@ function dijkstraSearch(fromPoint,toPoint,profile){
   var departMin=planNowMin()+(profile.departOffsetMin||0);
   var start={node:"ORIGIN",service:"",cost:0,elapsed:0,changes:0,prev:null,
     edge:null,wait:0,boarded:false,metroCheck:null,busCheck:null,through:false,dir:"",
-    walkM:0,walkStretch:0,routeKey:"",legWait:0,legMins:0,legDist:0};
+    walkM:0,walkStretch:0,walkUnverified:false,routeKey:"",
+    legWait:0,legMins:0,legDist:0};
   /* current leg is still a wait>>ride micro-hop if it ended here;
      part of the frontier key so such a state cannot dominate (or
      be dominated by) a state whose leg is already a real ride */
@@ -5130,8 +5153,12 @@ function dijkstraSearch(fromPoint,toPoint,profile){
       ?"1":"0";
   }
   function stateKey(st){
+    /* walkUnverified in the key too: a state mid-unverified-stretch
+       (2 km cap) must not dominate a verified-stretch state at the
+       same node that may still walk on to 2.5 km */
     return st.node+"|"+st.service+"|"+(st.dir||"")+"|"+
-      (st.boarded?"1":"0")+"|"+microFlag(st);
+      (st.boarded?"1":"0")+"|"+microFlag(st)+
+      (st.walkUnverified?"u":"");
   }
   /* Pareto frontier per (node,service,boarded) over (cost,elapsed):
      with last-train cutoffs a cheaper-but-later arrival can miss the
@@ -5264,12 +5291,22 @@ function dijkstraSearch(fromPoint,toPoint,profile){
       var walkM=cur.walkM+(e.mode==="walk"?e.dist:0);
       if(walkM>5000)return;
       /* one unbroken walk stretch (access + transfer walks merge into
-         a single leg) may not exceed the walk cap either */
+         a single leg) may not exceed the walk cap either — and a
+         stretch with any unverified segment in it caps at 2 km, so
+         an access walk cannot chain into a graph walk edge past
+         that (Nikol -> Sardar Chowk -> Vijay Park read as one
+         2,497 m walk); only a stretch backed end to end by
+         VERIFIED_WALKS entries may run to the 2.5 km cap */
       var walkStretch=e.mode==="walk"?(cur.walkStretch||0)+e.dist:0;
+      var walkUnverified=e.mode==="walk"&&
+        (!e.verified||!!cur.walkUnverified);
       if(walkStretch>MAX_WALK_STRETCH_M)return;
+      if(walkUnverified&&
+         walkStretch>MAX_UNVERIFIED_WALK_STRETCH_M)return;
       var ns={node:e.to,service:e.mode==="walk"?cur.service:e.service,cost:cost,
         elapsed:cur.elapsed+wait+e.mins,changes:changes,prev:cur,edge:e,wait:wait,
-        fromNode:cur.node,boarded:e.mode!=="walk",walkM:walkM,walkStretch:walkStretch,
+        fromNode:cur.node,boarded:e.mode!=="walk",walkM:walkM,
+        walkStretch:walkStretch,walkUnverified:walkUnverified,
         metroCheck:metroCheck,busCheck:busCheck,through:through,
         routeKey:e.mode==="walk"?cur.routeKey:edgeRouteKey(e),
         dir:e.mode==="walk"?cur.dir:(e.dir||""),
@@ -6345,6 +6382,14 @@ function apiOptionUsable(opt,from,to){
     if(aLat==null||bLat==null)continue;
     var info=verifiedWalkInfo(aLat,aLon,bLat,bLon);
     if(info&&info.w.dist>MAX_WALK_STRETCH_M)return false;
+    /* consecutive timetable walk legs are one stretch on the
+       ground: cap the unverified total at 2 km like the local
+       graph, unless the whole stretch is a verified walk */
+    var stretch=0;
+    for(j=i;j<legs.length&&!legs[j].bus;j++)
+      stretch+=legs[j].walk_m||0;
+    if(stretch>MAX_UNVERIFIED_WALK_STRETCH_M&&
+       !(info&&Math.abs(stretch-info.w.dist)<=150))return false;
   }
   return apiBusLegs(opt).every(function(l){return apiLegCheck(l).ok});
 }
@@ -7134,7 +7179,16 @@ function mixedCandidate(legs){
     elapsed+=(l.wait||0)+l.mins;
     if(l.mode==="walk")walkM+=l.dist;
     if(l.mode==="amts")amtsStops+=l.stops;
-    if(l.mode==="walk"&&l.dist>MAX_WALK_STRETCH_M)walkM=1e9;
+    /* same unverified-stretch cap as the local graph: the merged
+       interchange walk (local stretch + walk to the AMTS stop, or
+       AMTS egress + local access) may not pass 2 km unless the
+       whole stretch is a checked verified walk */
+    if(l.mode==="walk"&&l.dist>MAX_UNVERIFIED_WALK_STRETCH_M){
+      var vwInfo=verifiedWalkInfo(l.boardLat,l.boardLon,
+        l.alightLat,l.alightLon);
+      if(l.dist>MAX_WALK_STRETCH_M||!vwInfo||
+         Math.abs(l.dist-vwInfo.w.dist)>150)walkM=1e9;
+    }
   });
   if(amtsStops<2||walkM>3000||elapsed>300)return null;
   return {legs:legs,elapsed:elapsed,walkM:walkM,
@@ -7287,8 +7341,12 @@ function salvageBusCard(opt,from,to,wasMixed){
        across the airport becomes the auto stretch it really is */
     var vw=verifiedWalkInfo(cursor.lat,cursor.lon,lat,lon);
     if(vw)d=vw.w.dist;
+    else{var river=riverWalkM(cursor.lat,cursor.lon,lat,lon);
+      if(river!=null)d=river;}
     if(d<40){cursor={name:name,lat:lat,lon:lon};return}
-    if(connectorMode(d)==="auto"){
+    /* unverified connector walks cap at 2 km like every other
+       planner; only a verified walk may run to 2.5 km */
+    if(d>(vw?MAX_WALK_STRETCH_M:MAX_UNVERIFIED_WALK_STRETCH_M)){
       /* The gap this connector fills was a bus leg (or a walk the
          timetable itself put at many kilometres): presenting it as
          walking produced a 16.4 km / 198 min "walk". It is an
