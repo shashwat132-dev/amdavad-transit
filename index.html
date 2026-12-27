@@ -6271,6 +6271,32 @@ function isRedundantSelfTransfer(keys,otherKeyLists){
     if(keys[i]===keys[i-1])return true;
   return false;
 }
+/* A transfer onto a route number that a simpler kept option already
+   rides to the destination is not a distinct option (27 Dec 2026:
+   Vijay Char Rasta -> Rancharda showed direct AMTS 51T, then
+   400 + 51T arriving the same minute for Rs5 more, then 144 + 51T
+   25 min later — all three AMTS slots spent on 51T, while 53 / 51sh
+   via Thaltej never surfaced; riding to Thaltej only makes sense to
+   catch a DIFFERENT number). Suppress the transfer unless it is
+   genuinely better than the simpler same-final option: arrives
+   >5 min earlier, walks >=200 m less, or costs >=Rs5 less. A
+   distinct final route (x + 53 next to direct 51T) is never
+   suppressed by this — that diversity is the point. Both sides are
+   {routeKeys,elapsed,walkM,changes,fare}. */
+function redundantSameFinalTransfer(cand,kept){
+  if(!cand||!kept||!cand.routeKeys||!kept.routeKeys||
+     cand.routeKeys.length<2||!kept.routeKeys.length)return false;
+  if(cand.routeKeys[cand.routeKeys.length-1]!==
+     kept.routeKeys[kept.routeKeys.length-1])return false;
+  var candCh=cand.changes!=null?cand.changes:cand.routeKeys.length-1;
+  var keptCh=kept.changes!=null?kept.changes:kept.routeKeys.length-1;
+  if(candCh<keptCh)return false; /* cand is the simpler option */
+  if(cand.elapsed<kept.elapsed-5)return false; /* genuinely faster */
+  if(kept.walkM-cand.walkM>=200)return false; /* much less walking */
+  if(cand.fare!=null&&kept.fare!=null&&
+     cand.fare<=kept.fare-5)return false; /* materially cheaper */
+  return true;
+}
 function apiModeKinds(opt){
   return apiBusLegs(opt).map(legKind).join("+")||"walk";
 }
@@ -7153,14 +7179,29 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
     _egressTag:goal.egressTag||null,
     _offline:true};
 }
-/* Up to three distinct built-in-timetable AMTS options: the best,
-   then the best without each shown option's first route number
-   (direct 51T, direct 53, then the next distinct way — different
-   routes are different options even at a similar time). The
+/* Distinct built-in-timetable AMTS options: the best, then the
+   best without each shown option's first route number (direct
+   51T, direct 53, then the next distinct way — different routes
+   are different options even at a similar time). A fourth
+   candidate is generated only when the first three contain a
+   transfer onto a final route another candidate already rides
+   (400 + 51T next to direct 51T): the caller's selection defers
+   and then suppresses that transfer, so a distinct-final option
+   (x + 53 / 51sh) must exist in the batch to take its slot. The
    caller's dedupe still drops near-identical repeats. */
 function amtsTimetableOptions(from,to){
   var out=[],excl=[];
-  for(var i=0;i<3;i++){
+  for(var i=0;i<4;i++){
+    if(out.length>=3){
+      var finals=out.map(function(o){
+        var b=o.legs.filter(function(l){return l.bus});
+        return b.length?amtsRouteBase(b[b.length-1].bus):""});
+      var dupFinal=out.some(function(o,oi){
+        var b=o.legs.filter(function(l){return l.bus});
+        return b.length>1&&finals.some(function(f,fi){
+          return fi!==oi&&f===finals[oi]})});
+      if(!dupFinal)break;
+    }
     var opt=amtsTimetablePlan(from,to,excl.length?excl:null);
     if(!opt)break;
     if(out.some(function(o){
@@ -7826,7 +7867,19 @@ function salvageBusCard(opt,from,to,wasMixed){
       GIFT City -> Thaltej at 6 am no longer walks to GIFT City
       Circle, waits an hour for GTS-08A and rides it 496 m back
       to the metro — it honestly shows the first-train note
-      instead. */
+      instead.
+   30. Distinct final route numbers (27 Dec 2026): Vijay Char
+      Rasta -> Rancharda showed direct AMTS 51T (~60 min), 400 +
+      51T (same arrival, Rs5 more) and 144 + 51T (~85 min) — every
+      AMTS slot on 51T, no 53 / 51sh via Thaltej. A transfer onto
+      a final route number a simpler option already rides is now
+      suppressed unless it arrives >5 min earlier, walks >=200 m
+      less or costs >=Rs5 less, and slot-filling defers such
+      transfers behind distinct-final options; when the reclaim
+      list contains no different number at all, one distinct-
+      final option is planned from the built-in timetable
+      (labelled as such). Thaltej -> Rancharda keeps direct 53,
+      51T and 51sh as distinct options. */
 $("planBtn").addEventListener("click",function(){
   var gen=planGen;
   followOptions=[];closeFollow(true);
@@ -8337,6 +8390,13 @@ $("planBtn").addEventListener("click",function(){
              Math.abs(cand.elapsed-k.elapsed)<=10&&
              cand.busSigs.every(function(s){
                return k.busSigs.indexOf(s)>-1}))return true;
+          /* transfer onto the same final route number a simpler
+             kept option already rides, without arriving >5 min
+             earlier / walking much less / costing less: not a
+             distinct option (400 + 51T / 144 + 51T next to direct
+             51T, Vijay Char Rasta -> Rancharda) — its slot belongs
+             to a different number (53 / 51sh) */
+          if(redundantSameFinalTransfer(cand,k))return true;
           return nearIdentical(cand,k);
         });
         if(dup)return false;
@@ -8362,10 +8422,38 @@ $("planBtn").addEventListener("click",function(){
           .concat(opts.map(apiRouteKeys));
         opts=opts.filter(function(o){
           return !isRedundantSelfTransfer(apiRouteKeys(o),allKeys)});
+        /* Slot-filling prefers distinct final route numbers: a
+           transfer onto a final route that a simpler option in
+           this batch (or already kept) rides is deferred to a
+           second pass, so direct 51T / x + 53 / 51sh take the
+           slots before 400 + 51T arriving the same minute as the
+           direct bus — input order alone spent all three AMTS
+           slots on 51T variants (Vijay Char Rasta -> Rancharda,
+           27 Dec 2026). Deferred options still fill a leftover
+           slot when no distinct-final option exists, unless
+           acceptApi suppresses them against the kept simpler
+           same-final option. Display order is re-sorted by the
+           clock afterwards, so acceptance order is not shown. */
+        function candOf(o){
+          var legs=apiBusLegs(o);
+          return {routeKeys:apiRouteKeys(o),elapsed:apiElapsedMin(o),
+            walkM:apiWalkM(o),
+            changes:o.changes!=null?o.changes:legs.length-1,
+            fare:apiFare(o)};}
+        var infos=opts.map(candOf);
+        var deferred=opts.map(function(o,i){
+          return infos.some(function(other,j){
+            return j!==i&&redundantSameFinalTransfer(infos[i],other)})||
+            keptPlans.some(function(k){
+              return redundantSameFinalTransfer(infos[i],k)});
+        });
         var out=[];
-        opts.forEach(function(o){
-          if(out.length<limit&&acceptApi(o))
-            out.push(busPlanCard(o,labelFn(o),from,to));
+        [false,true].forEach(function(secondPass){
+          opts.forEach(function(o,i){
+            if(deferred[i]!==secondPass)return;
+            if(out.length<limit&&acceptApi(o))
+              out.push(busPlanCard(o,labelFn(o),from,to));
+          });
         });
         return out;
       }
@@ -8416,6 +8504,35 @@ $("planBtn").addEventListener("click",function(){
           return optKinds(o).indexOf("amts")>-1;
         }),3,function(o){return apiSummary(o)+(amtsOffline
           ?" · built-in timetable":" · beta / partial GPS")});
+        /* The reclaim list itself can spend its whole batch on one
+           final route number (Vijay Char Rasta -> Rancharda: 51T
+           direct, 400 + 51T, 144 + 51T — no 53 / 51sh in the list
+           at all, although both run direct via Thaltej). When the
+           shown AMTS cards are a single card or all end on the
+           same number, plan ONE distinct-final option from the
+           built-in timetable excluding the shown final number(s)
+           and let it compete under the same accept rules; it is
+           labelled built-in timetable, never beta/GPS. One extra
+           timetable search, only in this non-diverse case. */
+        if(!amtsOffline&&amtsCards.length>=1&&amtsCards.length<3&&
+           hav(from.lat,from.lon,to.lat,to.lon)>2500){
+          var amtsFinals=[];
+          keptPlans.forEach(function(k){
+            var last=k.routeKeys&&k.routeKeys[k.routeKeys.length-1];
+            if(last&&last.indexOf("amts|")===0&&
+               amtsFinals.indexOf(last.slice(5))===-1)
+              amtsFinals.push(last.slice(5));});
+          if(amtsCards.length<2||amtsFinals.length<2){
+            try{
+              var distinctOpt=amtsTimetablePlan(from,to,
+                amtsFinals.length?amtsFinals:null);
+              if(distinctOpt&&acceptApi(distinctOpt))
+                amtsCards.push(busPlanCard(distinctOpt,
+                  apiSummary(distinctOpt)+" · built-in timetable",
+                  from,to));
+            }catch(e){}
+          }
+        }
         /* Metro + AMTS combinations compete under the same rules
            as every other card — no category of their own. Kept only
            when not a repeat of a shown plan and either near the
@@ -8429,10 +8546,14 @@ $("planBtn").addEventListener("click",function(){
                keptPlans.map(function(k){return k.routeKeys})))return;
           var dup=keptPlans.some(function(k){
             if(k.sig===cand.key)return true;
-            return nearIdentical(
-              {elapsed:cand.elapsed,walkM:cand.walkM,
+            var candInfo={elapsed:cand.elapsed,walkM:cand.walkM,
                changes:cand.changes,fare:cand.fare,
-               routeKeys:localRouteKeys(cand.legs)},k);
+               routeKeys:localRouteKeys(cand.legs)};
+            /* metro to Thaltej Gam + the same 51T already shown
+               direct, arriving no sooner: not distinct — metro +
+               a different number (53) is the real alternative */
+            return redundantSameFinalTransfer(candInfo,k)||
+              nearIdentical(candInfo,k);
           });
           if(dup)return;
           /* A metro+AMTS combination is a distinct way to travel
