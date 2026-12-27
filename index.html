@@ -4867,7 +4867,8 @@ function verifiedWalkM(aId,aLat,aLon,bId,bLat,bLon){
         if(id){if(id!==w.ids[k]){ok=false;break}}
         else{
           var d=hav(ends[e][1],ends[e][2],w.pts[k][0],w.pts[k][1]);
-          if(d>120){ok=false;break}
+          var maxD=w.dist>MAX_WALK_STRETCH_M?350:120;
+          if(d>maxD){ok=false;break}
           score+=d;
         }
       }
@@ -4892,7 +4893,9 @@ function verifiedWalkInfo(aLat,aLon,bLat,bLon){
       var p=rev?[w.pts[1],w.pts[0]]:w.pts;
       var da=hav(aLat,aLon,p[0][0],p[0][1]);
       var db=hav(bLat,bLon,p[1][0],p[1][1]);
-      if(da<=220&&db<=220&&da+db<=160&&da+db<bestScore){
+      var barrier=w.dist>MAX_WALK_STRETCH_M;
+      if((barrier?(da<=350&&db<=350&&da+db<=450)
+                  :(da<=220&&db<=220&&da+db<=160))&&da+db<bestScore){
         bestScore=da+db;best={w:w,rev:!!rev};
       }
     }
@@ -6269,7 +6272,7 @@ function apiOptionUsable(opt,from,to){
     var bLon=next?next.board_lon:(to?to.lon:null);
     if(aLat==null||bLat==null)continue;
     var info=verifiedWalkInfo(aLat,aLon,bLat,bLon);
-    if(info&&info.dist>MAX_WALK_STRETCH_M)return false;
+    if(info&&info.w.dist>MAX_WALK_STRETCH_M)return false;
   }
   return apiBusLegs(opt).every(function(l){return apiLegCheck(l).ok});
 }
@@ -7211,7 +7214,7 @@ function salvageBusCard(opt,from,to,wasMixed){
        their verified road distance, so a 1.4 km straight line
        across the airport becomes the auto stretch it really is */
     var vw=verifiedWalkInfo(cursor.lat,cursor.lon,lat,lon);
-    if(vw)d=vw.dist;
+    if(vw)d=vw.w.dist;
     if(d<40){cursor={name:name,lat:lat,lon:lon};return}
     if(connectorMode(d)==="auto"){
       /* The gap this connector fills was a bus leg (or a walk the
@@ -7232,7 +7235,7 @@ function salvageBusCard(opt,from,to,wasMixed){
         '<p>Walk <b>'+fmtDist(d)+'</b> to <b>'+esc(name)+'</b></p>'+
         '<p class="small">~'+mins+' min'+
         (d>2000?' · long walk — consider an auto/rickshaw for this stretch':'')+
-        (vw&&vw.note?' · '+esc(vw.note):'')+
+        (vw&&verifiedWalkNote(vw)?' · '+esc(verifiedWalkNote(vw)):'')+
         '</p></div></div>';
     }
     cursor={name:name,lat:lat,lon:lon};
