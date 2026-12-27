@@ -1999,22 +1999,52 @@ $("homeBtn").addEventListener("click",function(){
   if(followState)closeFollow(true);
   activate("plan");
 });
+/* Every map here can be created or sized while its panel/sheet is
+   display:none (hidden tab, closed follow sheet, Leaflet arriving
+   late), and Leaflet then keeps that stale size: one tile in the
+   top-left over grey (Live buses, 27 Dec 2026). One shared refit
+   for all three maps (Live, Stations, Plan follow): re-measure
+   after layout (double rAF, then 60/350 ms for fonts/controls/
+   browser chrome settling), and watch the container itself so any
+   hidden->visible or resize change re-measures even when no tab
+   handler runs. Getters, because the map objects are created late
+   and replaced (station detail, backend switch). */
+function refitMapNow(map,backend){
+  if(!map)return;
+  if(backend==="google"&&window.google)
+    google.maps.event.trigger(map,"resize");
+  else if(map.invalidateSize)map.invalidateSize({pan:false});
+}
+function refitMapAfterLayout(getMap,getBackend){
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    refitMapNow(getMap(),getBackend())})});
+  [60,350].forEach(function(ms){setTimeout(function(){
+    refitMapNow(getMap(),getBackend())},ms)});
+}
+function watchMapContainer(el,getMap,getBackend){
+  if(!el||el._mapSizeWatch||!window.ResizeObserver)return;
+  el._mapSizeWatch=true;
+  var last="";
+  el._mapObserver=new ResizeObserver(function(){
+    var r=el.getBoundingClientRect();
+    if(!r.width||!r.height)return; /* still hidden: nothing to fit */
+    var key=Math.round(r.width)+"x"+Math.round(r.height);
+    if(key===last)return;
+    last=key;
+    requestAnimationFrame(function(){
+      refitMapNow(getMap(),getBackend())});
+  }).observe(el);
+}
 function activate(t){
   window.scrollTo(0,0);
   tabs.forEach(function(x){$("tab-"+x).setAttribute("aria-selected",x===t?"true":"false");
     $("panel-"+x).classList.toggle("hidden",x!==t)});
   if(t==="live"){paintLiveStats();initLiveMap();refreshLive();
-    /* The map may have been sized while this panel was hidden (grey
-       border, partial tile patch); re-measure once the panel is
-       actually laid out, and again after fonts/controls settle. */
-    [60,350].forEach(function(ms){setTimeout(function(){
-      if(liveBackend==="osm"&&liveMap&&liveMap.invalidateSize)
-        liveMap.invalidateSize({pan:false});},ms)});}
-  if(t==="stations"&&stationMap)setTimeout(function(){
-    if(stationBackend==="osm"&&stationMap.invalidateSize)stationMap.invalidateSize();
-    else if(stationBackend==="google"&&window.google)
-      google.maps.event.trigger(stationMap,"resize");
-  },60);
+    refitMapAfterLayout(function(){return liveMap},
+      function(){return liveBackend});}
+  if(t==="stations")
+    refitMapAfterLayout(function(){return stationMap},
+      function(){return stationBackend});
 }
 
 /* ---------- pickers: best match first, Google Places included ----------
@@ -2416,7 +2446,11 @@ function nameMatchScore(raw,name){
      match ("kalupur station" is Kalupur); place words do — "char"
      and "rasta" in "vijay char rasta" are part of the place, so
      Vijay Nagar is only a partial match for it. */
-  var GENERIC={station:1,bus:1,stop:1,metro:1,the:1,of:1,and:1,near:1};
+  /* "railway"/"terminus" are type words too: "Kalupur Railway
+     Station" is the Kalupur hub, not a partial match to demote
+     below an async AMTS row (27 Dec 2026 mis-tap). */
+  var GENERIC={station:1,bus:1,stop:1,metro:1,railway:1,terminus:1,
+    the:1,of:1,and:1,near:1};
   qts.forEach(function(qt,qi){
     var common=!!COMMON_TOKENS[qt],best=0;
     /* Acronyms only as the opening token (IIM, SG highway): a
@@ -2525,8 +2559,14 @@ function wirePicker(which){
     var above=r.top-12;
     var up=below<170&&above>below+60;
     box.classList.toggle("up",up);
-    box.style.maxHeight=
-      Math.max(120,Math.min(up?above:below,380))+"px";
+    var fitH=Math.max(120,Math.min(up?above:below,380));
+    box.style.maxHeight=fitH+"px";
+    /* Opening upward, the box is bottom-anchored: if it grows as
+       async rows append below the instant rows, every row already
+       on screen shifts up under the user's finger. Fix the height
+       while it opens upward so appended rows only fill space
+       below the rows already shown. */
+    box.style.height=up?fitH+"px":"";
   }
   if(window.visualViewport){
     window.visualViewport.addEventListener("resize",fitSuggest);
@@ -2534,11 +2574,15 @@ function wirePicker(which){
   }
   window.addEventListener("resize",fitSuggest);
   /* Grouped dropdown: stations, AMTS stops, Google Maps places, then
-     any OpenStreetMap fallback. Stations render instantly and never
-     move. Google/OSM rows are held until the AMTS answer lands (or
-     1.5 s passes) so the AMTS group never inserts above rows already
-     on screen and shifts them under the user's finger; only a slower
-     AMTS answer than that can still move the Google rows. */
+     any OpenStreetMap fallback. Tap stability is the rule (27 Dec
+     2026: "Kalupur Railway Station" showed the Kalupur hub first,
+     then an async AMTS row inserted above it mid-tap): a row once
+     rendered for this query NEVER moves. Async groups only append
+     below rows already on screen — branch locks (_googleShown /
+     _amtsShown / _partialShown on the state) keep whichever group
+     landed first in place, partial stations are held until the
+     async answers settle (they rank last anyway), and major hubs
+     are pinned with the full matches from the first paint. */
   function render(state){
     var html="",items=[];
     function group(title,list){
@@ -2569,16 +2613,42 @@ function wirePicker(which){
        fallback for when Google/AMTS return nothing, instead of
        being dropped outright. Single-word queries are unchanged. */
     var fullStations=multiWord
-      ?(state.stations||[]).filter(function(it){return it._all})
+      ?(state.stations||[]).filter(function(it){
+          return it._all||it._hub})
       :(state.stations||[]);
     var partialStations=multiWord
-      ?(state.stations||[]).filter(function(it){return !it._all})
+      ?(state.stations||[]).filter(function(it){
+          return !it._all&&!it._hub})
       :[];
     var stationFull=fullStations.length>0;
     var amtsFull=multiWord&&state.amts&&
       state.amts.some(function(it){return it._all});
+    /* Settled = every async answer for this query has landed
+       (all fetches are timeout-bounded). Partial stations appear
+       only then, appended at the very bottom — showing them in
+       the first paint and then demoting them under the async
+       groups was the jump. The amtsExpired escape (AMTS slower
+       than 1.5 s, Google already in) shows them sooner; the
+       branch locks below then keep late AMTS rows under them. */
+    var settled=state.amts!==null&&state.google!==null&&
+      (state.google.length>0||state.other!==null);
+    var partialShown=(settled||state._partialShown||
+      (state.amtsExpired&&state.google!==null&&
+       (state.google.length>0||state.other!==null)))
+      ?partialStations:[];
+    /* Whichever async group rendered first keeps its place: if
+       Google rows are already on screen, a later full-match AMTS
+       group appends below them instead of taking the top; if
+       AMTS rendered first, Google stays below it. */
     var googleFirst=multiWord&&state.google&&state.google.length&&
-      !stationFull&&!amtsFull;
+      !stationFull&&!state._amtsShown&&
+      (!amtsFull||state._googleShown);
+    var amtsRendered=false,googleRendered=false;
+    function groupAmts(){
+      if(amtsRendered||!state.amts||!state.amts.length)return;
+      amtsRendered=true;
+      group("AMTS stops",state.amts);
+    }
     function googleBlock(){
       if(state.google===null||(!amtsReady&&!multiWord)){
         html+='<div class="suggest-note" role="status">Searching '+
@@ -2593,54 +2663,78 @@ function wirePicker(which){
       else if(state.googleState==="empty")
         html+='<div class="suggest-head">Google Maps places</div>'+
           '<div class="suggest-note">No Google Maps match for that — try a fuller name or address.</div>';
+      if(state.google&&state.google.length)googleRendered=true;
       group("Google Maps places",state.google||[]);
     }
-    function amtsAndOther(){
-      /* Held until the Google answer lands (as before), so AMTS
-         rows never insert above rows already on screen. */
-      if(multiWord&&state.google!==null&&state.amts&&state.amts.length)
-        group("AMTS stops",state.amts);
+    var otherRendered=false;
+    function groupOther(){
       if(state.google===null||(!amtsReady&&!multiWord))return;
       var amtsNames={};
       (state.amts||[]).forEach(function(it){amtsNames[norm(it.name)]=true});
+      /* dedupe against AMTS only before first paint: removing an
+         already-shown row when AMTS lands would shift rows up */
+      var list=state._otherShown?(state.other||[])
+        :(state.other||[]).filter(function(it){
+          return !amtsNames[norm(it.name)]});
+      if(list.length)otherRendered=true;
       group(googleConfigured?"Other places (OpenStreetMap)":"Places (OpenStreetMap)",
-        (state.other||[]).filter(function(it){
-          return !amtsNames[norm(it.name)]}));
+        list);
+    }
+    function amtsAndOther(){
+      /* AMTS appends here — below the Google rows (multi-word, or
+         single-word when Google already rendered during a slow
+         AMTS answer) — never above rows already on screen. If
+         the OpenStreetMap rows landed first, AMTS appends below
+         those too instead of inserting above them. */
+      if(state._otherShown){groupOther();
+        if(state.google!==null&&(multiWord||state._googleShown))
+          groupAmts();
+        return}
+      if(state.google!==null&&(multiWord||state._googleShown))
+        groupAmts();
+      groupOther();
+    }
+    var partialRendered=false;
+    function groupPartial(){
+      if(partialRendered)return;
+      partialRendered=true;
+      group("Stations",partialShown);
     }
     if(googleFirst){
       googleBlock();
       group("Stations",fullStations);
+      /* partial rows already on screen (slow-AMTS escape) keep
+         their place; late AMTS/other append below them */
+      if(state._partialShown)groupPartial();
       amtsAndOther();
-      group("Stations",partialStations);
-    }else if(amtsFull&&!stationFull){
-      group("AMTS stops",state.amts);
+      groupPartial();
+    }else if(amtsFull&&!stationFull&&!state._googleShown&&
+             !state._partialShown){
+      groupAmts();
       googleBlock();
       /* other places only — AMTS already shown at the top */
-      if(state.google!==null&&(amtsReady||multiWord)){
-        var shownNames={};
-        (state.amts||[]).forEach(function(it){
-          shownNames[norm(it.name)]=true});
-        group(googleConfigured?"Other places (OpenStreetMap)"
-                               :"Places (OpenStreetMap)",
-          (state.other||[]).filter(function(it){
-            return !shownNames[norm(it.name)]}));
-      }
-      group("Stations",partialStations);
+      groupOther();
+      group("Stations",partialShown);
     }else{
       group("Stations",fullStations);
       /* Multi-word place queries ("IIM Ahmedabad"): Google places
          come before AMTS stops, and are not held back waiting for
-         the AMTS answer — AMTS rows then insert below, shifting
+         the AMTS answer — AMTS rows then append below, shifting
          nothing above. Single-word stop searches keep AMTS stops
-         above Google. */
-      if(!multiWord&&state.amts&&state.amts.length)
-        group("AMTS stops",state.amts);
+         above Google, unless Google already rendered while AMTS
+         was slow (then AMTS appends below it, in amtsAndOther). */
+      if(!multiWord&&!state._googleShown)groupAmts();
       googleBlock();
+      if(state._partialShown)groupPartial();
       amtsAndOther();
-      group("Stations",partialStations);
+      groupPartial();
     }
-    var settled=state.amts!==null&&state.google!==null&&
-      (state.google.length>0||state.other!==null);
+    /* Locks for the next render of this query: groups now on
+       screen keep their place whatever lands next. */
+    if(googleRendered)state._googleShown=true;
+    if(amtsRendered)state._amtsShown=true;
+    if(otherRendered)state._otherShown=true;
+    if(partialShown.length)state._partialShown=true;
     if(!items.length&&settled&&state.googleState!=="empty")
       html+='<div class="suggest-note warn-note">No match for “'+
         esc(state.query||"")+'” in stations, AMTS stops or OpenStreetMap places. '+
@@ -2722,8 +2816,16 @@ function wirePicker(which){
         if(st.brts)modes.push("BRTS");
         if(st.ebus)modes.push("eBus");
         if(st.gsrtc)modes.push("GSRTC");
+        /* Major multimodal hub (2+ modes) whose name the query
+           anchors on exactly ("Kalupur …"): pinned with the full
+           matches at the top from the first paint, so no async
+           AMTS/place row can ever insert above it mid-tap. */
+        var anchorTok=queryTokens(raw).filter(function(t){
+          return !COMMON_TOKENS[t]})[0];
+        var hub=modes.length>=2&&anchorTok&&
+          queryTokens(st.name).indexOf(anchorTok)>-1;
         return {name:st.name,lat:st.lat,lon:st.lon,source:"station",
-          _all:st._allMatched?1:0,
+          _all:st._allMatched?1:0,_hub:hub?1:0,
           sub:modes.join(" · ")+" station",
           tags:(st.metro.length?'<span class="tag metro">Metro</span>':"")+
                (st.brts?' <span class="tag brts">BRTS</span>':"")+
@@ -6156,8 +6258,14 @@ function enrichApiCardRide(opt,meta,fo){
       }
       patchOptHeader(
         document.querySelector('[data-follow="'+meta.idx+'"]'),meta);
-      if(followState&&followState.opt===fo)
+      if(followState&&followState.opt===fo){
         patchOptHeader($("followSummary"),meta);
+        /* step fare labels derive from the same ride distances:
+           repaint them with the header/Details, not on reopen */
+        renderFollowSteps();
+      }
+      /* a fare that lands late can move the Cheapest label */
+      resortOptionCards();
     }
   }).catch(function(){});
 }
@@ -6216,7 +6324,7 @@ function busPlanCard(opt,label,from,to){
       '<p>Board <b>'+title+'</b> at <b>'+esc(leg.board)+'</b> towards '+esc(leg.towards)+
       ' at ~'+esc(fmtApiClock(leg.board_at))+'</p>'+
       '<p>Get down at <b>'+esc(leg.alight)+'</b> ~'+esc(fmtApiClock(leg.arrive_at))+'</p>'+
-      '<p class="small">'+leg.stops+' stops'+(legEvery?' · every ~'+legEvery+" min":"")+"</p>"+
+      '<p class="small">'+leg.stops+' stop'+(leg.stops>1?'s':'')+(legEvery?' · every ~'+legEvery+" min":"")+"</p>"+
       (apiGuide?'<p class="small">'+esc(apiGuide)+'</p>':"")+
       warn+apiLegCheck(leg).warn+liveNote+"</div></div>";
   }).join("");
@@ -6933,7 +7041,7 @@ function salvageBusCard(opt,from,to,wasMixed){
     html+='<div class="leg"><span class="clock"></span>'+pill+'<div>'+
       '<p>Board <b>'+title+'</b> at <b>'+esc(leg.board)+'</b> towards '+esc(leg.towards)+'</p>'+
       '<p>Get down at <b>'+esc(leg.alight)+'</b></p>'+
-      '<p class="small">'+leg.stops+' stops'+(ride?' · ~'+ride+" min ride":"")+
+      '<p class="small">'+leg.stops+' stop'+(leg.stops>1?'s':'')+(ride?' · ~'+ride+" min ride":"")+
       ((canonicalEvery(kind,leg.bus,leg.board,leg.alight,leg.towards,leg.every_min))?' · buses every ~'+canonicalEvery(kind,leg.bus,leg.board,leg.alight,leg.towards,leg.every_min)+" min":"")+"</p>"+
       apiLegCheck(leg).warn+
       (kind==="ebus"?ebusLiveHtml(bc?bc.lat:null,bc?bc.lon:null,leg.board,leg.bus)
@@ -9338,53 +9446,89 @@ function resortOptionCards(){
   sorted.forEach(function(e){box.insertBefore(e.el,anchor)});
 }
 /* Road-route every shown option's walks (not just the opened one),
-   then sync totals/clocks and re-sort. Short walks (<120 m) keep
-   their estimate — routing them cannot change the ranking. */
+   then sync totals/clocks and re-sort. Short transfer walks are
+   routed too (down to 20 m; under that the pins are the same
+   place and routeWalkSegmentInner keeps the straight line):
+   skipping them left the card/step at
+   the straight-line 71 m while Details quoted the road 94 m
+   (Dhanush Dhari Mandir, 27 Dec 2026). Each option syncs as ITS
+   walks land — one slow router answer must not hold every other
+   card's distance/duration/arrival at the estimate. */
 function refineOptionCards(){
   var opts=followOptions.slice();
   if(!opts.length)return;
-  var jobs=[];
-  opts.forEach(function(opt){
+  var note=$("refineNote");
+  var anyJobs=false;
+  var optJobs=opts.map(function(opt){
+    var jobs=[];
     opt.segments.forEach(function(seg){
       if(seg.mode!=="walk"||!seg.pts||seg.pts.length<2)return;
       var a=seg.pts[0],b=seg.pts[seg.pts.length-1];
-      if(hav(a[0],a[1],b[0],b[1])>=120)jobs.push(routeWalkSegment(seg));
+      if(hav(a[0],a[1],b[0],b[1])>=20)jobs.push(routeWalkSegment(seg));
     });
-  });
-  var note=$("refineNote");
-  if(!jobs.length){if(note)note.textContent="";
-    resortOptionCards();return}
-  if(note)note.textContent="Checking walking routes…";
-  Promise.all(jobs).then(function(){
-    opts.forEach(function(opt){
+    if(jobs.length)anyJobs=true;
+    return Promise.all(jobs).then(function(){
+      /* card, step, Details, totals, clocks: one sync, together */
       applyWalkRoutesToSteps(opt);
       syncRoutedWalkTotals(opt);
+      resortOptionCards();
+      if(followState&&followState.opt===opt)followHud();
     });
-    resortOptionCards();
+  });
+  if(!anyJobs){if(note)note.textContent="";
+    resortOptionCards();return}
+  if(note)note.textContent="Checking walking routes…";
+  Promise.all(optJobs).then(function(){
     if(note)note.textContent="";
-    if(followState)followHud();
   }).catch(function(){
     if(note)note.textContent="";
     resortOptionCards(); /* order stays true even if routing failed */
   });
 }
 function routeNoteText(opt){
+  /* Counted, not assumed singular: Airport → Naroda GIDC has TWO
+     auto legs (27 Dec 2026) and the note still said "One stretch
+     was too long…". Every bit below pluralises by its own count,
+     and unverified + converted-auto can both be true at once. */
   var bits=[];
-  if(opt.segments.some(function(s){return isRoadSeg(s)&&s.roadFailed}))
-    bits.push("One ride stretch couldn't be routed along roads "+
-      "just now — its line joins the stops directly.");
-  if(opt.steps.some(function(s){
-      return (s.mode==="walk"||s.mode==="auto")&&
-        (s.boardLat==null||s.alightLat==null)}))
-    bits.push("One walking stretch couldn't be placed on the map "+
-      "just now — follow its step text to the stop.");
-  if(opt.segments.some(function(s){return s.unverified}))
-    bits.push("One stretch couldn't be verified on roads, so no "+
-      "line is drawn for it — it is marked unverified in its step; "+
-      "use the walking-directions link or take an auto/rickshaw.");
-  else if(opt.segments.some(function(s){return s.convertedAuto}))
-    bits.push("One stretch was too long to walk by road, so it is "+
-      "shown as an auto/rickshaw leg at the real road distance.");
+  function count(list,fn){return list.filter(fn).length}
+  var rideFailed=count(opt.segments,function(s){
+    return isRoadSeg(s)&&s.roadFailed});
+  if(rideFailed)
+    bits.push(rideFailed===1
+      ?"One ride stretch couldn't be routed along roads "+
+        "just now — its line joins the stops directly."
+      :rideFailed+" ride stretches couldn't be routed along "+
+        "roads just now — their lines join the stops directly.");
+  var unplaced=count(opt.steps,function(s){
+    return (s.mode==="walk"||s.mode==="auto")&&
+      (s.boardLat==null||s.alightLat==null)});
+  if(unplaced)
+    bits.push(unplaced===1
+      ?"One walking stretch couldn't be placed on the map "+
+        "just now — follow its step text to the stop."
+      :unplaced+" walking stretches couldn't be placed on the "+
+        "map just now — follow their step text to the stops.");
+  var unverified=count(opt.segments,function(s){
+    return s.unverified});
+  if(unverified)
+    bits.push(unverified===1
+      ?"One stretch couldn't be verified on roads, so no "+
+        "line is drawn for it — it is marked unverified in its step; "+
+        "use the walking-directions link or take an auto/rickshaw."
+      :unverified+" stretches couldn't be verified on roads, so "+
+        "no lines are drawn for them — they are marked unverified "+
+        "in their steps; use the walking-directions link or take "+
+        "an auto/rickshaw.");
+  var converted=count(opt.segments,function(s){
+    return s.convertedAuto});
+  if(converted)
+    bits.push(converted===1
+      ?"One stretch was too long to walk by road, so it is "+
+        "shown as an auto/rickshaw leg at the real road distance."
+      :converted+" stretches were too long to walk by road, so "+
+        "they are shown as auto/rickshaw legs at the real road "+
+        "distances.");
   return bits.join(" ");
 }
 /* External walking directions appear only for a stretch the map
@@ -9410,6 +9554,12 @@ function enhanceFollowRoutes(st){
     return s.mode==="walk"&&s.pts&&s.pts.length>1});
   var rides=st.opt.segments.filter(isRoadSeg);
   var note=$("followWalkNote");
+  /* Walks already routed (card refinement, or a previous open the
+     user backed out of mid-routing) sync NOW, on first paint —
+     card, step, Details and totals together — instead of waiting
+     for pending ride geometry or the next open. */
+  applyWalkRoutesToSteps(st.opt);
+  syncRoutedWalkTotals(st.opt);
   if(!walks.length&&!rides.length){
     note.textContent=routeNoteText(st.opt);updateWalkFallback(st);return}
   var pendingWalks=walks.filter(function(s){
@@ -9422,21 +9572,20 @@ function enhanceFollowRoutes(st){
     note.textContent="Finding the walking route along roads & paths…";
   else if(pendingRides.length)
     note.textContent="Drawing the ride along the road…";
-  else{applyWalkRoutesToSteps(st.opt);syncRoutedWalkTotals(st.opt);
-    resortOptionCards(); /* banner/order follow the routed totals */
+  else{resortOptionCards(); /* banner/order follow the routed totals */
     note.textContent=routeNoteText(st.opt)}
   updateWalkFallback(st);
   if(!pendingWalks.length&&!pendingRides.length)return;
-  Promise.all(pendingWalks.map(routeWalkSegment)
-    .concat(pendingRides.map(routeRideSegment))).then(function(){
-    if(followState!==st)return; /* user moved on / closed it */
-    applyWalkRoutesToSteps(st.opt);
-    syncRoutedWalkTotals(st.opt);
-    /* Routing that lands after the option is opened must still
-       refresh the comparison subtitle/banner/order behind it. */
-    resortOptionCards();
-    note.textContent=routeNoteText(st.opt);
-    updateWalkFallback(st);
+  /* Walks and rides settle independently. Walk distances/times are
+     numbers the user reads (step, Details, card, totals, clocks),
+     so they apply the moment the walk routers answer — previously
+     one Promise.all gated them on ride-geometry routing too
+     (12 s timeouts), leaving step 71 m beside Details 94 m until
+     the user backed out and reopened. Applying also happens if
+     the sheet was closed meanwhile: the card and stored Details
+     behind it must not stay at the estimate. Only sheet-specific
+     rebuilds are guarded on this option still being open. */
+  function rebuildPath(){
     /* rebuild with the routed geometry, staying on the same leg:
        keep the fraction travelled within that leg */
     var oldStep=currentLeg(st),frac=0;
@@ -9475,7 +9624,28 @@ function enhanceFollowRoutes(st){
         fitStep(st.selStep);
     }
     followHud();
-  });
+  }
+  if(pendingWalks.length)
+    Promise.all(pendingWalks.map(routeWalkSegment)).then(function(){
+      applyWalkRoutesToSteps(st.opt);
+      syncRoutedWalkTotals(st.opt);
+      /* Routing that lands after the option is opened must still
+         refresh the comparison subtitle/banner/order behind it. */
+      resortOptionCards();
+      if(followState!==st)return; /* closed: numbers synced above */
+      if(!pendingRides.length||rides.every(function(s){
+          return s.roadRouted||s.roadFailed}))
+        note.textContent=routeNoteText(st.opt);
+      updateWalkFallback(st);
+      rebuildPath();
+    });
+  if(pendingRides.length)
+    Promise.all(pendingRides.map(routeRideSegment)).then(function(){
+      if(followState!==st)return; /* geometry only: nothing to sync */
+      note.textContent=routeNoteText(st.opt);
+      updateWalkFallback(st);
+      rebuildPath();
+    });
 }
 /* Flatten segments into one path with cumulative distances, and find
    where each step starts/ends along it (nearest path point, searched
@@ -10069,7 +10239,10 @@ function enrichAmtsSteps(st){
   });
   jobs.push(coordJobs);
   Promise.all(jobs).then(function(){
-    if(followState!==st)return;
+    /* Data filling + card sync run even if the sheet was closed
+       meanwhile (the card behind must not keep stale ride/walk
+       figures until reopen); only sheet rebuilds below are
+       guarded on this option still being open. */
     /* truncated AMTS list (see _amtsPartial above): the leg's stops
        are the listed stops from boarding on, plus the get-down
        stop the list never reaches — but only when that stop sits
@@ -10124,9 +10297,15 @@ function enrichAmtsSteps(st){
       patchOptHeader(document.querySelector(
         '[data-follow="'+followOptions.indexOf(opt)+'"]'),
         opt.cardMeta);
-      patchOptHeader($("followSummary"),opt.cardMeta);
+      if(followState===st)patchOptHeader($("followSummary"),opt.cardMeta);
     }
     opt.steps.forEach(function(s,i){rebuildStepSegment(opt,i)});
+    /* walk figures that only became known now sync to card/
+       Details at once; routing newly-coorded walks starts in
+       enhanceFollowRoutes when the option is (re)opened */
+    applyWalkRoutesToSteps(opt);
+    syncRoutedWalkTotals(opt);
+    if(followState!==st)return;
     st.path=buildFollowPath(opt);
     if(followMap&&window.L){
       drawFollowRoute(!st.followMe&&!st._panned);
@@ -11128,6 +11307,14 @@ function ensureFollowMap(tries){
         setFollowMe(false)});
       followMap.on("moveend zoomend",clampMapPins);
     }
+    /* The follow sheet was display:none until this open (and is
+       again between options), so the map's cached size is stale
+       on every reopen: watch the container + re-measure after
+       layout before the route is fitted to it. */
+    watchMapContainer($("followMap"),function(){return followMap},
+      function(){return "osm"});
+    refitMapAfterLayout(function(){return followMap},
+      function(){return "osm"});
     setTimeout(function(){
       if(!followState)return;
       followMap.invalidateSize();
@@ -11135,12 +11322,16 @@ function ensureFollowMap(tries){
       if(followState.lastPos)placeFollowYou(followState.lastPos);
     },60);
     /* the sheet layout can still settle after that first measure;
-       re-measure and refit once so the destination label is not
-       left clipped at the top edge (GIFT City) */
+       re-measure once so the destination label is not left
+       clipped at the top edge (GIFT City) — the re-measure is
+       unconditional (a selected step must not keep a stale size),
+       only the refit/redraw is skipped once the user has taken
+       over the map */
     setTimeout(function(){
-      if(!followState||followState._panned||followState.followMe||
+      if(!followState)return;
+      followMap.invalidateSize({pan:false});
+      if(followState._panned||followState.followMe||
          followState.selStep!=null||followState.selBus)return;
-      followMap.invalidateSize();
       drawFollowRoute();
     },400);
     return;
@@ -11572,9 +11763,10 @@ function setFollowMapFull(on){
     :"Make the map full screen");
   btn.title=on?"Exit full-screen map":"Full-screen map";
   btn.innerHTML=on?SHRINK_ICON:FULL_ICON;
-  setTimeout(function(){
-    if(followMap&&window.L)followMap.invalidateSize();
-  },60);
+  /* container just changed size (sheet away / back): re-measure
+     after layout, not on a single 60 ms guess */
+  refitMapAfterLayout(function(){return followMap},
+    function(){return "osm"});
 }
 setFollowMapFull(false);
 /* Browser bars sliding in/out resize the visual viewport; re-measure
@@ -12165,7 +12357,7 @@ function renderAmtsStop(d,requestedName){
           '<span class="route-num amts-num">'+esc(Math.round(s.walk_m||0))+' m</span>'+
           '<span class="route-text"><span class="route-main">'+esc(s.name)+'</span>'+
           '<span class="route-meta">'+esc(s.walk_min!=null?s.walk_min+" min walk":"")+
-          (s.routes_count?" · "+s.routes_count+" route variants":"")+
+          (s.routes_count?" · "+s.routes_count+" route variant"+(s.routes_count>1?"s":""):"")+
           '</span></span></button>'}).join("")
         :'<p class="amts-status">No nearby AMTS stops in the feed.</p>';
     }).catch(function(){
@@ -12572,9 +12764,13 @@ $("stationSearch").addEventListener("input",function(){
           (pl.trips?' <span class="note">· '+pl.trips+' trips/day</span>':"")+
           '</span><span class="tags"><span class="tag amts">AMTS stop</span></span></button>';
       }).join("")
-      +amtsRow;
+      /* The "Search AMTS…" row appends with the async stops,
+         below the instant station rows — rendering it in the
+         first paint put it where the AMTS stops later inserted
+         above it, shifting it under the user's finger. */
+      +(amtsStops===null?"":amtsRow);
   }
-  paint([]);
+  paint(null);
   stationSearchTimer=setTimeout(function(){
     amtsStopMatches(raw,queryTokens(raw).length>1?4:6).then(function(list){paint(list)});
   },300);
@@ -12597,6 +12793,9 @@ function showStation(name,opts){
   pinList.forEach(function(a){pinList.forEach(function(b){
     gap=Math.max(gap,hav(a.lat,a.lon,b.lat,b.lon))})});
   var bothFar=pinList.length>1&&gap>=150;
+  var oldStationMapEl=$("stationMap");
+  if(oldStationMapEl&&oldStationMapEl._mapObserver)
+    oldStationMapEl._mapObserver.disconnect();
   $("stationDetail").innerHTML='<div class="card"><div class="plan-head"><h3>'+esc(s.name)+
     ' station</h3><span>'+tags+'</span></div>'+
     '<div class="map small" id="stationMap" style="margin:12px 0"></div>'+
@@ -12705,15 +12904,26 @@ function showStation(name,opts){
     applyStationView();
     /* The mini-map is created inside a card that is still laying
        out; without a re-measure it briefly shows grey tiles on one
-       side. Invalidate and re-apply the view once it settles. */
+       side. Watch the (freshly created) container, and invalidate
+       + re-apply the view once it settles. */
+    watchMapContainer($("stationMap"),function(){return stationMap},
+      function(){return stationBackend});
     [60,350].forEach(function(ms){setTimeout(function(){
       if(lastStationName!==name||!stationMap)return;
-      if(stationBackend==="osm"&&stationMap.invalidateSize)
-        stationMap.invalidateSize({pan:false});
-      else if(stationBackend==="google"&&window.google)
-        google.maps.event.trigger(stationMap,"resize");
+      refitMapNow(stationMap,stationBackend);
       applyStationView();
     },ms)});
+  }else if(!opts._mapRetry){
+    /* Leaflet (deferred) has not landed yet: the box would stay
+       empty forever. Re-open this station once it arrives,
+       without scrolling again. */
+    var mapTries=0;
+    (function retryStationMap(){
+      if(lastStationName!==name||stationMap)return;
+      if(window.L){showStation(name,Object.assign({},opts,
+        {_mapRetry:true,noScroll:true}));return}
+      if(++mapTries<40)setTimeout(retryStationMap,300);
+    })();
   }
   function setStationPoint(which){
     if(opts.fromGsrtc&&s.gsrtc){
@@ -12734,7 +12944,8 @@ function showStation(name,opts){
     $("stationDeps").insertAdjacentHTML("beforebegin",
       '<p class="note" style="margin:10px 0 0">Set as From / To uses '+
       'the GSRTC stop pin for '+esc(s.name)+'.</p>');
-  $("stationDetail").scrollIntoView({behavior:"smooth",block:"start"});
+  if(!opts.noScroll)
+    $("stationDetail").scrollIntoView({behavior:"smooth",block:"start"});
   var airportRoutes=BRTS_SEQ.filter(function(r){return r.airport&&
     r.stops.some(function(x){return norm(x[0])===norm(s.name)})});
   var airportHtml=airportRoutes.length?
@@ -12819,6 +13030,9 @@ function resetStationsView(){
   if(stationBackend==="osm"&&stationMap&&stationMap.remove){
     try{stationMap.remove()}catch(e){}}
   stationMap=null;stationMarker=null;stationBackend=null;
+  var resetStationMapEl=$("stationMap");
+  if(resetStationMapEl&&resetStationMapEl._mapObserver)
+    resetStationMapEl._mapObserver.disconnect();
   $("stationDetail").innerHTML="";
   closeAmtsDetail(); /* AMTS detail/results/search/status, back in its card */
   amtsStopResults=[];amtsLetterNames=[];amtsLetterShown=0;
@@ -13019,9 +13233,14 @@ function initLiveMap(){
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",
       {attribution:"© OpenStreetMap contributors",maxZoom:19}).addTo(liveMap);
     liveMap.on("zoomend",liveZoomChanged);
-    setTimeout(function(){if(liveMap&&liveMap.invalidateSize)
-      liveMap.invalidateSize({pan:false})},60);
   }
+  /* Created on tab switch or when Leaflet lands late: watch the
+     container and re-measure after layout, so the first paint is
+     never the single-tile grey canvas. */
+  watchMapContainer($("liveMap"),function(){return liveMap},
+    function(){return liveBackend});
+  refitMapAfterLayout(function(){return liveMap},
+    function(){return liveBackend});
   updateGmapsStatus();
 }
 function liveSetView(lat,lon,zoom){
@@ -13464,7 +13683,7 @@ function refreshLive(){
           ?", while AMTS fixes are still arriving, so the BRTS side "+
             "of the feed looks paused"
           :" — the feed refreshes route by route")+
-        ". "+live.lastBrts.length+" BRTS buses have delayed GPS "+
+        ". "+live.lastBrts.length+" BRTS bus"+(live.lastBrts.length>1?"es have":" has")+" delayed GPS "+
         "(where they were when last reported)"+
         (showStale?", shown hollow on the map"
           :" — hidden by default; tap Delayed GPS above to show "+
@@ -13481,7 +13700,7 @@ function refreshLive(){
           ?", while BRTS fixes are still arriving, so the AMTS side "+
             "of the feed looks paused"
           :" — the feed refreshes route by route")+
-        ". "+live.lastAmts.length+" AMTS buses have delayed GPS"+
+        ". "+live.lastAmts.length+" AMTS bus"+(live.lastAmts.length>1?"es have":" has")+" delayed GPS"+
         (showStale?", shown hollow on the map."
           :" — hidden by default; tap Delayed GPS above to show "+
            "them hollow."));
