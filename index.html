@@ -7242,6 +7242,167 @@ function amtsTimetableOptions(from,to){
   }
   return out;
 }
+/* One clock per AMTS route number (27 Dec 2026, Thaltej ->
+   Rancharda ~4:10 pm Sunday): the direct 51T card (reclaim API,
+   listed departures) said next bus at Bhaikakanagar, 0 m walk, in
+   ~45 min, while Blue metro + 51T (built-in timetable) boarded the
+   same 51T at Talavdi, 3 min downstream, ~5 min after the metro —
+   impossible: that bus would have passed Bhaikakanagar ~38 min
+   before the API's next one. The built-in timetable carries no
+   per-trip list, so amtsNextBoard invents an evenly spaced phase
+   from first/last/trips (stretched further on Sundays); the API
+   phase is the listed timetable. Whenever the API gives a first-leg
+   AMTS boarding clock for a route number, that trip anchors the
+   number: a built-in leg on the same number/direction (mixed
+   metro+AMTS, distinct-final supplement) boards the same physical
+   bus at its own stop — anchor clock plus the stop-offset
+   difference — or a headway multiple of it, never a departure that
+   implies a future bus at the API's boarding stop earlier than the
+   API's next catchable one. A multiple whose implied pass at the
+   API stop is already past (or before the API rider could walk
+   there) stays allowed: catching the previous bus downstream is
+   real. With no API anchor (offline, or a number the API never
+   boards first) the built-in phase stands, labelled estimate. */
+function amtsApiAnchors(busOpts){
+  var out=[],now=planNowMin();
+  (busOpts||[]).forEach(function(o){
+    if(!o||o._offline)return;
+    var legs=apiBusLegs(o);
+    if(!legs.length)return;
+    var first=legs[0];
+    if(legKind(first)!=="amts"||first._offline)return;
+    var clock=apiClockMin(first.board_at,now);
+    if(clock==null||clock<now-5||clock>now+180)return;
+    var access=0,seen=false;
+    (o.legs||[]).forEach(function(l){
+      if(l.bus)seen=true;
+      else if(!seen)access+=l.walk_min||0;});
+    out.push({base:busRouteBase(first.bus,"amts"),
+      board:first.board,boardLat:first.board_lat,
+      boardLon:first.board_lon,alight:first.alight,
+      towards:first.towards,clock:clock,
+      accessClock:now+access,every:first.every_min||null});
+  });
+  return out;
+}
+function amtsStopPos(stops,name,lat,lon){
+  var k=stopKey(name||""),named=[],best=-1,bestD=251;
+  stops.forEach(function(s,i){
+    if(stopKey(s.name)===k)named.push(i);
+    if(lat!=null&&s.lat!=null){
+      var d=hav(lat,lon,s.lat,s.lon);
+      if(d<bestD){bestD=d;best=i}}});
+  if(named.length){
+    if(lat==null||named.length===1)return named[0];
+    var pick=named[0],pickD=Infinity;
+    named.forEach(function(i){
+      var d=hav(lat,lon,stops[i].lat,stops[i].lon);
+      if(d<pickD){pickD=d;pick=i}});
+    return pick;
+  }
+  return best;
+}
+/* Boarding clock at info.board for a built-in AMTS leg, snapped to
+   the anchored trip grid; null when no anchor matches this number
+   and direction on the leg's own stop sequence. Several anchors
+   (the API boarding the same number at different stops) must all
+   hold, so the latest consistent departure wins. */
+function amtsAnchoredBoardClock(anchors,info,readyClock){
+  if(!anchors||!anchors.length||!info.fullStops)return null;
+  var stops=info.fullStops;
+  var cPos=amtsStopPos(stops,info.board,info.boardLat,info.boardLon);
+  if(cPos<0)return null;
+  var legAlightPos=amtsStopPos(stops,info.alight,
+    info.alightLat,info.alightLon);
+  var best=null;
+  anchors.forEach(function(a){
+    if(a.base!==info.base)return;
+    var aPos=amtsStopPos(stops,a.board,a.boardLat,a.boardLon);
+    if(aPos<0)return;
+    var aAlightPos=amtsStopPos(stops,a.alight,null,null);
+    if(aAlightPos>-1&&aAlightPos<=aPos)return; /* other direction */
+    var aTowardsPos=amtsStopPos(stops,a.towards,null,null);
+    if(aTowardsPos>-1&&legAlightPos>-1&&
+       aTowardsPos<legAlightPos)return; /* terminates before alight */
+    var offDiff=stops[cPos].min-stops[aPos].min;
+    var anchorAtC=a.clock+offDiff;
+    var head=a.every||info.every||20;
+    if(head<5)head=5;
+    /* earliest grid slot the rider can still catch (half a minute
+       of offset rounding, never a bus that has just left) */
+    var dep=anchorAtC+
+      Math.ceil((readyClock-0.5-anchorAtC)/head)*head;
+    /* step over grid slots that invent a bus at the API stop:
+       implied pass there after the API rider could reach it, yet
+       before the API's next departure from it */
+    var guard=0;
+    while(dep-offDiff>a.accessClock+1&&
+          dep-offDiff<a.clock-3&&guard++<12)dep+=head;
+    if(best==null||dep>best)best=dep;
+  });
+  return best;
+}
+function reconcileMixedAmtsClocks(cand,anchors){
+  if(!cand||!anchors||!anchors.length)return cand;
+  var now=planNowMin(),t=0,shift=0;
+  cand.legs.forEach(function(l){
+    if(l.mode==="amts"){
+      var ready=now+t;
+      var dep=amtsAnchoredBoardClock(anchors,{
+        base:l.route.base,board:l.board,boardLat:l.boardLat,
+        boardLon:l.boardLon,alight:l.alight,
+        alightLat:l.alightLat,alightLon:l.alightLon,
+        towards:l.towards,fullStops:l.fullStops,
+        every:l.route.every},ready);
+      if(dep!=null){
+        var wait=Math.max(0,dep-ready);
+        shift+=wait-(l.wait||0);
+        l.wait=wait;
+      }
+    }
+    t+=(l.wait||0)+l.mins;
+  });
+  cand.elapsed+=shift;
+  return cand;
+}
+function reconcileBuiltInAmtsOpt(opt,anchors){
+  if(!opt||!anchors||!anchors.length)return opt;
+  var now=planNowMin(),ready=now,shifted=false;
+  (opt.legs||[]).forEach(function(l){
+    if(!l.bus){ready+=l.walk_min||0;return}
+    var board=apiClockMin(l.board_at,ready);
+    var arrive=apiClockMin(l.arrive_at,board!=null?board:ready);
+    if(board==null||arrive==null)return;
+    if(legKind(l)==="amts"&&l._offline){
+      var dep=amtsAnchoredBoardClock(anchors,{
+        base:busRouteBase(l.bus,"amts"),board:l.board,
+        boardLat:l.board_lat,boardLon:l.board_lon,
+        alight:l.alight,alightLat:l.alight_lat,
+        alightLon:l.alight_lon,towards:l.towards,
+        fullStops:l._fullStops,every:l.every_min},ready);
+      if(dep!=null&&Math.abs(dep-board)>0.5){
+        var ride=arrive-board;
+        board=Math.max(dep,ready);
+        arrive=board+ride;
+        l.board_at=fmtMinOfDay(board);
+        l.arrive_at=fmtMinOfDay(arrive);
+        shifted=true;
+      }
+    }
+    ready=arrive;
+  });
+  if(shifted){
+    delete opt._elapsedMin;
+    var lastBus=null,egress=0;
+    (opt.legs||[]).forEach(function(l){
+      if(l.bus){lastBus=l;egress=0}
+      else if(lastBus)egress+=l.walk_min||0});
+    if(lastBus)opt.arrive=fmtMinOfDay(
+      apiClockMin(lastBus.arrive_at,now)+egress);
+    opt.total_min=apiElapsedMin(opt);
+  }
+  return opt;
+}
 /* Metro + AMTS combinations (26 Dec 2026: Narmada Canal -> Sola
    Bhagwat — Gemini suggested Yellow metro to Vadaj, walk to Nava
    Vadaj, AMTS 70/3; the app could never show it, because the local
@@ -7953,7 +8114,23 @@ function salvageBusCard(opt,from,to,wasMixed){
       (3+ changes while a simpler option exists, same-route
       self-transfers, micro-hops, first/last-bus failures,
       >3.5 km walking, auto-stretch access, and anything over
-      90 min slower than the fastest shown plan). */
+      90 min slower than the fastest shown plan).
+   32. One clock per AMTS number (27 Dec 2026): Thaltej ->
+      Rancharda showed Blue metro + 51T (~47 min, built-in
+      timetable) boarding at Talavdi ~5 min after the metro, while
+      the direct 51T (reclaim API) at Bhaikakanagar, 0 m walk and
+      3 min upstream of Talavdi, was not due for ~45 min — the same
+      bus cannot do both. The built-in timetable's evenly spaced
+      departure phase is invented; the API's is the listed
+      timetable. Built-in AMTS legs (metro combinations, the
+      distinct-final supplement) now snap to the API's first-leg
+      boarding clock for the same number/direction: same physical
+      bus at their own stop, or a headway multiple that does not
+      invent an earlier future bus at the API's stop. Blue + 51T
+      therefore arrives with the direct bus and is suppressed as a
+      same-final transfer instead of winning on a phantom phase;
+      catching the previous bus downstream, where it has genuinely
+      passed the API stop, stays allowed. */
 $("planBtn").addEventListener("click",function(){
   var gen=planGen;
   followOptions=[];closeFollow(true);
@@ -8661,6 +8838,10 @@ $("planBtn").addEventListener("click",function(){
          way and headed by their actual routes. */
       var amtsCards=[],mixedCards=[];
       if(includeAmts){
+        /* API first-leg boarding clocks anchor each AMTS number;
+           built-in legs below (supplement, metro combinations)
+           snap to them so one route never shows two clocks */
+        var amtsAnchors=amtsOffline?[]:amtsApiAnchors(busOpts);
         amtsCards=collectApi(busOpts.filter(function(o){
           return optKinds(o).indexOf("amts")>-1;
         }),3,function(o){return apiSummary(o)+(amtsOffline
@@ -8710,6 +8891,7 @@ $("planBtn").addEventListener("click",function(){
                 exclFinals.length?exclFinals:null);
             }catch(e){}
             if(!distinctOpt)break;
+            reconcileBuiltInAmtsOpt(distinctOpt,amtsAnchors);
             if((!directOnly||apiBusLegs(distinctOpt).length===1)&&
                acceptApi(distinctOpt,true)){
               amtsCards.push(busPlanCard(distinctOpt,
@@ -8754,6 +8936,10 @@ $("planBtn").addEventListener("click",function(){
         var fastestKept=keptPlans.length?keptPlans.reduce(function(a,k){
           return k.elapsed<a.elapsed?k:a}):null;
         mixedMetroAmts(from,to,amtsFinals).forEach(function(cand){
+          reconcileMixedAmtsClocks(cand,amtsAnchors);
+          /* the anchored wait can turn the AMTS leg into a
+             wait>>ride micro-hop the built-in phase hid */
+          if(hasMicroHop(cand.legs)||cand.elapsed>300)return;
           if(isRedundantSelfTransfer(localRouteKeys(cand.legs),
                keptPlans.map(function(k){return k.routeKeys})))return;
           var dup=keptPlans.some(function(k){
