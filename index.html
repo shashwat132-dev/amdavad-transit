@@ -4315,9 +4315,12 @@ var METRO_HOURS={
    Yellow/Violet train is one of these 42. The other Red trains
    (every ~12 min in total) end at Koteshwar Road. So north of
    Koteshwar Road the service is exactly these departures; south
-   of it, a Gandhinagar/GIFT rider must wait for one of them —
-   boarding a Koteshwar Road train and changing there catches the
-   same onward train, one change later, never an earlier one.
+   of it, a Gandhinagar/GIFT rider either waits for one of them
+   (stay on through Koteshwar Road) or boards the interleaved
+   Koteshwar Road train first and changes there onto the same
+   onward train — same arrival, one change later, never an
+   earlier one. Both are shown when the Koteshwar Road train is
+   the next one (see koteshwarWorkingsDepartures).
    Times are minutes after midnight IST at the anchor stations
    named; intermediate stations are interpolated by ride offset
    between anchors when the graph is built. */
@@ -4435,10 +4438,19 @@ function metroBoarding(edge,arriveMin){
       if(deps[d]>=arriveMin-0.01){
         var waitD=Math.max(0,deps[d]-arriveMin);
         if(waitD>75)return null;
-        return{wait:waitD,boardMin:deps[d],firstMin:deps[0],
-          lastMin:deps[deps.length-1],headway:null,departures:deps,
-          pattern:edge.pattern,anchored:true,
-          kind:d===0?"first":(deps[d]-deps[d-1]>90?"next":"normal")};
+        /* Estimated departures (the Koteshwar Road workings, whose
+           phase is derived between listed through trains, below)
+           quote an approx boarding clock only: no first/last-train
+           claim and no anchored clock, because Red trains run
+           later than the last estimated working. */
+        var est=!!edge.departuresEstimated;
+        return{wait:waitD,boardMin:deps[d],
+          firstMin:est?null:deps[0],
+          lastMin:est?null:deps[deps.length-1],headway:null,
+          departures:deps,pattern:edge.pattern,anchored:!est,
+          estimated:est,
+          kind:est?"normal":d===0?"first"
+            :(deps[d]-deps[d-1]>90?"next":"normal")};
       }
     }
     return null; /* last through train has passed this station */
@@ -4885,6 +4897,38 @@ function metroPatternDepartures(pattern,dir,station){
     });
   }
   METRO_PATTERN_DEPS[key]=deps;
+  return deps;
+}
+/* Northbound Koteshwar Road workings (the Red trains that end at
+   Koteshwar Road) have no listed times — GMRC publishes only the
+   ~12 min Red frequency and the through-train list. But the phase
+   is still knowable approximately: through trains (Mahatma Mandir
+   + GIFT City) run every ~24 min and the workings interleave
+   between them, so workings are estimated evenly through each
+   through-train gap at this station, as many as the ~12 min Red
+   headway implies (one midway in a ~24 min gap, none in a gap
+   the through trains already fill, several in the long evening
+   gap before the last Mahatma Mandir train). That is enough to
+   answer the question the
+   card must answer — is the NEXT train a Koteshwar Road train
+   (board it, change at Koteshwar Road for the listed Mahatma
+   Mandir train, same arrival) or the Mahatma Mandir train itself
+   (stay on)? The boarding clock stays labelled approx (~); the
+   onward train at Koteshwar Road is listed and exact. */
+var KOTESHWAR_WORKINGS_DEPS={};
+function koteshwarWorkingsDepartures(station){
+  var key=norm(station);
+  if(KOTESHWAR_WORKINGS_DEPS[key])return KOTESHWAR_WORKINGS_DEPS[key];
+  var through=(metroPatternDepartures("mahatma","fwd",station)||[])
+    .concat(metroPatternDepartures("gift","fwd",station)||[])
+    .sort(function(a,b){return a-b});
+  var deps=[];
+  for(var i=0;i<through.length-1;i++){
+    var gap=through[i+1]-through[i];
+    var n=Math.max(0,Math.round(gap/12)-1);
+    for(var k=1;k<=n;k++)deps.push(through[i]+gap*k/(n+1));
+  }
+  KOTESHWAR_WORKINGS_DEPS[key]=deps;
   return deps;
 }
 METRO_LINES.forEach(function(L){
@@ -5590,7 +5634,25 @@ function dijkstraSearch(fromPoint,toPoint,profile){
           if(cur.routeKey&&cur.routeKey===edgeRouteKey(e)&&
              !(e.mode==="metro"&&cur.service!==e.service))return;
           if(e.mode==="metro"){
-            metroCheck=metroBoarding(e,departMin+cur.elapsed);
+            /* changeAtKoteshwar profile (the next-train variant
+               card): a through train may not be boarded on the
+               Red segment, so the plan must ride a Koteshwar Road
+               working and change there; that working boards at
+               its estimated interleaved time (above), not at
+               half the Red headway, so the variant only exists
+               when a Koteshwar Road train really is next. */
+            if(profile.changeAtKoteshwar&&e.dir==="fwd"&&
+               e.line.cls==="red"&&
+               (e.pattern==="mahatma"||e.pattern==="gift"))return;
+            var boardEdge=e;
+            if(profile.changeAtKoteshwar&&e.dir==="fwd"&&
+               e.pattern==="red"&&GNODES[cur.node])
+              boardEdge=Object.assign({},e,{
+                departures:koteshwarWorkingsDepartures(
+                  GNODES[cur.node].name),
+                departuresEstimated:true});
+            metroCheck=metroBoarding(boardEdge,
+              departMin+cur.elapsed);
             if(!metroCheck)return; /* no train running: route around it */
             metroCheck.boardName=GNODES[cur.node]?GNODES[cur.node].name:"";
             metroCheck.lineName=e.line.name;metroCheck.cls=e.line.cls;
@@ -5773,6 +5835,7 @@ function groupLegs(plan,fromPoint,toPoint){
         stopList:e.mode==="walk"?[]:[{name:from,lat:fromC.lat,lon:fromC.lon},
           {name:to,lat:toC.lat,lon:toC.lon}],
         through:false,throughAts:[],pattern:e.pattern||null,
+        estimatedDeps:!!(st.metroCheck&&st.metroCheck.estimated),
         dir:e.dir||"",
         _vw:e.mode==="walk"&&stepVerifiedWalk(st,fromC,toC),
         metroChecks:st.metroCheck?[st.metroCheck]:[],
@@ -6129,6 +6192,9 @@ function metroPatternNote(l){
     bits.push("GIFT City train \u00b7 8/day, morning & evening only.");
   if(l.throughAts&&l.throughAts.length)
     bits.push("Stay on at "+l.throughAts.join(" and ")+".");
+  if(l.estimatedDeps)
+    bits.push("This train ends at Koteshwar Road — get down "+
+      "there and change for the onward train below.");
   return bits.join(" ");
 }
 function localStripHtml(legs){
@@ -6155,10 +6221,14 @@ function localStripHtml(legs){
     return '<b>'+esc((l.lines||[l.line]).map(function(L){
         return L.name}).join(" → "))+
       ' metro towards '+esc(l.towards)+'</b>'+board+
-      (chk&&chk.departures
+      (chk&&chk.departures&&!chk.estimated
         ?' <span class="strip-mut">· '+(l.boardClockMin!=null
            ?fmtMinOfDay(l.boardClockMin)+" \u00b7 ":"")+
          esc(l.towards)+' train</span>'
+        :chk&&chk.estimated
+        ?' <span class="strip-mut">· next train approx ~'+
+         (l.boardClockMin!=null?fmtMinOfDay(l.boardClockMin):"")+
+         ' · change at Koteshwar Road</span>'
         :head?' <span class="strip-mut">· '+esc(l.towards)+
         ' trains every ~'+head+' min</span>':"");
   }
@@ -6304,7 +6374,8 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
             ' — don\'t miss it; after that this metro leg does not run.</p>';
       });
       var head=checks.length?checks[0].headway:null;
-      var listed=checks.length&&checks[0].departures;
+      var listed=checks.length&&checks[0].departures&&
+        !checks[0].estimated;
       var patternNote=metroPatternNote(l);
       return '<div class="leg"><span class="clock">'+fmtClock(start)+'</span>'+
         '<span class="pill '+l.line.cls+'">'+esc((l.lines||[l.line]).map(
@@ -9071,6 +9142,79 @@ $("planBtn").addEventListener("click",function(){
           offerLocalMore(busCard);
         }
       }
+      /* Next-train variant of a through Red -> Yellow ride
+         (27 Dec 2026: Income Tax Circle -> Sector-1 showed only
+         "wait ~22 min for the Mahatma Mandir train", although the
+         next train was a Koteshwar Road train ~9 min away that
+         connects at Koteshwar Road onto that same Mahatma Mandir
+         train). When a shown card stays on a through train across
+         Koteshwar Road, also plan the change-there version —
+         Red to Koteshwar Road, then Yellow, two legs / two
+         colours / 1 change, exact onward time — and keep it only
+         when it really is the next train first: same boarding and
+         get-down stations, one extra change, same arrival (it
+         catches the same onward train). If the Mahatma Mandir
+         train is next, the variant catches the following one and
+         arrives ~24 min later, so it is dropped and only the
+         stay-on card shows. Southbound there is no variant:
+         every Yellow train runs through to APMC. */
+      (function(){
+        var throughCard=null,throughLeg=null;
+        localCards.forEach(function(c){
+          if(throughCard)return;
+          c.legs.forEach(function(l){
+            if(throughCard)return;
+            if(l.mode==="metro"&&l.dir==="fwd"&&
+               l.pattern==="mahatma"&&
+               (l.throughAts||[]).indexOf("Koteshwar Road")>-1){
+              throughCard=c;throughLeg=l;}});
+        });
+        if(!throughCard)return;
+        var already=localCards.some(function(c){
+          return c.legs.some(function(l,i){
+            return l.mode==="metro"&&l.pattern==="red"&&
+              l.alight==="Koteshwar Road"&&
+              c.legs.slice(i+1).some(function(m){
+                return m.mode==="metro"&&
+                  m.board==="Koteshwar Road"})})});
+        if(already)return;
+        var plan2=dijkstra(from,to,{walkW:1,longWalkW:1.2,
+          brtsW:1,change:0,changeAtKoteshwar:true});
+        if(!plan2)return;
+        var legs2=groupLegs(plan2,from,to);
+        var walkM2=0,longestWalk2=0;
+        legs2.forEach(function(l){if(l.mode==="walk"){
+          walkM2+=l.dist;
+          longestWalk2=Math.max(longestWalk2,l.dist)}});
+        var redIdx=-1;
+        legs2.forEach(function(l,i){
+          if(l.mode==="metro"&&l.pattern==="red"&&l.dir==="fwd"&&
+             l.alight==="Koteshwar Road"&&
+             l.board===throughLeg.board)redIdx=i;});
+        if(redIdx<0)return;
+        var onward=legs2.slice(redIdx+1).filter(function(l){
+          return l.mode!=="walk"})[0];
+        if(!onward||onward.mode!=="metro"||
+           onward.board!=="Koteshwar Road"||
+           onward.alight!==throughLeg.alight)return;
+        if(plan2.elapsed>throughCard.elapsed+2||
+           plan2.changes!==throughCard.changes+1||
+           walkM2>throughCard.walkM+300)return;
+        var key2=localSig(legs2);
+        if(localCards.some(function(c){return c.key===key2}))return;
+        localCards.push({label:"Next train · change at Koteshwar Road",
+          plan:plan2,legs:legs2,walkM:walkM2,
+          longestWalk:longestWalk2,elapsed:plan2.elapsed,
+          fare:planFare(legs2),summary:modeSummary(legs2),
+          key:key2,modeKinds:localModeKinds(legs2),
+          routeKeys:localRouteKeys(legs2),
+          busSigs:legs2.filter(function(l){
+            return l.mode==="brts"||l.mode==="ebus"||
+              l.mode==="gsrtc"}).map(localLegSig),
+          changes:plan2.changes});
+        if(throughCard.summary.indexOf("stay on")<0)
+          throughCard.summary+=" · stay on at Koteshwar Road";
+      })();
       /* After the last buses/trains, dijkstra can still chain walk
          transfers station-to-station across the city. That is not a
          travel plan: drop walk-only cards for trips over 2.5 km so the
