@@ -1685,7 +1685,7 @@ BRTS_SEQ.push.apply(BRTS_SEQ,[{"id":"12D-OR","towards":"R.T.O. Circle","trips":1
    Times are timetable estimates; live buses, when the feed carries them,
    show under route 15/18 labels. */
 BRTS_SEQ.push(
- {id:"18D",towards:"Ahmedabad Domestic Airport (Terminal 1, Hansol)",trips:68,everyMin:15,airport:true,mPerMin:550,
+ {id:"18D",towards:"Ahmedabad Domestic Airport (Terminal 1, Hansol)",trips:68,everyMin:15,airport:true,mPerMin:320,
   hours:"6:03 am–10:45 pm from Maninagar",stops:[
   ["Maninagar",22.99782,72.61148,0],["Maninagar Char Rasta",22.9972,72.60645,1],
   ["Rambaug",22.99992,72.60069,2],["Kankariya Lake Shukla Dada Chowk",23.00321,72.59901,3],
@@ -1695,7 +1695,7 @@ BRTS_SEQ.push(
   ["Sarangpur Darwaja",23.02172,72.59912,11],["Kalupur",23.03142,72.59795,13],
   ["Civil Hospital Corner",23.05053,72.60095,15],["Camp Hanuman",23.0665,72.60056,18],
   ["Airport Circle",23.08132,72.6164,20],["Ahmedabad Domestic Airport",23.07177,72.62108,21]]},
- {id:"18U",towards:"Maninagar",trips:68,everyMin:15,airport:true,mPerMin:550,
+ {id:"18U",towards:"Maninagar",trips:68,everyMin:15,airport:true,mPerMin:320,
   hours:"6:00 am–10:45 pm from the airport",stops:[
   ["Ahmedabad Domestic Airport",23.07177,72.62108,0],["Airport Circle",23.08132,72.6164,1],
   ["Camp Hanuman",23.0665,72.60056,4],["Civil Hospital Corner",23.05053,72.60095,7],
@@ -1733,14 +1733,14 @@ BRTS_SEQ.push(
   ["Jodhpur Char Rasta",23.02519,72.52742,44],["Star Bazaar",23.02619,72.52417,45],
   ["ISRO",23.02774,72.51772,47],["Ramdevnagar",23.02753,72.51285,49],
   ["ISKCON Cross Road",23.02712,72.50846,50]]},
- {id:"18S",towards:"Ahmedabad Domestic Airport (Terminal 1, Hansol)",trips:8,waitMin:40,airport:true,mPerMin:550,limited:true,
+ {id:"18S",towards:"Ahmedabad Domestic Airport (Terminal 1, Hansol)",trips:8,waitMin:40,airport:true,mPerMin:320,limited:true,
   hours:"only a few trips a day, 6:00 am–2:47 pm from Pragatinagar",stops:[
   ["Pragatinagar",23.06458,72.55604,0],["Akhbarnagar",23.06752,72.56376,2],
   ["Bhavsar Hostel",23.06758,72.5686,3],["Ranip Cross Road",23.06757,72.57572,4],
   ["R.T.O. Circle",23.06822,72.58144,6],["Naranghat",23.05912,72.58689,8],
   ["Camp Hanuman",23.0665,72.60056,10],["Airport Circle",23.08132,72.6164,12],
   ["Ahmedabad Domestic Airport",23.07177,72.62108,14]]},
- {id:"18E",towards:"Shastrinagar",trips:8,waitMin:40,airport:true,mPerMin:550,limited:true,
+ {id:"18E",towards:"Shastrinagar",trips:8,waitMin:40,airport:true,mPerMin:320,limited:true,
   hours:"limited trips from ~11:48 am from the airport",stops:[
   ["Ahmedabad Domestic Airport",23.07177,72.62108,0],["Airport Circle",23.08132,72.6164,1],
   ["Camp Hanuman",23.0665,72.60056,3],["Naranghat",23.05912,72.58689,5],
@@ -5429,14 +5429,19 @@ function groupLegs(plan,fromPoint,toPoint){
         }
       }
     }else if(last&&e.mode==="walk"&&last.mode==="walk"&&
-        ((!last._vw&&!stepVerifiedWalk(st,fromC,toC))||
+        (!(last._vw&&stepVerifiedWalk(st,fromC,toC))||
          chainedVerifiedWalk(last,toC,e.dist))){
-      /* chained checked walks whose combined ends are themselves a
-         table entry merge back into that one leg (Sarangpur
+      /* Consecutive walks merge into one leg unless both are
+         verified walks whose combined ends are not themselves a
+         table entry: Kalupur Rly -> Kalupur GSRTC (323 m) +
+         Kalupur GSRTC -> Sarangpur Darwaja (270 m) is one 593 m
+         walk, and chained checked walks whose combined ends are
+         a table entry merge back into that one leg (Sarangpur
          Darwaja -> Kalupur GSRTC point -> Kalupur metro is the
          1,020 m through-station walk, not two walks) */
       last.alight=to;last.alightLat=toC.lat;last.alightLon=toC.lon;
       last.mins+=e.mins;last.dist+=e.dist;
+      last._vw=last._vw||stepVerifiedWalk(st,fromC,toC);
       if(chainedVerifiedWalk(last,toC,0))last._vw=true;
     }else{
       legs.push({mode:e.mode,service:e.service,line:e.line,route:e.route,towards:e.towards,
