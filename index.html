@@ -7753,7 +7753,13 @@ function amtsNextBoard(route,pos,clockMin){
   var k=Math.ceil((clockMin-1-first)/head);
   if(k<0)k=0;
   var dep=first+k*head;
-  return dep<=last+1?dep:null;
+  /* The Sunday-stretched phase can step past the last departure
+     even though that last bus is still to come (999-U at
+     Vaishnodevi, Sun 27 Dec 2026: phase next ~8:00 pm, last bus
+     7:45 pm — the connection was erased). The phase is invented;
+     the last departure is the timetable's, so it is the next bus
+     whenever the rider is ready before it. */
+  return Math.min(dep,last);
 }
 /* One timetable AMTS plan (direct or with changes) as an option in
    the same shape the reclaim plan API returns, so cards, dedupe,
@@ -7767,16 +7773,35 @@ function amtsNextBoard(route,pos,clockMin){
    that ride, tag names the interchange station), egress entries
    are stops near a metro station with the onward local ride priced
    into extraMin/extraCost. Without opts this is the plain
-   AMTS-only plan, unchanged. */
+   AMTS-only plan, unchanged.
+   opts.rescueWalk (only when nothing at all is shown yet): if the
+   1 km access/egress search finds no plan, retry once at 1.6 km.
+   Lal Darwaja -> Ognaj Toll Plaza at 7:26 pm (27 Dec 2026) is the
+   case: the stop's own buses are ring-road only (999 / 999/1) and
+   the last connection into them had gone, while direct 71/1sh to
+   S.P. Ring Road (Lapkaman) still ran — 1.25 km walk from there,
+   past the 1 km egress cap, so the planner showed nothing at all
+   for a stop it lists with 36 buses a day. A long walk is a real
+   option when it is the only one (the local graph walks up to
+   2 km); it never replaces a doorstep plan, because the retry
+   runs only after the 1 km search has failed. */
 function amtsTimetablePlan(from,to,excludeBase,opts){
   opts=opts||{};
   var tt=amtsTimetable(),now=planNowMin();
   var seedLegs=opts.seedLegs||0;
-  var access=opts.seeds||amtsStopsNear(tt,from.lat,from.lon,1000).slice(0,30);
+  var radius=opts._rescued?1600:1000;
+  function rescue(){
+    if(!opts.rescueWalk||opts._rescued||opts.seeds||opts.egress)
+      return null;
+    return amtsTimetablePlan(from,to,excludeBase,
+      Object.assign({},opts,{_rescued:true}));
+  }
+  var access=opts.seeds||
+    amtsStopsNear(tt,from.lat,from.lon,radius).slice(0,30);
   var egress=opts.egress||{};
-  if(!opts.egress)amtsStopsNear(tt,to.lat,to.lon,1000).forEach(function(x){
-    egress[x.i]={d:x.d}});
-  if(!access.length||!Object.keys(egress).length)return null;
+  if(!opts.egress)amtsStopsNear(tt,to.lat,to.lon,radius)
+    .forEach(function(x){egress[x.i]={d:x.d}});
+  if(!access.length||!Object.keys(egress).length)return rescue();
   var best={},heap=[],goal=null,goalCost=Infinity,iters=0;
   /* current leg is still a wait>>ride micro-hop if it ended here
      (see isMicroHop); in the key for the same reason as lastBase */
@@ -7944,7 +7969,7 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
       }
     }
   }
-  if(!goal)return null;
+  if(!goal)return rescue();
   var chain=[];
   for(var n=goal.state;n;n=n.prev)chain.unshift(n);
   var legs=[],current=null;
@@ -8025,7 +8050,10 @@ function amtsTimetableOptions(from,to){
           return fi!==oi&&f===finals[oi]})});
       if(!dupFinal)break;
     }
-    var opt=amtsTimetablePlan(from,to,excl.length?excl:null);
+    /* rescue long walk only for the first option: distinct
+       alternatives to an option already found stay doorstep */
+    var opt=amtsTimetablePlan(from,to,excl.length?excl:null,
+      out.length?null:{rescueWalk:true});
     if(!opt)break;
     if(out.some(function(o){
          return apiPlanSig(o)===apiPlanSig(opt)}))break;
@@ -8035,6 +8063,90 @@ function amtsTimetableOptions(from,to){
     excl.push(amtsRouteBase(firstBus.bus));
   }
   return out;
+}
+/* Why no AMTS plan, when an endpoint IS an AMTS stop: name the
+   routes that serve it and when buses into/out of it run, instead
+   of a generic "no plan / may be outside the network" for a stop
+   the search itself lists (Ognaj Toll Plaza, 36 buses a day, yet
+   nothing from Lal Darwaja at 7:26 pm, 27 Dec 2026: 999 / 999/1
+   are ring-road only, last arrival into the stop ~7:55 pm, and no
+   connection from the city reaches that bus). Buses a day counts
+   both directions, as the stop search does. Null when neither
+   endpoint is a stop in the built-in timetable. */
+function amtsNoPlanNote(from,to){
+  var tt;
+  try{tt=amtsTimetable()}catch(e){return null}
+  var now=planNowMin();
+  function stopInfo(pt){
+    var want=norm(String(pt.name||"")
+      .replace(/ AMTS stop$/i,""));
+    var near=amtsStopsNear(tt,pt.lat,pt.lon,300);
+    var hits=near.filter(function(x){
+      return norm(tt.stops[x.i].name)===want});
+    if(!hits.length&&pt.source==="amts")hits=near.slice(0,1);
+    if(!hits.length)return null;
+    var bases=[],seen={},trips=0;
+    var firstIn=null,lastIn=null,firstOut=null,lastOut=null;
+    hits.forEach(function(x){
+      (tt.atStop[x.i]||[]).forEach(function(hit){
+        var r=tt.routes[hit.r],off=r.offs[hit.pos];
+        if(!seen[hit.r]){
+          seen[hit.r]=true;trips+=r.trips;
+          var base=amtsRouteBase(r.code);
+          if(bases.indexOf(base)===-1)bases.push(base);
+        }
+        if(hit.pos>0){
+          if(firstIn==null||r.first+off<firstIn)
+            firstIn=r.first+off;
+          if(lastIn==null||r.last+off>lastIn)lastIn=r.last+off;
+        }
+        if(hit.pos<r.stops.length-1){
+          if(firstOut==null||r.first+off<firstOut)
+            firstOut=r.first+off;
+          if(lastOut==null||r.last+off>lastOut)
+            lastOut=r.last+off;
+        }
+      });
+    });
+    if(!bases.length)return null;
+    bases.sort();
+    return {name:tt.stops[hits[0].i].name,bases:bases,trips:trips,
+      firstIn:firstIn,lastIn:lastIn,
+      firstOut:firstOut,lastOut:lastOut};
+  }
+  function windowText(first,last,verb){
+    if(first==null||last==null)return "";
+    if(now<first)
+      return "First bus "+verb+" today ~"+fmtMinOfDay(first)+
+        ", last ~"+fmtMinOfDay(last)+" (timetable).";
+    if(now<last)
+      return "Buses "+verb+" end early — last today ~"+
+        fmtMinOfDay(last)+", first tomorrow ~"+
+        fmtMinOfDay(first)+" (timetable).";
+    return "Last bus "+verb+" today was ~"+fmtMinOfDay(last)+
+      "; first tomorrow ~"+fmtMinOfDay(first)+" (timetable).";
+  }
+  var parts=[];
+  var toInfo=stopInfo(to),fromInfo=stopInfo(from);
+  /* only a sparse stop explains a missing plan; a hub endpoint
+     (Lal Darwaja, 88 route numbers) would flood the notice and
+     is never the reason the connection is missing */
+  if(toInfo&&toInfo.bases.length>8)toInfo=null;
+  if(fromInfo&&fromInfo.bases.length>8)fromInfo=null;
+  function clean(pt){
+    return String(pt.name||"").replace(/ AMTS stop$/i,"");}
+  if(toInfo)parts.push("<b>"+esc(toInfo.name)+"</b> is an AMTS "+
+    "stop ("+esc(toInfo.bases.join(" / "))+" · "+toInfo.trips+
+    " buses a day counting both directions), but no AMTS "+
+    "connection from "+esc(clean(from))+" reaches it at this "+
+    "time. "+windowText(toInfo.firstIn,toInfo.lastIn,"into it"));
+  if(fromInfo)parts.push("<b>"+esc(fromInfo.name)+"</b> is an "+
+    "AMTS stop ("+esc(fromInfo.bases.join(" / "))+" · "+
+    fromInfo.trips+" buses a day counting both directions), but "+
+    "no AMTS connection from it reaches "+esc(clean(to))+" at "+
+    "this time. "+windowText(fromInfo.firstOut,fromInfo.lastOut,
+      "out of it"));
+  return parts.length?parts.join(" "):null;
 }
 /* One clock per AMTS route number (27 Dec 2026, Thaltej ->
    Rancharda ~4:10 pm Sunday): the direct 51T card (reclaim API,
@@ -9126,7 +9238,24 @@ function salvageBusCard(opt,from,to,wasMixed){
       no fare/change win; AMTS 401 + metro slower at the same
       fare as the metro alone counts too) goes to More options
       even when it adds a mode pill (extra BRTS hop before the
-      same Blue metro; GSRTC before the same BRTS 15D-IA). */
+      same Blue metro; GSRTC before the same BRTS 15D-IA).
+   35. Served stop, no connection (27 Dec 2026): Lal Darwaja ->
+      Ognaj Toll Plaza at 7:26 pm showed nothing, although the
+      stop search lists it as an AMTS stop with 36 buses a day.
+      Checked: 36 is 999-U 15 + 999-D 15 + 999/1-U 6, ring-road
+      only — no bus from the city; the last connection into the
+      last 999 (Vaishnodevi ~7:45 pm, Ognaj ~7:55 pm) leaves Lal
+      Darwaja ~6:30 pm, and Oganaj Gam's direct 71/1sh still ran
+      but its nearest stop is a 1.25 km walk, past the built-in
+      planner's 1 km egress cap. Now: when nothing at all is
+      shown, the built-in AMTS search retries once with 1.6 km
+      access/egress (71/1sh + 1.25 km walk that evening); the
+      Sunday-stretched departure phase no longer steps past and
+      erases the last bus (amtsNextBoard caps at the last
+      departure); and when an endpoint is itself an AMTS stop
+      with still no AMTS plan, the notice names its routes,
+      buses a day both directions, and last/first bus into or
+      out of it instead of a generic no-plan. */
 $("planBtn").addEventListener("click",function(){
   var gen=planGen;
   followOptions=[];closeFollow(true);
@@ -10075,8 +10204,13 @@ $("planBtn").addEventListener("click",function(){
           for(var suppTry=0;suppTry<3;suppTry++){
             var distinctOpt=null;
             try{
+              /* nothing shown yet at all: allow the long-walk
+                 rescue (see amtsTimetablePlan) so a served stop
+                 whose last connection has gone still gets the
+                 direct-bus-plus-walk option instead of nothing */
               distinctOpt=amtsTimetablePlan(from,to,
-                exclFinals.length?exclFinals:null);
+                exclFinals.length?exclFinals:null,
+                keptPlans.length?null:{rescueWalk:true});
             }catch(e){}
             if(!distinctOpt)break;
             reconcileBuiltInAmtsOpt(distinctOpt,amtsAnchors);
@@ -10201,12 +10335,19 @@ $("planBtn").addEventListener("click",function(){
         var giftEvening=(/gift/.test(norm(from.name)+norm(to.name))||
           hav(from.lat,from.lon,23.15336,72.68555)<2500||
           hav(to.lat,to.lon,23.15336,72.68555)<2500)&&planNowMin()>1175;
-        if(!amtsCards.length&&!mixedCards.length&&!giftEvening&&
-           !busPlanDown)
-          amtsCards=['<div class="warn">No AMTS timetable plan for this trip either'+
-          ((planNowMin()>=1320||planNowMin()<330)
-            ?' — most AMTS routes end around 11:00 pm (a few later), first buses ~5:15–6:00 am.'
-            :'.')+'</div>'];
+        if(!amtsCards.length&&!mixedCards.length&&!giftEvening){
+          /* an endpoint that is itself an AMTS stop gets the
+             service-ended explanation (routes, last/first bus),
+             never a generic no-plan for a listed stop */
+          var amtsNote=amtsNoPlanNote(from,to);
+          if(amtsNote)
+            amtsCards=['<div class="warn">'+amtsNote+'</div>'];
+          else if(!busPlanDown)
+            amtsCards=['<div class="warn">No AMTS timetable plan for this trip either'+
+            ((planNowMin()>=1320||planNowMin()<330)
+              ?' — most AMTS routes end around 11:00 pm (a few later), first buses ~5:15–6:00 am.'
+              :'.')+'</div>'];
+        }
       }
       /* Direct Auto comparison on top when transit is a major
          detour vs the direct road distance; transit cards stay
