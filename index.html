@@ -142,6 +142,21 @@ h1 .plus{color:var(--teal)}
 .live-link{display:block;width:100%;text-align:left;background:none;border:0;
   padding:8px 0 4px;margin:0;cursor:pointer}
 .live-link.small{color:var(--mut);font-size:.87rem}
+/* Buses live on the route but none matched reaching the boarding
+   stop: grey/neutral, no green dot — green ● Live is only for a
+   fresh-GPS bus matched to the boarding stop whose ETA is used. */
+.none-reaching{color:var(--mut);font-weight:600}
+.live-link.small .live-tap{color:var(--mut)}
+/* Delayed GPS (>10 min old) is NOT live: grey/amber, dashed underline,
+   no green dot — green ● is only for fresh ≤10 min matched buses. */
+.live-link.delayed,.delayed-note{color:var(--amber);font-weight:600;
+  font-size:.87rem}
+.live-link.delayed{text-decoration:underline dashed
+  color-mix(in srgb,var(--amber) 55%,transparent);
+  text-underline-offset:3px}
+.live-link.delayed .live-tap{color:var(--amber)}
+@media (prefers-color-scheme:dark){
+  .live-link.delayed,.delayed-note,.live-link.delayed .live-tap{color:#f0b26b}}
 .live-link .live-tap{color:var(--teal);font-weight:700;white-space:nowrap;
   text-decoration:underline;text-underline-offset:2px}
 .live-link:active{opacity:.65}
@@ -493,7 +508,7 @@ body.sheet-open{overflow:hidden;background:var(--card)}
    top/bottom bars. #followView lives inside .wrap, so it opts back in. */
 body.sheet-open .wrap{visibility:hidden}
 body.sheet-open #followView{visibility:visible}
-.follow-mapwrap{position:relative;flex:none;height:60vh;height:60dvh;min-height:280px}
+.follow-mapwrap{position:relative;flex:none;height:57vh;height:57dvh;min-height:260px}
 .follow-map{height:100%;min-height:0;margin:0;border:0;border-radius:0}
 /* Route-map controls: a round back button pinned to the top-left
    corner and ONE grouped tool capsule top-right (follow location /
@@ -581,6 +596,7 @@ body.sheet-open #followView{visibility:visible}
   line-height:1.45}
 .step-clock .clock-sub{display:block;font-weight:600;color:var(--mut);
   font-size:.8rem}
+.step-clock .step-fare{font-weight:700;margin-top:1px}
 .step-main{flex:1;min-width:0}
 .stops-list .stop-clock{margin-left:auto;flex:none;color:var(--mut);
   font-size:.88rem;font-weight:650;white-space:nowrap}
@@ -607,27 +623,45 @@ body.sheet-open #followView{visibility:visible}
 .follow-sheet .opt-meta{padding:0}
 .follow-sheet .live-strip{margin:12px 0 0}
 .sheet-handle{width:44px;height:5px;border-radius:99px;background:var(--rail);
-  margin:4px auto 14px}
+  margin:2px auto 7px}
 .sheet-tabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);
-  border-radius:12px;padding:4px;margin:16px 0 6px}
-.sheet-tabs button{flex:1;border:0;background:none;padding:10px 4px;font-weight:750;
-  font-size:.95rem;color:var(--mut);border-radius:9px}
+  border-radius:12px;padding:3px;margin:0 0 2px}
+.sheet-tabs button{flex:1;border:0;background:none;padding:7px 4px;font-weight:750;
+  font-size:.92rem;color:var(--mut);border-radius:9px}
+/* Summary now below the steps/stops, not above them. */
+.follow-sheet #followSummary{margin-top:18px}
+/* No progress line under the Steps/Stops tabs. */
+.follow-sheet .follow-bar{display:none}
 .sheet-tabs button[aria-selected="true"]{background:var(--navy-ink);color:#fff}
 @media (prefers-color-scheme:dark){
   .sheet-tabs button[aria-selected="true"]{background:var(--blue-soft);color:var(--navy-ink)}
 }
 .follow-bar{background:var(--bg);border-color:var(--line)}
 .follow-bar i{background:var(--marigold)}
-.follow-steps li{padding:13px 8px;border-bottom:1px solid var(--line);border-radius:0}
-/* Steps list one size smaller throughout (title, sub-line, clocks,
-   pill, chip, chevron) than the rest of the sheet. */
-.follow-steps{font-size:.92rem}
-.follow-steps .step-brief-sub,.follow-steps .step-time{font-size:.82rem}
-.follow-steps .step-clock{font-size:.8rem}
-.follow-steps .step-clock .clock-sub{font-size:.75rem}
-.follow-steps .pill,.follow-steps .walk-dirs,
-.follow-steps .live-chip{font-size:.8rem}
-.follow-steps .step-chev{font-size:1.15rem}
+.follow-steps li{padding:7px 6px;gap:8px;border-bottom:1px solid var(--line);border-radius:0}
+/* Compact steps: at least three selectable steps fit in the sheet
+   window below the map without scrolling. */
+.follow-steps{font-size:.9rem;margin-top:2px}
+.follow-steps .step-brief-title{line-height:1.25}
+.follow-steps .step-brief-sub,.follow-steps .step-time{font-size:.79rem;
+  line-height:1.3;margin-top:1px}
+.follow-steps .step-side{flex:0 0 35%;max-width:35%;gap:3px}
+.follow-steps .step-clock{font-size:.77rem;line-height:1.3}
+.follow-steps .step-clock .clock-sub{font-size:.73rem}
+.follow-steps .pill{font-size:.78rem;padding:2px 8px}
+.follow-steps .walk-dirs{font-size:.79rem}
+/* Next-three buses: one neat line under the step instruction in
+   the right column — squeezed into the narrow left clock column
+   it wrapped into a tall oval ("Timetable · ~34, ~55, ~76 / min"). */
+.follow-steps .step-chip-row{margin-top:6px;max-width:100%}
+.follow-steps .live-chip{font-size:min(.71rem,2.55vw);line-height:1.3;
+  white-space:nowrap;padding:3px 7px;gap:4px;max-width:100%}
+.follow-steps .live-chip svg{width:12px;height:12px}
+/* Full "~51, ~72, ~93 min" on one line — never ellipsis-truncated;
+   the smaller font above is what makes it fit. */
+.follow-steps .live-chip span{overflow:visible;text-overflow:clip}
+.follow-steps .delayed-note{font-size:inherit}
+.follow-steps .step-chev{font-size:1.05rem}
 .follow-steps li.current{background:var(--blue-soft);border-radius:12px;border-bottom-color:transparent}
 .detail-head{font-size:1.02rem;margin:20px 0 2px}
 .detail-head svg{width:18px;height:18px;vertical-align:-3px;color:var(--mut)}
@@ -979,18 +1013,19 @@ details.fold .fold-title .ls-main{flex:1}
       </div>
       <div class="follow-sheet">
         <div class="sheet-handle" aria-hidden="true"></div>
-        <div id="followSummary"></div>
-        <p class="note" id="followSub" style="margin:8px 0 0"></p>
+        <!-- Steps/Stops first below the map, then the selectable
+             steps; the option summary (duration/fare/pills/strip)
+             sits below the steps, reached by scrolling. -->
         <div class="sheet-tabs" role="tablist" aria-label="Route detail">
           <button type="button" role="tab" id="sheetTabInstr" aria-selected="true">Steps</button>
           <button type="button" role="tab" id="sheetTabStops" aria-selected="false">Stops</button>
         </div>
         <div id="sheetPanelInstr">
+          <ol class="follow-steps" id="followSteps"></ol>
           <div class="follow-bar" aria-hidden="true"><i id="followBarFill"></i></div>
           <p class="note" id="followWalkNote" role="status" aria-live="polite" style="margin-top:10px"></p>
           <a class="walk-link hidden" id="followWalkDir" href="#" target="_blank" rel="noopener">Walking directions ↗</a>
           <p class="note" id="followNote" role="status" aria-live="polite" style="margin-top:6px"></p>
-          <ol class="follow-steps" id="followSteps"></ol>
           <details class="follow-details" id="followDetails">
             <summary id="followDetailHead">Details, warnings &amp; live buses</summary>
             <div id="followDetail"></div>
@@ -999,6 +1034,8 @@ details.fold .fold-title .ls-main{flex:1}
         <div id="sheetPanelStops" class="hidden">
           <div id="followStops"></div>
         </div>
+        <div id="followSummary"></div>
+        <p class="note" id="followSub" style="margin:8px 0 0"></p>
       </div>
     </section>
     <div id="planResults"></div>
@@ -2004,7 +2041,7 @@ function setPoint(which,pt){
   selectedPoint[which]=pt;
   var input=$(which+"Input"),note=$(which+"Point");
   if(pt){input.value=pt.label||pt.name;
-    var n=nearestStations(pt.lat,pt.lon)[0];
+    var n=pt.source==="amts"?null:nearestStations(pt.lat,pt.lon)[0];
     note.textContent="📍 "+pt.name+(pt.sub?" · "+pt.sub:"")+
       (n?" · nearest station "+n.station.name+" ("+n.mode+") "+fmtDist(n.dist):"");
     note.classList.remove("hidden");
@@ -2878,6 +2915,24 @@ function nearestStations(lat,lon){
   });
   return out.sort(function(a,b){return a.dist-b.dist});
 }
+/* Nearest stop any enabled mode serves. nearestStations covers
+   metro/BRTS plus every eBus and GSRTC stop (they are in
+   STATION_LIST); AMTS stops are not, so with AMTS on they are
+   checked too — Bavla Cross Road is itself an AMTS stop, not
+   "8.3 km from the nearest station" (27 Dec 2026). */
+function nearestServedStop(lat,lon){
+  var n=nearestStations(lat,lon)[0];
+  var best=n?{name:n.station.name,mode:n.mode,dist:n.dist}:null;
+  if(includeAmts){
+    try{
+      var tt=amtsTimetable();
+      var near=amtsStopsNear(tt,lat,lon,12000)[0];
+      if(near&&(!best||near.d<best.dist))
+        best={name:tt.stops[near.i].name,mode:"AMTS",dist:near.d};
+    }catch(e){}
+  }
+  return best;
+}
 /* Location with feedback for EVERY outcome. The old handler only wrote
    a small note and swallowed the error code; on iPhone (Safari or an
    in-app browser) a tap could look like nothing happened at all — no
@@ -3499,6 +3554,13 @@ function gpsAgeRangeText(buses){
       hi=Math.max(lo,Math.round(Math.max.apply(null,ages)));
   return "GPS "+(lo===hi?"~"+lo:lo+"–"+hi)+" min old";
 }
+/* One delayed-GPS sentence for Steps, Details and the strip alike,
+   so they can never disagree: "7 buses in feed, GPS 12–23 min old
+   (delayed, not live) — timetable estimate". No green dot. */
+function delayedFeedText(last){
+  return last.length+" bus"+(last.length>1?"es":"")+" in feed, "+
+    gpsAgeRangeText(last)+" (delayed, not live) \u2014 timetable estimate";
+}
 /* A plan leg's live-bus line, tappable for every service: it switches to
    the Live tab, selects that service's filter, and highlights/zooms the
    route's buses there (see showLiveRoute). opts: extraLive / extraNone
@@ -3510,12 +3572,10 @@ function liveRouteLine(kind,base,label,opts){
   var last=feedOk?lastRouteBuses(kind,base):[];
   var text=!feedOk?"Live "+label+" positions are unreachable right now"
     :n?"● "+n+" bus"+(n>1?"es":"")+" live on "+label+" now"+(opts.extraLive||"")
-    :last.length?"● "+last.length+" bus"+(last.length>1?"es":"")+
-      " on "+label+" in the feed · "+gpsAgeRangeText(last)+
-      " — delayed GPS, not live (shown hollow on the map)"+(opts.extraNone||"")
+    :last.length?delayedFeedText(last)+(opts.extraNone||"")
     :"No live bus on "+label+" in the feed right now"+(opts.extraNone||"");
   return '<button type="button" class="live-link '+
-    (n||last.length?"live-on":"small")+
+    (n?"live-on":last.length?"delayed":"small")+
     '" data-live-route="'+kind+'" data-route="'+esc(base)+
     '" data-label="'+esc(label)+
     '" aria-label="See '+esc(label)+' live buses on the Live tab">'+
@@ -3668,6 +3728,16 @@ function firstRideStep(opt){
       return opt.steps[i];
   return null;
 }
+/* One plain sentence for "buses are live on the route, but none of
+   them can be matched reaching your boarding stop in time/direction,
+   so the times shown are a timetable estimate". Steps, Details and
+   the summary strip all use this exact wording — Steps used to say
+   "No live bus heading to Akhbarnagar yet" while Details said
+   "6 buses live on BRTS 15 now", which read as a contradiction. */
+function liveNoneReachingText(n,label,board){
+  return n+" bus"+(n>1?"es":"")+" live on "+label+
+    ", none reaching "+board+" in time \u2014 timetable estimate";
+}
 /* Card strip for a BRTS leg, from live ETAs when they exist. */
 function liveEtaStripHtml(base,board,alight,every){
   if(!liveOk.brts)
@@ -3680,34 +3750,101 @@ function liveEtaStripHtml(base,board,alight,every){
       ' min</b> <span class="strip-mut">next BRTS '+esc(base)+
       ' at '+esc(board)+' · live GPS, approx</span>';
   var n=liveOk.brts?routeBuses("brts",base).length:0;
-  if(n)return '<b>No live BRTS '+esc(base)+' bus '+
-    (norm(board).indexOf("domesticairport")>-1
-      ?'departing from ':'heading to ')+
-    esc(board)+' yet</b> <span class="strip-mut">· every ~'+every+
-    ' min · timetable estimate</span>';
+  if(n)return '<span class="strip-mut">'+
+    esc(liveNoneReachingText(n,"BRTS "+base,board))+
+    ' · every ~'+every+' min</span>';
   var last=liveOk.brts?lastRouteBuses("brts",base):[];
   if(last.length)return '<b>BRTS '+esc(base)+' every ~'+every+
     ' min</b> <span class="strip-mut">at '+esc(board)+' · '+
-    last.length+' bus'+(last.length>1?"es":"")+' in the feed, '+
-    gpsAgeRangeText(last)+' — delayed GPS, timetable estimate</span>';
+    esc(delayedFeedText(last))+'</span>';
   return '<b>BRTS '+esc(base)+' every ~'+every+' min</b>'+
     ' <span class="strip-mut">at '+esc(board)+
     ' · no live bus in the feed right now</span>';
 }
-/* Detail-line version: same ETAs, tappable to the Live map. */
+/* Detail-line version: same ETAs, tappable to the Live map. Every
+   state carries data-live-line so updateLiveStrips can repaint it
+   from the newest feed — a Details line frozen at search time
+   contradicted the Steps text beside it. */
 function liveEtaLine(base,board,alight,opts){
   opts=opts||{};
-  var etas=liveBusEtas(base,board,alight);
-  if(!etas.length)
-    return liveRouteLine("brts",base,"BRTS "+base,opts);
-  var text="● Live: next bus "+(norm(board).indexOf("domesticairport")>-1?"from ":"to ")+board+" in "+etaMinsText(etas)+
-    " min (GPS approx)"+
-    (opts.usedInPlan?" — this plan's timing uses that bus":"");
-  return '<button type="button" class="live-link live-on"'+
+  var etas=liveBusEtas(base,board,alight),text,cls="live-on";
+  if(etas.length)
+    text="\u25CF Live: next bus "+
+      (norm(board).indexOf("domesticairport")>-1?"from ":"to ")+board+
+      " in "+etaMinsText(etas)+" min (GPS approx)"+
+      (opts.usedInPlan?" \u2014 this plan's timing uses that bus":"");
+  else if(!liveOk.brts){
+    text="Live BRTS "+base+" positions are unreachable right now";
+    cls="small";
+  }else{
+    var n=routeBuses("brts",base).length,
+        last=lastRouteBuses("brts",base);
+    if(n){text=liveNoneReachingText(n,"BRTS "+base,board)+
+      (opts.extraLive||"");cls="small";}
+    else if(last.length){
+      text=delayedFeedText(last)+(opts.extraNone||"");
+      cls="delayed";
+    }
+    else{
+      text="No live bus on BRTS "+base+" in the feed right now"+
+        (opts.extraNone||"");
+      cls="small";
+    }
+  }
+  return '<button type="button" class="live-link '+cls+'"'+
     ' data-live-route="brts" data-route="'+esc(base)+
     '" data-label="BRTS '+esc(base)+
+    '" data-live-line="brts" data-board="'+esc(board)+
+    '" data-alight="'+esc(alight)+
+    '" data-used="'+(opts.usedInPlan?"1":"")+
+    '" data-extra-live="'+esc(opts.extraLive||"")+
+    '" data-extra-none="'+esc(opts.extraNone||"")+
     '" aria-label="See BRTS '+esc(base)+' live buses on the Live tab">'+
-    esc(text)+' <span class="live-tap">See on Live map ›</span></button>';
+    esc(text)+' <span class="live-tap">See on Live map \u203A</span></button>';
+}
+/* AMTS twin of liveEtaLine: green live ETA only when a fresh bus
+   honestly matches the leg (needs the route's full stop list);
+   live buses that cannot be matched to the boarding stop get the
+   same none-reaching sentence as Steps, never a bare live count
+   beside a gray Timetable chip. Without the stop list yet, no
+   none-reaching claim is made — just the count + timetable note. */
+function amtsLiveLine(base,board,alight,routeCode,fullStops){
+  var etas=fullStops?amtsLiveEtas({fullStops:fullStops,board:board,
+    alight:alight,routeCode:routeCode,liveBase:base}):[];
+  var text,cls="live-on";
+  if(etas.length)
+    text="\u25CF Live: next bus to "+board+" in "+etaMinsText(etas)+
+      " min (GPS approx, beta)";
+  else if(!liveOk.brts){
+    text="Live AMTS "+base+" positions are unreachable right now";
+    cls="small";
+  }else{
+    var n=routeBuses("amts",base).length,
+        last=lastRouteBuses("amts",base);
+    if(n&&fullStops){cls="small";
+      text=liveNoneReachingText(n,"AMTS "+base,board)+
+        " (beta / partial GPS)";}
+    else if(n){cls="small";
+      text=n+" bus"+(n>1?"es":"")+" live on AMTS "+base+
+        " now \u2014 timetable estimate (beta / partial GPS)";}
+    else if(last.length){
+      text=delayedFeedText(last)+" (beta / partial GPS)";
+      cls="delayed";
+    }
+    else{
+      text="No live bus on AMTS "+base+
+        " in the feed right now (beta / partial GPS)";
+      cls="small";
+    }
+  }
+  return '<button type="button" class="live-link '+cls+'"'+
+    ' data-live-route="amts" data-route="'+esc(base)+
+    '" data-label="AMTS '+esc(base)+
+    '" data-live-line="amts" data-board="'+esc(board)+
+    '" data-alight="'+esc(alight)+
+    '" data-route-code="'+esc(routeCode||base)+
+    '" aria-label="See AMTS '+esc(base)+' live buses on the Live tab">'+
+    esc(text)+' <span class="live-tap">See on Live map \u203A</span></button>';
 }
 /* Refresh every visible BRTS card/sheet strip from the newest feed,
    so the "next bus" line keeps matching the live buses instead of
@@ -3742,6 +3879,37 @@ function updateLiveStrips(){
       el.title=chip?chip.title:"";
       el.hidden=!chip;
     });
+  /* Details live lines repaint from the same feed snapshot, so
+     Details can never keep saying "6 buses live now" (or "no live
+     bus") after Steps/chip have moved on. AMTS stop lists come
+     from the open option's matching step once enriched. */
+  document.querySelectorAll("[data-live-line]").forEach(function(el){
+    var kind=el.getAttribute("data-live-line"),
+      base=el.getAttribute("data-route"),
+      board=el.getAttribute("data-board"),
+      alight=el.getAttribute("data-alight");
+    if(kind==="brts")
+      el.outerHTML=liveEtaLine(base,board,alight,{
+        usedInPlan:el.getAttribute("data-used")==="1",
+        extraLive:el.getAttribute("data-extra-live")||"",
+        extraNone:el.getAttribute("data-extra-none")||""});
+    else if(kind==="amts"){
+      var step=null;
+      if(typeof followState!=="undefined"&&followState)
+        followState.opt.steps.forEach(function(x){
+          if(!step&&x.mode==="amts"&&x.liveBase===base&&
+             x.board===board&&x.alight===alight)step=x});
+      el.outerHTML=amtsLiveLine(base,board,alight,
+        el.getAttribute("data-route-code")||base,
+        step?step.fullStops:null);
+    }
+  });
+  /* And the Steps live-status text itself, unless the user is
+     keyboard-focused inside the list (repaint would drop focus). */
+  if(typeof followState!=="undefined"&&followState&&
+     !$("followView").classList.contains("hidden")&&
+     !$("followSteps").contains(document.activeElement))
+    renderFollowSteps();
 }
 
 /* ---------- plan ---------- */
@@ -4830,6 +4998,31 @@ function chainedVerifiedWalk(last,toC,addDist){
   var info=verifiedWalkInfo(last.boardLat,last.boardLon,toC.lat,toC.lon);
   return !!info&&Math.abs(last.dist+addDist-info.w.dist)<=150;
 }
+/* Same-stop / ~0 m walk legs are not walks at all, whichever planner
+   built them: get down and board again at the same stop (or at pins
+   a few metres apart) and the only real cost is the transfer wait,
+   so a dropped walk's minutes move into the next ride's wait and
+   every clock stays put. A short first/last walk to a differently
+   named place is real access/egress and stays (the 19 m end walk,
+   26 Dec 2026); a same-named pair hundreds of metres apart is two
+   bays of one junction and its walk stays too. */
+function dropSameStopWalks(legs){
+  return legs.filter(function(l,i){
+    if(l.mode!=="walk"||legs.length<2)return true;
+    var straight=(l.boardLat!=null&&l.alightLat!=null)
+      ?hav(l.boardLat,l.boardLon,l.alightLat,l.alightLon):null;
+    var sameStop=stopKey(l.board)===stopKey(l.alight)&&
+      (straight==null||straight<100);
+    var transfer=i>0&&i<legs.length-1&&
+      legs[i-1].mode!=="walk"&&legs[i+1].mode!=="walk";
+    var drop=transfer
+      ?(sameStop||l.dist<20||(straight!=null&&straight<20))
+      :(sameStop||l.dist<=5||(straight!=null&&straight<=5));
+    if(drop&&i<legs.length-1&&legs[i+1].mode!=="walk")
+      legs[i+1].wait=(legs[i+1].wait||0)+(l.mins||0);
+    return !drop;
+  });
+}
 function groupLegs(plan,fromPoint,toPoint){
   var legs=[];
   plan.steps.forEach(function(st){
@@ -4900,16 +5093,7 @@ function groupLegs(plan,fromPoint,toPoint){
         busChecks:st.busCheck?[st.busCheck]:[]});
     }
   });
-  /* A sub-20 m walk mid-plan is a same-station change, covered by
-     the change guidance — but a short first/last walk is real
-     access/egress: keep it, so the card total, Details and steps
-     all count it (the 19 m end walk that vanished, 26 Dec 2026). */
-  return legs.filter(function(l,i){
-    /* start (or finish) is the stop itself: no walk step at all,
-       not a "~0 m, route unverified" one (Palaj Gam, 26 Dec 2026) */
-    if(l.mode==="walk"&&legs.length>1&&l.dist<20&&
-       norm(l.board)===norm(l.alight))return false;
-    return !(l.mode==="walk"&&l.dist<20&&i>0&&i<legs.length-1)});
+  return dropSameStopWalks(legs);
 }
 /* Fare slabs checked 25 Dec 2026. Metro (GMRC): Rs5 to 2.5 km, then
    +Rs5 per 5 km to Rs40 over 32.5 km, one fare across an interchange,
@@ -5035,12 +5219,12 @@ function ebusLiveHtml(lat,lon,boardName,routeLabel){
       '<span class="live-tap">See on Live map ›</span></button>';
   var n=nearestLiveEbus(lat,lon);
   var b=n?n.bus:null;
-  return '<button type="button" class="live-link live-on" data-live-route="ebus"'+
+  return '<button type="button" class="live-link small" data-live-route="ebus"'+
     ' data-route="" data-label="'+esc(label)+'"'+
     (b?' data-veh="'+esc(b.veh)+'" data-lat="'+b.lat+'" data-lon="'+b.lon+'"':"")+
     ' aria-label="See the nearest live e-bus on the Live tab">'+
-    '● '+liveEbus.length+' e-bus'+(liveEbus.length>1?"es":"")+
-    ' live in Gandhinagar now'+
+    liveEbus.length+' e-bus'+(liveEbus.length>1?"es":"")+
+    ' live in Gandhinagar now \u2014 timetable estimate'+
     (b?' · nearest '+esc(b.veh)+' · '+fmtDist(n.dist)+' from '+esc(boardName)+' · '+
       busStatusText(b,"ebus")+' · fix '+fixAge(b):"")+
     ' <span class="live-tap">See on Live map ›</span></button>';
@@ -5495,9 +5679,8 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
            l.route.every+' min on the timetable — it may not run, especially Sundays.</p>'
           :"")+
         guideHtml+
-        liveRouteLine("amts",l.route.base,"AMTS "+l.route.base,{
-          extraLive:" (beta / partial GPS)",
-          extraNone:" (beta / partial GPS)"})+'</div></div>';
+        amtsLiveLine(l.route.base,l.board,l.alight,l.route.id,
+          l.fullStops)+'</div></div>';
     }
     var airportLeg=!!l.route.airport;
     var atAirport=norm(l.board).indexOf("domesticairport")>-1||
@@ -5603,7 +5786,7 @@ function legKind(leg){
    = "RTO Circle", "Iskcon Cross Road BRT" = "ISKCON Cross Road",
    the API's "Sughad Metro Station" = Narmada Canal). */
 function stopKey(name){
-  var k=norm(name).replace(/(metrostation|brtsstation|busstation|station|brts|brt)$/,"");
+  var k=norm(name).replace(/(amtsstop|metrostation|brtsstation|busstation|station|brts|brt)$/,"");
   var alias={sughad:"narmadacanal",iskcon:"iskconcrossroad",
     iskconmandir:"iskconcrossroad",bigbazariskconmandir:"iskconcrossroad"};
   return alias[k]||k;
@@ -5664,6 +5847,40 @@ function isRedundantSelfTransfer(keys,otherKeyLists){
 }
 function apiModeKinds(opt){
   return apiBusLegs(opt).map(legKind).join("+")||"walk";
+}
+/* The timetable API can put a ~3 min "walk" between getting down
+   and boarding again at the very same stop (Sarkhej Sanand Cross
+   Road, AMTS 501 -> 31/5, 27 Dec 2026: identical pins, ~0 m
+   straight-line, yet walk_m said otherwise and the step read
+   "route unverified ~0 m"). Strip same-stop / ~0 m walk legs from
+   the option itself — access, transfer and egress — so the card
+   walk total, Details, steps, elapsed and the BRTS through-ticket
+   rule all see the same plan; the transfer wait is already in the
+   boarding clocks. Idempotent. */
+function stripSameStopWalks(opt,from,to){
+  if(!opt||!opt.legs)return opt;
+  opt.legs=opt.legs.filter(function(l,i,legs){
+    if(l.bus||l.walk_m==null)return true;
+    var prev=null,next=null,j;
+    for(j=i-1;j>=0;j--)if(legs[j].bus){prev=legs[j];break}
+    for(j=i+1;j<legs.length;j++)if(legs[j].bus){next=legs[j];break}
+    if(!prev&&!next)return true; /* walk-only option */
+    if(l.walk_m<=5)return false;
+    var aName=prev?prev.alight:(from?from.name:"");
+    var bName=next?next.board:(to?to.name:"");
+    var aLat=prev?prev.alight_lat:(from?from.lat:null);
+    var aLon=prev?prev.alight_lon:(from?from.lon:null);
+    var bLat=next?next.board_lat:(to?to.lat:null);
+    var bLon=next?next.board_lon:(to?to.lon:null);
+    var straight=(aLat!=null&&bLat!=null)
+      ?hav(aLat,aLon,bLat,bLon):null;
+    if(straight!=null&&straight<=5)return false;
+    if(prev&&next&&straight!=null&&straight<20)return false;
+    if(stopKey(aName)===stopKey(bName)&&
+       (straight==null||straight<100))return false;
+    return true;
+  });
+  return opt;
 }
 function apiWalkM(opt){
   /* Sum the walk legs themselves, never the API's walk_m headline:
@@ -5945,6 +6162,7 @@ function enrichApiCardRide(opt,meta,fo){
   }).catch(function(){});
 }
 function busPlanCard(opt,label,from,to){
+  stripSameStopWalks(opt,from,to);
   var fareParts=apiFareParts(opt),fare=farePartsTotal(fareParts);
   /* Header arrival = final leg's arrival (+ egress walk), so it can
      never differ by a rounding minute from the last leg shown. */
@@ -5982,8 +6200,8 @@ function busPlanCard(opt,label,from,to){
     var liveNote="";
     if(kind==="amts"){
       var base=amtsRouteBase(leg.bus);
-      liveNote=liveRouteLine("amts",base,"AMTS "+base,{
-        extraLive:" (beta / partial GPS)",extraNone:" (beta / partial GPS)"});
+      liveNote=amtsLiveLine(base,leg.board,leg.alight,leg.bus,
+        leg._fullStops);
     }else if(kind==="brts"){
       var brtsBase=(leg.bus.match(/^\d+/)||[""])[0];
       liveNote=liveEtaLine(brtsBase,leg.board,leg.alight);
@@ -6025,10 +6243,17 @@ function busPlanCard(opt,label,from,to){
           fullStops:firstBus._fullStops,every:firstBus.every_min};
       var fn=fk==="amts"&&liveOk.brts?routeBuses(fk,fbase).length:0;
       var flast=fk==="amts"&&liveOk.brts?lastRouteBuses(fk,fbase):[];
-      strip2=fn?'<b>'+fn+' bus'+(fn>1?'es':'')+' live on '+esc(flabel)+' now</b>'
-        :flast.length?'<b>'+flast.length+' bus'+(flast.length>1?'es':'')+
-          ' on '+esc(flabel)+' in the feed · '+gpsAgeRangeText(flast)+
-          ' — delayed GPS</b>'
+      var fetas=fk==="amts"&&firstBus._fullStops
+        ?amtsLiveEtas({fullStops:firstBus._fullStops,
+           board:firstBus.board,alight:firstBus.alight,
+           routeCode:firstBus.bus,liveBase:fbase}):[];
+      strip2=fetas.length?'<b>\u25CF Live \u00B7 '+etaMinsText(fetas)+' min</b>'
+        :fn&&firstBus._fullStops?'<span class="strip-mut">'+
+          esc(liveNoneReachingText(fn,flabel,firstBus.board))+'</span>'
+        :fn?'<span class="strip-mut">'+fn+' bus'+(fn>1?'es':'')+' live on '+esc(flabel)+
+          ' now \u2014 timetable estimate</span>'
+        :flast.length?'<span class="delayed-note">'+
+          esc(delayedFeedText(flast))+'</span>'
         :'<b>'+esc(flabel)+(firstBus.board_at?' at ~'+esc(fmtApiClock(firstBus.board_at)):'')+'</b>';
       strip2+=' <span class="strip-mut">at '+esc(firstBus.board)+
         ((canonicalEvery(fk,firstBus.bus,firstBus.board,firstBus.alight,firstBus.towards,firstBus.every_min))?' · every ~'+canonicalEvery(fk,firstBus.bus,firstBus.board,firstBus.alight,firstBus.towards,firstBus.every_min)+' min':'')+
@@ -6512,8 +6737,7 @@ function mixedCandidate(legs){
       last.alightLon=l.alightLon;last.dist+=l.dist;last.mins+=l.mins;
     }else merged.push(l);
   });
-  legs=merged.filter(function(l){
-    return !(l.mode==="walk"&&l.dist<20)});
+  legs=dropSameStopWalks(merged);
   var rides=legs.filter(function(l){return l.mode!=="walk"});
   if(!rides.some(function(l){return l.mode==="metro"})||
      !rides.some(function(l){return l.mode==="amts"}))return null;
@@ -6713,8 +6937,8 @@ function salvageBusCard(opt,from,to,wasMixed){
       ((canonicalEvery(kind,leg.bus,leg.board,leg.alight,leg.towards,leg.every_min))?' · buses every ~'+canonicalEvery(kind,leg.bus,leg.board,leg.alight,leg.towards,leg.every_min)+" min":"")+"</p>"+
       apiLegCheck(leg).warn+
       (kind==="ebus"?ebusLiveHtml(bc?bc.lat:null,bc?bc.lon:null,leg.board,leg.bus)
-        :liveRouteLine("brts",(leg.bus.match(/^\d+/)||[""])[0],
-           "BRTS "+(leg.bus.match(/^\d+/)||[""])[0]))+
+        :liveEtaLine((leg.bus.match(/^\d+/)||[""])[0],
+           leg.board,leg.alight))+
       "</div></div>";
     if(ac)cursor={name:leg.alight,lat:ac.lat,lon:ac.lon};
   });
@@ -7058,6 +7282,7 @@ $("planBtn").addEventListener("click",function(){
           if(offlineOpts.length){busOpts=offlineOpts;amtsOffline=true}
         }catch(e){}
       }
+      busOpts.forEach(function(o){stripSameStopWalks(o,from,to)});
       live=liveBrts;
       var liveDown=!liveOk.brts;
       var notes="";
@@ -7083,14 +7308,36 @@ $("planBtn").addEventListener("click",function(){
         '(~30% fewer services assumed).</div>':"";
       notes+=metroStatusNotes(from,to);
       notes+=busStatusNotes(from,to);
+      /* Far-from-transit warning, judged against every enabled
+         mode (metro/BRTS/eBus/GSRTC stops, AMTS stops when AMTS is
+         on), never metro/BRTS alone: no warning when the endpoint
+         is itself a served stop or a bus plan already boards/gets
+         down within walking reach of it — only when nothing
+         serves near it. */
       [["From",from],["To",to]].forEach(function(pair){
-        var n=nearestStations(pair[1].lat,pair[1].lon)[0];
-        if(n&&n.dist>2000)notes+='<div class="warn">'+pair[0]+' ('+esc(pair[1].name)+
-          ') is '+fmtDist(n.dist)+' from the nearest station, '+esc(n.station.name)+' ('+n.mode+
-          '). '+(n.dist>MAX_WALK_STRETCH_M
-            ?'That is too far to walk — an auto/rickshaw to '+esc(n.station.name)+
+        var pt=pair[1],isFrom=pair[0]==="From";
+        if(includeAmts&&pt.source==="amts")return;
+        var servedByPlan=busOpts.some(function(o){
+          var legs=apiBusLegs(o).filter(function(l){
+            return includeAmts||legKind(l)!=="amts"});
+          if(!legs.length)return false;
+          var leg=isFrom?legs[0]:legs[legs.length-1];
+          if(stopKey(isFrom?leg.board:leg.alight)===stopKey(pt.name))
+            return true;
+          var la=isFrom?leg.board_lat:leg.alight_lat;
+          var lo=isFrom?leg.board_lon:leg.alight_lon;
+          return la!=null&&hav(pt.lat,pt.lon,la,lo)<=2000;
+        });
+        if(servedByPlan)return;
+        var n=nearestServedStop(pt.lat,pt.lon);
+        if(n&&n.dist>2000)notes+='<div class="warn">'+pair[0]+' ('+esc(pt.name)+
+          ') is '+fmtDist(n.dist)+' from the nearest '+
+          (n.mode==="AMTS"?'AMTS stop, '+esc(n.name)
+            :'station, '+esc(n.name)+' ('+n.mode+')')+
+          '. '+(n.dist>MAX_WALK_STRETCH_M
+            ?'That is too far to walk — an auto/rickshaw to '+esc(n.name)+
              ' would be ~'+autoMins(n.dist)+' min, and no plan below walks it.'
-            :'The plan walks it — an auto/rickshaw to '+esc(n.station.name)+
+            :'The plan walks it — an auto/rickshaw to '+esc(n.name)+
              ' would be ~'+autoMins(n.dist)+' min instead.')+'</div>';
       });
       /* Never stack the same notice box twice, whatever combination
@@ -7570,7 +7817,7 @@ $("planBtn").addEventListener("click",function(){
         hav(to.lat,to.lon,23.15336,72.68555)<2500;
       var giftFrom=/gift/.test(norm(from.name))||
         hav(from.lat,from.lon,23.15336,72.68555)<2500;
-      var nearTo=nearestStations(to.lat,to.lon)[0];
+      var nearTo=nearestServedStop(to.lat,to.lon);
       /* GIFT City after hours: metroStatusNotes already shows the
          ended-for-today box above, so no second box here. */
       var noService=(giftDest&&planNowMin()>1153)||
@@ -7587,7 +7834,7 @@ $("planBtn").addEventListener("click",function(){
          'Pathikashram → Ahmedabad from ~4:30 am (last ~11:41 pm), Ahmedabad '+
          '→ Gandhinagar from ~5:00 am (last ~9:10 pm), AMTS from ~5:15 am. '+
          'Try again closer to first-bus time, or use an auto/cab tonight.</div>'
-        :'<div class="warn">No Metro/BRTS/eBus/walk combination reaches '+esc(to.name)+
+        :'<div class="warn">No Metro/BRTS/eBus'+(includeAmts?'/AMTS':'')+'/walk combination reaches '+esc(to.name)+
          ' — it may be outside the network. Nearest stations are on the Stations tab'+
          (includeAmts?'.':' , or switch on AMTS above.')+'</div>';
       box.innerHTML=notes+(all.length
@@ -7876,6 +8123,7 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
     totalMin:Math.round(totalMin)};
 }
 function followFromApi(opt,from,to,label){
+  stripSameStopWalks(opt,from,to);
   /* Walk legs from the timetable API are used as given (access /
      transfer / egress, with their real walk_m/walk_min). The old
      version dropped them and synthesised connectors from stop
@@ -7917,11 +8165,18 @@ function followFromApi(opt,from,to,label){
     var d=vwApi?vwApi.w.dist
       :apiWalk&&apiWalk.walk_m!=null?apiWalk.walk_m
       :(toCoord&&cursor.lat!=null?hav(cursor.lat,cursor.lon,toCoord.lat,toCoord.lon):null);
-    /* start is the boarding stop itself (or a ~0 m walk): omit the
-       step entirely, even when the timetable supplied it */
-    if(d!=null&&d<20&&(!apiWalk||d<5||
-       norm(cursor.name)===norm(toName)))return;
-    if(d==null&&norm(cursor.name)===norm(toName))return;
+    /* Same stop / ~0 m is not a walk step at all — only the wait
+       for the next bus — even when the timetable supplied a walk
+       leg with a made-up distance between identical pins. */
+    var straight=(toCoord&&cursor.lat!=null)
+      ?hav(cursor.lat,cursor.lon,toCoord.lat,toCoord.lon):null;
+    if((straight!=null&&straight<=5)||
+       (stopKey(cursor.name)===stopKey(toName)&&
+        (straight==null||straight<100))||
+       (d!=null&&d<20&&(!apiWalk||d<5))){
+      if(toCoord)cursor={name:toName,lat:toCoord.lat,lon:toCoord.lon};
+      return;
+    }
     var mode=d!=null?connectorMode(d):"walk";
     var mins=vwApi?Math.max(1,Math.round(d/83))
       :apiWalk&&apiWalk.walk_min!=null?apiWalk.walk_min
@@ -8620,6 +8875,14 @@ function applyWalkRoutesToSteps(opt){
         best.alight+" — too far to walk by road ("+
         fmtDist(straight)+" straight-line); auto fare extra";
       best.directions=[];
+    }else if(seg.unverified&&straight<20&&
+        (best.dist==null||best.dist<20||
+         stopKey(best.board)===stopKey(best.alight))){
+      /* identical pins at one stop: a change, not an unverified
+         walk — never "route unverified (~0 m straight-line)" */
+      seg.unverified=false;seg.routeFailed=false;
+      best.walkUnverified=false;best.directions=[];
+      best.text=(best.transfer?"Change at ":"Walk to ")+best.alight;
     }else if(seg.unverified){
       best.walkUnverified=true;best.directions=[];
       if(straight>2000){
@@ -9414,10 +9677,10 @@ function stepLiveHtml(s){
       etaMinsText(etas)+' min</span> (GPS approx)';
     var n=liveOk.brts?routeBuses("brts",s.liveBase).length:0;
     var last=liveOk.brts?lastRouteBuses("brts",s.liveBase):[];
-    if(n)return "No live bus "+(norm(s.board).indexOf("domesticairport")>-1
-      ?"departing from ":"heading to ")+esc(s.board)+" yet";
-    if(last.length)return last.length+" bus"+(last.length>1?"es":"")+
-      " in feed, "+gpsAgeRangeText(last)+" — delayed GPS";
+    if(n)return '<span class="none-reaching">'+
+      esc(liveNoneReachingText(n,"BRTS "+s.liveBase,s.board))+"</span>";
+    if(last.length)return '<span class="delayed-note">'+
+      esc(delayedFeedText(last))+"</span>";
     return liveOk.brts?"No live bus in the feed right now"
       :"Live BRTS feed unreachable";
   }
@@ -9427,10 +9690,13 @@ function stepLiveHtml(s){
       etaMinsText(aetas)+' min</span> (GPS approx, beta)';
     var an=liveOk.brts?routeBuses("amts",s.liveBase).length:0;
     var alast=liveOk.brts?lastRouteBuses("amts",s.liveBase):[];
-    if(an)return "No live bus heading to "+esc(s.board)+
-      " yet (beta / partial GPS)";
-    if(alast.length)return alast.length+" bus"+(alast.length>1?"es":"")+
-      " in feed, "+gpsAgeRangeText(alast)+" — delayed GPS";
+    if(an)return '<span class="none-reaching">'+esc(s.fullStops
+      ?liveNoneReachingText(an,"AMTS "+s.liveBase,s.board)
+      :an+" bus"+(an>1?"es":"")+" live on AMTS "+s.liveBase+
+        " now \u2014 timetable estimate")+
+      " (beta / partial GPS)</span>";
+    if(alast.length)return '<span class="delayed-note">'+
+      esc(delayedFeedText(alast))+" (beta / partial GPS)</span>";
     return liveOk.brts?"No live bus in the feed right now"
       :"Live AMTS feed unreachable";
   }
@@ -9439,8 +9705,8 @@ function stepLiveHtml(s){
   if(s.mode==="ebus"){
     if(liveOk.ebus&&liveEbus.length&&s.boardLat!=null){
       var near=nearestLiveEbus(s.boardLat,s.boardLon);
-      if(near)return '<span class="live-on">● '+liveEbus.length+
-        ' e-buses live</span> · nearest '+fmtDist(near.dist)+
+      if(near)return '<span class="none-reaching">'+liveEbus.length+
+        ' e-buses live \u2014 timetable estimate</span> · nearest '+fmtDist(near.dist)+
         ' from '+esc(s.board)+' (feed has no route labels)';
     }
     return liveOk.ebus?"No live e-bus in the feed right now"
@@ -9478,22 +9744,76 @@ function stepTimingHtml(s){
   return '<span class="step-time">'+bits.join(" · ")+
     (live?'<br>'+live:"")+"</span>";
 }
+/* Small per-ticket fare for the empty space under the left clocks,
+   one label per step. Same ticket rules as the card total
+   (localFareParts / apiFareParts): a metro interchange and a
+   paid-area BRTS-to-BRTS change inside the same station are ONE
+   through ticket, so the fare sits on the leg where the ticket is
+   bought and the covered leg reads "incl. above" — never counted
+   twice. Airport BRTS is its own flat Rs50 ticket. Walk: no fare;
+   auto: no estimate, just "check meter". */
+function stepRideKm(s){
+  /* timetable steps carry straight-line dist; their ride km is the
+     stop-to-stop path (as apiLegRideM), or hav x1.15 / ride-minutes
+     estimate before AMTS stops load. Local steps already carry the
+     ride distance (metro: along-track). */
+  if(s._fixedClock&&s.stops&&s.stops.length>1){
+    var p=stopPathM(s.stops);
+    if(p>0)return p/1000;
+  }
+  if(s.dist)return s.dist/1000*(s._fixedClock?1.15:1);
+  if(s.mins)return s.mins*0.27;
+  return 0;
+}
+function isAirportStep(s){
+  return s.mode==="brts"&&
+    (norm(s.board).indexOf("domesticairport")>-1||
+     norm(s.alight).indexOf("domesticairport")>-1);
+}
+function stepFareLabels(steps){
+  var labels=steps.map(function(){return ""}),i=0;
+  while(i<steps.length){
+    var s=steps[i];
+    if(s.mode==="auto"){labels[i]="check meter";i++;continue}
+    if(isAirportStep(s)){labels[i]="\u2248 \u20B950";i++;continue}
+    if(s.mode==="metro"||s.mode==="brts"){
+      var km=0,j=i;
+      while(j<steps.length&&steps[j].mode===s.mode&&
+          !isAirportStep(steps[j])&&
+          (j===i||s.mode==="metro"||
+           stopKey(steps[j-1].alight)===stopKey(steps[j].board))){
+        km+=stepRideKm(steps[j]);j++;
+      }
+      labels[i]="\u2248 \u20B9"+
+        (s.mode==="metro"?metroFare(km):cityBusFare(km));
+      for(var k=i+1;k<j;k++)labels[k]="incl. above";
+      i=j;continue;
+    }
+    if(s.mode==="ebus"){labels[i]="\u2248 \u20B9"+ebusFare(stepRideKm(s));i++;continue}
+    if(s.mode==="amts"){labels[i]="\u2248 \u20B9"+cityBusFare(stepRideKm(s));i++;continue}
+    if(s.mode==="gsrtc"){labels[i]="\u2248 \u20B9"+gsrtcFare(stepRideKm(s));i++;continue}
+    i++; /* walk: no fare */
+  }
+  return labels;
+}
 /* Board / get-down clocks, shown directly under the step's pill
    (e.g. under the orange AMTS number) instead of buried in the
-   description column. */
-function stepClockHtml(s){
+   description column, with the small fare under the clocks. */
+function stepClockHtml(s,fare){
+  var fareHtml=fare?'<span class="clock-sub step-fare">'+
+    esc(fare)+"</span>":"";
   if(s.mode==="walk"||s.mode==="auto"){
-    if(s.mins==null&&s.alightClockMin==null)return "";
+    if(s.mins==null&&s.alightClockMin==null&&!fareHtml)return "";
     return '<span class="step-clock">'+
       (s.mins!=null?"~"+Math.max(1,Math.round(s.mins))+" min":"")+
       (s.alightClockMin!=null?'<span class="clock-sub">reach ~'+
-        fmtMinOfDay(s.alightClockMin)+"</span>":"")+"</span>";
+        fmtMinOfDay(s.alightClockMin)+"</span>":"")+fareHtml+"</span>";
   }
-  if(s.boardClockMin==null&&s.alightClockMin==null)return "";
+  if(s.boardClockMin==null&&s.alightClockMin==null&&!fareHtml)return "";
   return '<span class="step-clock">'+
     (s.boardClockMin!=null?"Board ~"+fmtMinOfDay(s.boardClockMin):"")+
     (s.alightClockMin!=null?'<span class="clock-sub">get down ~'+
-      fmtMinOfDay(s.alightClockMin)+"</span>":"")+"</span>";
+      fmtMinOfDay(s.alightClockMin)+"</span>":"")+fareHtml+"</span>";
 }
 /* The rest of the timing (ride length, frequency, first/last, live
    status) stays with the description; the clocks live under the
@@ -9822,6 +10142,7 @@ function enrichAmtsSteps(st){
 function renderFollowSteps(){
   var st=followState,cur=st.arrived?st.opt.steps.length:st.legIndex;
   var prog=legProgress(st);
+  var fares=stepFareLabels(st.opt.steps);
   $("followSteps").innerHTML=st.opt.steps.map(function(s,i){
     var cls=i<cur?"done":i===cur?"current":"";
     var state=i<cur?"✓ ":i===cur?"▸ ":"";
@@ -9838,7 +10159,9 @@ function renderFollowSteps(){
       live='<span class="walk-dirs note">Board here — towards '+
         esc(s.towards||s.alight)+"</span>";
     /* Brief when not selected: pill + clocks, board -> get down,
-       ride/frequency small, next-three pill below. Tapping selects
+       ride/frequency small, next-three pill on one line under the
+       instruction in the right column.
+       Tapping selects
        the step (purple, route on the map) and drops the full detail
        down in place; tapping again collapses it. */
     var selStep=st.selStep===i;
@@ -9851,11 +10174,10 @@ function renderFollowSteps(){
       chip.html+"</span></span>":"";
     var main;
     if(selStep){
-      main=state+esc(s.text)+stepDetailHtml(s)+dirs+live+chipRow;
+      main=state+esc(s.text)+stepDetailHtml(s)+dirs+live;
     }else if(s.mode==="walk"||s.mode==="auto"){
-      main='<span class="step-brief-title">'+state+esc(s.text)+"</span>"+
-        (s.mins!=null?'<span class="step-brief-sub">~'+
-          Math.max(1,Math.round(s.mins))+" min</span>":"");
+      /* walk minutes already sit in the left clock column */
+      main='<span class="step-brief-title">'+state+esc(s.text)+"</span>";
     }else{
       var sub=[];
       if(s.towards)sub.push("towards "+esc(s.towards));
@@ -9865,7 +10187,7 @@ function renderFollowSteps(){
       main='<span class="step-brief-title">'+state+esc(s.board)+
         " \u2192 "+esc(s.alight)+"</span>"+
         (sub.length?'<span class="step-brief-sub">'+
-          sub.join(" \u00B7 ")+"</span>":"")+chipRow;
+          sub.join(" \u00B7 ")+"</span>":"");
     }
     return '<li class="'+cls+'" data-sel-step="'+i+'" tabindex="0" '+
       'role="button" aria-pressed="'+(selStep?"true":"false")+'" '+
@@ -9874,7 +10196,7 @@ function renderFollowSteps(){
         :"Show details and highlight this step on the map")+
       '"><span class="step-side">'+
       '<span class="pill '+s.pillCls+'">'+esc(s.pill)+"</span>"+
-      stepClockHtml(s)+'</span><span class="step-main">'+main+
+      stepClockHtml(s,fares[i])+'</span><span class="step-main">'+main+chipRow+
       '</span><span class="step-chev" aria-hidden="true">\u203A</span></li>';
   }).join("");
 }
@@ -11136,8 +11458,8 @@ function openFollow(idx){
     c.classList.toggle("selected",
       Number(c.getAttribute("data-follow"))===idx);
   });
-  /* sheet summary repeats the tapped card (pills, fare, duration),
-     then instructions / stops tabs below it */
+  /* Steps/Stops + steps come first in the sheet; this summary
+     (pills, fare, duration) renders below them */
   var m=opt.cardMeta||{};
   $("followSummary").innerHTML=
     '<div class="opt-top"><div class="opt-main">'+
@@ -11192,6 +11514,7 @@ function openFollow(idx){
   enhanceFollowRoutes(followState);
   enrichAmtsSteps(followState);
   followHud();
+  updateLiveStrips();
   ensureFollowMap(0);
   /* Geolocation only after an explicit tap, or when permission was
      already granted earlier — opening a route map must not trigger
