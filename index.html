@@ -5007,6 +5007,15 @@ function verifiedWalkPts(info,a,b){
       if(river!=null)d=river;}
     if(d>limit&&real==null)continue;
     if(real!=null)d=real;
+    /* even a checked walk is not a transfer past 2 km (barrier
+       entries of 2.2-2.7 km are auto/shuttle stretches, reached
+       via accessEdges at the endpoint, not station-to-station
+       transfers); Sector-1 metro <-> Pathikashram GSRTC (~1.9 km)
+       stays. BRTS <-> GSRTC transfers cap at the usual 1.2 km
+       limit even when verified. */
+    if(d>2000)continue;
+    if(((A.kind==="brts"&&B.kind==="gsrtc")||
+        (A.kind==="gsrtc"&&B.kind==="brts"))&&d>limit)continue;
     var mins=Math.max(1,real!=null?d/83:walkMins(d));
     gEdge(A.id,B.id,{mode:"walk",service:"walk",mins:mins,dist:d,
       verified:real!=null});
@@ -6783,6 +6792,14 @@ function amtsTimetable(){
     var offs=[0];
     if(p[5])p[5].split(",").forEach(function(x){
       offs.push(offs[offs.length-1]+parseInt(x,36))});
+    /* two short-turn variants inherited the full route's ~90 min
+       offsets: 28-U-MS is 6.1 km (~25 min) and 142-D-GL 5.2 km
+       (~22 min), so rescale proportionally instead of timing
+       them as 90 min rides (embedded data left untouched) */
+    var fixDur=p[0]==="28-U-MS"?25:p[0]==="142-D-GL"?22:0;
+    if(fixDur&&offs[offs.length-1]>60){
+      var scale=fixDur/offs[offs.length-1];
+      offs=offs.map(function(v){return Math.round(v*scale)});}
     var trips=Number(p[1]),first=Number(p[2]),last=Number(p[3]);
     return {code:p[0],trips:trips,first:first,last:last,stops:ids,
       offs:offs,
@@ -6810,7 +6827,13 @@ function amtsStopsNear(tt,lat,lon,maxM){
   for(var gx=gx0;gx<=gx1;gx++)for(var gy=gy0;gy<=gy1;gy++){
     (tt.grid[gx+":"+gy]||[]).forEach(function(i){
       var s=tt.stops[i],d=hav(lat,lon,s.lat,s.lon);
-      if(d<=maxM)out.push({i:i,d:d});
+      /* no straight-line walk across the Sabarmati: a stop on
+         the far bank counts at its via-bridge distance, so
+         AMTS access/egress (and metro interchange seeds) never
+         assume crossing the river on foot mid-gap */
+      if(d<=maxM){var rw=riverWalkM(lat,lon,s.lat,s.lon);
+        if(rw!=null)d=rw;
+        if(d<=maxM)out.push({i:i,d:d});}
     });
   }
   return out.sort(function(a,b){return a.d-b.d});
@@ -6971,7 +6994,14 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
            the local graph) */
         if(cur.lastBase&&amtsRouteBase(r.code)===cur.lastBase)return;
         if(hit.pos>=r.stops.length-1)return;
-        var dep=amtsNextBoard(r,hit.pos,now+cur.elapsed);
+        /* minimum 4 min to change buses: a connection departing
+           sooner than that after alighting (plus any transfer
+           walk already in elapsed) is not catchable — boarding
+           clocks/elapsed stay exact, only the earliest catchable
+           departure moves. First boarding (legs==seedLegs) has
+           no buffer: you are already standing at the stop. */
+        var minBoard=now+cur.elapsed+(cur.legs>seedLegs?4:0);
+        var dep=amtsNextBoard(r,hit.pos,minBoard);
         if(dep==null)return;
         var wait=Math.max(0,dep-(now+cur.elapsed));
         if(wait>120)return;
@@ -6981,7 +7011,7 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
         var freqPen=r.trips<6?10:r.trips<12?4:0;
         push({stop:cur.stop,route:hit.r,pos:hit.pos,
           lastBase:amtsRouteBase(r.code),
-          cost:cur.cost+wait+(cur.legs?4:0)+freqPen,
+          cost:cur.cost+wait+(cur.legs?6:0)+freqPen,
           elapsed:cur.elapsed+wait,legs:cur.legs+1,rideStops:0,
           walkM:cur.walkM,transferWalkM:0,prev:cur,
           legWait:wait,legMins:0,legDist:0,
@@ -7184,6 +7214,7 @@ function mixedCandidate(legs){
   legs=dropSameStopWalks(merged);
   if(hasMicroHop(legs))return null; /* wait >> ride micro-hop */
   var rides=legs.filter(function(l){return l.mode!=="walk"});
+  if(rides.length>3)return null; /* metro+AMTS: at most 3 rides */
   if(!rides.some(function(l){return l.mode==="metro"})||
      !rides.some(function(l){return l.mode==="amts"}))return null;
   var amtsStops=0,walkM=0,elapsed=0;
@@ -7202,7 +7233,12 @@ function mixedCandidate(legs){
          Math.abs(l.dist-vwInfo.w.dist)>150)walkM=1e9;
     }
   });
-  if(amtsStops<2||walkM>3000||elapsed>300)return null;
+  /* a metro+AMTS combo must not win on kilometres of walking:
+     total walk caps at 1.6 km, and no single unverified walk
+     leg past 1 km (l._vw is groupLegs' verified flag) */
+  if(legs.some(function(l){return l.mode==="walk"&&l.dist>1000&&
+       !l.verified&&!l._vw}))return null;
+  if(amtsStops<2||walkM>1600||elapsed>300)return null;
   return {legs:legs,elapsed:elapsed,walkM:walkM,
     changes:Math.max(0,rides.length-1),
     fare:farePartsTotal(localFareParts(legs)),
