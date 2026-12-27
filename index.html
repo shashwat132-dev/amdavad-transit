@@ -1394,7 +1394,7 @@ details.fold .fold-title .ls-main{flex:1}
             similar-length walk round to that entrance, not a shortcut. Ranip terminal is opposite Ranip Cross Road BRTS and
             Ranip metro Entry-Exit 2. The Kalupur GSRTC point is the Kalupur/Sarangpur
             dropping point south of Ahmedabad Junction, near Sarangpur Darwaja BRTS.
-            Pathikashram terminal is ~300 m east of the eBus stop of the same name (a few minutes’ walk).</p>
+            Pathikashram terminal is a ~500 m walk east of the eBus stop of the same name.</p>
         </div>
         <p class="st-note">Sources checked 26 Dec 2026: GIFT City departures
           and stop lists from GIFT City's GSRTC timetable PDF (Aug 2025,
@@ -1519,7 +1519,7 @@ function connectorMode(d){return d>MAX_WALK_STRETCH_M?"auto":"walk"}
    Palaj/IITGN, Indroda/Ch-0, PDEU-GIFT City, Indira, Subhash,
    Gandhi, Nehru, Ellis/Atal, Sardar, Ambedkar, Vasna, and the
    southern crossing. */
-var SABARMATI_LINE=[[22.985,72.585],[22.995,72.580],[23.005,72.575],
+var SABARMATI_LINE=[[22.985,72.585],[22.995,72.574],[23.005,72.575],
   [23.015,72.572],[23.025,72.572],[23.035,72.574],[23.045,72.575],
   [23.055,72.579],[23.063,72.587],[23.070,72.593],[23.075,72.598],
   [23.082,72.605],[23.086,72.615],[23.090,72.630],[23.102,72.636],
@@ -1530,12 +1530,18 @@ var SABARMATI_LINE=[[22.985,72.585],[22.995,72.580],[23.005,72.575],
    where no public bridge is (audit 27 Dec 2026). Dadhichi Bridge
    pin corrected to the bridge itself; Atal Foot Overbridge
    (pedestrian) added between Ellis and Sardar. */
-var SABARMATI_BRIDGES=[[23.216,72.679],[23.156,72.668],
+/* Northernmost public road crossing is the Borij/Lekwada bridge
+   (~23.246,72.684, the GTS-11/12/27 crossing) — there is no road
+   bridge between Palaj/IITGN and Akshardham at 23.216,72.679
+   (post-fix audit, 27 Dec 2026). Atal Foot Overbridge
+   [23.018,72.572] is pedestrian-only: roadOnly callers (Direct
+   Auto) skip it. */
+var SABARMATI_BRIDGES=[[23.246,72.684],[23.156,72.668],
   [23.090,72.630],[23.063,72.587],[23.05307,72.57894],
   [23.0395,72.5765],[23.0285,72.5735],[23.0235,72.5725],
   [23.018,72.572],[23.0115,72.5715],
   [22.9995,72.5765],[22.989,72.582]];
-function riverWalkM(aLat,aLon,bLat,bLon){
+function riverWalkM(aLat,aLon,bLat,bLon,roadOnly){
   function cross(oLat,oLon,pLat,pLon,qLat,qLon){
     return (pLon-oLon)*(qLat-oLat)-(pLat-oLat)*(qLon-oLon);}
   var crosses=false;
@@ -1550,6 +1556,7 @@ function riverWalkM(aLat,aLon,bLat,bLon){
   if(!crosses)return null;
   var straight=hav(aLat,aLon,bLat,bLon),via=Infinity;
   SABARMATI_BRIDGES.forEach(function(br){
+    if(roadOnly&&br[0]===23.018&&br[1]===72.572)return;
     via=Math.min(via,hav(aLat,aLon,br[0],br[1])+
       hav(br[0],br[1],bLat,bLon));});
   return via<=straight*1.15+100?straight:via;
@@ -4473,6 +4480,20 @@ function refreshIstDay(){
     if(r.everyBase!=null){r.every=r.departures?null:
         Math.round(r.everyBase*SUNDAY_WAIT);
       r.wait=r.departures?0:Math.min(40,r.every/2)}});
+  /* Blue Line departure grids are cached in METRO_DEPS and baked
+     into GADJ edges at load with that day's headways (Sunday 12 /
+     Saturday 10-12 / weekday peak 7): a tab open across midnight
+     must re-derive them or Monday keeps Sunday's grid all day. */
+  if(typeof METRO_DEPS!=="undefined"){
+    Object.keys(METRO_DEPS).forEach(function(k){
+      if(k.indexOf("blue|")===0)delete METRO_DEPS[k]});
+    if(typeof GADJ!=="undefined"&&typeof GNODES!=="undefined")
+      Object.keys(GADJ).forEach(function(id){
+        GADJ[id].forEach(function(e){
+          if(e.mode==="metro"&&e.pattern==="blue"&&GNODES[id]){
+            var deps=metroDepartures("blue",e.dir,GNODES[id].name);
+            e.departures=deps.times;e.depIds=deps.ids;
+            e.departuresEstimated=deps.estimated;}})});}
 }
 document.addEventListener("visibilitychange",function(){
   if(!document.hidden)refreshIstDay()});
@@ -4773,7 +4794,7 @@ function routeWindows(mode,route,dir){
     if(route.windows)return route.windows;      /* E-07 hourly window */
     if(route.departures)return [[route.departures[0],
       route.departures[route.departures.length-1]]];
-    return dir==="rev"?[[45,45],[300,1270]]:[[30,30],[270,1421]];
+    return dir==="rev"?[[300,1270]]:[[270,1421]]; /* the one listed ~12:30/12:45 am intercity bus is a specific service, not a departure from every stand — never planned as one */
   }
   return [[360,1365]];
 }
@@ -4812,8 +4833,9 @@ function busBoarding(edge,arriveMin){
        hourly average wait (fixedWait) */
     expected=arriveMin<1200?9:arriveMin<1320?15:25;
   var label=serviceLabel(edge.mode,edge.route);
-  function result(wait,board,first,last,kind,anchored){
+  function result(wait,board,first,last,kind,anchored,windows){
     return {wait:wait,boardMin:board,firstMin:first,lastMin:last,kind:kind,
+      windows:windows||null,
       mode:edge.mode,label:label,towards:edge.towards,
       approx:!!edge.approxWindow,headway:edge.route.every||null,
       anchored:!!anchored};
@@ -4827,9 +4849,14 @@ function busBoarding(edge,arriveMin){
         if(dep<arriveMin)continue;
         /* next listed bus too far: route around (first bus of the
            day keeps the old hour: waiting for it is legitimate) */
-        if(dep-arriveMin>((i===0&&s===0)?60:BUS_WAIT_CAP))return null;
+        /* listed sparse services (18S/18E, GTS-16/22A/27): a
+           50-75 min wait for a real listed departure is shown
+           (labelled Long wait) instead of blacking the route out */
+        if(dep-arriveMin>((i===0&&s===0)?60
+             :Math.max(BUS_WAIT_CAP,75)))return null;
         return result(dep-arriveMin,dep,firstDep+s,lastDep+s,
-          i===0&&arriveMin<dep?"first":"normal");
+          i===0&&arriveMin<dep?"first":"normal",false,
+          [[firstDep+s,lastDep+s]]);
       }
     }
     return null;
@@ -4857,8 +4884,10 @@ function busBoarding(edge,arriveMin){
       var isDayFirst=((first-offset-dayFirst)%1440+1440)%1440===0||
         ((first-offset-wins[0][0])%1440+1440)%1440===0;
       if(first-arriveMin>(isDayFirst?60
-         :Math.min(BUS_WAIT_CAP,Math.max(30,expected*2))))return null;
-      return result(first-arriveMin,first,first,last,"first");
+         :Math.max(BUS_WAIT_CAP,Math.min(90,
+            Math.max(30,expected*2)))))return null;
+      return result(first-arriveMin,first,first,last,"first",false,
+        wins.map(function(w){return [w[0]+offset,w[1]+offset]}));
     }
     /* One clock per BRTS/eBus route number, the AMTS rule (item 32)
        extended to the local graph (27 Dec 2026): a local leg's
@@ -4886,15 +4915,19 @@ function busBoarding(edge,arriveMin){
              the same wait cap as a first-bus wait */
           var next=cands[j+1];
           if(next&&next[0]-arriveMin<=
-             Math.min(BUS_WAIT_CAP,Math.max(30,expected*2)))
+             Math.max(BUS_WAIT_CAP,Math.min(90,
+               Math.max(30,expected*2))))
             return result(next[0]-arriveMin,next[0],next[0],
-              next[1],"first");
+              next[1],"first",false,
+              wins.map(function(w){return [w[0]+offset,w[1]+offset]}));
           return null;
         }
-        if(dep-arriveMin>BUS_WAIT_CAP)return null; /* sparse cap */
+        if(dep-arriveMin>Math.max(BUS_WAIT_CAP,Math.min(90,
+             (edge.route.every||expected*2)+2)))return null;
         var anchoredBoard=Math.min(dep,last);
         return result(Math.max(0,anchoredBoard-arriveMin),
-          anchoredBoard,first,last,"normal",true);
+          anchoredBoard,first,last,"normal",true,
+          wins.map(function(w){return [w[0]+offset,w[1]+offset]}));
       }
     }
     /* No API clock for this number (API down, or GSRTC): board on a
@@ -4908,7 +4941,9 @@ function busBoarding(edge,arriveMin){
        headway does not divide the window. Sparse grids keep the
        same wait cap as listed/anchored departures. */
     var originFirst=first-offset,originLast=last-offset,depOrigin;
+    var gridStep=edge.route.every||expected*2;
     if(edge.mode==="gsrtc"&&!edge.route.fixedWait&&!edge.route.code){
+      gridStep=arriveMin<1200?18:arriveMin<1320?30:50;
       /* Pathikashram corridor grid thins with the evening, like
          the average waits it replaces (18 / 30 / 50 min gaps) */
       depOrigin=originFirst;
@@ -4923,9 +4958,14 @@ function busBoarding(edge,arriveMin){
       if(depOrigin>originLast)depOrigin=originLast;
     }
     var board=depOrigin+offset;
-    if(board-arriveMin>BUS_WAIT_CAP)return null; /* sparse cap */
+    /* never cap an in-window bus below its own headway: hourly
+       GSRTC EV / Sunday-stretched eBus blacked out 14-34% of
+       their running day at the flat 45 (post-fix audit) */
+    if(board-arriveMin>Math.max(BUS_WAIT_CAP,
+         Math.min(90,gridStep+2)))return null;
     return result(Math.max(0,board-arriveMin),board,first,last,
-      "normal",true);
+      "normal",true,
+      wins.map(function(w){return [w[0]+offset,w[1]+offset]}));
   }
   return null;
 }
@@ -5141,7 +5181,7 @@ METRO_LINES.forEach(function(L){
     var d=hav(a[1],a[2],b[1],b[2]);
     segMins.push(Math.max(1.6,d/550+0.45)); /* ~33 km/h + dwell */
   }
-  var target={red:35,yellow:43,violet:6}[L.cls];
+  var target={blue:45,red:35,yellow:43,violet:6}[L.cls]; /* GMRC 18 May 2026: Blue 45 min end to end */
   if(target){
     var raw=segMins.reduce(function(t,m){return t+m},0);
     segMins=segMins.map(function(m){return m*target/raw});
@@ -5572,7 +5612,7 @@ var VERIFIED_WALKS=[
   {ids:["M:kankariaeast","B:sarangpurdarwaja"],pts:[[23.01546,72.607],[23.02172,72.59912]],dist:1600,via:[[23.01996,72.60692],[23.02088,72.60176],[23.02234,72.59911],[23.02299,72.59893]],toNote:"No short BRTS interchange at Kankaria East metro — the railway/depot is between it and the BRTS corridor. Sarangpur Darwaja is the shortest BRTS walk (~1.6 km); for BRTS, Kalupur metro (through Ahmedabad Junction) or an auto is usually better."},
   {ids:["M:kankariaeast","B:raipurdarwaja"],pts:[[23.01546,72.607],[23.01745,72.59605]],dist:2260,via:[[23.01996,72.60692],[23.02088,72.60176],[23.02234,72.59911],[23.02299,72.59893],[23.02258,72.59885],[23.02241,72.59816],[23.02037,72.59829],[23.01884,72.59776],[23.01775,72.59697]],toNote:"No short BRTS interchange at Kankaria East metro — the railway/depot is between it and the BRTS corridor. Sarangpur Darwaja is the shortest BRTS walk (~1.6 km); for BRTS, Kalupur metro (through Ahmedabad Junction) or an auto is usually better."},
   {ids:["B:rtocircle","M:sabarmatirailwaystation"],pts:[[23.06822,72.58144],[23.06967,72.58645]],dist:880,via:[[23.06845,72.58197],[23.06712,72.5834],[23.0692,72.58481],[23.06903,72.58697],[23.06946,72.58699]],toNote:"Sabarmati Railway Station metro is the Ranip / SBT (Saurashtra-side) station. For the Delhi-side Sabarmati BG station, use AEC metro and its foot overbridge instead."},
-  {ids:["B:rtoextension","M:sabarmatirailwaystation"],pts:[[23.06891,72.58143],[23.06967,72.58645]],dist:910,via:[[23.06878,72.58191],[23.06799,72.5822],[23.06712,72.5834],[23.0692,72.58481],[23.06903,72.58697],[23.06946,72.58699]],toNote:"Sabarmati Railway Station metro is the Ranip / SBT (Saurashtra-side) station. For the Delhi-side Sabarmati BG station, use AEC metro and its foot overbridge instead."},
+  {ids:["B:rtocircle","M:sabarmatirailwaystation"],pts:[[23.06891,72.58143],[23.06967,72.58645]],dist:910,via:[[23.06878,72.58191],[23.06799,72.5822],[23.06712,72.5834],[23.0692,72.58481],[23.06903,72.58697],[23.06946,72.58699]],toNote:"Sabarmati Railway Station metro is the Ranip / SBT (Saurashtra-side) station. For the Delhi-side Sabarmati BG station, use AEC metro and its foot overbridge instead."},
   {ids:["B:sabarmatipowerhouse","M:sabarmatirailwaystation"],pts:[[23.07394,72.59258],[23.06967,72.58645]],dist:1890,via:[[23.07311,72.59145],[23.07012,72.58907],[23.06496,72.58912],[23.06482,72.58785],[23.06545,72.58719],[23.06946,72.58699]],toNote:"Sabarmati Power House BRTS is the interchange for AEC metro (Delhi-side Sabarmati BG via foot overbridge), not for Sabarmati Railway Station metro (Ranip / SBT side) — that walk is ~1.9 km round. For Sabarmati Railway Station metro use the RTO Circle / Ranip side."},
   {ids:["B:ranipcrossroad","M:sabarmatirailwaystation"],pts:[[23.06757,72.57572],[23.06967,72.58645]],dist:1490,via:[[23.06845,72.58197],[23.06712,72.5834],[23.0692,72.58481],[23.06903,72.58697],[23.06946,72.58699]],toNote:"Ranip Cross Road BRTS interchanges with Ranip metro (Gate 3 skywalk), not Sabarmati Railway Station metro — that walk is ~1.5 km. Sabarmati Railway Station metro is the Ranip / SBT (Saurashtra-side) station. For the Delhi-side Sabarmati BG station, use AEC metro and its foot overbridge instead."},
   {ids:["B:naranghat","M:sabarmatirailwaystation"],pts:[[23.05912,72.58689],[23.06967,72.58645]],dist:5210,via:[[23.05801,72.58751],[23.05854,72.58404],[23.05695,72.58192],[23.05298,72.57966],[23.05199,72.58098],[23.05538,72.57434],[23.0554,72.5764],[23.05634,72.57559],[23.05906,72.57899],[23.06194,72.57706],[23.0642,72.57984],[23.06329,72.58119]],toNote:"No direct walk: river and railway are between Naranghat BRTS and Sabarmati Railway Station metro (~5.2 km round). Stay on the bus to the RTO Circle / Ranip side, or use Ranip / AEC metro."},
@@ -5588,7 +5628,7 @@ var VERIFIED_WALKS=[
   {ids:["B:maninagar",null],pts:[[22.99782,72.61148],[22.99865,72.61155]],dist:170,via:[[22.99785,72.61138],[22.99813,72.61207],[22.99833,72.61184]],toNote:"Use the direct footbridge between Maninagar BRTS and Maninagar railway station."},
   {ids:["M:gandhigram",null],pts:[[23.0271,72.56902],[23.02638,72.56889]],dist:140,via:[[23.02711,72.56936],[23.02641,72.56939]],toNote:"Use Gandhigram metro Entry-Exit 3 for Gandhigram railway station."},
   {ids:["B:ahmedabaddomesticairport",null],pts:[[23.07177,72.62108],[23.07472,72.6242]],dist:1440,via:[[23.07241,72.62044],[23.07382,72.62196],[23.07507,72.62064],[23.0754,72.62083],[23.07592,72.62138],[23.07496,72.62255],[23.07432,72.6219],[23.07385,72.62246],[23.07584,72.62471]],toNote:"BRTS stops at Terminal 1 (domestic). For Terminal 2 (international), take the free inter-terminal shuttle from Terminal 1 instead of this ~1.4 km road walk.",fromNote:"For the BRTS stop, take the free inter-terminal shuttle from Terminal 2 to Terminal 1 — BRTS 15/18 board there. Walking is ~1.4 km by road."},
-  {ids:["B:ahmedabaddomesticairport",null],pts:[[23.07177,72.62108],[23.0734,72.6266]],dist:590,toNote:"BRTS stops outside Terminal 1 (domestic) — short walk to the terminal entrance.",fromNote:"Walk from Terminal 1 (domestic) to the Ahmedabad Domestic Airport BRTS stop (BRTS 15/18)."},
+  {ids:["B:ahmedabaddomesticairport",null],pts:[[23.07177,72.62108],[23.0734,72.6266]],dist:590,tol:260,toNote:"BRTS stops outside Terminal 1 (domestic) — short walk to the terminal entrance.",fromNote:"Walk from Terminal 1 (domestic) to the Ahmedabad Domestic Airport BRTS stop (BRTS 15/18)."},
   {ids:["B:airportcircle",null],pts:[[23.08132,72.6164],[23.07472,72.6242]],dist:1650,via:[[23.07728,72.61916],[23.0773,72.62611]],toNote:"Airport Circle is not a shortcut to Terminal 2 (~1.65 km walk). Stay on the bus to Terminal 1 and take the free inter-terminal shuttle to Terminal 2.",fromNote:"For BRTS, take the free inter-terminal shuttle to Terminal 1 and board there — Airport Circle is ~1.65 km on foot."},
   {ids:["M:ranip","G:ranip"],pts:[[23.06767,72.57408],[23.06841,72.5757]],dist:220,via:[[23.06757,72.57497],[23.06802,72.57498],[23.06793,72.5757]],toNote:"Use Ranip metro Entry-Exit 2 — footpath to Ranip GSRTC terminal, opposite Ranip Cross Road BRTS."},
   {ids:["B:ranipcrossroad","G:ranip"],pts:[[23.06757,72.57572],[23.06841,72.5757]],dist:205,via:[[23.06757,72.57497],[23.06802,72.57498],[23.06793,72.5757]],toNote:"Ranip GSRTC terminal is opposite Ranip Cross Road BRTS."},
@@ -5757,7 +5797,12 @@ function verifiedWalkInfo(aLat,aLon,bLat,bLon){
       var da=hav(aLat,aLon,p[0][0],p[0][1]);
       var db=hav(bLat,bLon,p[1][0],p[1][1]);
       var barrier=w.dist>MAX_WALK_STRETCH_M,longW=w.dist>=1400;
-      if((barrier?(da<=350&&db<=350&&da+db<=450)
+      /* w.tol: a short entry whose far pin sits within ~300 m of a
+         long entry's pin (Airport T1 590 m vs T2 1,440 m) needs a
+         wider endpoint tolerance or a T1 pin 170 m off misses its
+         own entry and can capture the T2 shuttle rule */
+      if((w.tol?(da<=w.tol&&db<=w.tol&&da+db<=w.tol+80)
+          :barrier?(da<=350&&db<=350&&da+db<=450)
           :longW?(da<=350&&db<=350&&da+db<=450)
                 :(da<=220&&db<=220&&da+db<=160))&&da+db<bestScore){
         bestScore=da+db;best={w:w,rev:!!rev};
@@ -6669,14 +6714,17 @@ function directAutoCard(from,to,best){
      via-bridge distance, not hav*1.3 through the river
      (Palaj/IITGN -> Akshardham read ~3.1 km / 8 min) */
   var directM=hav(from.lat,from.lon,to.lat,to.lon);
-  var riverM=riverWalkM(from.lat,from.lon,to.lat,to.lon);
+  var riverM=riverWalkM(from.lat,from.lon,to.lat,to.lon,true);
   if(riverM!=null)directM=Math.max(directM,riverM);
   var directKm=directM/1000*1.3;
   var autoMin=Math.max(5,Math.round(directKm/24*60));
   var detour=(best.rideM||0)/1000>2.0*directKm||
     best.totalMin>2.5*autoMin||
     (directKm<=6&&(best.changes||0)>=1);
-  if(!detour)return "";
+  /* always mounted, hidden while transit is fine: road routing
+     can turn a straight-line plan into a detour after first
+     paint, and resortOptionCards can only re-judge a strip that
+     exists in the DOM */
   var fareText="Check meter / app fare";
   var atAirport=/airport|terminal1|terminal2/.test(norm(from.name))||
     /airport|terminal1|terminal2/.test(norm(to.name));
@@ -6720,7 +6768,8 @@ function directAutoCard(from,to,best){
   /* Compact corner strip above the transit cards (not an .opt-card,
      so resortOptionCards never ranks/relabels it as a transit
      option); tapping it opens the same map/steps follow view. */
-  return '<button type="button" class="auto-strip" data-follow="'+
+  return '<button type="button" class="auto-strip"'+
+    (detour?"":' style="display:none"')+' data-follow="'+
     meta.idx+'" data-follow-btn="'+meta.idx+
     '" aria-label="Open direct auto route on map">'+
     '<span class="auto-strip-badge">Auto</span>'+
@@ -7219,8 +7268,10 @@ function apiRouteKeys(opt){
    Airport BRTS keeps its own key, so 15 -> 15D-IA is not one.
    (otherKeyLists is kept for the existing call sites.) */
 function isRedundantSelfTransfer(keys,otherKeyLists){
+  /* any repeat, not just adjacent: A -> B -> A (51T -> 15 -> 51T)
+     is the same boomerang with a hop in between */
   for(var i=1;i<keys.length;i++)
-    if(keys[i]===keys[i-1])return true;
+    if(keys.indexOf(keys[i])<i)return true;
   return false;
 }
 /* A transfer onto a route number that a simpler kept option already
@@ -7243,6 +7294,14 @@ function redundantSameFinalTransfer(cand,kept){
   var candCh=cand.changes!=null?cand.changes:cand.routeKeys.length-1;
   var keptCh=kept.changes!=null?kept.changes:kept.routeKeys.length-1;
   if(candCh<keptCh)return false; /* cand is the simpler option */
+  /* equal changes but a different feeder mode (Blue Metro + 53
+     behind BRTS 12 + 53) is a genuinely different way to travel —
+     traffic-free rail vs road — not a redundant same-final chain */
+  if(candCh===keptCh){
+    function feederModes(ks){return ks.slice(0,-1).map(function(k){
+      return k.split("|")[0]}).join("+")}
+    if(feederModes(cand.routeKeys)!==feederModes(kept.routeKeys))
+      return false;}
   if(cand.elapsed<kept.elapsed-5)return false; /* genuinely faster */
   if(kept.walkM-cand.walkM>=200)return false; /* much less walking */
   if(cand.fare!=null&&kept.fare!=null&&
@@ -7364,8 +7423,9 @@ function parseClockMin(t){
   return h*60+Number(m[2]);
 }
 function apiLegWindow(leg){
-  var kind=legKind(leg),first=null,last=null,approx=false;
-  function add(f,l){if(first==null||f<first)first=f;if(last==null||l>last)last=l}
+  var kind=legKind(leg),first=null,last=null,approx=false,windows=[];
+  function add(f,l){if(first==null||f<first)first=f;
+    if(last==null||l>last)last=l;windows.push([f,l])}
   if(kind==="brts"){
     var exact=BRTS_SEQ.filter(function(r){return r.id===leg.bus});
     var pool=exact.length?exact:BRTS_SEQ.filter(function(r){
@@ -7379,7 +7439,19 @@ function apiLegWindow(leg){
     });
     if(first==null){add(360,1365);approx=true}
   }else if(kind==="ebus"){
-    EBUS_SEQ.forEach(function(r){
+    /* this route only, in the direction ridden: merging every
+       eBus route serving the stop erased midday charging gaps
+       (GTS-20 inherited 01S's all-day window at Pathikashram) */
+    var byCode=EBUS_SEQ.filter(function(r){return r.code===leg.bus});
+    var pool2=byCode.length?byCode:EBUS_SEQ;
+    var directed=pool2.filter(function(r){
+      var bi=-1,ai=-1;
+      r.stops.forEach(function(s,i){
+        if(stopKey(s[0])===stopKey(leg.board)&&bi<0)bi=i;
+        if(stopKey(s[0])===stopKey(leg.alight))ai=i;});
+      return bi>-1&&ai>bi});
+    if(directed.length)pool2=directed;
+    pool2.forEach(function(r){
       r.stops.forEach(function(s){
         if(stopKey(s[0])!==stopKey(leg.board))return;
         routeWindows("ebus",r).forEach(function(w){
@@ -7391,7 +7463,8 @@ function apiLegWindow(leg){
   }else{
     add(315,1439);approx=true; /* AMTS approx first/last boarding */
   }
-  return {first:first,last:last,approx:approx,kind:kind};
+  return {first:first,last:last,approx:approx,kind:kind,
+    windows:windows};
 }
 function apiLegCheck(leg){
   var board=parseClockMin(leg.board_at);
@@ -7399,7 +7472,11 @@ function apiLegCheck(leg){
   var now=planNowMin();
   if(board<now-720)board+=1440; /* after-midnight departure */
   var diff=board-now;
-  if(diff<-30||diff>150)return {ok:false,warn:""};
+  /* a bus that left over 2 min ago is gone (the old -30 accepted
+     departed buses); how far ahead a later leg boards is judged
+     sequentially in apiOptionUsable, not against now — a long
+     first leg legitimately boards leg 2 over 150 min from now */
+  if(diff<-2)return {ok:false,warn:""};
   var w=apiLegWindow(leg);
   var best=null;
   [-1440,0,1440].forEach(function(s){
@@ -7472,7 +7549,15 @@ function apiOptionUsable(opt,from,to){
     if(stretch>MAX_UNVERIFIED_WALK_STRETCH_M&&
        !(info&&Math.abs(stretch-info.w.dist)<=150))return false;
   }
-  return apiBusLegs(opt).every(function(l){return apiLegCheck(l).ok});
+  if(!apiBusLegs(opt).every(function(l){return apiLegCheck(l).ok}))
+    return false;
+  /* per-leg waits from the leg clocks: first bus within 2.5 h,
+     no transfer wait over 90 min (a 100 min change dressed as a
+     5 min first wait was passing as a normal plan) */
+  var waits=apiLegWaits(opt);
+  for(var wi=0;wi<waits.length;wi++)
+    if(waits[wi].wait>(wi===0?150:90))return false;
+  return true;
 }
 /* One headway figure per route/stop, whichever source built the
    card: the embedded timetable sequence wins over the API's
@@ -7539,7 +7624,7 @@ function apiLegRideM(leg){
   var kind=legKind(leg);
   var stops=sequenceStops(kind,leg.board,leg.alight,leg.towards);
   if(stops&&stops.length>1)return stopPathM(stops);
-  var a=busStopCoord(leg.board),b=busStopCoord(leg.alight);
+  var a=busStopCoord(leg.board,kind),b=busStopCoord(leg.alight,kind);
   if(a&&b)return hav(a.lat,a.lon,b.lat,b.lon)*1.15;
   var rideMin=clockDiffMin(leg.board_at,leg.arrive_at);
   if(rideMin>0)return rideMin*270;
@@ -8082,17 +8167,20 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
          hav(tt.stops[cur.stop].lat,tt.stops[cur.stop].lon,
              tt.stops[route.stops[cur.pos+1]].lat,
              tt.stops[route.stops[cur.pos+1]].lon)<=8000){
-        var ride=Math.max(0.5,route.offs[cur.pos+1]-route.offs[cur.pos]);
+        var hopM=hav(tt.stops[cur.stop].lat,tt.stops[cur.stop].lon,
+          tt.stops[route.stops[cur.pos+1]].lat,
+          tt.stops[route.stops[cur.pos+1]].lon);
+        /* distance floor (~30 km/h): zero-minute timetable hops
+           over 500 m on 51T/53/58 implied 60+ km/h */
+        var ride=Math.max(0.5,route.offs[cur.pos+1]-route.offs[cur.pos],
+          hopM/500);
         push({stop:route.stops[cur.pos+1],route:cur.route,
           lastBase:cur.lastBase,
           pos:cur.pos+1,cost:cur.cost+ride,elapsed:cur.elapsed+ride,
           legs:cur.legs,rideStops:cur.rideStops+1,walkM:cur.walkM,
           transferWalkM:cur.transferWalkM,prev:cur,
           legWait:cur.legWait||0,legMins:(cur.legMins||0)+ride,
-          legDist:(cur.legDist||0)+hav(tt.stops[cur.stop].lat,
-            tt.stops[cur.stop].lon,
-            tt.stops[route.stops[cur.pos+1]].lat,
-            tt.stops[route.stops[cur.pos+1]].lon),
+          legDist:(cur.legDist||0)+hopM,
           via:{t:"ride",pos:cur.pos+1}});
       }
       /* get down here — unless the leg so far is a wait>>ride
@@ -8106,7 +8194,7 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
       continue;
     }
     /* on foot: board a bus here (first leg or a change) */
-    if(cur.legs<3){
+    if(cur.legs<(opts.maxLegs?seedLegs+opts.maxLegs:3)){
       (tt.atStop[cur.stop]||[]).forEach(function(hit){
         var r=tt.routes[hit.r];
         if(excludeBase&&(typeof excludeBase==="string"
@@ -8152,7 +8240,10 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
           var dx=(tt.stops[si].lat-s.lat)*110540;
           var dy=(tt.stops[si].lon-s.lon)*102400;
           var d=Math.sqrt(dx*dx+dy*dy);
-          if(d<25||d>300||cur.transferWalkM+d>700)return;
+          /* opposite-curb bays sit 6-25 m apart: crossing the
+             road to the connecting bay is a real transfer (the
+             4 min change buffer still applies at boarding) */
+          if(d>300||cur.transferWalkM+d>700)return;
           var mins=walkMins(d);
           push({stop:si,route:-1,pos:-1,lastBase:cur.lastBase,
             cost:cur.cost+walkCost(d),
@@ -8252,9 +8343,12 @@ function amtsTimetableOptions(from,to){
     if(out.some(function(o){
          return apiPlanSig(o)===apiPlanSig(opt)}))break;
     out.push(opt);
-    var firstBus=opt.legs.filter(function(l){return l.bus})[0];
-    if(!firstBus)break;
-    excl.push(amtsRouteBase(firstBus.bus));
+    /* exclude the FINAL number, not the first: four feeders onto
+       51T must not spend the whole offline batch while direct
+       53 / 51sh never get planned */
+    var busLegsO=opt.legs.filter(function(l){return l.bus});
+    if(!busLegsO.length)break;
+    excl.push(amtsRouteBase(busLegsO[busLegsO.length-1].bus));
   }
   return out;
 }
@@ -8877,6 +8971,11 @@ function mixedMetroAmts(from,to,shownAmtsFinals){
     var last=rides[rides.length-1];
     return last&&last.mode==="amts"?last.route.base:null;
   }
+  function firstAmtsBase(cand){
+    var rides=cand.legs.filter(function(l){return l.mode!=="walk"});
+    var first=rides[0];
+    return first&&first.mode==="amts"?first.route.base:null;
+  }
   var tt=amtsTimetable();
   var metroNodes=Object.keys(GNODES)
     .map(function(id){return GNODES[id]})
@@ -8991,7 +9090,11 @@ function mixedMetroAmts(from,to,shownAmtsFinals){
         }
         if(candB){
           out.push(candB);gotB++;
-          var finB=finalAmtsBase(candB);
+          /* AMTS -> Metro: the distinct number is the feeder
+             (first leg) — the last leg is always Metro, so
+             finalAmtsBase was always null and the loop always
+             broke on the first candidate */
+          var finB=firstAmtsBase(candB);
           if(!finB||shownAmtsFinals.indexOf(finB)===-1)break;
           exclB.push(finB);continue;
         }
@@ -9007,15 +9110,44 @@ function mixedMetroAmts(from,to,shownAmtsFinals){
    legs, replace each AMTS leg with walking (or an auto note) between the
    known points. This guarantees an eBus/BRTS option returned by the API
    is never silently dropped just because its connector leg was AMTS. */
-function busStopCoord(name){
+function busStopCoord(name,kind){
   /* timetable names carry the corridor tag ("Vijay Park (BRTS)",
      "L.D. Engineering College BRT"); the embedded station is the
      same stop without it — without this the walk to it had no
      endpoint and drew nothing */
   var bare=String(name||"").replace(/\s*\((?:brts|brt)\)\s*$/i,"")
     .replace(/\s+brt$/i,"");
-  if(bare!==name){var hit=busStopCoord(bare);if(hit)return hit}
-  var e=EBUS_STOPS[norm(name)];if(e)return e;
+  if(bare!==name){var hit=busStopCoord(bare,kind);if(hit)return hit}
+  /* kind-aware: Gandhinagar eBus names collide with Ahmedabad
+     stops (Namaste Circle 23 km apart, Jantanagar 18 km) — a
+     BRTS/AMTS leg must never resolve into EBUS_STOPS, and an
+     eBus leg never into a same-name Ahmedabad station */
+  if(kind==="ebus"){
+    var e=EBUS_STOPS[norm(name)];if(e)return e;
+    return null; /* never a same-name Ahmedabad station pin */
+  }else if(kind){
+    var matches=Object.keys(STATIONS).map(function(k){
+      return STATIONS[k]}).filter(function(st){
+      return norm(st.name)===norm(name)});
+    for(var mi=0;mi<matches.length;mi++){
+      var st2=matches[mi];
+      if(kind==="brts"&&st2.brtsLat!=null)
+        return {name:st2.name,lat:st2.brtsLat,lon:st2.brtsLon};
+      if(kind==="gsrtc"&&st2.gsrtcLat!=null)
+        return {name:st2.name,lat:st2.gsrtcLat,lon:st2.gsrtcLon};
+      if(kind==="amts"&&(st2.metro.length||st2.brts))
+        return {name:st2.name,
+          lat:st2.brtsLat!=null?st2.brtsLat:st2.lat,
+          lon:st2.brtsLon!=null?st2.brtsLon:st2.lon};}
+    if(kind==="amts"&&matches.length&&
+       matches.every(function(st){return st.ebus&&!st.metro.length&&
+         !st.brts&&!st.gsrtc}))
+      return null; /* eBus-only namesake in Gandhinagar, not this stop */
+    if((kind==="brts"||kind==="gsrtc")&&matches.length)
+      return null; /* namesake exists but not for this mode */
+  }else{
+    var e2=EBUS_STOPS[norm(name)];if(e2)return e2;
+  }
   /* The two AMTS stops west of Ahmedabad Junction: embedded so a
      Kalupur-metro walk to them matches its verified through-
      station entry at card-build time (segment, distance, note),
@@ -9088,7 +9220,7 @@ function salvageBusCard(opt,from,to,wasMixed){
     cursor={name:name,lat:lat,lon:lon};
   }
   kept.forEach(function(leg){
-    var kind=legKind(leg),bc=busStopCoord(leg.board),ac=busStopCoord(leg.alight);
+    var kind=legKind(leg),bc=busStopCoord(leg.board,kind),ac=busStopCoord(leg.alight,kind);
     if(bc)walkTo(leg.board,bc.lat,bc.lon);
     var ride=clockDiffMin(leg.board_at,leg.arrive_at);
     /* wait for the next bus at this boarding/change counts in the
@@ -10481,8 +10613,8 @@ $("planBtn").addEventListener("click",function(){
            direct AMTS numbers are shown. In that case only a
            single-leg candidate is accepted — another transfer
            onto an already-shown final adds nothing. */
-        if(!amtsOffline&&directAmtsFinals.length<2&&
-           hav(from.lat,from.lon,to.lat,to.lon)>2500){
+        if(directAmtsFinals.length<2&&
+           hav(from.lat,from.lon,to.lat,to.lon)>1200){
           var exclFinals=directAmtsFinals.slice();
           var directOnly=amtsFinals.length>=2;
           for(var suppTry=0;suppTry<3;suppTry++){
@@ -10492,9 +10624,14 @@ $("planBtn").addEventListener("click",function(){
                  rescue (see amtsTimetablePlan) so a served stop
                  whose last connection has gone still gets the
                  direct-bus-plus-walk option instead of nothing */
+              /* directOnly is enforced inside the search
+                 (maxLegs:1): accepting a transfer candidate and
+                 then banning its final number permanently hid
+                 the direct bus of that same number */
               distinctOpt=amtsTimetablePlan(from,to,
                 exclFinals.length?exclFinals:null,
-                keptPlans.length?null:{rescueWalk:true});
+                Object.assign(keptPlans.length?{}:{rescueWalk:true},
+                  directOnly?{maxLegs:1}:{}));
             }catch(e){}
             if(!distinctOpt)break;
             reconcileBuiltInAmtsOpt(distinctOpt,amtsAnchors);
@@ -10518,7 +10655,10 @@ $("planBtn").addEventListener("click",function(){
                  dLast.indexOf("amts|")===0&&
                  directAmtsFinals.indexOf(dLast.slice(5))===-1)
                 directAmtsFinals.push(dLast.slice(5));
-              if(directAmtsFinals.length>=2||dKeys.length!==1)break;
+              /* a transfer supplement does not end the search:
+                 exclude its final and keep looking for a direct
+                 second number within the try cap */
+              if(directAmtsFinals.length>=2)break;
               if(dLast&&dLast.indexOf("amts|")===0&&
                  exclFinals.indexOf(dLast.slice(5))===-1)
                 exclFinals.push(dLast.slice(5));
@@ -11034,6 +11174,7 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
       everyMin:every,
       firstClockMin:check&&check.firstMin!=null?check.firstMin:null,
       lastClockMin:lastClock,lastNote:lastNote,
+      windows:check&&check.windows?check.windows:null,
       gnluBus:!!(l.route&&l.route.gnluBus),
       liveKind:l.mode==="brts"?"brts":l.mode==="ebus"?"ebus"
         :l.mode==="amts"?"amts":null,
@@ -11164,15 +11305,15 @@ function followFromApi(opt,from,to,label){
       var destCoord=leg.role==="egress"||!nextBus?to
         :nextBus.board_lat!=null
           ?{lat:nextBus.board_lat,lon:nextBus.board_lon}
-          :busStopCoord(nextBus.board);
+          :busStopCoord(nextBus.board,legKind(nextBus));
       walkStep(destName,destCoord,leg);
       return;
     }
     var kind=legKind(leg);
     var bc=leg.board_lat!=null?{lat:leg.board_lat,lon:leg.board_lon}
-      :busStopCoord(leg.board);
+      :busStopCoord(leg.board,kind);
     var ac=leg.alight_lat!=null?{lat:leg.alight_lat,lon:leg.alight_lon}
-      :busStopCoord(leg.alight);
+      :busStopCoord(leg.alight,kind);
     /* no API access/transfer walk, but we are not at the boarding
        stop yet: the walk to it is still step one, never skipped */
     if(norm(cursor.name)!==norm(leg.board)&&
@@ -11205,6 +11346,7 @@ function followFromApi(opt,from,to,label){
       boardClockMin:boardClock,alightClockMin:alightClock,
       startClockMin:clock,everyMin:every,
       firstClockMin:win?win.first:null,lastClockMin:win?win.last:null,
+      windows:win?win.windows:null,
       liveKind:kind,
       liveBase:kind==="brts"?((leg.bus.match(/^\d+/)||[""])[0])
         :kind==="amts"?amtsRouteBase(leg.bus):null,
@@ -11901,6 +12043,7 @@ function shiftStepClocks(opt){
   var cum=0;
   opt._missedLast=false;
   opt.steps.forEach(function(st){
+    var cumIn=cum;
     if(st._baseStart===undefined){
       st._baseStart=st.startClockMin;st._baseBoard=st.boardClockMin;
       st._baseAlight=st.alightClockMin;
@@ -11915,33 +12058,59 @@ function shiftStepClocks(opt){
          routed walk grows past the wait, that bus is missed: the
          boarding jumps a whole headway to the next listed slot,
          never a shifted departure between slots. */
-      var board=st._baseBoard,alight=st._baseAlight,guard=0;
+      var board=st._baseBoard,alight=st._baseAlight;
       st._missedLast=false;
+      /* last-service clock on the same day-offset scale as the
+         boarding clock: 00:12 boarding against an unwrapped
+         22:45 last must expire, not invent 00:27/00:42 buses */
+      var lastClock=st.lastClockMin;
+      if(lastClock!=null&&board!=null){
+        while(lastClock<board-720)lastClock+=1440;
+        while(lastClock>board+720)lastClock-=1440;}
+      function inWindows(t){
+        if(!st.windows||!st.windows.length)return true;
+        return st.windows.some(function(w){
+          return [-1440,0,1440].some(function(sh){
+            return t>=w[0]+sh-0.5&&t<=w[1]+sh+0.5})});}
+      /* no iteration cap: a frequent route (every 3 min) whose
+         walk grew 42 min needs 14 jumps — the old guard<12 left
+         board BEFORE the rider reached the stop, wait clamped
+         to 0. Departures/headway jumps are strictly positive,
+         so the loop terminates on its own. */
       while(board!=null&&st.startClockMin!=null&&
-            board<st.startClockMin-0.5&&guard++<12){
+            board<st.startClockMin-0.5){
         var jump=null;
         if(st.departures&&st.departures.length){
           for(var di=0;di<st.departures.length;di++)
             if(st.departures[di]>board+0.5){jump=st.departures[di]-board;break}
         }else if(st.everyMin)jump=st.everyMin;
-        /* no later departure, or the headway jump lands past the
-           last bus/train from this stop: the routed walk missed
-           the last service — mark the option expired instead of
-           keeping a departed clock with wait clamped to 0 */
-        if(jump==null||(st.lastClockMin!=null&&
-            board+jump>st.lastClockMin+0.5&&
-            board+jump-st.lastClockMin<720)){
+        /* no later departure, the jump lands past the last
+           bus/train from this stop, or it lands inside a midday
+           charging gap (windows): the routed walk missed that
+           service — mark the option expired instead of keeping
+           a departed/impossible clock with wait clamped to 0 */
+        if(jump==null||jump<=0||(lastClock!=null&&
+            board+jump>lastClock+0.5&&
+            board+jump-lastClock<720)||
+           !inWindows(board+jump)){
           st._missedLast=true;opt._missedLast=true;break;
         }
         board+=jump;
         if(alight!=null)alight+=jump;
       }
+      if(board!=null&&st.startClockMin!=null&&
+         board<st.startClockMin-0.5){
+        st._missedLast=true;opt._missedLast=true;}
       if(board!=null)st.boardClockMin=board;
       if(alight!=null)st.alightClockMin=alight;
       if(st.boardClockMin!=null&&st.startClockMin!=null)
         st.wait=Math.max(0,st.boardClockMin-st.startClockMin);
       cum=(alight!=null&&st._baseAlight!=null)
         ?alight-st._baseAlight:0;
+      /* missed last service: the card total must still carry the
+         routed-walk growth that caused the miss, not the stale
+         pre-routing total */
+      if(st._missedLast)cum=Math.max(cum,cumIn);
     }else{
       if(st._baseBoard!=null)st.boardClockMin=st._baseBoard+cum;
       if(st._baseAlight!=null)st.alightClockMin=st._baseAlight+cum+delta;
@@ -12192,6 +12361,20 @@ function resortOptionCards(){
       function(s){return s.mode==="auto"});
   }
   entries.forEach(function(e){e.el.style.display=""});
+  /* render-time More cards are normally never promoted — but if
+     road routing broke every main card (auto stretch, >3.5 km
+     walk, missed last service) while a clean card sits in More,
+     the broken card must not stay the sole main result */
+  function cleanMain(e){return !hasAuto(e)&&
+    (e.meta.walkM||0)<=3500&&!e.meta.expired&&
+    (e.meta.changes||0)<=2}
+  if(!entries.some(cleanMain)&&moreEntries.some(cleanMain)){
+    moreEntries.filter(cleanMain).forEach(function(e){
+      e.meta.moreOption=false;e.meta._resortMoved=true;
+      entries.push(e)});
+    moreEntries=moreEntries.filter(function(e){
+      return e.meta.moreOption});
+  }
   var pure=entries.filter(function(e){return !hasAuto(e)});
   if(pure.length&&pure.length<entries.length){
     entries.forEach(function(e){
@@ -12217,21 +12400,44 @@ function resortOptionCards(){
   /* Wait at the first boarding stop, from the step clocks (access
      arrival -> boarding), so an hourly bus whose wait has stretched
      past an hour is labelled for what it is, never FASTEST. */
+  /* longest wait at ANY boarding, not just the first: a 5 min
+     metro wait + 100 min transfer wait is a long-wait plan */
   function firstWait(e){
+    var steps=e.opt.steps||[],worst=0;
+    for(var i=0;i<steps.length;i++){
+      var st=steps[i];
+      if(st.mode==="walk"||st.mode==="auto")continue;
+      if(st.boardClockMin==null)continue;
+      var prev=i>0?steps[i-1].alightClockMin:null;
+      var w=st.boardClockMin-(prev!=null?prev:planNowMin());
+      if(w>worst)worst=w;
+    }
+    return worst;
+  }
+  /* a wait that grew past the micro-hop ratio only after routed
+     walks shifted the clocks (missed bus +60 on a 4 min ride) */
+  function hasStepMicroHop(e){
     var steps=e.opt.steps||[];
     for(var i=0;i<steps.length;i++){
       var st=steps[i];
       if(st.mode==="walk"||st.mode==="auto")continue;
-      if(st.boardClockMin==null)return 0;
+      if(st.boardClockMin==null)continue;
       var prev=i>0?steps[i-1].alightClockMin:null;
-      return st.boardClockMin-(prev!=null?prev:planNowMin());
+      var w=st.boardClockMin-(prev!=null?prev:planNowMin());
+      if(isMicroHop(w,st.mins||0,st.dist||0))return true;
     }
-    return 0;
+    return false;
   }
   entries.forEach(function(e){
     var w=firstWait(e);
     e.longWait=w>60?Math.round(w):0;
   });
+  var noMicro=entries.filter(function(e){return !hasStepMicroHop(e)});
+  if(noMicro.length&&noMicro.length<entries.length){
+    entries.forEach(function(e){
+      if(hasStepMicroHop(e))e.el.style.display="none"});
+    entries=noMicro;
+  }
   function total(e){return e.meta.totalMin!=null?e.meta.totalMin:1e9}
   function sensibleForMore(e,fastestTotal){
     return !hasAuto(e)&&(e.meta.walkM||0)<=3500&&
@@ -12269,7 +12475,8 @@ function resortOptionCards(){
       /* traps stay out even after routed walks land: an auto
          stretch, >3.5 km walking, 3+ changes, or over 90 min
          slower than the fastest main plan hides the card */
-      var trap=hasAuto(e)||e.meta.expired||(e.meta.walkM||0)>3500||
+      var trap=hasAuto(e)||e.meta.expired||hasStepMicroHop(e)||
+        (e.meta.walkM||0)>3500||
         (e.meta.changes||0)>2||
         (ref!=null&&total(e)>ref+90)||visible>=8;
       var w=firstWait(e);
@@ -12340,7 +12547,7 @@ function resortOptionCards(){
       var stillDetour=(bestE.meta.rideM||0)/1000>2.0*autoKm||
         total(bestE)>2.5*(stripMeta.totalMin||0)||
         (autoKm<=6&&(bestE.meta.changes||0)>=1);
-      if(!stillDetour)autoStrip.style.display="none";
+      autoStrip.style.display=stillDetour?"":"none";
     }
   }
   var hasDirectAuto=!!autoStrip&&
@@ -12430,17 +12637,17 @@ function resortOptionCards(){
      entries.slice().sort(function(a,b){
        return (a.meta.changes||0)-(b.meta.changes||0)||
          fastestFirstCompare(total(a),a.meta,total(b),b.meta)})[0],
-     /* the distinct-final supplement is retained too — the
-        8-card cap must not undo it on a busy corridor */
-     entries.filter(function(e){
+     /* distinct-final supplements are retained too — the
+        8-card cap must not undo them on a busy corridor */
+     ].concat(entries.filter(function(e){
        return e.meta.distinctSupplement||
-         e.meta.distinctFinalBuiltIn})[0],
+         e.meta.distinctFinalBuiltIn})).concat([
      /* and the true quickest by shown minutes, so the Fastest
         label always has its card in the main list */
      entries.slice().sort(function(a,b){
        return clockFirstCompare(total(a),a.meta,
          total(b),b.meta)})[0]
-    ].forEach(function(must){
+    ]).forEach(function(must){
       if(must&&keep.indexOf(must)===-1&&mustSlot>=0){
         keep[mustSlot--]=must;}});
     var keepFastest=Math.min.apply(null,keep.map(total));
@@ -12476,7 +12683,7 @@ function resortOptionCards(){
     return clockFirstCompare(total(a),a.meta,total(b),b.meta)})[0];
   var overallQuickest=entries.concat(moreEntries.filter(
     function(e){
-      return !hasAuto(e)&&(e.meta.walkM||0)<=3500&&
+      return !hasAuto(e)&&!e.meta.expired&&(e.meta.walkM||0)<=3500&&
         (e.meta.changes||0)<=2&&firstWait(e)<=60&&
         total(e)<=total(quickestMain)+90;
     })).sort(function(a,b){
@@ -13360,7 +13567,7 @@ function enrichAmtsSteps(st){
        ["alight","alightLat","alightLon",opt.steps[i+1],opt.to]
       ].forEach(function(e){
         if(s[e[1]]!=null||!s[e[0]])return;
-        var known=busStopCoord(s[e[0]]);
+        var known=busStopCoord(s[e[0]],s.mode);
         if(known){s[e[1]]=known.lat;s[e[2]]=known.lon;return}
         var nb=e[3],anchor=null;
         if(nb&&(nb.alightLat!=null||nb.boardLat!=null))
@@ -15155,7 +15362,7 @@ $("brtsRoutes").innerHTML=BRTS_ROUTES.map(function(r){
         }).join(' · ')+' · full stop list · timetable estimate'
       :'Every ~'+r.everyBase+' min'+
       (IS_SUNDAY?' (Sunday ~'+r.every+')':'')+
-      (r.windows?' · midday charging gap':'')+
+      ((r.windows&&r.windows.length>1)?' · midday charging gap':'')+
       ' · full stop list · timetable estimate';
     var note="Full directional stop list from GMC's official route-stops "+
       "page (26 Dec 2026). That page has no timetable, so hours and "+
@@ -15232,8 +15439,14 @@ document.addEventListener("click",function(e){
       });
     });
 });
-$("brtsCount").textContent="· "+BRTS_STATIONS.length+" stations";
-$("brtsChips").innerHTML=BRTS_STATIONS.slice()
+/* directory from the sequences themselves: the legacy 46-station
+   hand list omitted newer BRTS_SEQ stops */
+var brtsDirStops=[],brtsDirSeen={};
+BRTS_SEQ.forEach(function(r){r.stops.forEach(function(s){
+  var k=norm(s[0]);if(brtsDirSeen[k])return;brtsDirSeen[k]=true;
+  brtsDirStops.push(s)})});
+$("brtsCount").textContent="· "+brtsDirStops.length+" stations";
+$("brtsChips").innerHTML=brtsDirStops.slice()
   .sort(function(a,b){return a[0].localeCompare(b[0])})
   .map(function(s){
     return '<button type="button" data-station="'+esc(s[0])+
