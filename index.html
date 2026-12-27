@@ -948,12 +948,13 @@ details.fold .fold-title .ls-main{flex:1}
 </head>
 <body>
 <div class="wrap">
-  <h1><button type="button" class="home-btn" id="homeBtn" title="AmdavadGo home" aria-label="AmdavadGo — go to homepage">Amdavad<span class="plus">Go</span></button></h1>
+  <h1><button type="button" class="home-btn" id="homeBtn" title="AmdavadGo home — double-tap to reset" aria-label="AmdavadGo — go to homepage">Amdavad<span class="plus">Go</span></button></h1>
   <p class="sub">Plan a journey across Ahmedabad &amp; Gandhinagar — Metro, Janmarg BRTS, AMTS, Gandhinagar eBus and GSRTC, with live buses where GPS is available.</p>
   <span class="live-pill" id="livePillWrap"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
 
   <nav class="tabs" role="tablist">
-    <button role="tab" id="tab-plan" aria-selected="true">Plan</button>
+    <button role="tab" id="tab-plan" aria-selected="true"
+      title="Double-tap to reset the Plan view">Plan</button>
     <button role="tab" id="tab-stations" aria-selected="false"
       title="Double-tap to reset the Stations view">Stations</button>
     <button role="tab" id="tab-live" aria-selected="false"
@@ -2083,31 +2084,76 @@ function isBRTS(route){return /^\d{1,3}[UDES](-[A-Z]{1,3})?$/.test(route||"")||/
 
 /* ---------- tabs ---------- */
 var tabs=["plan","stations","live"];
-/* Double-tapping the Stations or Live buses tab resets that page to
-   its opening view (resetStationsView / resetLiveView below) — the
-   quick way back from a station detail, an expanded route, a route
-   highlight or a zoomed-in map. Detected from click timing rather
-   than dblclick, which mobile browsers do not reliably fire; the
-   buttons already carry touch-action:manipulation, so a double tap
-   does not zoom the page instead. Plan is deliberately excluded:
-   resetting it would throw away the journey being planned. */
+/* Double-tapping a tab resets that page to its opening view
+   (resetPlanView below, resetStationsView / resetLiveView further
+   down) — the quick way back from a planned journey, a station
+   detail, an expanded route, a route highlight or a zoomed-in
+   map. Detected from click timing rather than dblclick, which
+   mobile browsers do not reliably fire; the buttons already carry
+   touch-action:manipulation, so a double tap does not zoom the
+   page instead. A single tap is unchanged: it just opens the tab. */
 var lastTabTap={tab:null,time:0};
 tabs.forEach(function(t){$("tab-"+t).addEventListener("click",function(){
   var now=Date.now();
   var again=lastTabTap.tab===t&&now-lastTabTap.time<400;
   lastTabTap={tab:t,time:now};
   activate(t);
-  if(again&&(t==="stations"||t==="live")){
+  if(again){
     lastTabTap={tab:null,time:0}; /* a third tap starts a fresh pair */
-    if(t==="stations")resetStationsView();else resetLiveView();
+    if(t==="plan")resetPlanView();
+    else if(t==="stations")resetStationsView();
+    else resetLiveView();
   }
 })});
 /* Tapping the AmdavadGo wordmark goes home: the Plan tab from the
-   top. The journey being planned is kept — home is a place, not a reset. */
+   top, the journey being planned kept. Double-tapping it resets
+   the home page itself (resetPlanView) — same click-timing
+   detection as the tabs. */
+var lastHomeTap=0;
 $("homeBtn").addEventListener("click",function(){
+  var now=Date.now();
+  var again=now-lastHomeTap<400;
+  lastHomeTap=again?0:now; /* a third tap starts a fresh pair */
   if(followState)closeFollow(true);
   activate("plan");
+  if(again)resetPlanView();
 });
+/* Double-tap reset for Plan / the home page: back to the opening
+   view — From/To, picked points, suggestions and the location
+   note cleared, AMTS back off, results and any open follow map
+   gone (GPS watch, bus timer and map layers cleared with it),
+   scrolled to the top. planGen is bumped so a plan, location fix
+   or Google-place lookup still in flight cannot repaint the
+   cleared page when it lands. */
+function resetPlanView(){
+  planGen++;
+  closeFollow(true); /* stops the GPS watch + bus timer, hides the sheet */
+  followOptions=[];
+  if(followLayer)followLayer.clearLayers();
+  if(followBusLayer)followBusLayer.clearLayers();
+  if(followMap){
+    if(followYou)followMap.removeLayer(followYou);
+    if(followAcc)followMap.removeLayer(followAcc);}
+  followYou=null;followAcc=null;
+  setFollowMe(false); /* the follow-me button back to off */
+  showSheetTab(false); /* Steps first when a route is next opened */
+  $("fromInput").value="";$("toInput").value="";
+  setPoint("from",null);setPoint("to",null);
+  ["fromSuggest","toSuggest"].forEach(function(id){
+    $(id).classList.add("hidden");$(id).innerHTML=""});
+  $("locNote").classList.add("hidden");$("locNote").textContent="";
+  includeAmts=false;paintAmtsToggles();
+  lastPlannedQuery=null;
+  var box=$("planResults");
+  box.innerHTML="";box.classList.remove("stale-results");
+  box.style.opacity="";
+  var btn=$("planBtn");btn.disabled=false;btn.textContent="Go";
+  Array.prototype.forEach.call(
+    document.querySelectorAll("#panel-plan details"),
+    function(d){d.open=false});
+  syncClearBtns();
+  window.scrollTo(0,0);
+}
 /* Every map here can be created or sized while its panel/sheet is
    display:none (hidden tab, closed follow sheet, Leaflet arriving
    late), and Leaflet then keeps that stale size: one tile in the
@@ -2170,6 +2216,7 @@ function activate(t){
 var selectedPoint={from:null,to:null}; /* {name,lat,lon,label,source} */
 var includeAmts=false;
 var lastPlannedQuery=null; /* From/To text the shown cards belong to */
+var planGen=0; /* bumped by resetPlanView; stale async replies check it */
 function markStaleResults(){
   var box=$("planResults");
   if(!box||!box.querySelector(".opt-card"))return;
@@ -2862,12 +2909,15 @@ function wirePicker(which){
         box.classList.add("hidden");
         if(it.googlePlaceId){
           input.value=it.name;
+          var pickGen=planGen;
           resolveGoogleItem(it,which).then(function(pt){
             return verifyPlacePin(pt);
           }).then(function(pt){
+            if(pickGen!==planGen)return; /* page was reset meanwhile */
             setPoint(which,{name:pt.name,lat:pt.lat,lon:pt.lon,
               label:pt.name,source:"google",sub:pt.sub});
           }).catch(function(){
+            if(pickGen!==planGen)return;
             box.innerHTML='<div class="suggest-note warn-note">Couldn\'t load that Google place. '+
               'Try again, or paste a Google Maps link instead.</div>';
             box.classList.remove("hidden");
@@ -3255,7 +3305,9 @@ function requestLocation(btn,note,onSuccess){
   }else start();
 }
 $("locBtn").addEventListener("click",function(){
+  var locGen=planGen;
   requestLocation($("locBtn"),$("locNote"),function(pos,show){
+    if(locGen!==planGen)return; /* page was reset while locating */
     var ranked=nearestStations(pos.coords.latitude,pos.coords.longitude);
     var n=ranked[0],next=ranked[1];
     /* a second station of the same mode adds nothing (25 Dec 2026:
@@ -6750,7 +6802,8 @@ function fetchBusPlans(from,to){
        estimate of it. */
     var all=[];
     lists.forEach(function(opts){opts.forEach(function(o){all.push(o)})});
-    all.sort(function(a,b){return apiElapsedMin(a)-apiElapsedMin(b)});
+    all.sort(function(a,b){return apiElapsedMin(a)-apiElapsedMin(b)||
+      apiWalkM(a)-apiWalkM(b)});
     var seen={},out=[];
     all.forEach(function(o){
       var sig=apiPlanSig(o);
@@ -6988,7 +7041,9 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
     if(cur.legs<3){
       (tt.atStop[cur.stop]||[]).forEach(function(hit){
         var r=tt.routes[hit.r];
-        if(excludeBase&&amtsRouteBase(r.code)===excludeBase)return;
+        if(excludeBase&&(typeof excludeBase==="string"
+             ?amtsRouteBase(r.code)===excludeBase
+             :excludeBase.indexOf(amtsRouteBase(r.code))>-1))return;
         /* never re-board the exact same route code after alighting
            for a short walk — stay on board instead (same rule as
            the local graph) */
@@ -7098,17 +7153,23 @@ function amtsTimetablePlan(from,to,excludeBase,opts){
     _egressTag:goal.egressTag||null,
     _offline:true};
 }
-/* Up to two distinct built-in-timetable AMTS options: the best, and
-   the best that does not use the first option's route number (the
-   caller's dedupe drops it again if it wins nothing). */
+/* Up to three distinct built-in-timetable AMTS options: the best,
+   then the best without each shown option's first route number
+   (direct 51T, direct 53, then the next distinct way — different
+   routes are different options even at a similar time). The
+   caller's dedupe still drops near-identical repeats. */
 function amtsTimetableOptions(from,to){
-  var first=amtsTimetablePlan(from,to,null);
-  if(!first)return [];
-  var out=[first];
-  var firstBus=first.legs.filter(function(l){return l.bus})[0];
-  var second=firstBus
-    ?amtsTimetablePlan(from,to,amtsRouteBase(firstBus.bus)):null;
-  if(second&&apiPlanSig(second)!==apiPlanSig(first))out.push(second);
+  var out=[],excl=[];
+  for(var i=0;i<3;i++){
+    var opt=amtsTimetablePlan(from,to,excl.length?excl:null);
+    if(!opt)break;
+    if(out.some(function(o){
+         return apiPlanSig(o)===apiPlanSig(opt)}))break;
+    out.push(opt);
+    var firstBus=opt.legs.filter(function(l){return l.bus})[0];
+    if(!firstBus)break;
+    excl.push(amtsRouteBase(firstBus.bus));
+  }
   return out;
 }
 /* Metro + AMTS combinations (26 Dec 2026: Narmada Canal -> Sola
@@ -7234,11 +7295,13 @@ function mixedCandidate(legs){
     }
   });
   /* a metro+AMTS combo must not win on kilometres of walking:
-     total walk caps at 1.6 km, and no single unverified walk
-     leg past 1 km (l._vw is groupLegs' verified flag) */
-  if(legs.some(function(l){return l.mode==="walk"&&l.dist>1000&&
+     total walk caps at 2 km, and no single unverified walk
+     leg past 1.2 km (l._vw is groupLegs' verified flag) — a
+     1.1 km interchange walk is long but real, and the card
+     states it; past that it is an auto stretch, not a plan */
+  if(legs.some(function(l){return l.mode==="walk"&&l.dist>1200&&
        !l.verified&&!l._vw}))return null;
-  if(amtsStops<2||walkM>1600||elapsed>300)return null;
+  if(amtsStops<2||walkM>2000||elapsed>300)return null;
   return {legs:legs,elapsed:elapsed,walkM:walkM,
     changes:Math.max(0,rides.length-1),
     fare:farePartsTotal(localFareParts(legs)),
@@ -7286,9 +7349,14 @@ function mixedMetroAmts(from,to){
     var seeds=Object.keys(seedByStop).map(function(k){
       return seedByStop[k]});
     if(seeds.length){
-      var optA=amtsTimetablePlan(from,to,null,
-        {seeds:seeds,seedLegs:1});
-      if(optA&&optA._seedTag){
+      /* if the best combination fails the candidate caps
+         (e.g. 4 rides), retry without its first AMTS route
+         instead of showing no combination at all */
+      var exclA=[];
+      for(var tryA=0;tryA<2;tryA++){
+        var optA=amtsTimetablePlan(from,to,
+          exclA.length?exclA:null,{seeds:seeds,seedLegs:1});
+        if(!optA||!optA._seedTag)break;
         var tagA=optA._seedTag;
         var localLegsA=groupLegs({steps:stateSteps(tagA.state)},
           from,to);
@@ -7296,7 +7364,10 @@ function mixedMetroAmts(from,to){
           return s+(l.wait||0)+l.mins},0);
         var amtsA=amtsOptToLegs(optA,tagA.station,to,tA);
         var candA=mixedCandidate(localLegsA.concat(amtsA.legs));
-        if(candA)out.push(candA);
+        if(candA){out.push(candA);break}
+        var fbA=optA.legs.filter(function(l){return l.bus})[0];
+        if(!fbA)break;
+        exclA.push(amtsRouteBase(fbA.bus));
       }
     }
   }catch(e){}
@@ -7323,17 +7394,24 @@ function mixedMetroAmts(from,to){
         });
     });
     if(Object.keys(egress).length){
-      var optB=amtsTimetablePlan(from,to,null,{egress:egress});
-      if(optB&&optB._egressTag){
+      var exclB=[];
+      for(var tryB=0;tryB<2;tryB++){
+        var optB=amtsTimetablePlan(from,to,
+          exclB.length?exclB:null,{egress:egress});
+        if(!optB||!optB._egressTag)break;
         var stationB=optB._egressTag.station;
         var amtsB=amtsOptToLegs(optB,from,stationB,0);
         var localPlanB=dijkstra(stationB,to,Object.assign({},profile,
           {departOffsetMin:amtsB.elapsed}));
+        var candB=null;
         if(localPlanB&&localPlanB.steps.length){
           var localLegsB=groupLegs(localPlanB,stationB,to);
-          var candB=mixedCandidate(amtsB.legs.concat(localLegsB));
-          if(candB)out.push(candB);
+          candB=mixedCandidate(amtsB.legs.concat(localLegsB));
         }
+        if(candB){out.push(candB);break}
+        var fbB=optB.legs.filter(function(l){return l.bus})[0];
+        if(!fbB)break;
+        exclB.push(amtsRouteBase(fbB.bus));
       }
     }
   }catch(e){}
@@ -7710,16 +7788,22 @@ function salvageBusCard(opt,from,to,wasMixed){
       moved off Namaste Circle's pin, 23.2450,72.6815, in GTS-11/
       GTS-12/GTS-27 — the shared pin split GTS-12 into two legs);
       plain 15 -> 15D-IA airport is not treated as a self-transfer.
-   28. Change cap + savings gate (26 Dec 2026): no 3+ change card
-      while a 0–2 change option or the Direct Auto strip exists,
-      and an extra change must save >=10 min per extra change over
-      the fastest simpler option (totals include the next-bus/train
-      wait at every change — hourly GSRTC EV/eBus waits ~30 min,
-      listed departures wait to the listed clock, a matched live
-      BRTS bus waits to its ETA). Airport -> Hanspura keeps the
-      2-change BRTS chain and drops any 3-change alternative that
-      is not >=10 min faster; a lone 3+ change chain with no
-      simpler option and no auto strip still shows.
+   28. Change cap, distinct options (27 Dec 2026): no 3+ change
+      card while a 0–2 change option or the Direct Auto strip
+      exists (Airport -> Hanspura keeps the 2-change BRTS chain;
+      a lone 3+ change chain with no simpler option and no auto
+      strip still shows), but within 0–2 changes distinct routes
+      are shown even when slower / an extra change — dedupe is
+      near-identical only (same route sequence, similar time/
+      walk), not same mode combination. Thaltej -> Rancharda
+      shows direct AMTS 51T and 53 (and metro + 53); Vijay Char
+      Rasta -> Rancharda direct 53, 58+53 and 51sh; Tapovan
+      Circle -> Ghuma Gam the 1- and 2-change metro+BRTS plans;
+      Tapovan Circle -> Juhapura direct metro, least-walking
+      metro+BRTS 14 and metro+AMTS. Totals include the wait at
+      every change, so sparse transfers cost their real wait in
+      the ordering; micro-hop, walk, wait and first/last caps
+      still keep traps out.
    29. Commuter traps (27 Dec 2026): typing "RTO" resolves to RTO
       Circle, Ahmedabad — not the Gandhinagar eBus stop named
       "R T O" ("RTO Gandhinagar" / its eBus suggestion row still
@@ -7744,6 +7828,7 @@ function salvageBusCard(opt,from,to,wasMixed){
       to the metro — it honestly shows the first-train note
       instead. */
 $("planBtn").addEventListener("click",function(){
+  var gen=planGen;
   followOptions=[];closeFollow(true);
   var fromText=$("fromInput").value.trim(),toText=$("toInput").value.trim();
   var box=$("planResults");
@@ -7761,6 +7846,7 @@ $("planBtn").addEventListener("click",function(){
   var livePromise=fetchLive().catch(function(){return null});
   Promise.all([resolveEndpoint(fromText,"from"),resolveEndpoint(toText,"to")])
   .then(function(res){
+    if(gen!==planGen)return null; /* reset while planning */
     var from=res[0],to=res[1],live=liveBrts;
     var bad=!from||from.shortLink||from.outside?{p:from,t:fromText,which:"from"}
            :!to||to.shortLink||to.outside?{p:to,t:toText,which:"to"}:null;
@@ -7794,6 +7880,7 @@ $("planBtn").addEventListener("click",function(){
           new Promise(function(r){setTimeout(r,3000)})]);
     return Promise.all([fetchBusPlans(from,to),liveWait])
     .then(function(planRes){
+      if(gen!==planGen)return; /* reset while planning */
       var busOpts=planRes[0].options,busPlanDown=!!planRes[0].down;
       /* reclaim plan API unreachable: AMTS options come from the
          built-in timetable instead of vanishing altogether — a
@@ -7932,6 +8019,42 @@ $("planBtn").addEventListener("click",function(){
         return kept.walkM-cand.walkM>=200||cand.changes<kept.changes||
           cand.fare<=kept.fare-5;
       }
+      /* Distinct options, deduped only when near-identical
+         (27 Dec 2026: Thaltej -> Rancharda showed one card — the
+         direct AMTS 53 was collapsed into the direct AMTS 51T
+         because both are modeKinds "amts" and neither walks /
+         changes / costs materially less, although they are
+         different routes at different frequencies/departures;
+         Vijay Char Rasta -> Rancharda likewise lost the 51sh
+         direct and the 58+53, and Tapovan Circle -> Ghuma Gam /
+         Juhapura lost faster/less-walking extra-change cards to
+         the change gate below). Same mode combination alone is
+         NOT a duplicate: collapse only the same route sequence
+         at a similar time/walk (a different transfer stop on the
+         same corridor), an exact signature repeat, or a plan
+         absurdly worse than the fastest kept one. */
+      function sameRoutes(cand,kept){
+        return !!(cand.routeKeys&&kept.routeKeys&&
+          cand.routeKeys.join(";")===kept.routeKeys.join(";"));
+      }
+      function nearIdentical(cand,kept){
+        return sameRoutes(cand,kept)&&
+          ((Math.abs(cand.elapsed-kept.elapsed)<=5&&
+            Math.abs(cand.walkM-kept.walkM)<300)||
+           (!winsSomething(cand,kept)&&
+            cand.elapsed>=kept.elapsed-5));
+      }
+      function absurdVs(cand,kept){
+        /* much slower while winning nothing, or so much slower
+           (over an hour and nearly double) that a modest walk
+           saving cannot redeem it — Tapovan -> Juhapura's
+           202 min AMTS 999+14 next to a 65 min metro plan */
+        return (cand.elapsed>kept.elapsed+60&&
+          cand.walkM>=kept.walkM-100&&
+          cand.changes>=kept.changes&&cand.fare>=kept.fare)||
+          (cand.elapsed>kept.elapsed+75&&
+           cand.elapsed>kept.elapsed*1.8);
+      }
       var localCards=[];
       function addLocal(label,profile){
         var plan=dijkstra(from,to,profile);
@@ -7949,27 +8072,34 @@ $("planBtn").addEventListener("click",function(){
           changes:plan.changes};
         var fastest=localCards[0];
         if(fastest){
-          if(label==="Least walking"&&fastest.walkM-walkM<150)return null;
-          if(label==="Less walking"&&fastest.walkM-walkM<250)return null;
-          if(label==="Fewest changes"&&plan.changes>=fastest.changes)return null;
-          if(label==="Cheapest"&&card.fare>=fastest.fare)return null;
+          /* a profile label that is not literally true relabels
+             to Alternative — it no longer discards a distinct
+             route (the Cheapest-profile Tapovan -> Ghuma plan
+             was the quickest of all and was dropped for not
+             being cheaper) */
+          if((label==="Least walking"&&fastest.walkM-walkM<150)||
+             (label==="Less walking"&&fastest.walkM-walkM<250)||
+             (label==="Fewest changes"&&
+              plan.changes>=fastest.changes)||
+             (label==="Cheapest"&&card.fare>=fastest.fare))
+            card.label="Alternative";
+          if(absurdVs(card,fastest))return null;
         }
         if(isRedundantSelfTransfer(card.routeKeys,
              localCards.map(function(c){return c.routeKeys})))
           return null;
         var nearDup=localCards.some(function(c){
           if(c.key===card.key)return true; /* same ride, any wait estimate */
-          /* Same mode combination (e.g. metro+BRTS again via another
-             transfer stop) that wins nothing material and is not
-             >5 min faster than the kept plan: collapse it. */
-          return c.modeKinds===card.modeKinds&&!winsSomething(card,c)&&
-            card.elapsed>=c.elapsed-5;
+          /* Same routes via another transfer stop at a similar
+             time/walk: collapse. A different route sequence in
+             the same modes is a distinct option and stays. */
+          return nearIdentical(card,c);
         });
         if(nearDup)return null;
         localCards.push(card);return card;
       }
       profiles.forEach(function(pr){
-        if(localCards.length<4)addLocal(pr[0],pr[1]);
+        if(localCards.length<5)addLocal(pr[0],pr[1]);
       });
       /* If no shown plan uses an eBus yet, try a bus-leaning profile so a
          Gandhinagar eBus option surfaces whenever one exists. It is
@@ -7977,7 +8107,7 @@ $("planBtn").addEventListener("click",function(){
          header like every other card. */
       var localHasEbus=localCards.some(function(c){
         return c.legs.some(function(l){return l.mode==="ebus"})});
-      if(!localHasEbus&&localCards.length<4){
+      if(!localHasEbus&&localCards.length<5){
         var leaning=addLocal("Alternative",
           {walkW:1,longWalkW:1.2,brtsW:0.6,change:0});
         if(leaning){
@@ -7987,7 +8117,7 @@ $("planBtn").addEventListener("click",function(){
           else if(f0.walkM-leaning.walkM>=250)leaning.label="Less walking";
           else if(leaning.changes<f0.changes)leaning.label="Fewest changes";
           else if(leaning.fare<f0.fare)leaning.label="Cheapest";
-          else localCards.pop();
+          else leaning.label="Alternative";
           if(localCards.indexOf(leaning)>-1&&
              !leaning.legs.some(function(l){return l.mode==="ebus"||l.mode==="brts"}))
             localCards.pop();
@@ -8062,20 +8192,13 @@ $("planBtn").addEventListener("click",function(){
         return c.legs.some(function(l){return l.mode!=="walk"})||
           hav(from.lat,from.lon,to.lat,to.lon)<=2500;
       });
-      /* Boomerang gate, same 10 min per extra change as the card
-         re-sort below, applied before labels are handed out: a
-         quicker-but-many-change card (Mahatma Mandir -> Airport,
-         3 changes saving 8 min over the 1-change plan) must not
-         take Fastest from the simpler plan. Slower alternatives
-         (least walking etc.) are untouched. */
-      localCards=localCards.filter(function(c){
-        var simpler=null;
-        localCards.forEach(function(o){
-          if(o.changes<c.changes&&
-             (!simpler||o.elapsed<simpler.elapsed))simpler=o;});
-        return !simpler||c.elapsed>=simpler.elapsed||
-          simpler.elapsed-c.elapsed>=10*(c.changes-simpler.changes);
-      });
+      /* No boomerang pre-filter: a quicker extra-change card
+         (Tapovan Circle -> Ghuma Gam via Ranip/Akhbarnagar,
+         2 changes, ~5 min quicker and ~400 m less walking than
+         the 1-change plan) is a real option, not a trap. The
+         many-change trap (Mahatma Mandir -> Airport, 3 changes
+         saving 8 min) is still kept out by the 3+ change cap
+         in resortOptionCards whenever a simpler option exists. */
       /* Labels must be true of the minutes on the cards (24 Dec 2026:
          a 111-min card read FASTEST above a 99-min FEWEST CHANGES card,
          because each profile optimises a weighted cost — the Fastest
@@ -8207,13 +8330,19 @@ $("planBtn").addEventListener("click",function(){
           return false;
         var dup=keptPlans.some(function(k){
           if(k.sig===cand.sig)return true;
-          /* bus legs already shown as part of a kept plan */
-          if(cand.busSigs.every(function(s){
-            return k.busSigs.indexOf(s)>-1}))return true;
-          return k.modeKinds===cand.modeKinds&&!winsSomething(cand,k)&&
-            cand.elapsed>=k.elapsed-5;
+          /* bus legs already shown as part of a kept plan at a
+             similar time: the same ride with a different access
+             walk, not a distinct option */
+          if(cand.busSigs.length&&
+             Math.abs(cand.elapsed-k.elapsed)<=10&&
+             cand.busSigs.every(function(s){
+               return k.busSigs.indexOf(s)>-1}))return true;
+          return nearIdentical(cand,k);
         });
         if(dup)return false;
+        if(keptPlans.length&&absurdVs(cand,
+             keptPlans.reduce(function(a,k){
+               return k.elapsed<a.elapsed?k:a})))return false;
         keptPlans.push(cand);return true;
       }
       function apiLabel(opt){
@@ -8247,7 +8376,7 @@ $("planBtn").addEventListener("click",function(){
         var be=optKinds(b).indexOf("ebus")>-1?0:1;
         return ae-be||apiElapsedMin(a)-apiElapsedMin(b);
       });
-      var busCards=collectApi(pureOpts,2,apiLabel);
+      var busCards=collectApi(pureOpts,3,apiLabel);
       var localHasBus=localCards.some(function(c){return c.busSigs.length});
       var salvageCards=[];
       if(!includeAmts&&!busCards.length&&!localHasBus){
@@ -8285,7 +8414,7 @@ $("planBtn").addEventListener("click",function(){
       if(includeAmts){
         amtsCards=collectApi(busOpts.filter(function(o){
           return optKinds(o).indexOf("amts")>-1;
-        }),2,function(o){return apiSummary(o)+(amtsOffline
+        }),3,function(o){return apiSummary(o)+(amtsOffline
           ?" · built-in timetable":" · beta / partial GPS")});
         /* Metro + AMTS combinations compete under the same rules
            as every other card — no category of their own. Kept only
@@ -8300,24 +8429,30 @@ $("planBtn").addEventListener("click",function(){
                keptPlans.map(function(k){return k.routeKeys})))return;
           var dup=keptPlans.some(function(k){
             if(k.sig===cand.key)return true;
-            return k.modeKinds===cand.modeKinds&&
-              !winsSomething(cand,k)&&cand.elapsed>=k.elapsed-5;
+            return nearIdentical(
+              {elapsed:cand.elapsed,walkM:cand.walkM,
+               changes:cand.changes,fare:cand.fare,
+               routeKeys:localRouteKeys(cand.legs)},k);
           });
           if(dup)return;
-          /* strictly worse than a shown plan on time, walking,
-             changes and fare is clutter, however distinct its modes
-             (AMTS 400 + Blue metro Vijay Cross Roads -> Thaltej:
-             slower, walkier, dearer and a change more than the
-             direct metro) */
+          /* A metro+AMTS combination is a distinct way to travel
+             (metro to Thaltej Gam + AMTS 53 to Rancharda) even
+             when a direct bus is quicker on paper — the built-in
+             timetable wait also runs pessimistic next to the
+             API's departure phase. Drop it only when it is
+             clearly worse on every axis at once (much slower,
+             much walkier, dearer, more changes: the AMTS 400 +
+             Blue metro Vijay Cross Roads -> Thaltej trap), or
+             absurdly slower than the fastest card while winning
+             nothing. */
           var dominated=keptPlans.some(function(k){
-            return cand.elapsed>=k.elapsed-2&&
-              cand.walkM>=k.walkM-50&&cand.changes>=k.changes&&
+            return cand.elapsed>=k.elapsed+15&&
+              cand.walkM>=k.walkM+200&&cand.changes>k.changes&&
               cand.fare>=k.fare});
           if(dominated)return;
           if(fastestKept&&
-             (cand.elapsed>fastestKept.elapsed+35||
-              (cand.elapsed>fastestKept.elapsed+10&&
-               !winsSomething(cand,fastestKept))))return;
+             cand.elapsed>fastestKept.elapsed+45&&
+             !winsSomething(cand,fastestKept))return;
           keptPlans.push({sig:cand.key,modeKinds:cand.modeKinds,
             elapsed:cand.elapsed,walkM:cand.walkM,
             changes:cand.changes,fare:cand.fare,busSigs:cand.busSigs,
@@ -8390,9 +8525,12 @@ $("planBtn").addEventListener("click",function(){
       refineOptionCards();
     });
   }).catch(function(){
+    if(gen!==planGen)return; /* reset while planning */
     box.innerHTML='<div class="warn">Planning hit a snag — try again in a moment.</div>';
     box.scrollIntoView({behavior:"smooth",block:"start"});
-  }).then(function(){btn.disabled=false;btn.textContent="Go";
+  }).then(function(){
+    if(gen!==planGen)return; /* reset (or a newer plan) owns the button */
+    btn.disabled=false;btn.textContent="Go";
     if(box.innerHTML)box.scrollIntoView({behavior:"smooth",block:"start"});});
 });
 
@@ -9760,35 +9898,40 @@ function resortOptionCards(){
     e.longWait=w>60?Math.round(w):0;
   });
   function total(e){return e.meta.totalMin!=null?e.meta.totalMin:1e9}
-  /* Change cap + time-savings gate (26 Dec 2026): a 3+ change chain
-     is suppressed whenever a 0–2 change transit option or the
-     Direct Auto strip exists, and any option with an extra change
-     must save at least 10 min per extra change over the fastest
-     simpler (fewer-change) transit option — never a 3-change route
-     slower than a 2-change one, and a transfer that buys under
-     10 min is not worth showing. Totals here already include the
-     wait for the next bus/train at boarding and at every change
-     (half the headway, the listed departure, or the live ETA where
-     matched), so an hourly GSRTC/eBus transfer costs its real wait
-     in this comparison, not just ride + walk. Direct Auto only
-     triggers the cap; it is not the gate baseline, or every transit
-     card under the strip would vanish. With no simpler option at
-     all (only 3+ change chains, no auto) the least-change options
-     stay, so a search never goes empty from the gate alone. Runs
-     here, on every re-sort, so routed-walk totals re-decide it. */
+  /* Change cap, not a change tax (27 Dec 2026): a 3+ change
+     chain is still suppressed whenever a 0-2 change transit
+     option or the Direct Auto strip exists (the Mahatma
+     Mandir -> Airport / Airport -> Hanspura trap), but an
+     extra change within 0-2 no longer has to save 10 min per
+     change to be shown. That gate hid real options: the
+     less-walking metro+BRTS 14 to Juhapura (+8 min, ~300 m
+     less walking), the quicker/less-walking 2-change metro+
+     BRTS 12+1 to Ghuma Gam, the same-arrival AMTS 58+53 to
+     Rancharda, and a metro+AMTS card that was both quicker
+     and less walking than the direct metro. Distinct options
+     now stay, sorted by the clock; only a card dominated on
+     every axis at once (much slower than a simpler/equal
+     option while walking, costing and changing no less) is
+     hidden as clutter, and the list caps at eight cards
+     (least-walking / fewest-changes always retained). Totals
+     include the wait at boarding and at every change, so a
+     sparse-service transfer already costs its real wait in
+     the ordering. Runs here, on every re-sort, so routed-walk
+     totals re-decide it. */
   var hasDirectAuto=!!box.querySelector(".auto-strip");
   var capChanges=hasDirectAuto||
     entries.some(function(e){return (e.meta.changes||0)<=2});
   var gated=entries.filter(function(e){
     var ch=e.meta.changes||0;
     if(capChanges&&ch>=3)return false;
-    var simpler=null;
-    entries.forEach(function(o){
-      if((o.meta.changes||0)<ch&&
-         (!simpler||total(o)<total(simpler)))simpler=o;});
-    if(!simpler)return true;
-    return total(e)<=total(simpler)-
-      10*(ch-(simpler.meta.changes||0));
+    var dominated=entries.some(function(o){
+      return o!==e&&((o.meta.changes||0)<=ch&&
+        total(o)<total(e)-45&&
+        (o.meta.walkM||0)<=(e.meta.walkM||0)+100&&
+        (o.meta.fare==null||e.meta.fare==null||
+         o.meta.fare<=e.meta.fare))||
+        (total(e)>total(o)+75&&total(e)>total(o)*1.8);});
+    return !dominated;
   });
   /* gated can only be empty when every transit card is 3+ changes
      and the Direct Auto strip is the option that remains */
@@ -9796,6 +9939,23 @@ function resortOptionCards(){
     entries.forEach(function(e){
       if(gated.indexOf(e)===-1)e.el.style.display="none"});
     entries=gated;
+  }
+  if(entries.length>8){
+    var ranked=entries.slice().sort(function(a,b){
+      return total(a)-total(b)||
+        (a.meta.walkM||0)-(b.meta.walkM||0)});
+    var keep=ranked.slice(0,8);
+    [entries.slice().sort(function(a,b){
+       return (a.meta.walkM||0)-(b.meta.walkM||0)})[0],
+     entries.slice().sort(function(a,b){
+       return (a.meta.changes||0)-(b.meta.changes||0)||
+         total(a)-total(b)})[0]
+    ].forEach(function(must){
+      if(must&&keep.indexOf(must)===-1){
+        keep[keep.length-1]=must;}});
+    entries.forEach(function(e){
+      if(keep.indexOf(e)===-1)e.el.style.display="none"});
+    entries=keep;
   }
   if(!entries.length)return;
   var sorted=entries.slice().sort(function(a,b){
