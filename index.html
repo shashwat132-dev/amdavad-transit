@@ -7330,17 +7330,28 @@ function fastestFirstCompare(aMin,a,bMin,b){
   return rankScore(aMin,a)-rankScore(bMin,b)||
     clockFirstCompare(aMin,a,bMin,b);
 }
-/* A quicker card that buys its saving with extra changes while
-   winning nothing material back — under 200 m less walking and
-   no fare saving — is not a main-list option when the saving
-   does not even clear the transfer penalty (the ~80 min /
-   2-change / 1.1 km / Rs40 card above next to the ~81 min
-   direct metro): it demotes to More options. A card that walks
-   materially less or costs materially less for its extra
-   change stays in the main list (the less-walking metro+BRTS
-   options), as does one saving more than the penalty, and a
-   slower card is judged by the dominated/diversity rules, not
-   this one. Both sides are {elapsed,walkM,changes,fare}. */
+/* A quicker card that buys a marginal saving with extra changes
+   while winning nothing material back — under 200 m less walking
+   and no fare saving — is not a main-list option (the ~80 min /
+   2-change / 1.1 km / Rs40 card next to the ~81 min direct
+   metro): it demotes to More options. Marginal means at most
+   MARGINAL_SAVING_PER_CHANGE shown minutes per extra change.
+   The hiding threshold is deliberately far below the ranking
+   penalty (CHANGE_PENALTY_MIN): that penalty only orders the
+   main list (the simpler card still leads), it must not also
+   hide the quickest card — Income Tax Circle -> Shiv
+   Shaktinagar, 28 Dec 2026, Red + BRTS 4 ~50 min / 940 m /
+   1 change / Rs20 sat in More options because its 4 min saving
+   over the direct AMTS 401 (~54 min / 668 m / Rs20) did not
+   clear the 5 min penalty, although it also beat the shown
+   Red + AMTS 401 (~54 min / 1.5 km walk) on time and walking.
+   A card that walks materially less or costs materially less
+   for its extra change stays in the main list (the
+   less-walking metro+BRTS options), as does one saving more
+   than the marginal threshold, and a slower card is judged by
+   the dominated/diversity rules, not this one. Both sides are
+   {elapsed,walkM,changes,fare}. */
+var MARGINAL_SAVING_PER_CHANGE=2;
 function notWorthExtraChanges(cand,kept){
   if(!cand||!kept||cand.elapsed==null||kept.elapsed==null||
      cand.walkM==null||kept.walkM==null||
@@ -7348,7 +7359,7 @@ function notWorthExtraChanges(cand,kept){
   var extra=(cand.changes||0)-(kept.changes||0);
   if(extra<=0)return false;
   var saving=Math.round(kept.elapsed)-Math.round(cand.elapsed);
-  if(saving<0||saving>=CHANGE_PENALTY_MIN*extra)return false;
+  if(saving<0||saving>MARGINAL_SAVING_PER_CHANGE*extra)return false;
   if(kept.walkM-cand.walkM>=200)return false;
   if(cand.fare<=kept.fare-5)return false;
   return cand.fare>=kept.fare;
@@ -10635,7 +10646,30 @@ function salvageBusCard(opt,from,to,wasMixed){
       route — would take 3+ transfers; consider auto/cab")
       instead of leaving the auto strip (or the lone convoluted
       card) unexplained. No note while any 0-2 change option
-      shows in the main list or More options. */
+      shows in the main list or More options.
+    38. Quickest card never hidden by the ranking penalty
+       (28 Dec 2026): Income Tax Circle -> Shiv Shaktinagar
+       ~7:19 pm showed direct AMTS 401 (~54 min / 668 m /
+       Rs20), Red + AMTS 401 (~54 min / 1.5 km / Rs15) and
+       AMTS 75 (~66 min / 153 m), while Red + BRTS 4
+       (~50 min / 940 m / 1 change / Rs20) — quickest, and
+       less walking than the Red + AMTS 401 card — sat in
+       More options. Cause: notWorthExtraChanges reused the
+       5 min/change ranking penalty as a hiding threshold, so
+       a 4 min saving bought with one extra change demoted
+       (judged pairwise against the direct bus alone, ignoring
+       the card it beat on time and walking). The penalty now
+       only orders (direct AMTS 401 leads as Fewest changes,
+       Red + BRTS 4 second as Fastest); hiding needs a
+       marginal saving (<=2 min per extra change, no walk/fare
+       win), which keeps the ~80 min 2-change card next to the
+       ~81 min direct metro in More options. The same gate is
+       shared by local, timetable-API, metro+AMTS and the
+       routed-walk re-sort, so all four paths agree. Audit of
+       the other hiding paths: timetable batches arrive
+       elapsed-sorted (fetchBusPlans) before the 3-slot
+       collectApi caps, and the 8-card main cap always retains
+       the quickest/least-walking/fewest-changes cards. */
 $("planBtn").addEventListener("click",function(){
   refreshIstDay();
   var gen=planGen;
@@ -11365,9 +11399,9 @@ $("planBtn").addEventListener("click",function(){
              51T, Vijay Char Rasta -> Rancharda) — its slot belongs
              to a different number (53 / 51sh) */
           if(redundantSameFinalTransfer(cand,k))return true;
-          /* quicker than a simpler kept plan only by less than
-             the transfer penalty, walking and costing no less:
-             More options, not a main slot above it; likewise an
+          /* quicker than a simpler kept plan only marginally
+             (<=2 min per extra change), walking and costing no
+             less: More options; likewise an
              extra ride appended to a kept plan's whole route
              sequence that wins nothing (Blue + bus next to Blue
              alone to the destination) */
@@ -13830,8 +13864,8 @@ function resortOptionCards(){
      every axis at once
      (much slower than a simpler/equal option while walking,
      costing and changing no less), or quicker than a simpler
-     option by less than the penalty for its extra changes
-     while walking and costing no less (Red + BRTS 7 + Red/
+     option only marginally (<=2 min per extra change) while
+     walking and costing no less (Red + BRTS 7 + Red/
      Yellow ~80 min / 2 changes / 1.1 km / Rs40 next to the
      direct metro ~81 min / 820 m / Rs30, Income Tax ->
      Sector-1), leaves the main list — into More options when
@@ -13912,9 +13946,9 @@ function resortOptionCards(){
           {routeKeys:o.meta.routeKeys,elapsed:total(o),
            walkM:o.meta.walkM,changes:o.meta.changes||0,
            fare:o.meta.fare});
-      /* quicker than a simpler card only by less than the
-         transfer penalty, walking and costing no less:
-         More options. A long-wait card cannot be the simpler
+      /* quicker than a simpler card only marginally (<=2 min
+         per extra change), walking and costing no less: More
+         options. A long-wait card cannot be the simpler
          plan that demotes it. */
       var notWorth=o!==e&&!apiVsSupplement&&!o.longWait&&
         notWorthExtraChanges(
