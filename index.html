@@ -148,9 +148,10 @@ h1 .plus{color:var(--teal)}
   align-items:center;justify-content:center;
   background:rgba(255,255,255,.34)}
 .bus-front svg{display:block}
-/* Zoomed-out Live map: compact dots instead of route pills, so the
-   city stays readable under 400+ buses. The 28px wrap is the tap
-   target; the visible dot is 11-13px. */
+/* Zoomed-out maps (Live, and the follow map below zoom 14): compact
+   dots instead of route pills, so the city / the route stays
+   readable under the buses. The 28px wrap is the tap target; the
+   visible dot is 11-13px (17px for the tapped bus). */
 .bus-dot-wrap{width:28px;height:28px;display:flex;align-items:center;
   justify-content:center;transform:translate(-50%,-50%)}
 .bus-dot{display:block;border-radius:50%;box-sizing:border-box}
@@ -11482,7 +11483,8 @@ $("planBtn").addEventListener("click",function(){
    progress. Live buses on the chosen BRTS/AMTS route are plotted too.
    A demo walk moves a dot along the route for previewing without GPS. */
 var followOptions=[],followState=null,followMap=null,followLayer=null,
-    followBusLayer=null,followYou=null,followAcc=null;
+    followBusLayer=null,followYou=null,followAcc=null,
+    followBusDots=null; /* last drawn bus style: dots (zoomed out) or boxes */
 function followColor(mode,line){
   if(mode==="metro"){
     if(line&&line.color)return line.color;
@@ -15174,15 +15176,31 @@ function drawFollowBuses(){
   else followBusLayer=L.layerGroup().addTo(followMap);
   followBusMarkers={};
   var seen={},sel=followState.selBus;
+  /* Zoomed out (below 14, the Live map's threshold) the route's
+     buses are small dots, not route-number boxes: at whole-journey
+     zoom a dozen 56px boxes bury the route they belong to
+     (28 Dec 2026). The boxes return zoomed in, where the number
+     and direction of travel can actually be read. A metro step
+     selected means the rider is looking at the train leg — the
+     bus legs' live buses are clutter there, so none are plotted
+     until another step (or no step) is selected. */
+  var dots=(followMap.getZoom()||11)<14;
+  followBusDots=dots;
+  var selStep=followState.selStep!=null
+    ?followState.opt.steps[followState.selStep]:null;
+  var metroSel=!!(selStep&&selStep.mode==="metro");
   function addBus(kind,b,step,stepIdx,color,popup){
     var key=kind+":"+b.veh;
     if(seen[key])return;seen[key]=true;
     var isSel=!!(sel&&sel.key===key);
     if(isSel){sel.lat=b.lat;sel.lon=b.lon;sel.t=b.t}
     var marker=L.marker([b.lat,b.lon],{zIndexOffset:isSel?1000:0,
-      icon:busPillIcon(busMapLabel(b,kind),
-        isSel?SEL_BUS_COLOR:color,Number(b.spd)<=0,0,isSel,false,
-        isLastKnown(b),busHeading(b))})
+      icon:dots
+        ?busDotIcon(isSel?SEL_BUS_COLOR:color,Number(b.spd)<=0,false,
+           isLastKnown(b),isSel)
+        :busPillIcon(busMapLabel(b,kind),
+           isSel?SEL_BUS_COLOR:color,Number(b.spd)<=0,0,isSel,false,
+           isLastKnown(b),busHeading(b))})
       .bindPopup(popup+(isSel
         ?'<br><b style="color:'+SEL_BUS_COLOR+'">Thin purple '+
          "line = your board → get-down stretch</b> · thick line = "+
@@ -15192,7 +15210,7 @@ function drawFollowBuses(){
     marker.on("click",function(){selectLiveBus(kind,b,step,stepIdx)});
     followBusMarkers[key]=marker;
   }
-  followState.opt.steps.forEach(function(s,idx){
+  if(!metroSel)followState.opt.steps.forEach(function(s,idx){
     if(s.liveKind==="brts"||s.liveKind==="amts"){
       /* fresh buses solid/faded, last-known (GPS 10–45 min old)
          dashed — a running route must not look bus-less just
@@ -15418,6 +15436,14 @@ function ensureFollowMap(tries){
         if(followState)followState._panned=true;
         setFollowMe(false)});
       followMap.on("moveend zoomend",clampMapPins);
+      /* crossing zoom 14 swaps bus dots for route-number boxes
+         (and back) — only on the crossing, so an ordinary zoom
+         within either range does not rebuild every marker */
+      followMap.on("zoomend",function(){
+        if(!followState)return;
+        if(((followMap.getZoom()||11)<14)!==followBusDots)
+          drawFollowBuses();
+      });
     }
     /* The follow sheet was display:none until this open (and is
        again between options), so the map's cached size is stale
@@ -17536,16 +17562,20 @@ function makeGoogleBusMarker(lat,lon,html,onClick){
 /* Compact dot for the zoomed-out map and for last-known buses at
    any zoom below street level: hollow + faded when last-known, so
    stale buses never bury fresh ones. */
-function busDotIcon(color,stopped,dimmed,stale){
-  var size=stale?11:13;
+function busDotIcon(color,stopped,dimmed,stale,selected){
+  /* the tapped bus stays findable zoomed out without its box:
+     a bigger dot with the same dark ring its pill carries */
+  var size=selected?17:stale?11:13;
   var fill=stale?"background:#fff;border:2px solid "+color+";"
     :stopped?"background:"+color+"59;border:2px solid #fff;"
     :"background:"+color+";border:2px solid #fff;";
   var op=dimmed?"opacity:.3;":stale?"opacity:.6;":"";
+  var shadow=selected
+    ?"box-shadow:0 0 0 2px #fff,0 0 0 4px #14201c"
+    :"box-shadow:0 1px 3px rgba(0,0,0,.35)";
   return L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
     html:'<div class="bus-dot-wrap"><span class="bus-dot" style="width:'+
-      size+"px;height:"+size+"px;"+fill+op+
-      'box-shadow:0 1px 3px rgba(0,0,0,.35)"></span></div>'});
+      size+"px;height:"+size+"px;"+fill+op+shadow+'"></span></div>'});
 }
 /* Numbered circle for a group of nearby buses on the zoomed-out
    map. Solid in the service colour (navy when services are mixed);
