@@ -444,32 +444,43 @@ h1 .plus{color:var(--marigold)}
    blue-soft with a marigold signal mark, e.g. "Live · <1, 10, 23 min".
    Shown only when fresh-GPS buses actually match the first boarding
    leg; hidden (not a timetable guess) otherwise. */
-/* The pill text wraps INSIDE the gray/green background: nowrap
-   plus max-width:100% capped the box and let "… ~65 min" spill
-   past the gray on a phone (Paldi -> Tapovan Circle, 28 Dec
-   2026), because the card's right-hand duration column leaves
-   the pill less room than its one-line text needs. */
-.live-chip{display:inline-flex;align-items:center;gap:5px;
+/* The pill text stays INSIDE the gray/green background. Beside
+   the card's right-hand duration column the pill had less room
+   than its one-line text needs ("Mahatma Mandir ~4, ~27, ~52
+   min", Paldi -> Tapovan Circle, 28 Dec 2026) and "min" spilled
+   past the gray on a phone. So the arrivals row now runs the
+   full card width below that column (see optionCardHtml), the
+   pills stack one per line, and each pill is a plain block
+   capped at the row width with wrapping text — no flex-item
+   sizing can push its words outside the background. */
+.live-chip{display:block;width:fit-content;vertical-align:top;
   white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;
   min-width:0;max-width:100%;
   background:var(--blue-soft);color:var(--navy-ink);font-weight:750;
   font-size:.86rem;line-height:1.3;padding:3px 10px;border-radius:14px}
-.live-chip>span{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
 .live-chip[hidden]{display:none}
-/* Slot holding one next-three pill — or two, when a metro leg
-   has two train patterns (Mahatma Mandir + Koteshwar Rd): each
-   pattern gets its own gray pill, stacked/wrapped, never one
-   long combined pill and never a second option card. */
-.chip-slot{display:inline-flex;flex-wrap:wrap;gap:6px;
-  min-width:0;max-width:100%}
+.live-chip>span{overflow-wrap:anywhere}
+/* Slot holding the next-three pills, stacked: a through metro
+   leg shows its Mahatma Mandir pill with the Koteshwar Rd
+   (change) pill below it on the same card — never a second
+   option card for the same arrival. */
+.chip-slot{display:flex;flex-direction:column;align-items:flex-start;
+  gap:6px;min-width:0;max-width:100%}
 .chip-slot[hidden]{display:none}
-/* Basis is the pills' own width and it does not shrink: the
-   fare pill wraps below rather than squeezing a pill into
-   wrapping its "min" onto a second line. max-width:100% still
-   caps the slot at the card, so a pill wider than the card
-   wraps its text inside the gray instead of overflowing. */
-.opt-arrivals .chip-slot{flex:0 0 auto}
-.live-chip svg{width:14px;height:14px;flex:none;color:var(--marigold)}
+.chip-slot>.live-chip{flex:0 1 auto}
+/* The slot may shrink to the card (basis 0, min-width 0): the
+   fare pill wraps below it rather than a pill overflowing the
+   card or spilling its text past the gray. */
+.opt-arrivals .chip-slot{flex:1 1 0;min-width:0}
+/* Two stacked pills (Mahatma Mandir + Koteshwar Rd) take the
+   whole row and the fare drops below them: with the fare
+   reserving the right side, each pill was ~60px narrower and
+   "min" / "(change) min" wrapped onto a second line inside
+   the gray (Paldi -> Tapovan Circle, 28 Dec 2026). */
+.opt-arrivals:has(.live-chip+.live-chip) .chip-slot{
+  flex:1 1 100%}
+.live-chip svg{width:14px;height:14px;vertical-align:-2px;
+  margin-right:5px;color:var(--marigold)}
 /* Next-three arrivals: GREEN only for fresh-GPS live buses, GRAY for
    a timetable/headway estimate — never the same colour for both. */
 .live-chip.live{background:#dcf2e3;color:#0b5c36}
@@ -492,8 +503,11 @@ h1 .plus{color:var(--marigold)}
 .opt-right .opt-ride{color:var(--mut);font-size:.88rem;font-weight:650}
 .opt-right svg,.opt-ride svg,.opt-walk svg{width:14px;height:14px;
   vertical-align:-2px}
-.opt-arrivals{display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  margin-top:10px}
+/* Full card width, below the duration column, so a long gray
+   pill ("Koteshwar Rd ~5, ~29, ~53 (change) min") fits on one
+   line instead of spilling past its background. */
+.opt-arrivals{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap;
+  margin-top:0;padding:0 16px 13px}
 .opt-arrivals .fare-pill{margin-left:auto}
 .opt-note{color:var(--mut);font-size:.85rem;font-weight:600;margin-top:6px}
 /* Direct Auto: a small corner nudge above the transit cards, not a
@@ -4176,15 +4190,21 @@ function etaMinsText(etas){
    27 Dec 2026) although a GIFT City train left in ~15 min and a
    change at Koteshwar Road caught that same Mahatma Mandir train —
    same arrival. So the chip names the pattern ("Mahatma Mandir
-   ~27, ~52, ~77 min") and, when another pattern's train leaves
-   catchably earlier (after the rider reaches the station), shows
-   that pattern too, as its OWN gray pill on the same card:
-   "Mahatma Mandir ~17, ~40, ~65 min" + "Koteshwar Rd ~5, ~29,
-   ~53 (change) min" (Paldi -> Tapovan Circle, 28 Dec 2026).
-   Never a second option card for it: boarding the earlier train
-   and changing catches the same onward train, so the two cards
-   had the same arrival, minutes and fare and read as duplicates.
-   The stay-on train's pill comes first; the (change) pill second.
+   ~27, ~52, ~77 min"). When another THROUGH pattern's train
+   leaves catchably earlier (GIFT City vs Mahatma Mandir, parting
+   at GNLU), that pattern gets its own gray pill on the same
+   card. And a northbound through leg boarded south of
+   Koteshwar Road always shows TWO gray pills stacked: the
+   Mahatma Mandir one first, the Koteshwar Rd (change) timings
+   below it (Paldi -> Tapovan Circle, 28 Dec 2026) — the
+   expanded step's small note says to take the Mahatma Mandir
+   one instead of the Koteshwar Rd one (it needs a change at
+   Koteshwar Road and arrives about the same time). Never a
+   second option card for it, though: boarding the earlier
+   train and changing catches the same onward train, so the two
+   cards had the same arrival, minutes and fare and read as
+   duplicates. The stay-on train's pill comes first; any
+   (change) pill below it.
    Returns [{label,mins,change}], or null for non-metro /
    all-trains legs (BRTS, GSRTC, Blue/Red headway), whose chip
    stays the plain timetable list. */
@@ -4205,9 +4225,11 @@ function metroChipSegments(step,listed,nowM){
   var planned=listed[0],other=null;
   try{
     /* Each candidate carries its pattern's departure list, so
-       the other pattern's pill can quote its own next three
-       ("Koteshwar Rd ~5, ~29, ~53 (change) min"), not just the
-       first earlier train. */
+       the other pattern's pill can quote its own next three,
+       not just the first earlier train. Northbound Koteshwar
+       Road workings are not candidates here — their gray pill
+       is added unconditionally below, under the Mahatma Mandir
+       one, whether or not the next working leaves earlier. */
     var cands=[];
     ["mahatma","gift"].forEach(function(p){
       if(p===pat)return;
@@ -4215,13 +4237,6 @@ function metroChipSegments(step,listed,nowM){
       deps.forEach(function(d,i){
         cands.push({pat:p,dep:d,deps:deps,idx:i})});
     });
-    /* Koteshwar Road workings only depart Red-segment stations;
-       at Koteshwar Road itself they terminate, never depart. */
-    if(dir==="fwd"&&pat!=="red"&&step.lineCls==="red"){
-      var workings=koteshwarWorkingsDepartures(step.board)||[];
-      workings.forEach(function(d,i){
-        cands.push({pat:"red",dep:d,deps:workings,idx:i})});
-    }
     /* Southbound mirror: a Mahatma/GIFT leg boarded at Motera
        Stadium or south can be beaten to APMC by an earlier
        Koteshwar Road -> APMC Red working — no change needed,
@@ -4290,6 +4305,31 @@ function metroChipSegments(step,listed,nowM){
        patterns (southbound APMC working) keep departure order. */
     segs.sort(function(a,b){
       return (a.change?1:0)-(b.change?1:0)||a.mins[0]-b.mins[0]});
+  }
+  /* Second gray pill, below the Mahatma Mandir one: the next
+     Koteshwar Rd (change) trains from this boarding station.
+     Shown whenever the rider boards south of Koteshwar Road
+     (Red line) and rides past it — not only when a working
+     leaves before the planned through train, so the card
+     always carries both sets of timings. Workings after the
+     last through train are excluded by
+     koteshwarWorkingsDepartures (no onward train to change
+     onto), and a GIFT City leg alighting past GNLU is skipped
+     (a Koteshwar change there may have no GIFT train left). */
+  if(dir==="fwd"&&pat!=="red"&&step.lineCls==="red"&&
+     norm(step.board)!=="koteshwarroad"&&
+     pastKoteshwar.indexOf(norm(step.alight))>-1&&
+     !(pat==="gift"&&alightPastGnlu)&&
+     !segs.some(function(x){return x.label==="Koteshwar Rd"})){
+    try{
+      var kMins=(koteshwarWorkingsDepartures(step.board)||[])
+        .filter(function(d){
+          return d>=ready-0.5&&d-nowM<=180})
+        .slice(0,3)
+        .map(function(d){return d-nowM});
+      if(kMins.length)
+        segs.push({label:"Koteshwar Rd",mins:kMins,change:true});
+    }catch(e){}
   }
   return segs;
 }
@@ -4718,8 +4758,10 @@ var METRO_HOURS={
    Koteshwar Road train first and changes there onto the same
    onward train — same arrival, one change later, never an
    earlier one. So the stay-on card is the only option card;
-   the Koteshwar Road train appears as the second gray pill on
-   it (see koteshwarWorkingsDepartures, metroChipSegments).
+   it shows two gray pills stacked — Mahatma Mandir first,
+   Koteshwar Rd (change) below it — and the expanded step's
+   small note says to take the Mahatma Mandir one instead
+   (see koteshwarWorkingsDepartures, metroPatternNote).
    Times are minutes after midnight IST at the anchor stations
    named; intermediate stations are interpolated by ride offset
    between anchors when the graph is built. */
@@ -5536,13 +5578,20 @@ function metroTrainTime(dir,station,id){
   var t=metroDepartures(pat,dir,station).byId[id];
   return t==null?null:t;
 }
-/* Northbound Koteshwar Road workings only (the destination
-   pill and the expanded-step note): the estimated interleaved
-   trains from the Red departure list above. */
+/* Northbound Koteshwar Road workings only (the gray pill under
+   the Mahatma Mandir one, and the expanded-step note): the
+   estimated interleaved trains from the Red departure list
+   above, plus the early workings before the first through
+   train (pre# — a change at Koteshwar Road still catches that
+   first through train). The late workings after the last
+   through train (post#) are left out: changing at Koteshwar
+   Road then catches nothing, so quoting them as (change)
+   options would strand the rider. */
 function koteshwarWorkingsEntries(station){
   var deps=metroDepartures("red","fwd",station),times=[],ids=[];
   deps.ids.forEach(function(id,i){
-    if(id.indexOf("work#")===0){times.push(deps.times[i]);ids.push(id)}});
+    if(id.indexOf("work#")===0||id.indexOf("pre#")===0){
+      times.push(deps.times[i]);ids.push(id)}});
   return {times:times,ids:ids};
 }
 function koteshwarWorkingsDepartures(station){
@@ -6828,14 +6877,6 @@ function optionCardHtml(o){
       (o.changes?o.changes+' change'+(o.changes>1?'s':''):'No changes')+'</span>':"")+
     '</div>'+
     (o.note?'<div class="opt-note">'+esc(o.note)+'</div>':"")+
-    ((first||o.fare!=null||o.fareText)?'<div class="opt-arrivals">'+
-      (first?'<span class="chip-slot" data-live-chip="'+o.idx+'"'+
-        (chip?"":" hidden")+
-        ' title="'+esc(chip?chip.title:"")+'">'+
-        (chip?chip.html:"")+'</span>':"")+
-      ((o.fare!=null||o.fareText)?'<span class="fare-pill">'+
-        esc(o.fareText||("\u2248 \u20B9"+o.fare))+'</span>':"")+
-      '</div>':"")+
     '</div>'+
     '<div class="opt-right">'+
     (dur!=null?'<div class="opt-duration">~'+dur+' <small>min</small></div>':"")+
@@ -6845,7 +6886,21 @@ function optionCardHtml(o){
     (o.idx>-1?'<button type="button" class="opt-open" data-follow-btn="'+o.idx+
       '" aria-label="Open map and steps"><span aria-hidden="true">\u203A</span></button>':"")+
     '</div>'+
-    '</div></div>';
+    '</div>'+
+    /* Next-three pills below the duration column, full card
+       width: beside it, "Mahatma Mandir ~4, ~27, ~52 min"
+       spilled past the gray (Paldi -> Tapovan Circle,
+       28 Dec 2026). Stacked pills (Mahatma Mandir, then
+       Koteshwar Rd below it) each get the whole row. */
+    ((first||o.fare!=null||o.fareText)?'<div class="opt-arrivals">'+
+      (first?'<span class="chip-slot" data-live-chip="'+o.idx+'"'+
+        (chip?"":" hidden")+
+        ' title="'+esc(chip?chip.title:"")+'">'+
+        (chip?chip.html:"")+'</span>':"")+
+      ((o.fare!=null||o.fareText)?'<span class="fare-pill">'+
+        esc(o.fareText||("\u2248 \u20B9"+o.fare))+'</span>':"")+
+      '</div>':"")+
+    '</div>';
 }
 /* Direct Auto comparison card, shown only when the best transit
    option is a major detour (Airport -> Galaxy Naroda: 16 km / 68 min
@@ -6930,11 +6985,12 @@ function directAutoCard(from,to,best){
    we show what we
    actually know: live buses on that route, or the headway, and where
    to board. Never invents a countdown the feed cannot support. */
-/* Small note in the expanded step / Details leg. The exact listed
-   departure time and destination label are shown beside this, so
-   this only adds what those do not say: which of the two gray
-   pills to take, and stay on through the junction. No "check the
-   station board" — the timetable model already picked this train. */
+/* Small note in the expanded step / Details leg. The card shows
+   both gray pills (Mahatma Mandir, Koteshwar Rd below it); this
+   note, seen on expanding, says which to take: this (Mahatma
+   Mandir / GIFT City) train instead of the Koteshwar Rd one,
+   and stay on through the junction. No "check the station
+   board" — the timetable model already picked this train. */
 function metroPatternNote(l){
   if(!l||l.mode!=="metro")return "";
   var bits=[];
@@ -6944,14 +7000,14 @@ function metroPatternNote(l){
     (l.pattern==="mahatma"||l.pattern==="gift")&&
     l.throughAts&&l.throughAts.indexOf("Koteshwar Road")>-1;
   if(throughKoteshwar){
-    /* The card's two pills are this train and the earlier
-       Koteshwar Rd one; say plainly to take this one. The
-       earlier train only earns a mention when it really is
-       catchable before this one from the boarding station. */
+    /* Say plainly to take this train instead of the Koteshwar
+       Rd one whose timings sit in the gray pill below. The
+       earlier train only earns its own sentence when it really
+       is catchable before this one from the boarding station. */
     bits.push("Take the "+
       (l.pattern==="gift"?"GIFT City":"Mahatma Mandir")+
-      " train — stay on at "+l.throughAts.join(" and ")+
-      ", no change.");
+      " train instead of the Koteshwar Rd one — stay on at "+
+      l.throughAts.join(" and ")+", no change.");
     try{
       var ready=l.startClockMin!=null?l.startClockMin
         :l.boardClockMin!=null?l.boardClockMin-(l.wait||0):null;
@@ -10303,10 +10359,10 @@ $("planBtn").addEventListener("click",function(){
          Mandir train the stay-on card rides, so a change-there
          card has the same arrival, minutes and fare — two
          same-to-same options for one train. The through card
-         alone shows both patterns, as two gray pills
-         ("Mahatma Mandir ~17, ~40, ~65 min" and "Koteshwar Rd
-         ~5, ~29, ~53 (change) min", metroChipSegments), and
-         its expanded step says to take the Mahatma Mandir one
+         alone shows, with two gray pills stacked ("Mahatma
+         Mandir ~17, ~40, ~65 min", Koteshwar Rd timings below
+         it), and its expanded step says to take the Mahatma
+         Mandir one instead of the Koteshwar Rd one
          (metroPatternNote). */
       /* After the last buses/trains, dijkstra can still chain walk
          transfers station-to-station across the city. That is not a
@@ -10481,8 +10537,9 @@ $("planBtn").addEventListener("click",function(){
       /* A change-at-Koteshwar version of a shown through ride
          is not an option at all — not even in More options:
          it catches the same onward train, so arrival, minutes
-         and fare match the stay-on card, whose two gray pills
-         already quote both trains (28 Dec 2026). */
+         and fare match the stay-on card, whose expanded step
+         already says to take that train instead of the
+         Koteshwar Rd one (28 Dec 2026). */
       function koteshwarChangeDup(c){
         var red=null,onward=null;
         c.legs.forEach(function(l,i){
@@ -11310,13 +11367,16 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
     if(vwStep&&verifiedWalkNoteClose(vwStep,l.dist))
       dirTexts.push(verifiedWalkNoteClose(vwStep,l.dist));
     if(guide)dirTexts.push(guide);
-    if(patternNote)dirTexts.push(patternNote);
+    /* patternNote rides separately (below) so the expanded step
+       shows it as its own small note, not buried at the end of
+       the directions line. */
     return {mode:l.mode,pill:pill.t,pillCls:pill.cls,
       lineCls:l.line?l.line.cls:null,
       pattern:l.pattern||null,
       departures:check&&check.departures?check.departures:null,
       departuresEstimated:!!(check&&check.estimated),
       endsAtKoteshwar:!!(check&&check.endsAtKoteshwar),
+      patternNote:patternNote,
       directions:dirTexts.map(function(t){return {text:t,distM:0}}),
       text:followStepText(l.mode,l),board:l.board,alight:l.alight,
       svc:l.mode==="walk"?null:followSvc(l.mode,l),towards:l.towards||"",
@@ -13892,7 +13952,12 @@ function renderFollowSteps(){
       chip.html+"</span></span>":"";
     var main;
     if(selStep){
-      main=state+esc(s.text)+stepDetailHtml(s)+dirs+live;
+      /* Expanded: the small pattern note ("Take the Mahatma
+         Mandir train instead of the Koteshwar Rd one — stay on
+         at Koteshwar Road, no change.") on its own line. */
+      var note=s.patternNote?'<span class="walk-dirs note">'+
+        esc(s.patternNote)+"</span>":"";
+      main=state+esc(s.text)+stepDetailHtml(s)+note+dirs+live;
     }else if(s.mode==="walk"||s.mode==="auto"){
       /* walk minutes already sit in the left clock column */
       main='<span class="step-brief-title">'+state+esc(s.text)+"</span>";
