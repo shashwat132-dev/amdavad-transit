@@ -14587,6 +14587,52 @@ function selectLegBus(stepIdx,fromStop){
   var wrap=document.querySelector(".follow-mapwrap");
   if(wrap)wrap.scrollIntoView({behavior:"smooth",block:"start"});
 }
+/* Follow-map BRTS pins: only variants that actually serve this
+   leg's board -> get-down stretch. routeBuses matches by base
+   number alone, so a short working on another corridor (15E-RM
+   R.T.O. Circle -> Maninagar on an ISKCON Cross Road ->
+   Akhbarnagar BRTS 15 trip, 28 Dec 2026) plotted as if it were
+   the rider's bus, somewhere off the drawn path. A variant with
+   an embedded sequence must stop at both ends of the stretch
+   (either direction — the opposite working still runs the same
+   corridor, so its pins stay); ends are matched by name or by
+   stop coordinates, so a naming variant ("Ahmedabad Domestic
+   Airport (Terminal 1, Hansol)") cannot blank a leg. A variant
+   with no embedded sequence is judged by its terminus (the
+   feed's next_stop, as in liveBusEtas): a known BRTS terminus
+   that no sequence serving the stretch ever reaches means the
+   bus ends off-corridor. Anything unjudgeable — no sequence for
+   the base, neither end recognisable, unknown terminus string —
+   keeps the bus: never blank the map on a naming mismatch. */
+function brtsBusServesLeg(b,s){
+  if(!b||!s||!s.board||!s.alight)return true;
+  var seqs=BRTS_SEQ_BY_BASE[s.liveBase]||[];
+  if(!seqs.length)return true;
+  function hasStop(seq,name,lat,lon){
+    seqGeometry(seq);
+    if(seq._names.indexOf(norm(name))>-1)return true;
+    if(lat==null||lon==null)return false;
+    return seq.stops.some(function(x){
+      return hav(lat,lon,x[1],x[2])<=150});
+  }
+  var exact=null,cands=[],boardKnown=false,alightKnown=false;
+  seqs.forEach(function(seq){
+    var hb=hasStop(seq,s.board,s.boardLat,s.boardLon);
+    var ha=hasStop(seq,s.alight,s.alightLat,s.alightLon);
+    if(hb)boardKnown=true;
+    if(ha)alightKnown=true;
+    if(seq.id===b.oprs)exact={seq:seq,hb:hb,ha:ha};
+    if(hb&&ha)cands.push(seq);
+  });
+  if(exact)return (!boardKnown||exact.hb)&&(!alightKnown||exact.ha);
+  if(!cands.length)return true;
+  var nn=b.next?norm(b.next):"";
+  if(nn&&BRTS_SEQ_STOP_NORMS[nn]&&
+     !cands.some(function(seq){
+       seqGeometry(seq);return seq._names.indexOf(nn)>-1}))
+    return false;
+  return true;
+}
 function drawFollowBuses(){
   if(!followState||!followMap||!window.L)return;
   if(followBusLayer)followBusLayer.clearLayers();
@@ -14617,6 +14663,12 @@ function drawFollowBuses(){
          dashed — a running route must not look bus-less just
          because the feed has not swept it recently */
       routeBuses(s.liveKind,s.liveBase,true).forEach(function(b){
+        /* off-corridor BRTS short workings get no pin on this leg
+           (brtsBusServesLeg); a bus the rider already tapped stays
+           plotted while selected, wherever its variant runs */
+        if(s.liveKind==="brts"&&
+           !(sel&&sel.key==="brts:"+b.veh)&&
+           !brtsBusServesLeg(b,s))return;
         addBus(s.liveKind,b,s,idx,
           s.liveKind==="brts"?"#0b7a5c":"#8a5a12",
           "<b>"+esc(s.liveKind==="brts"?"BRTS ":"AMTS ")+
@@ -17141,7 +17193,12 @@ function busLabel(b,kind){
    vehicle name is still in the popup and the list below. */
 function busMapLabel(b,kind){
   if(kind==="amts")return amtsRouteBase(b.oprs||b.veh); /* "66/3", not "66/3-U" */
-  if(kind==="brts")return busLabel(b,kind);
+  /* BRTS feed codes carry AJL's internal terminus initials
+     ("15E-RM" = R.T.O. Circle -> Maninagar): the pill shows the
+     public route + direction letter only ("15E"); the full raw
+     code stays in the tapped popup and the bus list */
+  if(kind==="brts")return b.oprs
+    ?String(b.oprs).replace(/-.*$/,""):busLabel(b,kind);
   return String(b.veh||"").replace(/^Gandhinagar\s+/i,"").replace(/^(Bus)(\d)/,"$1 $2");
 }
 function busKindColor(kind){
