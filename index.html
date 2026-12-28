@@ -444,15 +444,31 @@ h1 .plus{color:var(--marigold)}
    blue-soft with a marigold signal mark, e.g. "Live · <1, 10, 23 min".
    Shown only when fresh-GPS buses actually match the first boarding
    leg; hidden (not a timetable guess) otherwise. */
-.live-chip{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;
-  max-width:100%;
+/* The pill text wraps INSIDE the gray/green background: nowrap
+   plus max-width:100% capped the box and let "… ~65 min" spill
+   past the gray on a phone (Paldi -> Tapovan Circle, 28 Dec
+   2026), because the card's right-hand duration column leaves
+   the pill less room than its one-line text needs. */
+.live-chip{display:inline-flex;align-items:center;gap:5px;
+  white-space:normal;overflow-wrap:anywhere;box-sizing:border-box;
+  min-width:0;max-width:100%;
   background:var(--blue-soft);color:var(--navy-ink);font-weight:750;
-  font-size:.86rem;line-height:1.25;padding:3px 10px;border-radius:999px}
-/* Destination-labelled metro chip (two train patterns, see
-   metroChipSegments) is too long for one line on a phone: let it
-   wrap inside the pill instead of overflowing the card. */
-.live-chip.wrap{white-space:normal;border-radius:14px;line-height:1.3}
+  font-size:.86rem;line-height:1.3;padding:3px 10px;border-radius:14px}
+.live-chip>span{min-width:0;overflow-wrap:anywhere;text-wrap:balance}
 .live-chip[hidden]{display:none}
+/* Slot holding one next-three pill — or two, when a metro leg
+   has two train patterns (Mahatma Mandir + Koteshwar Rd): each
+   pattern gets its own gray pill, stacked/wrapped, never one
+   long combined pill and never a second option card. */
+.chip-slot{display:inline-flex;flex-wrap:wrap;gap:6px;
+  min-width:0;max-width:100%}
+.chip-slot[hidden]{display:none}
+/* Basis is the pills' own width and it does not shrink: the
+   fare pill wraps below rather than squeezing a pill into
+   wrapping its "min" onto a second line. max-width:100% still
+   caps the slot at the card, so a pill wider than the card
+   wraps its text inside the gray instead of overflowing. */
+.opt-arrivals .chip-slot{flex:0 0 auto}
 .live-chip svg{width:14px;height:14px;flex:none;color:var(--marigold)}
 /* Next-three arrivals: GREEN only for fresh-GPS live buses, GRAY for
    a timetable/headway estimate — never the same colour for both. */
@@ -502,7 +518,7 @@ h1 .plus{color:var(--marigold)}
 .step-brief-title{font-weight:750;color:var(--ink);line-height:1.35}
 .step-brief-sub{display:block;color:var(--mut);font-size:.88rem;
   font-weight:550;line-height:1.45;margin-top:2px}
-.step-chip-row{display:flex;margin-top:8px}
+.step-chip-row{display:flex;flex-wrap:wrap;margin-top:8px}
 .step-chev{flex:none;color:var(--marigold);font-size:1.3rem;font-weight:800;
   line-height:1;align-self:center;transition:transform .15s ease}
 .follow-steps li.sel-step .step-chev{transform:rotate(90deg)}
@@ -720,11 +736,12 @@ body.sheet-open #followView{visibility:visible}
    it wrapped into a tall oval ("Timetable · ~34, ~55, ~76 / min"). */
 .follow-steps .step-chip-row{margin-top:6px;max-width:100%}
 .follow-steps .live-chip{font-size:min(.71rem,2.55vw);line-height:1.3;
-  white-space:nowrap;padding:3px 7px;gap:4px;max-width:100%}
-.follow-steps .live-chip.wrap{white-space:normal}
+  white-space:normal;padding:3px 7px;gap:4px;max-width:100%}
 .follow-steps .live-chip svg{width:12px;height:12px}
-/* Full "~51, ~72, ~93 min" on one line — never ellipsis-truncated;
-   the smaller font above is what makes it fit. */
+/* Full "~51, ~72, ~93 min" — never ellipsis-truncated and never
+   spilling past the pill: the smaller font above makes it fit
+   on one line usually, and it wraps inside the pill when the
+   two-pattern metro pills stack in this narrow column. */
 .follow-steps .live-chip span{overflow:visible;text-overflow:clip}
 .follow-steps .delayed-note{font-size:inherit}
 .follow-steps .step-chev{font-size:1.05rem}
@@ -4160,13 +4177,17 @@ function etaMinsText(etas){
    change at Koteshwar Road caught that same Mahatma Mandir train —
    same arrival. So the chip names the pattern ("Mahatma Mandir
    ~27, ~52, ~77 min") and, when another pattern's train leaves
-   catchably earlier (after the rider reaches the station), leads
-   with it: "GIFT City ~15 (change) · Mahatma Mandir ~27, ~52 min".
-   The Koteshwar Road variant card is the mirror image: its chip
-   names the Koteshwar Rd train and the through train behind it.
-   Returns [{label,mins,change}] in departure order, or null for
-   non-metro / all-trains legs (BRTS, GSRTC, Blue/Red headway),
-   whose chip stays the plain timetable list. */
+   catchably earlier (after the rider reaches the station), shows
+   that pattern too, as its OWN gray pill on the same card:
+   "Mahatma Mandir ~17, ~40, ~65 min" + "Koteshwar Rd ~5, ~29,
+   ~53 (change) min" (Paldi -> Tapovan Circle, 28 Dec 2026).
+   Never a second option card for it: boarding the earlier train
+   and changing catches the same onward train, so the two cards
+   had the same arrival, minutes and fare and read as duplicates.
+   The stay-on train's pill comes first; the (change) pill second.
+   Returns [{label,mins,change}], or null for non-metro /
+   all-trains legs (BRTS, GSRTC, Blue/Red headway), whose chip
+   stays the plain timetable list. */
 function metroChipSegments(step,listed,nowM){
   if(!step||step.mode!=="metro"||!step.pattern)return null;
   var pat=step.pattern;
@@ -4179,42 +4200,41 @@ function metroChipSegments(step,listed,nowM){
     if(p==="gift")return dir==="rev"?"from GIFT City":"GIFT City";
     return dir==="rev"?"APMC":"Koteshwar Rd";
   }
-  /* Paired stay-on / change-at-Koteshwar cards (Paldi -> Tapovan
-     Circle, 28 Dec 2026): each card already covers one side of
-     the choice, so its chip quotes only its own train. Quoting
-     both patterns on both cards made the pair read as two
-     identical options — same chip, same arrival, same minutes. */
-  if(step.chipOwnOnly)
-    return [{label:label(pat),
-      mins:listed.slice(0,3).map(function(d){return d-nowM}),
-      change:pat==="red"}];
   var ready=Math.max(nowM,
     step.startClockMin!=null?step.startClockMin:nowM);
   var planned=listed[0],other=null;
   try{
+    /* Each candidate carries its pattern's departure list, so
+       the other pattern's pill can quote its own next three
+       ("Koteshwar Rd ~5, ~29, ~53 (change) min"), not just the
+       first earlier train. */
     var cands=[];
     ["mahatma","gift"].forEach(function(p){
       if(p===pat)return;
       var deps=metroPatternDepartures(p,dir,step.board)||[];
       deps.forEach(function(d,i){
-        cands.push({pat:p,dep:d,nextDep:deps[i+1]!=null?deps[i+1]:null})});
+        cands.push({pat:p,dep:d,deps:deps,idx:i})});
     });
     /* Koteshwar Road workings only depart Red-segment stations;
        at Koteshwar Road itself they terminate, never depart. */
-    if(dir==="fwd"&&pat!=="red"&&step.lineCls==="red")
-      (koteshwarWorkingsDepartures(step.board)||[])
-        .forEach(function(d){cands.push({pat:"red",dep:d})});
+    if(dir==="fwd"&&pat!=="red"&&step.lineCls==="red"){
+      var workings=koteshwarWorkingsDepartures(step.board)||[];
+      workings.forEach(function(d,i){
+        cands.push({pat:"red",dep:d,deps:workings,idx:i})});
+    }
     /* Southbound mirror: a Mahatma/GIFT leg boarded at Motera
        Stadium or south can be beaten to APMC by an earlier
        Koteshwar Road -> APMC Red working — no change needed,
        it ends at APMC. Estimated phase, like the northbound
        workings chip. */
     if(dir==="rev"&&pat!=="red"&&step.lineCls==="red"){
-      var rd=metroDepartures("red","rev",step.board);
+      var rd=metroDepartures("red","rev",step.board),revDeps=[];
       rd.ids.forEach(function(id,i){
         if(id.indexOf("work#")===0||id.indexOf("pre#")===0||
            id.indexOf("post#")===0)
-          cands.push({pat:"red",dep:rd.times[i]})});
+          revDeps.push(rd.times[i])});
+      revDeps.forEach(function(d,i){
+        cands.push({pat:"red",dep:d,deps:revDeps,idx:i})});
     }
     cands.sort(function(a,b){return a.dep-b.dep});
     for(var i=0;i<cands.length;i++){
@@ -4247,9 +4267,10 @@ function metroChipSegments(step,listed,nowM){
      alightPastGnlu&&(norm(step.board)==="gnlu"||
        pastGnlu.indexOf(norm(step.board))>-1))
     other=null;
+  /* Each pattern quotes its own next three in its own pill;
+     neither is trimmed to make room for the other in one pill. */
   var segs=[{label:label(pat),
-    mins:listed.slice(0,other?(pat==="red"?1:2):3)
-      .map(function(d){return d-nowM}),
+    mins:listed.slice(0,3).map(function(d){return d-nowM}),
     change:pat==="red"&&!!other}];
   if(other){
     var change=false;
@@ -4257,13 +4278,18 @@ function metroChipSegments(step,listed,nowM){
       change=other.pat==="red"
         ?pastKoteshwar.indexOf(norm(step.alight))>-1
         :alightPastGnlu;
-    var otherMins=[other.dep-nowM];
-    if(pat==="red"&&other.nextDep!=null&&
-       other.nextDep-nowM<=180)
-      otherMins.push(other.nextDep-nowM);
+    var otherMins=(other.deps||[other.dep])
+      .slice(other.idx||0,(other.idx||0)+3)
+      .filter(function(d){return d-nowM<=180})
+      .map(function(d){return d-nowM});
     segs.push({label:label(other.pat),mins:otherMins,
       change:change});
-    segs.sort(function(a,b){return a.mins[0]-b.mins[0]});
+    /* Stay-on pill first, (change) pill second — the card's
+       timing rides the stay-on train, so its pill leads even
+       though the change train leaves earlier. Two no-change
+       patterns (southbound APMC working) keep departure order. */
+    segs.sort(function(a,b){
+      return (a.change?1:0)-(b.change?1:0)||a.mins[0]-b.mins[0]});
   }
   return segs;
 }
@@ -4324,34 +4350,40 @@ function nextThree(step){
   }
   return {live:false,mins:mins};
 }
+/* Returns the pill markup itself (one pill, or two gray pills
+   for a two-pattern metro leg — see metroChipSegments); callers
+   wrap it in a .chip-slot that carries the refresh hook. */
 function nextThreeChipHtml(step){
   var n=nextThree(step);
   if(!n||!n.mins.length)return "";
-  var text,title;
-  if(n.live){
-    text="Live · "+n.mins.map(function(m){
-        return m<1?"&lt;1":String(Math.max(1,Math.round(m)))}).join(", ")
-      +" min";
-    title="Next live buses at "+(step.board||"boarding stop");
-  }else if(n.segments&&n.segments.length){
-    text=n.segments.map(function(s){
-      return s.label+" "+s.mins.map(function(m){
-        return "~"+Math.max(1,Math.round(m))}).join(", ")
-        +(s.change?" (change)":"");
-    }).join(" · ")+" min";
-    title="Next trains at "+(step.board||"boarding stop")+
-      " by destination, timetable estimate"+
-      (n.segments.some(function(s){return s.change})
-        ?" — the marked train needs a change and arrives the same time"
-        :"");
-  }else{
-    text="Timetable · "+n.mins.map(function(m){
-        return "~"+Math.max(1,Math.round(m))}).join(", ")+" min";
-    title="Next buses/trains, timetable estimate at "+
-      (step.board||"boarding stop");
+  function pill(cls,text){
+    return '<span class="live-chip '+cls+'">'+ICON.signal+
+      "<span>"+text+"</span></span>";
   }
-  return {cls:(n.live?"live":"tt")+(text.length>42?" wrap":""),
-    html:ICON.signal+"<span>"+text+"</span>",title:title};
+  if(n.live)
+    return {html:pill("live","Live · "+n.mins.map(function(m){
+        return m<1?"&lt;1":String(Math.max(1,Math.round(m)))}).join(", ")
+      +" min"),
+      title:"Next live buses at "+(step.board||"boarding stop")};
+  if(n.segments&&n.segments.length){
+    var stayOn=n.segments.filter(function(s){return !s.change})[0];
+    return {html:n.segments.map(function(s){
+        return pill("tt",s.label+" "+s.mins.map(function(m){
+          return "~"+Math.max(1,Math.round(m))}).join(", ")
+          +(s.change?" (change)":"")+" min");
+      }).join(""),
+      title:"Next trains at "+(step.board||"boarding stop")+
+        " by destination, timetable estimate"+
+        (n.segments.some(function(s){return s.change})
+          ?" — the (change) train needs a change and arrives "+
+           "about the same time"+
+           (stayOn?"; take the "+stayOn.label+" train to stay on":"")
+          :"")};
+  }
+  return {html:pill("tt","Timetable · "+n.mins.map(function(m){
+        return "~"+Math.max(1,Math.round(m))}).join(", ")+" min"),
+    title:"Next buses/trains, timetable estimate at "+
+      (step.board||"boarding stop")};
 }
 function firstRideStep(opt){
   if(!opt||!opt.steps)return null;
@@ -4496,7 +4528,7 @@ function updateLiveStrips(){
     document.querySelectorAll("[data-live-chip]").forEach(function(el){
       var opt=followOptions[Number(el.getAttribute("data-live-chip"))],
         chip=nextThreeChipHtml(firstRideStep(opt));
-      el.className="live-chip"+(chip?" "+chip.cls:"");
+      el.className="chip-slot";
       el.innerHTML=chip?chip.html:"";
       el.title=chip?chip.title:"";
       el.hidden=!chip;
@@ -4506,7 +4538,7 @@ function updateLiveStrips(){
       var step=followState.opt.steps[Number(
           el.getAttribute("data-next-step"))],
         chip=nextThreeChipHtml(step);
-      el.className="live-chip"+(chip?" "+chip.cls:"");
+      el.className="chip-slot";
       el.innerHTML=chip?chip.html:"";
       el.title=chip?chip.title:"";
       el.hidden=!chip;
@@ -4685,8 +4717,9 @@ var METRO_HOURS={
    (stay on through Koteshwar Road) or boards the interleaved
    Koteshwar Road train first and changes there onto the same
    onward train — same arrival, one change later, never an
-   earlier one. Both are shown when the Koteshwar Road train is
-   the next one (see koteshwarWorkingsDepartures).
+   earlier one. So the stay-on card is the only option card;
+   the Koteshwar Road train appears as the second gray pill on
+   it (see koteshwarWorkingsDepartures, metroChipSegments).
    Times are minutes after midnight IST at the anchor stations
    named; intermediate stations are interpolated by ride offset
    between anchors when the graph is built. */
@@ -5503,9 +5536,9 @@ function metroTrainTime(dir,station,id){
   var t=metroDepartures(pat,dir,station).byId[id];
   return t==null?null:t;
 }
-/* Northbound Koteshwar Road workings only (the change-at-
-   Koteshwar variant and the destination chip): the estimated
-   interleaved trains from the Red departure list above. */
+/* Northbound Koteshwar Road workings only (the destination
+   pill and the expanded-step note): the estimated interleaved
+   trains from the Red departure list above. */
 function koteshwarWorkingsEntries(station){
   var deps=metroDepartures("red","fwd",station),times=[],ids=[];
   deps.ids.forEach(function(id,i){
@@ -6256,26 +6289,7 @@ function dijkstraSearch(fromPoint,toPoint,profile){
           if(cur.routeKey&&cur.routeKey===edgeRouteKey(e)&&
              !(e.mode==="metro"&&cur.service!==e.service))return;
           if(e.mode==="metro"){
-            /* changeAtKoteshwar profile (the next-train variant
-               card): a through train may not be boarded on the
-               Red segment, so the plan must ride a Koteshwar Road
-               working and change there; that working boards at
-               its estimated interleaved time (above), not at
-               half the Red headway, so the variant only exists
-               when a Koteshwar Road train really is next. */
-            if(profile.changeAtKoteshwar&&e.dir==="fwd"&&
-               e.line.cls==="red"&&
-               (e.pattern==="mahatma"||e.pattern==="gift"))return;
-            var boardEdge=e;
-            if(profile.changeAtKoteshwar&&e.dir==="fwd"&&
-               e.pattern==="red"&&GNODES[cur.node]){
-              var workings=koteshwarWorkingsEntries(
-                GNODES[cur.node].name);
-              boardEdge=Object.assign({},e,{
-                departures:workings.times,depIds:workings.ids,
-                departuresEstimated:true,endsAtKoteshwar:true});
-            }
-            metroCheck=metroBoarding(boardEdge,
+            metroCheck=metroBoarding(e,
               departMin+cur.elapsed);
             if(!metroCheck)return; /* no train running: route around it */
             metroCheck.boardName=GNODES[cur.node]?GNODES[cur.node].name:"";
@@ -6815,8 +6829,8 @@ function optionCardHtml(o){
     '</div>'+
     (o.note?'<div class="opt-note">'+esc(o.note)+'</div>':"")+
     ((first||o.fare!=null||o.fareText)?'<div class="opt-arrivals">'+
-      (first?'<span class="live-chip'+(chip?" "+chip.cls:"")+
-        '" data-live-chip="'+o.idx+'"'+(chip?"":" hidden")+
+      (first?'<span class="chip-slot" data-live-chip="'+o.idx+'"'+
+        (chip?"":" hidden")+
         ' title="'+esc(chip?chip.title:"")+'">'+
         (chip?chip.html:"")+'</span>':"")+
       ((o.fare!=null||o.fareText)?'<span class="fare-pill">'+
@@ -6916,17 +6930,40 @@ function directAutoCard(from,to,best){
    we show what we
    actually know: live buses on that route, or the headway, and where
    to board. Never invents a countdown the feed cannot support. */
-/* Short pattern label for a metro leg. The exact listed departure
-   time and destination label are shown beside this (Details heading,
-   follow-step timing), so this only adds what those do not say:
-   stay on through the junction. No "check the station board" — the
-   timetable model already picked this train. */
+/* Small note in the expanded step / Details leg. The exact listed
+   departure time and destination label are shown beside this, so
+   this only adds what those do not say: which of the two gray
+   pills to take, and stay on through the junction. No "check the
+   station board" — the timetable model already picked this train. */
 function metroPatternNote(l){
   if(!l||l.mode!=="metro")return "";
   var bits=[];
   if(l.pattern==="gift"&&l.dir==="fwd"&&l.line&&l.line.cls==="violet")
     bits.push("GIFT City train \u00b7 8/day, morning & evening only.");
-  if(l.throughAts&&l.throughAts.length)
+  var throughKoteshwar=l.dir==="fwd"&&
+    (l.pattern==="mahatma"||l.pattern==="gift")&&
+    l.throughAts&&l.throughAts.indexOf("Koteshwar Road")>-1;
+  if(throughKoteshwar){
+    /* The card's two pills are this train and the earlier
+       Koteshwar Rd one; say plainly to take this one. The
+       earlier train only earns a mention when it really is
+       catchable before this one from the boarding station. */
+    bits.push("Take the "+
+      (l.pattern==="gift"?"GIFT City":"Mahatma Mandir")+
+      " train — stay on at "+l.throughAts.join(" and ")+
+      ", no change.");
+    try{
+      var ready=l.startClockMin!=null?l.startClockMin
+        :l.boardClockMin!=null?l.boardClockMin-(l.wait||0):null;
+      if(ready!=null&&l.boardClockMin!=null&&
+         l.line&&l.line.cls==="red"&&
+         (koteshwarWorkingsDepartures(l.board)||[]).some(
+           function(d){
+             return d>=ready-0.5&&d<l.boardClockMin-2}))
+        bits.push("The earlier Koteshwar Rd train needs a "+
+          "change there and arrives about the same time.");
+    }catch(e){}
+  }else if(l.throughAts&&l.throughAts.length)
     bits.push("Stay on at "+l.throughAts.join(" and ")+".");
   if(l.estimatedDeps)
     bits.push("This train ends at Koteshwar Road — get down "+
@@ -7283,16 +7320,6 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
     distinctFinalBuiltIn:!!opts.distinctFinalBuiltIn,
     moreOption:!!opts.moreOption};
   var fo=followFromLocal(label,opts.summary,plan,legs,fromPoint,toPoint,t);
-  /* Paired stay-on / change-at-Koteshwar card: its chip (card
-     and opened step alike, including live refreshes that
-     recompute from the step) quotes only its own train — see
-     metroChipSegments. */
-  if(opts.koteshwarPair){
-    var pairStep=fo.steps.filter(function(s){
-      return s.mode==="metro"&&(s.pattern==="mahatma"||
-        s.pattern==="gift"||s.pattern==="red")})[0];
-    if(pairStep)pairStep.chipOwnOnly=true;
-  }
   fo.detailHtml=html;fo.cardMeta=meta;
   meta.idx=registerFollow(fo);
   return optionCardHtml(meta);
@@ -10270,113 +10297,17 @@ $("planBtn").addEventListener("click",function(){
           offerLocalMore(busCard);
         }
       }
-      /* Next-train variant of a through Red -> Yellow ride
-         (27 Dec 2026: Income Tax Circle -> Sector-1 showed only
-         "wait ~22 min for the Mahatma Mandir train", although the
-         next train was a Koteshwar Road train ~9 min away that
-         connects at Koteshwar Road onto that same Mahatma Mandir
-         train). When a shown card stays on a through train across
-         Koteshwar Road, also plan the change-there version —
-         Red to Koteshwar Road, then Yellow, two legs / two
-         colours / 1 change, exact onward time — and keep it only
-         when it really is the next train first: same boarding and
-         get-down stations, one extra change, same arrival (it
-         catches the same onward train). If the Mahatma Mandir
-         train is next, the variant catches the following one and
-         arrives ~24 min later, so it is dropped and only the
-         stay-on card shows. Southbound there is no variant:
-         every Yellow train runs through to APMC. */
-      (function(){
-        var throughCard=null,throughLeg=null;
-        localCards.forEach(function(c){
-          if(throughCard)return;
-          c.legs.forEach(function(l){
-            if(throughCard)return;
-            if(l.mode==="metro"&&l.dir==="fwd"&&
-               (l.pattern==="mahatma"||l.pattern==="gift")&&
-               (l.throughAts||[]).indexOf("Koteshwar Road")>-1){
-              throughCard=c;throughLeg=l;}});
-        });
-        if(!throughCard)return;
-        var already=localCards.some(function(c){
-          return c.legs.some(function(l,i){
-            return l.mode==="metro"&&l.pattern==="red"&&
-              l.alight==="Koteshwar Road"&&
-              c.legs.slice(i+1).some(function(m){
-                return m.mode==="metro"&&
-                  m.board==="Koteshwar Road"})})});
-        if(already)return;
-        /* buses priced out: this search exists to find the
-           Koteshwar Road working + onward through train, and a
-           grid-timed GSRTC/eBus plan winning it would silently
-           drop the Next train card */
-        var plan2=dijkstra(from,to,{walkW:1,longWalkW:1.2,
-          brtsW:3,gsrtcW:3,change:0,changeAtKoteshwar:true});
-        if(!plan2)return;
-        var legs2=groupLegs(plan2,from,to);
-        var walkM2=0,longestWalk2=0;
-        legs2.forEach(function(l){if(l.mode==="walk"){
-          walkM2+=l.dist;
-          longestWalk2=Math.max(longestWalk2,l.dist)}});
-        var redIdx=-1;
-        legs2.forEach(function(l,i){
-          if(l.mode==="metro"&&l.pattern==="red"&&l.dir==="fwd"&&
-             l.alight==="Koteshwar Road"&&
-             l.board===throughLeg.board)redIdx=i;});
-        if(redIdx<0)return;
-        var onward=legs2.slice(redIdx+1).filter(function(l){
-          return l.mode!=="walk"})[0];
-        if(!onward||onward.mode!=="metro"||
-           onward.board!=="Koteshwar Road"||
-           onward.alight!==throughLeg.alight)return;
-        if(plan2.elapsed>throughCard.elapsed+2||
-           plan2.changes!==throughCard.changes+1||
-           walkM2>throughCard.walkM+300)return;
-        /* Boarding offset from now for each side of the pair.
-           The change version earns its card only by boarding
-           materially earlier: a Koteshwar Road train a minute
-           or two ahead of the through train buys nothing for
-           the extra change, and the pair then really is two
-           same-to-same options (Paldi -> Tapovan Circle,
-           28 Dec 2026). The stay-on card's chip still names
-           that earlier train in that case. */
-        function boardOffset(legs,target){
-          var t=0;
-          for(var i=0;i<legs.length;i++){
-            if(legs[i]===target)return t+(legs[i].wait||0);
-            t+=(legs[i].wait||0)+(legs[i].mins||0);
-          }
-          return t;
-        }
-        var earlierBy=boardOffset(throughCard.legs,throughLeg)-
-          boardOffset(legs2,legs2[redIdx]);
-        if(earlierBy<4)return;
-        var key2=localSig(legs2);
-        if(localCards.some(function(c){return c.key===key2}))return;
-        /* Name the actual choice on both cards, and let each
-           chip quote only its own train (chipOwnOnly, via
-           itineraryCard): same arrival/fare/minutes is the
-           point of the pair, so the difference — board earlier
-           and change, or wait and stay on — has to be the
-           visible part, not buried in the label alone. */
-        throughCard.note="Stay on at Koteshwar Road — no change";
-        throughCard.koteshwarPair=true;
-        localCards.push({label:"Next train · change at Koteshwar Road",
-          plan:plan2,legs:legs2,walkM:walkM2,
-          longestWalk:longestWalk2,elapsed:plan2.elapsed,
-          fare:planFare(legs2),summary:modeSummary(legs2),
-          key:key2,modeKinds:localModeKinds(legs2),
-          routeKeys:localRouteKeys(legs2),
-          busSigs:legs2.filter(function(l){
-            return l.mode==="brts"||l.mode==="ebus"||
-              l.mode==="gsrtc"}).map(localLegSig),
-          changes:plan2.changes,koteshwarPair:true,
-          note:"Board ~"+Math.round(earlierBy)+
-            " min earlier, change at Koteshwar Road — "+
-            "about the same arrival"});
-        if(throughCard.summary.indexOf("stay on")<0)
-          throughCard.summary+=" · stay on at Koteshwar Road";
-      })();
+      /* No second card for the earlier Koteshwar Road train
+         (Paldi -> Tapovan Circle, 28 Dec 2026): boarding it and
+         changing at Koteshwar Road catches the same Mahatma
+         Mandir train the stay-on card rides, so a change-there
+         card has the same arrival, minutes and fare — two
+         same-to-same options for one train. The through card
+         alone shows both patterns, as two gray pills
+         ("Mahatma Mandir ~17, ~40, ~65 min" and "Koteshwar Rd
+         ~5, ~29, ~53 (change) min", metroChipSegments), and
+         its expanded step says to take the Mahatma Mandir one
+         (metroPatternNote). */
       /* After the last buses/trains, dijkstra can still chain walk
          transfers station-to-station across the city. That is not a
          travel plan: drop walk-only cards for trips over 2.5 km so the
@@ -10419,7 +10350,7 @@ $("planBtn").addEventListener("click",function(){
           return fastestFirstCompare(c.elapsed,c,a.elapsed,a)<0?c:a});
         localCards.splice(localCards.indexOf(recommended),1);
         localCards.unshift(recommended);
-        if(!/^(Next train|GSRTC option|Bus option)/.test(
+        if(!/^(GSRTC option|Bus option)/.test(
              recommended.label))
           recommended.label=
             Math.round(recommended.elapsed)<=
@@ -10432,7 +10363,7 @@ $("planBtn").addEventListener("click",function(){
             :"Recommended";
         localCards.slice(1).forEach(function(c){
           if(c===localQuickest&&
-             !/^(Next train|GSRTC option|Bus option)/.test(c.label))
+             !/^(GSRTC option|Bus option)/.test(c.label))
             c.label="Fastest";
           else if(c.label==="Fastest"||c.label==="Recommended")
             c.label=recommended.walkM-c.walkM>=200?"Less walking"
@@ -10519,7 +10450,7 @@ $("planBtn").addEventListener("click",function(){
          !localCards.some(function(c){return c.label==="Fastest"})){
         var newQuickest=localCards.reduce(function(a,c){
           return clockFirstCompare(c.elapsed,c,a.elapsed,a)<0?c:a});
-        if(!/^(Next train|GSRTC option|Bus option)/.test(
+        if(!/^(GSRTC option|Bus option)/.test(
              newQuickest.label))
           newQuickest.label="Fastest";
       }
@@ -10546,11 +10477,35 @@ $("planBtn").addEventListener("click",function(){
          later profile found the simpler plan it barely beats
          (Red + BRTS 7 + Red/Yellow ~80 min / 2 changes next to
          the direct metro ~81 min): More options, not the top
-         card. The next-train change-at-Koteshwar variant is
-         exempt — boarding the earlier train is its whole point,
-         at the same arrival. */
+         card. */
+      /* A change-at-Koteshwar version of a shown through ride
+         is not an option at all — not even in More options:
+         it catches the same onward train, so arrival, minutes
+         and fare match the stay-on card, whose two gray pills
+         already quote both trains (28 Dec 2026). */
+      function koteshwarChangeDup(c){
+        var red=null,onward=null;
+        c.legs.forEach(function(l,i){
+          if(red)return;
+          if(l.mode==="metro"&&l.pattern==="red"&&l.dir==="fwd"&&
+             l.alight==="Koteshwar Road"){
+            red=l;
+            onward=c.legs.slice(i+1).filter(function(m){
+              return m.mode!=="walk"})[0]||null;
+          }});
+        if(!red||!onward||onward.mode!=="metro"||
+           onward.board!=="Koteshwar Road")return false;
+        return localCards.some(function(o){
+          return o!==c&&Math.abs(o.elapsed-c.elapsed)<=2&&
+            Math.abs(o.walkM-c.walkM)<=300&&
+            o.legs.some(function(l){
+              return l.mode==="metro"&&l.dir==="fwd"&&
+                (l.pattern==="mahatma"||l.pattern==="gift")&&
+                l.board===red.board&&l.alight===onward.alight&&
+                (l.throughAts||[]).indexOf("Koteshwar Road")>-1})});
+      }
       localCards=localCards.filter(function(c){
-        if(/^Next train/.test(c.label))return true;
+        if(koteshwarChangeDup(c))return false;
         var dominated=localCards.some(function(o){
           return o!==c&&(dominatedSameFinal(c,o)||
             notWorthExtraChanges(c,o))});
@@ -10584,7 +10539,6 @@ $("planBtn").addEventListener("click",function(){
       var cards=localCards.map(function(c){
         return itineraryCard(c.label,c.plan,from,to,live,{
           summary:c.summary,note:c.note||"",
-          koteshwarPair:!!c.koteshwarPair,
           highlight:c.label==="Least walking"&&!!firstCard&&
             firstCard.walkM-c.walkM>=250});
       });
@@ -11053,7 +11007,6 @@ $("planBtn").addEventListener("click",function(){
           return itineraryCard("Alternative",m.card.plan,
             from,to,live,{summary:m.card.summary,
               note:m.card.note||"",
-              koteshwarPair:!!m.card.koteshwarPair,
               moreOption:true});
         });
       }
@@ -12488,7 +12441,7 @@ function syncRoutedWalkTotals(opt){
     var chipEl=cardEl?cardEl.querySelector("[data-live-chip]"):null;
     if(chipEl){
       var chip=nextThreeChipHtml(firstRideStep(opt));
-      chipEl.className="live-chip"+(chip?" "+chip.cls:"");
+      chipEl.className="chip-slot";
       chipEl.innerHTML=chip?chip.html:"";
       chipEl.title=chip?chip.title:"";
       chipEl.hidden=!chip;
@@ -12829,11 +12782,8 @@ function resortOptionCards(){
       /* quicker than a simpler card only by less than the
          transfer penalty, walking and costing no less:
          More options. A long-wait card cannot be the simpler
-         plan that demotes it, and the next-train change-at-
-         Koteshwar variant stays (earlier boarding, same
-         arrival, is its point). */
+         plan that demotes it. */
       var notWorth=o!==e&&!apiVsSupplement&&!o.longWait&&
-        !/^Next train/.test(e.meta.label||"")&&
         notWorthExtraChanges(
           {elapsed:total(e),walkM:e.meta.walkM,changes:ch,
            fare:e.meta.fare},
@@ -12966,8 +12916,7 @@ function resortOptionCards(){
     }
     else if(e===quickestMain&&
             Math.round(total(e))<=
-              Math.round(total(overallQuickest))&&
-            !/^Next train/.test(e.meta.label||"")){
+              Math.round(total(overallQuickest))){
       e.meta.label="Fastest"+(rest?" · "+rest:"");
       e.meta.warnLabel=false;
     }
@@ -13937,8 +13886,9 @@ function renderFollowSteps(){
     if(selStep)cls+=" sel-step";
     var chip=(s.mode!=="walk"&&s.mode!=="auto")
       ?nextThreeChipHtml(s):"";
-    var chipRow=chip?'<span class="step-chip-row"><span class="live-chip '+
-      chip.cls+'" data-next-step="'+i+'" title="'+esc(chip.title)+'">'+
+    var chipRow=chip?'<span class="step-chip-row">'+
+      '<span class="chip-slot" data-next-step="'+i+
+      '" title="'+esc(chip.title)+'">'+
       chip.html+"</span></span>":"";
     var main;
     if(selStep){
