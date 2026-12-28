@@ -4454,6 +4454,19 @@ function nextThree(step,fromNow){
       .filter(function(x,i){return i===0||x-nowM<=180})
       .map(function(x){return x-nowM})};
   }
+  /* A step pill quotes the current next ones only (28 Dec 2026,
+     Shreyas step boarding ~3:59 pm still read "Mahatma Mandir
+     ~35, ~59, ~82 min" at ~3:24 pm on the uploaded build).
+     With no departure list and no headway grid to roll back
+     (a sparse API bus leg with no every_min), the current next
+     ones are simply not known — quote nothing in the step
+     rather than fall through to planned-boarding minus now,
+     which is exactly that long then-time wait. Display only:
+     the plan's board clock beside the pill, and every
+     reaching-time / non-availability calculation, are
+     unchanged. The card path below still quotes the plan's
+     own boarding. */
+  if(fromNow)return null;
   var first2=boardClock!=null?boardClock-nowM
     :(step.wait!=null?step.wait:(every?every/2:null));
   if(first2==null)return null;
