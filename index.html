@@ -4179,6 +4179,15 @@ function metroChipSegments(step,listed,nowM){
     if(p==="gift")return dir==="rev"?"from GIFT City":"GIFT City";
     return dir==="rev"?"APMC":"Koteshwar Rd";
   }
+  /* Paired stay-on / change-at-Koteshwar cards (Paldi -> Tapovan
+     Circle, 28 Dec 2026): each card already covers one side of
+     the choice, so its chip quotes only its own train. Quoting
+     both patterns on both cards made the pair read as two
+     identical options — same chip, same arrival, same minutes. */
+  if(step.chipOwnOnly)
+    return [{label:label(pat),
+      mins:listed.slice(0,3).map(function(d){return d-nowM}),
+      change:pat==="red"}];
   var ready=Math.max(nowM,
     step.startClockMin!=null?step.startClockMin:nowM);
   var planned=listed[0],other=null;
@@ -7270,9 +7279,20 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
        fullStops:firstRide.fullStops,every:firstRide.route.every}:null,
     highlight:!!opts.highlight,
     routeKeys:localRouteKeys(legs),
+    note:opts.note||"",
     distinctFinalBuiltIn:!!opts.distinctFinalBuiltIn,
     moreOption:!!opts.moreOption};
   var fo=followFromLocal(label,opts.summary,plan,legs,fromPoint,toPoint,t);
+  /* Paired stay-on / change-at-Koteshwar card: its chip (card
+     and opened step alike, including live refreshes that
+     recompute from the step) quotes only its own train — see
+     metroChipSegments. */
+  if(opts.koteshwarPair){
+    var pairStep=fo.steps.filter(function(s){
+      return s.mode==="metro"&&(s.pattern==="mahatma"||
+        s.pattern==="gift"||s.pattern==="red")})[0];
+    if(pairStep)pairStep.chipOwnOnly=true;
+  }
   fo.detailHtml=html;fo.cardMeta=meta;
   meta.idx=registerFollow(fo);
   return optionCardHtml(meta);
@@ -10312,8 +10332,35 @@ $("planBtn").addEventListener("click",function(){
         if(plan2.elapsed>throughCard.elapsed+2||
            plan2.changes!==throughCard.changes+1||
            walkM2>throughCard.walkM+300)return;
+        /* Boarding offset from now for each side of the pair.
+           The change version earns its card only by boarding
+           materially earlier: a Koteshwar Road train a minute
+           or two ahead of the through train buys nothing for
+           the extra change, and the pair then really is two
+           same-to-same options (Paldi -> Tapovan Circle,
+           28 Dec 2026). The stay-on card's chip still names
+           that earlier train in that case. */
+        function boardOffset(legs,target){
+          var t=0;
+          for(var i=0;i<legs.length;i++){
+            if(legs[i]===target)return t+(legs[i].wait||0);
+            t+=(legs[i].wait||0)+(legs[i].mins||0);
+          }
+          return t;
+        }
+        var earlierBy=boardOffset(throughCard.legs,throughLeg)-
+          boardOffset(legs2,legs2[redIdx]);
+        if(earlierBy<4)return;
         var key2=localSig(legs2);
         if(localCards.some(function(c){return c.key===key2}))return;
+        /* Name the actual choice on both cards, and let each
+           chip quote only its own train (chipOwnOnly, via
+           itineraryCard): same arrival/fare/minutes is the
+           point of the pair, so the difference — board earlier
+           and change, or wait and stay on — has to be the
+           visible part, not buried in the label alone. */
+        throughCard.note="Stay on at Koteshwar Road — no change";
+        throughCard.koteshwarPair=true;
         localCards.push({label:"Next train · change at Koteshwar Road",
           plan:plan2,legs:legs2,walkM:walkM2,
           longestWalk:longestWalk2,elapsed:plan2.elapsed,
@@ -10323,7 +10370,10 @@ $("planBtn").addEventListener("click",function(){
           busSigs:legs2.filter(function(l){
             return l.mode==="brts"||l.mode==="ebus"||
               l.mode==="gsrtc"}).map(localLegSig),
-          changes:plan2.changes});
+          changes:plan2.changes,koteshwarPair:true,
+          note:"Board ~"+Math.round(earlierBy)+
+            " min earlier, change at Koteshwar Road — "+
+            "about the same arrival"});
         if(throughCard.summary.indexOf("stay on")<0)
           throughCard.summary+=" · stay on at Koteshwar Road";
       })();
@@ -10533,7 +10583,8 @@ $("planBtn").addEventListener("click",function(){
       }
       var cards=localCards.map(function(c){
         return itineraryCard(c.label,c.plan,from,to,live,{
-          summary:c.summary,
+          summary:c.summary,note:c.note||"",
+          koteshwarPair:!!c.koteshwarPair,
           highlight:c.label==="Least walking"&&!!firstCard&&
             firstCard.walkM-c.walkM>=250});
       });
@@ -11001,6 +11052,8 @@ $("planBtn").addEventListener("click",function(){
                changes:m.cand.changes,moreOption:true});
           return itineraryCard("Alternative",m.card.plan,
             from,to,live,{summary:m.card.summary,
+              note:m.card.note||"",
+              koteshwarPair:!!m.card.koteshwarPair,
               moreOption:true});
         });
       }
