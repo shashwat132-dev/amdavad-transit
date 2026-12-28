@@ -4178,12 +4178,21 @@ function etaMinsText(etas){
 /* Next-three arrivals at a boarding stop, for the brief card/step.
    GREEN "Live" only when fresh (≤10 min GPS) buses honestly match the
    leg — BRTS by route/direction/stop sequence, AMTS the same way.
-   Otherwise GRAY "Timetable": the plan's own boarding clock (average
-   wait / listed departure) plus the headway, capped at the last
-   service from that stop. eBus/metro/GSRTC have no route-labelled
-   live feed here, so they are always the gray timetable estimate,
-   never dressed up as live. Accepts a follow step (mode/liveBase/
-   everyMin) or a card liveInfo (kind/base/every). */
+   Otherwise GRAY "Timetable", capped at the last service from that
+   stop. Two different questions, two anchors (28 Dec 2026): the
+   option CARD quotes the plan's own boarding clock (the train/bus
+   this option actually boards, after the walk and earlier legs);
+   a STEP quotes the current next ones from now at that stop, even
+   when the rider only reaches it later — a Mahatma Mandir step
+   reached ~50 min into the trip showed "~54, ~78, ~101 min", which
+   read as "no train for 54 min" although trains left every ~23 min.
+   Display only: boarding clocks, waits, ranking and every
+   first/last-service (non-availability) calculation still use the
+   probable reaching time at that stop, unchanged. eBus/metro/GSRTC
+   have no route-labelled live feed here, so they are always the
+   gray timetable estimate, never dressed up as live. Accepts a
+   follow step (mode/liveBase/everyMin) or a card liveInfo
+   (kind/base/every). */
 /* Destination segments for a metro chip whose listed departures are
    only ONE train pattern. A bare "Timetable · ~27, ~52, ~77 min" on
    a Mahatma Mandir leg read as "next metro in 27 min" (Usmanpura,
@@ -4208,7 +4217,7 @@ function etaMinsText(etas){
    Returns [{label,mins,change}], or null for non-metro /
    all-trains legs (BRTS, GSRTC, Blue/Red headway), whose chip
    stays the plain timetable list. */
-function metroChipSegments(step,listed,nowM){
+function metroChipSegments(step,listed,nowM,fromNow){
   if(!step||step.mode!=="metro"||!step.pattern)return null;
   var pat=step.pattern;
   if(pat!=="mahatma"&&pat!=="gift"&&pat!=="red")return null;
@@ -4220,7 +4229,10 @@ function metroChipSegments(step,listed,nowM){
     if(p==="gift")return dir==="rev"?"from GIFT City":"GIFT City";
     return dir==="rev"?"APMC":"Koteshwar Rd";
   }
-  var ready=Math.max(nowM,
+  /* Card: only trains catchable when the rider reaches the station.
+     Step (fromNow): the current next ones from now, catchable or
+     not — the plan's own boarding clock sits beside the pill. */
+  var ready=fromNow?nowM:Math.max(nowM,
     step.startClockMin!=null?step.startClockMin:nowM);
   var planned=listed[0],other=null;
   try{
@@ -4295,10 +4307,11 @@ function metroChipSegments(step,listed,nowM){
         :alightPastGnlu;
     var otherMins=(other.deps||[other.dep])
       .slice(other.idx||0,(other.idx||0)+3)
-      .filter(function(d){return d-nowM<=180})
+      .filter(function(d,i){return i===0||d-nowM<=180})
       .map(function(d){return d-nowM});
-    segs.push({label:label(other.pat),mins:otherMins,
-      change:change});
+    if(otherMins.length)
+      segs.push({label:label(other.pat),mins:otherMins,
+        change:change});
     /* Stay-on pill first, (change) pill second — the card's
        timing rides the stay-on train, so its pill leads even
        though the change train leaves earlier. Two no-change
@@ -4333,7 +4346,7 @@ function metroChipSegments(step,listed,nowM){
   }
   return segs;
 }
-function nextThree(step){
+function nextThree(step,fromNow){
   if(!step)return null;
   var mode=step.mode||step.kind;
   if(!mode||mode==="walk"||mode==="auto")return null;
@@ -4347,54 +4360,135 @@ function nextThree(step){
   if(etas.length)
     return {live:true,mins:etas.slice(0,3).map(function(e){
       return e.etaMin})};
-  /* Listed departures (GMRC through trains): quote the planned
-     train and the following listed ones, never a headway grid
-     invented around the boarding clock. Metro pattern legs also
-     carry destination segments (metroChipSegments) so a subset
-     list never reads as the next train overall. */
-  if(step.departures&&step.departures.length){
-    var nowM=planNowMin();
-    var fromM=step.boardClockMin!=null
-      ?Math.max(step.boardClockMin-1,nowM-0.5):nowM-0.5;
-    var listed=step.departures
-      .filter(function(d){return d>=fromM&&d-nowM<=180})
-      .slice(0,3);
+  var nowM=planNowMin();
+  /* Listed departures (GMRC through trains, Blue/Red grids): the
+     card quotes the planned train and the following listed ones,
+     never a headway grid invented around the boarding clock; a step
+     quotes the current next listed ones from now. Metro pattern
+     legs also carry destination segments (metroChipSegments) so a
+     subset list never reads as the next train overall.
+     displayDepartures is the listed bus list (18S/18E, GIFT City
+     electric, sparse eBus/GSRTC) carried for the step display
+     only — it is never fed back into retiming or walk sync, so no
+     calculation moves when the step pill changes anchor. */
+  var deps=step.departures&&step.departures.length?step.departures
+    :(fromNow&&step.displayDepartures&&
+      step.displayDepartures.length?step.displayDepartures:null);
+  if(deps){
+    var fromM=fromNow?nowM-0.5
+      :(step.boardClockMin!=null
+        ?Math.max(step.boardClockMin-1,nowM-0.5):nowM-0.5);
+    var listed=deps
+      .filter(function(d){return d>=fromM})
+      .slice(0,3)
+      /* a sparse service's current next can be hours away and is
+         still the honest answer; only the 2nd/3rd are capped */
+      .filter(function(d,i){return i===0||d-nowM<=180});
     if(!listed.length)return null;
     return {live:false,
       mins:listed.map(function(d){return d-nowM}),
-      segments:metroChipSegments(step,listed,nowM)};
+      segments:step.departures&&step.departures.length
+        ?metroChipSegments(step,listed,nowM,fromNow):null};
   }
   var every=step.everyMin||step.every||null;
   var boardClock=step.boardClockMin!=null?step.boardClockMin:null;
-  var first=boardClock!=null?boardClock-planNowMin()
+  if(fromNow&&boardClock!=null&&every){
+    /* Headway grid: the boarding clock sits on the service's own
+       phase grid (listed / API anchor / phase from the first bus),
+       so rolling it back by whole headways gives the current next
+       slots at this stop on that same clock. First/last and split
+       windows still bind: a slot inside a midday gap is not a next
+       bus (jump to the next window for the first slot only; later
+       slots stop at the window end instead of quoting across the
+       gap), and after the last bus there is no current next. */
+    var diff=boardClock-nowM;
+    var first=((diff%every)+every)%every;
+    if(first>every-0.5)first-=every; /* just-due slot, listed grace */
+    var t=nowM+first,slots=[],guard=0;
+    /* First/last are minute-of-day on the boarding clock's service
+       day, which can span over 12 h (first 6:19 am, last 11:03 pm)
+       — pick the day shift whose [first,last] the boarding clock
+       actually falls in, never a ±12 h wrap that would move the
+       last bus to yesterday evening. */
+    var dayShift=0,bestDist=null;
+    [-1440,0,1440].forEach(function(sh){
+      var lo=step.firstClockMin!=null?step.firstClockMin+sh
+        :(step.lastClockMin!=null?step.lastClockMin+sh:null);
+      if(lo==null)return;
+      var hi=step.lastClockMin!=null?step.lastClockMin+sh:lo;
+      var dist=boardClock<lo?lo-boardClock
+        :(boardClock>hi?boardClock-hi:0);
+      if(bestDist==null||dist<bestDist||
+         (dist===bestDist&&sh===0)){bestDist=dist;dayShift=sh}
+    });
+    var firstClock=step.firstClockMin!=null
+          ?step.firstClockMin+dayShift:null,
+        lastClock=step.lastClockMin!=null
+          ?step.lastClockMin+dayShift:null;
+    while(slots.length<3&&guard++<12){
+      if(lastClock!=null&&t>lastClock+0.5)break;
+      if(firstClock!=null&&t<firstClock-0.5){
+        if(slots.length)break;
+        t=firstClock;continue;
+      }
+      if(step.windows&&step.windows.length){
+        var inside=false,nextStart=null;
+        step.windows.forEach(function(w){
+          [-1440,0,1440].forEach(function(sh){
+            if(t>=w[0]+sh-0.5&&t<=w[1]+sh+0.5)inside=true;
+            else if(w[0]+sh>t+0.5&&
+              (nextStart==null||w[0]+sh<nextStart))
+              nextStart=w[0]+sh;
+          });
+        });
+        if(!inside){
+          if(slots.length||nextStart==null||nextStart-t>400)break;
+          t=nextStart;continue;
+        }
+      }
+      slots.push(t);
+      t+=every;
+    }
+    if(!slots.length)return null;
+    return {live:false,mins:slots
+      .filter(function(x,i){return i===0||x-nowM<=180})
+      .map(function(x){return x-nowM})};
+  }
+  var first2=boardClock!=null?boardClock-nowM
     :(step.wait!=null?step.wait:(every?every/2:null));
-  if(first==null)return null;
-  if(first<-720)first+=1440; /* boarding clock just past midnight */
-  if(first<0){
+  if(first2==null)return null;
+  if(first2<-720)first2+=1440; /* boarding clock just past midnight */
+  if(first2<0){
     if(!every)return null;
-    first=((first%every)+every)%every; /* next headway slot */
+    first2=((first2%every)+every)%every; /* next headway slot */
   }
   /* boarding past the last bus from this stop is not a next bus:
      quote nothing rather than a headway slot after service ends
      (a >12 h gap means the clocks are on different day scales) */
   if(step.lastClockMin!=null){
-    var boardAt=planNowMin()+first;
+    var boardAt=nowM+first2;
     if(boardAt>step.lastClockMin+0.5&&
        boardAt-step.lastClockMin<720)return null;
   }
-  var mins=[first];
+  var mins=[first2];
   if(every)for(var k=1;k<3;k++){
-    var at=(boardClock!=null?boardClock:planNowMin()+first)+k*every;
+    var at=(boardClock!=null?boardClock:nowM+first2)+k*every;
     if(step.lastClockMin!=null&&at>step.lastClockMin+0.5)break;
-    mins.push(first+k*every);
+    mins.push(first2+k*every);
   }
   return {live:false,mins:mins};
 }
 /* Returns the pill markup itself (one pill, or two gray pills
    for a two-pattern metro leg — see metroChipSegments); callers
    wrap it in a .chip-slot that carries the refresh hook. */
-function nextThreeChipHtml(step){
-  var n=nextThree(step);
+function nextThreeChipHtml(step,fromNow){
+  var n=nextThree(step,fromNow);
+  /* Step pills quote from now; the title names the plan's own
+     boarding clock so a "~4 min" at a later interchange never
+     reads as a bus this plan catches. */
+  var planSuffix=fromNow&&step.boardClockMin!=null
+    ?" \u2014 next from now; your plan boards ~"+
+      fmtMinOfDay(step.boardClockMin):"";
   if(!n||!n.mins.length)return "";
   function pill(cls,text){
     return '<span class="live-chip '+cls+'">'+ICON.signal+
@@ -4404,7 +4498,8 @@ function nextThreeChipHtml(step){
     return {html:pill("live","Live · "+n.mins.map(function(m){
         return m<1?"&lt;1":String(Math.max(1,Math.round(m)))}).join(", ")
       +" min"),
-      title:"Next live buses at "+(step.board||"boarding stop")};
+      title:"Next live buses at "+(step.board||"boarding stop")+
+        planSuffix};
   if(n.segments&&n.segments.length){
     var stayOn=n.segments.filter(function(s){return !s.change})[0];
     return {html:n.segments.map(function(s){
@@ -4413,7 +4508,7 @@ function nextThreeChipHtml(step){
           +(s.change?" (change)":"")+" min");
       }).join(""),
       title:"Next trains at "+(step.board||"boarding stop")+
-        " by destination, timetable estimate"+
+        " by destination, timetable estimate"+planSuffix+
         (n.segments.some(function(s){return s.change})
           ?" — the (change) train needs a change and arrives "+
            "about the same time"+
@@ -4423,7 +4518,7 @@ function nextThreeChipHtml(step){
   return {html:pill("tt","Timetable · "+n.mins.map(function(m){
         return "~"+Math.max(1,Math.round(m))}).join(", ")+" min"),
     title:"Next buses/trains, timetable estimate at "+
-      (step.board||"boarding stop")};
+      (step.board||"boarding stop")+planSuffix};
 }
 function firstRideStep(opt){
   if(!opt||!opt.steps)return null;
@@ -4577,7 +4672,7 @@ function updateLiveStrips(){
     document.querySelectorAll("[data-next-step]").forEach(function(el){
       var step=followState.opt.steps[Number(
           el.getAttribute("data-next-step"))],
-        chip=nextThreeChipHtml(step);
+        chip=nextThreeChipHtml(step,true);
       el.className="chip-slot";
       el.innerHTML=chip?chip.html:"";
       el.title=chip?chip.title:"";
@@ -5061,9 +5156,14 @@ function busBoarding(edge,arriveMin){
            (labelled Long wait) instead of blacking the route out */
         if(dep-arriveMin>((i===0&&s===0)?60
              :Math.max(BUS_WAIT_CAP,75)))return null;
-        return result(dep-arriveMin,dep,firstDep+s,lastDep+s,
+        var listed=result(dep-arriveMin,dep,firstDep+s,lastDep+s,
           i===0&&arriveMin<dep?"first":"normal",false,
           [[firstDep+s,lastDep+s]]);
+        /* display only (step pill's current next ones); not
+           check.departures, so retiming/walk-sync never see it */
+        listed.displayDepartures=deps.map(function(d){
+          return d+offset+s});
+        return listed;
       }
     }
     return null;
@@ -11374,6 +11474,8 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
       lineCls:l.line?l.line.cls:null,
       pattern:l.pattern||null,
       departures:check&&check.departures?check.departures:null,
+      displayDepartures:check&&check.displayDepartures
+        ?check.displayDepartures:null,
       departuresEstimated:!!(check&&check.estimated),
       endsAtKoteshwar:!!(check&&check.endsAtKoteshwar),
       patternNote:patternNote,
@@ -13945,7 +14047,7 @@ function renderFollowSteps(){
     cls+=(cls?" ":"")+"selectable";
     if(selStep)cls+=" sel-step";
     var chip=(s.mode!=="walk"&&s.mode!=="auto")
-      ?nextThreeChipHtml(s):"";
+      ?nextThreeChipHtml(s,true):"";
     var chipRow=chip?'<span class="step-chip-row">'+
       '<span class="chip-slot" data-next-step="'+i+
       '" title="'+esc(chip.title)+'">'+
