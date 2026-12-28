@@ -131,14 +131,22 @@ h1 .plus{color:var(--teal)}
   padding:0 8px;border-radius:7px;border:2px solid #fff;color:#fff;white-space:nowrap;
   font:700 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%)}
-.bus-marker.bus-moving{min-width:46px;height:24px;padding:0;gap:0;
-  overflow:hidden;border-radius:6px;
+.bus-marker.bus-moving{min-width:56px;height:23px;padding:0;gap:0;
+  overflow:hidden;transform-origin:50% 50%;
   box-shadow:0 1px 4px rgba(0,0,0,.35),
     inset 0 3px 0 rgba(255,255,255,.20),inset 0 -3px 0 rgba(0,0,0,.16)}
+/* The front end is tapered (rounder) and the rear squarer, so the
+   body's own shape says which end leads even before the chevron.
+   The whole body is rotated to the bus's bearing (see
+   busMarkerHtml), so it lies along the road — vertical on a
+   north–south road, diagonal on a diagonal/curved one — never
+   flat horizontal with only an arrow turned inside it. */
+.bus-marker.bus-moving.front-right{border-radius:4px 10px 10px 4px}
+.bus-marker.bus-moving.front-left{border-radius:10px 4px 4px 10px}
 .bus-label{flex:1;text-align:center;padding:0 2px}
-.bus-front{flex:none;align-self:stretch;width:15px;display:flex;
+.bus-front{flex:none;align-self:stretch;width:14px;display:flex;
   align-items:center;justify-content:center;
-  background:rgba(255,255,255,.30)}
+  background:rgba(255,255,255,.34)}
 .bus-front svg{display:block}
 /* Zoomed-out Live map: compact dots instead of route pills, so the
    city stays readable under 400+ buses. The 28px wrap is the tap
@@ -1471,7 +1479,7 @@ details.fold .fold-title .ls-main{flex:1}
     </div>
     <p class="loc-note hidden" id="liveLocNote" role="status" aria-live="polite"></p>
     <div class="map" id="liveMap"></div>
-    <p class="legend"><span class="legend-swatch solid" aria-hidden="true"><svg width="8" height="11" viewBox="0 0 8 12"><path d="M1 1 L7 6 L1 11 Z" fill="currentColor"/></svg></span><b>Solid bus = moving</b> (its front points the way it's going, once you zoom in)<span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)<span class="legend-swatch dashed" aria-hidden="true"></span><b>Hollow/dashed = delayed GPS</b> (10–45 min old, not live — hidden unless Delayed GPS is on)</p>
+    <p class="legend"><span class="legend-swatch solid" aria-hidden="true"><svg width="8" height="11" viewBox="0 0 8 12"><path d="M1 1 L7 6 L1 11 Z" fill="currentColor"/></svg></span><b>Solid bus = moving</b> (the bus lies along its road, front pointing the way it's going, once you zoom in)<span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)<span class="legend-swatch dashed" aria-hidden="true"></span><b>Hollow/dashed = delayed GPS</b> (10–45 min old, not live — hidden unless Delayed GPS is on)</p>
     <p class="note" style="margin-top:2px">Teal = BRTS · Green = eBus · Brown = AMTS. Numbered circles are groups of nearby buses — tap one to zoom in; route numbers appear as you zoom closer. GSRTC buses aren't in the live feed.</p>
     <p class="note" id="liveMapNote"></p>
     <p class="note hidden" id="liveFeedNote"></p>
@@ -16871,13 +16879,16 @@ function busMarkerHtml(label,color,stopped,dy,selected,dimmed,stale,heading){
     return '<div class="bus-marker" style="'+fill+ring+dim+
       'transform:translate(-50%,-50%) translateY('+(dy||0)+'px)">'+
       esc(label)+"</div>";
-  /* Moving: a small top-down bus turned to its bearing. The body's
-     long axis lies along the direction of travel and the paler
-     front cap + chevron sit at the leading end. Rotation is kept
-     within ±90° — past that the body flips end-for-end (front cap
-     on the other side) instead of turning the route number upside
-     down, so the number always reads and the front still points
-     exactly where the bus is heading. */
+  /* Moving: a small top-down bus turned to its bearing, so the
+     whole box lies along the road the bus is on — on a curved or
+     diagonal road the box itself sits at that angle (the bearing
+     is the road's direction at the bus, and it swings round as
+     the bus follows the curve), never flat horizontal. The paler
+     tapered front cap + chevron sit at the leading end. Rotation
+     is kept within ±90° — past that the body flips end-for-end
+     (front cap on the other side) instead of turning the route
+     number upside down, so the number always reads and the front
+     still points exactly where the bus is heading. */
   var rot=heading-90,frontLeft=false;
   if(rot>90){rot-=180;frontLeft=true}
   var front='<span class="bus-front" aria-hidden="true">'+
@@ -16885,7 +16896,8 @@ function busMarkerHtml(label,color,stopped,dy,selected,dimmed,stale,heading){
     (frontLeft?"M7 1 L1 6 L7 11 Z":"M1 1 L7 6 L1 11 Z")+
     '" fill="currentColor"/></svg></span>';
   var body='<span class="bus-label">'+esc(label)+"</span>";
-  return '<div class="bus-marker bus-moving" style="'+fill+ring+dim+
+  return '<div class="bus-marker bus-moving '+
+    (frontLeft?"front-left":"front-right")+'" style="'+fill+ring+dim+
     'transform:translate(-50%,-50%) translateY('+(dy||0)+'px) rotate('+
     Math.round(rot)+'deg)">'+
     (frontLeft?front+body:body+front)+"</div>";
@@ -17031,12 +17043,12 @@ function labelOffsets(places,zoom,selectedKey){
     var pl=places[i];
     var x=pl.lon*pxPerDegLng;
     var y=(-pl.lat*pxPerDegLng)/Math.cos(pl.lat*Math.PI/180);
-    /* A moving bus is an oriented body ~46+px long: clash-test its
+    /* A moving bus is an oriented body ~56+px long: clash-test its
        turned bounding box, not a flat pill, so north–south buses
        in a corridor get nudged apart instead of stacking. */
     var w=20+pl.label.length*6.8,h=28;
     if(pl.heading!=null){
-      var len=Math.max(50,34+pl.label.length*6.8),
+      var len=Math.max(60,40+pl.label.length*6.8),
           a=Math.abs(Math.sin(pl.heading*Math.PI/180)),
           c=Math.abs(Math.cos(pl.heading*Math.PI/180));
       w=len*a+28*c;h=len*c+28*a;
