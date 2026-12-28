@@ -4199,14 +4199,21 @@ function etaMinsText(etas){
    27 Dec 2026) although a GIFT City train left in ~15 min and a
    change at Koteshwar Road caught that same Mahatma Mandir train —
    same arrival. So the chip names the pattern ("Mahatma Mandir
-   ~27, ~52, ~77 min"). When another THROUGH pattern's train
-   leaves catchably earlier (GIFT City vs Mahatma Mandir, parting
-   at GNLU), that pattern gets its own gray pill on the same
-   card. And a northbound through leg boarded south of
-   Koteshwar Road always shows TWO gray pills stacked: the
-   Mahatma Mandir one first, the Koteshwar Rd (change) timings
-   below it (Paldi -> Tapovan Circle, 28 Dec 2026) — the
-   expanded step's small note says to take the Mahatma Mandir
+   ~27, ~52, ~77 min"). When the other THROUGH pattern also
+   serves this leg stay-on (GIFT City vs Mahatma Mandir, parting
+   at GNLU), it gets its own gray pill on the same card whether
+   its next train leaves earlier or later than the planned one
+   (Ranip -> Tapovan Circle, 28 Dec 2026: the GIFT City pill
+   "~9, ~56, ~129 min" hid the Mahatma Mandir train ~21 min
+   away, which is a real stay-on option if the GIFT City one
+   is missed). Only a pattern that would need a change at GNLU
+   (alighting past it) stays earlier-only: a later change train
+   is strictly worse than the planned stay-on one. And a
+   northbound through leg boarded south of
+   Koteshwar Road always shows the stay-on pill(s) stacked
+   with the Koteshwar Rd (change) timings below them
+   (Paldi -> Tapovan Circle, 28 Dec 2026) — the
+   expanded step's small note says to take the through
    one instead of the Koteshwar Rd one (it needs a change at
    Koteshwar Road and arrives about the same time). Never a
    second option card for it, though: boarding the earlier
@@ -4319,7 +4326,46 @@ function metroChipSegments(step,listed,nowM,fromNow){
     segs.sort(function(a,b){
       return (a.change?1:0)-(b.change?1:0)||a.mins[0]-b.mins[0]});
   }
-  /* Second gray pill, below the Mahatma Mandir one: the next
+  /* The other through pattern's pill, when the earlier-only
+     search above did not already add it: both Mahatma Mandir
+     and GIFT City trains stay on for this leg (alighting at or
+     before GNLU northbound; southbound, the other pattern
+     serving the boarding station at all means it shares the
+     track to the alighting station), so its next trains show
+     even when they leave after the planned pattern's — missing
+     the planned train does not leave only the Koteshwar Rd
+     (change) option. A supplementary pill, so it is capped at
+     3 h like the Koteshwar Rd one; the planned pattern's own
+     first train stays uncapped. Alighting past GNLU northbound
+     the other pattern needs a change there, so it remains
+     earlier-only above and is not added here. */
+  if(pat!=="red"&&!(dir==="fwd"&&alightPastGnlu)){
+    var otherPat=pat==="mahatma"?"gift":"mahatma";
+    if(!segs.some(function(x){return x.label===label(otherPat)})){
+      try{
+        var oDeps=metroPatternDepartures(otherPat,dir,step.board)||[];
+        var oIdx=-1;
+        for(var oi=0;oi<oDeps.length;oi++)
+          if(oDeps[oi]>=ready-0.5){oIdx=oi;break}
+        if(oIdx>-1&&oDeps[oIdx]-nowM<=180){
+          var oMins=oDeps.slice(oIdx,oIdx+3)
+            .filter(function(d,i){return i===0||d-nowM<=180})
+            .map(function(d){return d-nowM});
+          if(oMins.length){
+            segs.push({label:label(otherPat),mins:oMins,
+              change:false});
+            /* stay-on pills in departure order; any (change)
+               pill (southbound none, northbound the Koteshwar
+               Rd one appended below) stays last */
+            segs.sort(function(a,b){
+              return (a.change?1:0)-(b.change?1:0)||
+                a.mins[0]-b.mins[0]});
+          }
+        }
+      }catch(e){}
+    }
+  }
+  /* Last gray pill, below the stay-on one(s): the next
      Koteshwar Rd (change) trains from this boarding station.
      Shown whenever the rider boards south of Koteshwar Road
      (Red line) and rides past it — not only when a working
@@ -4491,8 +4537,9 @@ function nextThree(step,fromNow){
   }
   return {live:false,mins:mins};
 }
-/* Returns the pill markup itself (one pill, or two gray pills
-   for a two-pattern metro leg — see metroChipSegments); callers
+/* Returns the pill markup itself (one pill, or stacked gray
+   pills for a multi-pattern metro leg — see metroChipSegments);
+   callers
    wrap it in a .chip-slot that carries the refresh hook. */
 function nextThreeChipHtml(step,fromNow){
   var n=nextThree(step,fromNow);
