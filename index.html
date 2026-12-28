@@ -4810,6 +4810,31 @@ function nextThree(step,fromNow){
   return {live:false,reachMin:step.startClockMin!=null
     ?step.startClockMin:null,mins:mins};
 }
+/* "You can take the bus/train at ~5:42 pm" — shared by the
+   next-three pill and every other place a plan quotes the current
+   next buses (expanded step, Details live line, summary strip),
+   so buses get exactly the wording trains got (28 Dec 2026):
+   when a listed departure leaves before the rider reaches that
+   stop (earlier leg + transfer walk), name the first catchable
+   one by clock instead of "(first too early)". mins are minutes
+   from now; reachMin/boardClockMin are minute-of-day clocks.
+   planned=false (another metro pattern's pill) never borrows the
+   planned pattern's boarding clock. */
+function catchableSuffix(mins,reachMin,boardClockMin,noun,planned){
+  if(reachMin==null||!mins||!mins.length)return "";
+  var nowM=planNowMin(),early=0,firstCatch=null;
+  mins.forEach(function(m){
+    if(nowM+m<reachMin-0.5)early++;
+    else if(firstCatch==null)firstCatch=nowM+m;});
+  if(!early)return "";
+  if(firstCatch==null&&planned!==false&&boardClockMin!=null&&
+     boardClockMin>=reachMin-0.5)
+    firstCatch=boardClockMin;
+  if(firstCatch==null)
+    return " \u00b7 none of these you can catch";
+  return " \u00b7 you can take the "+noun+" at ~"+
+    fmtMinOfDay(firstCatch);
+}
 /* Returns the pill markup itself (one pill, or stacked gray
    pills for a multi-pattern metro leg — see metroChipSegments);
    callers
@@ -4841,19 +4866,8 @@ function nextThreeChipHtml(step,fromNow){
      The plan's boarding clock beside the pill is unchanged and
      never rides a too-early departure. */
   function catchSuffix(mins,noun,planned){
-    if(n.reachMin==null)return "";
-    var nowM=planNowMin(),early=0,firstCatch=null;
-    mins.forEach(function(m){
-      if(nowM+m<n.reachMin-0.5)early++;
-      else if(firstCatch==null)firstCatch=nowM+m;});
-    if(!early)return "";
-    if(firstCatch==null&&planned&&step.boardClockMin!=null&&
-       step.boardClockMin>=n.reachMin-0.5)
-      firstCatch=step.boardClockMin;
-    if(firstCatch==null)
-      return " \u00b7 none of these you can catch";
-    return " \u00b7 you can take the "+noun+" at ~"+
-      fmtMinOfDay(firstCatch);
+    return catchableSuffix(mins,n.reachMin,step.boardClockMin,
+      noun,planned);
   }
   if(n.live)
     return {html:pill("live","Live · "+n.mins.map(function(m){
@@ -4905,7 +4919,7 @@ function liveNoneReachingText(n,label,board){
     ", none reaching "+board+" in time \u2014 timetable estimate";
 }
 /* Card strip for a BRTS leg, from live ETAs when they exist. */
-function liveEtaStripHtml(base,board,alight,every){
+function liveEtaStripHtml(base,board,alight,every,reachMin,boardClockMin){
   if(!liveOk.brts)
     return '<b>Live BRTS feed unreachable</b> '+
       '<span class="strip-mut">BRTS '+esc(base)+' every ~'+every+
@@ -4914,7 +4928,9 @@ function liveEtaStripHtml(base,board,alight,every){
   if(etas.length)
     return '<b>Live · '+etaMinsText(etas)+
       ' min</b> <span class="strip-mut">next BRTS '+esc(base)+
-      ' at '+esc(board)+' · live GPS, approx</span>';
+      ' at '+esc(board)+' · live GPS, approx'+
+      esc(catchableSuffix(etas.slice(0,3).map(function(e){
+        return e.etaMin}),reachMin,boardClockMin,"bus"))+'</span>';
   var n=liveOk.brts?routeBuses("brts",base).length:0;
   if(n)return '<span class="strip-mut">'+
     esc(liveNoneReachingText(n,"BRTS "+base,board))+
@@ -4938,6 +4954,8 @@ function liveEtaLine(base,board,alight,opts){
     text="\u25CF Live: next bus "+
       (norm(board).indexOf("domesticairport")>-1?"from ":"to ")+board+
       " in "+etaMinsText(etas)+" min (GPS approx)"+
+      catchableSuffix(etas.slice(0,3).map(function(e){
+        return e.etaMin}),opts.reachMin,opts.boardClockMin,"bus")+
       (opts.usedInPlan?" \u2014 this plan's timing uses that bus":"");
   else if(!liveOk.brts){
     text="Live BRTS "+base+" positions are unreachable right now";
@@ -4963,6 +4981,9 @@ function liveEtaLine(base,board,alight,opts){
     '" data-live-line="brts" data-board="'+esc(board)+
     '" data-alight="'+esc(alight)+
     '" data-used="'+(opts.usedInPlan?"1":"")+
+    '" data-reach="'+(opts.reachMin!=null?opts.reachMin:"")+
+    '" data-board-clock="'+
+      (opts.boardClockMin!=null?opts.boardClockMin:"")+
     '" data-extra-live="'+esc(opts.extraLive||"")+
     '" data-extra-none="'+esc(opts.extraNone||"")+
     '" aria-label="See BRTS '+esc(base)+' live buses on the Live tab">'+
@@ -4974,13 +4995,16 @@ function liveEtaLine(base,board,alight,opts){
    same none-reaching sentence as Steps, never a bare live count
    beside a gray Timetable chip. Without the stop list yet, no
    none-reaching claim is made — just the count + timetable note. */
-function amtsLiveLine(base,board,alight,routeCode,fullStops){
+function amtsLiveLine(base,board,alight,routeCode,fullStops,opts){
+  opts=opts||{};
   var etas=fullStops?amtsLiveEtas({fullStops:fullStops,board:board,
     alight:alight,routeCode:routeCode,liveBase:base}):[];
   var text,cls="live-on";
   if(etas.length)
     text="\u25CF Live: next bus to "+board+" in "+etaMinsText(etas)+
-      " min (GPS approx, beta)";
+      " min (GPS approx, beta)"+
+      catchableSuffix(etas.slice(0,3).map(function(e){
+        return e.etaMin}),opts.reachMin,opts.boardClockMin,"bus");
   else if(!liveOk.brts){
     text="Live AMTS "+base+" positions are unreachable right now";
     cls="small";
@@ -5009,6 +5033,9 @@ function amtsLiveLine(base,board,alight,routeCode,fullStops){
     '" data-live-line="amts" data-board="'+esc(board)+
     '" data-alight="'+esc(alight)+
     '" data-route-code="'+esc(routeCode||base)+
+    '" data-reach="'+(opts.reachMin!=null?opts.reachMin:"")+
+    '" data-board-clock="'+
+      (opts.boardClockMin!=null?opts.boardClockMin:"")+
     '" aria-label="See AMTS '+esc(base)+' live buses on the Live tab">'+
     esc(text)+' <span class="live-tap">See on Live map \u203A</span></button>';
 }
@@ -5022,7 +5049,11 @@ function updateLiveStrips(){
       alight=el.getAttribute("data-alight"),
       every=el.getAttribute("data-every");
     el.innerHTML=ICON.signal+"<span>"+
-      liveEtaStripHtml(base,board,alight,every)+"</span>";
+      liveEtaStripHtml(base,board,alight,every,
+        el.getAttribute("data-reach")===""?null
+          :Number(el.getAttribute("data-reach")),
+        el.getAttribute("data-board-clock")===""?null
+          :Number(el.getAttribute("data-board-clock")))+"</span>";
   });
   /* Next-three chips ride the same refresh: green while a fresh bus
      matches the first boarding leg, gray timetable otherwise. */
@@ -5056,6 +5087,10 @@ function updateLiveStrips(){
       alight=el.getAttribute("data-alight");
     if(kind==="brts")
       el.outerHTML=liveEtaLine(base,board,alight,{
+        reachMin:el.getAttribute("data-reach")===""?null
+          :Number(el.getAttribute("data-reach")),
+        boardClockMin:el.getAttribute("data-board-clock")===""?null
+          :Number(el.getAttribute("data-board-clock")),
         usedInPlan:el.getAttribute("data-used")==="1",
         extraLive:el.getAttribute("data-extra-live")||"",
         extraNone:el.getAttribute("data-extra-none")||""});
@@ -5067,7 +5102,11 @@ function updateLiveStrips(){
              x.board===board&&x.alight===alight)step=x});
       el.outerHTML=amtsLiveLine(base,board,alight,
         el.getAttribute("data-route-code")||base,
-        step?step.fullStops:null);
+        step?step.fullStops:null,{
+          reachMin:el.getAttribute("data-reach")===""?null
+            :Number(el.getAttribute("data-reach")),
+          boardClockMin:el.getAttribute("data-board-clock")===""?null
+            :Number(el.getAttribute("data-board-clock"))});
     }
   });
   /* And the Steps live-status text itself, unless the user is
@@ -7544,7 +7583,8 @@ function localStripHtml(legs){
   if(!l)return '<b>Walk the whole way</b> <span class="strip-mut">— no bus or train needed</span>';
   var board=' <span class="strip-mut">at '+esc(l.board)+'</span>';
   if(l.mode==="brts")
-    return liveEtaStripHtml(l.route.base,l.board,l.alight,l.route.every);
+    return liveEtaStripHtml(l.route.base,l.board,l.alight,l.route.every,
+      l.startClockMin,l.boardClockMin);
   if(l.mode==="ebus"&&l.route.gnluBus)
     return '<b>GMRC midday bus GNLU ↔ GIFT City</b>'+board+
       ' <span class="strip-mut">· every ~'+l.route.every+
@@ -7881,7 +7921,8 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
           :"")+
         guideHtml+
         amtsLiveLine(l.route.base,l.board,l.alight,l.route.id,
-          l.fullStops)+'</div></div>';
+          l.fullStops,{reachMin:l.startClockMin,
+            boardClockMin:l.boardClockMin})+'</div></div>';
     }
     var airportLeg=!!l.route.airport;
     var atAirport=norm(l.board).indexOf("domesticairport")>-1||
@@ -7902,6 +7943,7 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
         ' — check the bus board says Airport before boarding.</p>':"")+
       guideHtml+serviceWarnHtml(l.busChecks)+
       liveEtaLine(l.route.base,l.board,l.alight,{
+        reachMin:l.startClockMin,boardClockMin:l.boardClockMin,
         usedInPlan:!!l.liveUsed,
         extraLive:airportLeg?" (feed may not distinguish airport trips)":"",
         extraNone:airportLeg?" — airport buses appear in the GPS feed only sometimes":""})+
@@ -7919,7 +7961,9 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
     tradeoff:opts.tradeoff||"",strip:localStripHtml(legs),
     liveInfo:firstRide&&firstRide.mode==="brts"?
       {kind:"brts",base:firstRide.route.base,board:firstRide.board,
-       alight:firstRide.alight,every:firstRide.route.every}
+       alight:firstRide.alight,every:firstRide.route.every,
+       reachMin:firstRide.startClockMin,
+       boardClockMin:firstRide.boardClockMin}
       :firstRide&&firstRide.mode==="amts"&&firstRide.fullStops?
       {kind:"amts",base:firstRide.route.base,board:firstRide.board,
        alight:firstRide.alight,routeCode:firstRide.route.id,
@@ -8594,6 +8638,23 @@ function busPlanCard(opt,label,from,to,opts){
   if(lastBus&&lastBus.arrive_at){
     var am=parseClockMin(lastBus.arrive_at);
     if(am!=null)headerArrive=fmtMinOfDay(am+egressWalk);}
+  /* Reaching clock per bus leg (now + access/transfer walks and
+     earlier buses), so its live line can name the first bus the
+     rider can actually take, like the step pill does. */
+  var reachByIdx={},boardByIdx={};
+  (function(){
+    var cur=planNowMin();
+    (opt.legs||[]).forEach(function(leg,i){
+      if(leg.bus){
+        var bc=parseClockMin(leg.board_at);
+        if(bc!=null&&bc<planNowMin()-720)bc+=1440;
+        var ac=parseClockMin(leg.arrive_at);
+        if(ac!=null&&bc!=null&&ac<bc-720)ac+=1440;
+        reachByIdx[i]=cur;boardByIdx[i]=bc;
+        if(ac!=null)cur=ac;
+      }else if(leg.walk_min!=null)cur+=leg.walk_min;
+    });
+  })();
   var html=(opt.legs||[]).map(function(leg,legIdx){
     if(leg.walk_m!=null&&!leg.bus){
       /* even a sub-20 m end walk is shown: it is counted in the
@@ -8622,10 +8683,13 @@ function busPlanCard(opt,label,from,to,opts){
     if(kind==="amts"){
       var base=amtsRouteBase(leg.bus);
       liveNote=amtsLiveLine(base,leg.board,leg.alight,leg.bus,
-        leg._fullStops);
+        leg._fullStops,{reachMin:reachByIdx[legIdx],
+          boardClockMin:boardByIdx[legIdx]});
     }else if(kind==="brts"){
       var brtsBase=(leg.bus.match(/^\d+/)||[""])[0];
-      liveNote=liveEtaLine(brtsBase,leg.board,leg.alight);
+      liveNote=liveEtaLine(brtsBase,leg.board,leg.alight,{
+        reachMin:reachByIdx[legIdx],
+        boardClockMin:boardByIdx[legIdx]});
     }else if(kind==="ebus"){
       var stop=EBUS_STOPS[norm(leg.board)];
       liveNote=ebusLiveHtml(stop?stop.lat:null,stop?stop.lon:null,leg.board,leg.bus);
@@ -8644,6 +8708,9 @@ function busPlanCard(opt,label,from,to,opts){
   var rideM2=0;
   apiBusLegs(opt).forEach(function(l){rideM2+=apiLegRideM(l)});
   var firstBus=apiBusLegs(opt)[0],strip2="",liveInfo2=null;
+  var firstIdx=(opt.legs||[]).indexOf(firstBus),
+      firstReach=firstIdx>-1?reachByIdx[firstIdx]:null,
+      firstBoardClock=firstIdx>-1?boardByIdx[firstIdx]:null;
   if(firstBus){
     var fk=legKind(firstBus),fbase=busRouteBase(firstBus.bus,fk);
     var flabel=fk==="ebus"?"eBus "+firstBus.bus
@@ -8654,9 +8721,10 @@ function busPlanCard(opt,label,from,to,opts){
       var firstEvery=canonicalEvery(fk,firstBus.bus,firstBus.board,
         firstBus.alight,firstBus.towards,firstBus.every_min)||10;
       strip2=liveEtaStripHtml(fbase,firstBus.board,firstBus.alight,
-        firstEvery);
+        firstEvery,firstReach,firstBoardClock);
       liveInfo2={kind:"brts",base:fbase,board:firstBus.board,
-        alight:firstBus.alight,every:firstEvery};
+        alight:firstBus.alight,every:firstEvery,
+        reachMin:firstReach,boardClockMin:firstBoardClock};
     }else{
       if(fk==="amts"&&firstBus._fullStops)
         liveInfo2={kind:"amts",base:fbase,board:firstBus.board,
@@ -8668,7 +8736,9 @@ function busPlanCard(opt,label,from,to,opts){
         ?amtsLiveEtas({fullStops:firstBus._fullStops,
            board:firstBus.board,alight:firstBus.alight,
            routeCode:firstBus.bus,liveBase:fbase}):[];
-      strip2=fetas.length?'<b>\u25CF Live \u00B7 '+etaMinsText(fetas)+' min</b>'
+      strip2=fetas.length?'<b>\u25CF Live \u00B7 '+etaMinsText(fetas)+' min'+
+        esc(catchableSuffix(fetas.slice(0,3).map(function(e){
+          return e.etaMin}),firstReach,firstBoardClock,"bus"))+'</b>'
         :fn&&firstBus._fullStops?'<span class="strip-mut">'+
           esc(liveNoneReachingText(fn,flabel,firstBus.board))+'</span>'
         :fn?'<span class="strip-mut">'+fn+' bus'+(fn>1?'es':'')+' live on '+esc(flabel)+
@@ -10105,6 +10175,7 @@ function salvageBusCard(opt,from,to,wasMixed){
     }
     cursor={name:name,lat:lat,lon:lon};
   }
+  var firstReach3=null,firstBoard3=null;
   kept.forEach(function(leg){
     var kind=legKind(leg),bc=busStopCoord(leg.board,kind),ac=busStopCoord(leg.alight,kind);
     if(bc)walkTo(leg.board,bc.lat,bc.lon);
@@ -10114,6 +10185,8 @@ function salvageBusCard(opt,from,to,wasMixed){
     var legEvery0=canonicalEvery(kind,leg.bus,leg.board,leg.alight,
       leg.towards,leg.every_min);
     var wait0=legEvery0?legEvery0/2:5;
+    if(firstReach3==null){firstReach3=cursorClock;
+      firstBoard3=cursorClock+wait0}
     total+=ride+wait0;
     var pill=kind==="ebus"?'<span class="pill ebus">eBus</span>'
       :'<span class="pill brts">BRTS '+esc((leg.bus.match(/^\d+/)||[""])[0])+"</span>";
@@ -10128,7 +10201,8 @@ function salvageBusCard(opt,from,to,wasMixed){
       apiLegCheck(leg).warn+
       (kind==="ebus"?ebusLiveHtml(bc?bc.lat:null,bc?bc.lon:null,leg.board,leg.bus)
         :liveEtaLine((leg.bus.match(/^\d+/)||[""])[0],
-           leg.board,leg.alight))+
+           leg.board,leg.alight,{reachMin:cursorClock,
+             boardClockMin:cursorClock+wait0}))+
       "</div></div>";
     cursorClock+=wait0+ride;
     if(ac)cursor={name:leg.alight,lat:ac.lat,lon:ac.lon};
@@ -10157,7 +10231,8 @@ function salvageBusCard(opt,from,to,wasMixed){
         :' · bus part only — the walk to it was too long, auto instead')+'</span>',
     liveInfo:legKind(kept[0])==="brts"?
       {kind:"brts",base:busRouteBase(kept[0].bus,"brts"),
-       board:kept[0].board,alight:kept[0].alight,every:every}:null};
+       board:kept[0].board,alight:kept[0].alight,every:every,
+       reachMin:firstReach3,boardClockMin:firstBoard3}:null};
   kept.forEach(function(l){meta3.rideM+=apiLegRideM(l)});
   var fo3=followFromApi({legs:kept,total_min:Math.round(total)},
     from,to,apiSummary({legs:kept})+" · timetable");
@@ -14435,7 +14510,9 @@ function stepLiveHtml(s){
   if(s.mode==="brts"&&s.liveBase){
     var etas=liveBusEtas(s.liveBase,s.board,s.alight);
     if(etas.length)return '<span class="live-on">● Live: next bus '+
-      etaMinsText(etas)+' min</span> (GPS approx)';
+      etaMinsText(etas)+' min</span> (GPS approx)'+
+      esc(catchableSuffix(etas.slice(0,3).map(function(e){
+        return e.etaMin}),s.startClockMin,s.boardClockMin,"bus"));
     var n=liveOk.brts?routeBuses("brts",s.liveBase).length:0;
     var last=liveOk.brts?lastRouteBuses("brts",s.liveBase):[];
     if(n)return '<span class="none-reaching">'+
@@ -14448,7 +14525,9 @@ function stepLiveHtml(s){
   if(s.mode==="amts"&&s.liveBase){
     var aetas=amtsLiveEtas(s);
     if(aetas.length)return '<span class="live-on">● Live: next bus '+
-      etaMinsText(aetas)+' min</span> (GPS approx, beta)';
+      etaMinsText(aetas)+' min</span> (GPS approx, beta)'+
+      esc(catchableSuffix(aetas.slice(0,3).map(function(e){
+        return e.etaMin}),s.startClockMin,s.boardClockMin,"bus"));
     var an=liveOk.brts?routeBuses("amts",s.liveBase).length:0;
     var alast=liveOk.brts?lastRouteBuses("amts",s.liveBase):[];
     if(an)return '<span class="none-reaching">'+esc(s.fullStops
@@ -16378,7 +16457,11 @@ function openFollow(idx){
     (m.strip?'<div class="live-strip"'+(m.liveInfo&&m.liveInfo.kind!=="amts"?
       ' data-live-strip="'+esc(m.liveInfo.base)+'" data-board="'+
       esc(m.liveInfo.board)+'" data-alight="'+esc(m.liveInfo.alight)+
-      '" data-every="'+esc(m.liveInfo.every)+'"':"")+'>'+
+      '" data-every="'+esc(m.liveInfo.every)+
+      '" data-reach="'+(m.liveInfo.reachMin!=null
+        ?m.liveInfo.reachMin:"")+
+      '" data-board-clock="'+(m.liveInfo.boardClockMin!=null
+        ?m.liveInfo.boardClockMin:"")+'"':"")+'>'+
       ICON.signal+'<span>'+m.strip+'</span></div>':"");
   $("followSub").textContent=opt.from.name+" → "+opt.to.name+
     " · dotted = walk, solid = ride";
