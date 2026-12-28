@@ -1530,7 +1530,7 @@ details.fold .fold-title .ls-main{flex:1}
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations and track paths: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 6:20 am–11:00 pm both ends; Red APMC → Koteshwar Road 6:20 am–11:10 pm, Koteshwar Road → APMC 6:16 am–11:00 pm; Yellow Koteshwar Road → Mahatma Mandir 6:55 am–9:20 pm, Mahatma Mandir → Koteshwar Road 6:40 am–9:00 pm, last APMC → Mahatma Mandir ~8:45 pm; Violet GNLU → GIFT City 7:36 am–6:57 pm, last GIFT City → APMC ~7:13 pm, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18 am–4:06 pm, every ~12 min via PDEU per Moovit BUS-3, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; waits for Mahatma Mandir / GIFT City through trains use GMRC's listed departures (42 trains each way: 34 Mahatma Mandir + 8 GIFT City, all through Koteshwar Road, GIFT trains through GNLU too; other Red trains end at Koteshwar Road every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day as an average-wait estimate), ride times are estimates, and the ≈ fare on each card uses the checked slabs (25 Dec 2026): metro ₹5 to 2.5 km then +₹5 per 5 km to ₹40 on the along-track distance (so Paldi → Kalupur is ≈ ₹15 at ~7.6 km of track, not the 6.8 km straight-line sum), one fare across a metro interchange; BRTS/AMTS/eBus ₹5/10/15/20/25/30 at 3/5/8/14/20 km, a BRTS-to-BRTS change inside the same station is one through ticket on the combined distance (airport BRTS ₹50 flat is always its own ticket), and Details shows the per-ticket breakdown (e.g. BRTS ₹5 + Metro ₹15); GSRTC estimated by distance within its ₹25–50 range by bus type — the ticket window/conductor fare wins if it differs — GMRC lists the through trains at anchor stations (APMC, Old High Court, Motera Stadium, Koteshwar Road, GNLU, Infocity, Sachivalaya, Mahatma Mandir / GIFT City) — intermediate boarding clocks are interpolated between anchors, and there are no live trains. <a href="https://www.gujaratmetrorail.com/ahmedabad/wp-content/uploads/2026/04/Tentative-TT-18.05.26.pdf" target="_blank" rel="noopener">GMRC Ahmedabad–Gandhinagar timetable (18 May 2026) ↗</a>. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS and AMTS stops west of the tracks (Kalupur Railway Station, Kalupur Terminus and Kalupur AMTS stops included) the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; a short median-corridor hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 10:45 pm from the terminus, short workings earlier; that last bus still reaches late stops afterwards — e.g. the last 101 at Andhjan Mandal is ~11:56 pm, the 10:45 pm RTO Circle bus on its circular trip; airport 15 last 10:45 pm from Terminal 1 / 10:10 pm from ISKCON, 18 last 10:45 pm, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 6:00 am–9:45 pm), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~11:41 pm, Ahmedabad → Gandhinagar last ~9:10 pm), and AMTS timetable legs checked against an approximate 5:15 am–11:59 pm boarding window. If the reclaim.city lookup is unreachable, AMTS options are planned from a built-in copy of its open timetable (feed 23 Nov 2026) and labelled “built-in timetable”, and a BRTS/eBus timetable option is shown even when the metro is faster — a search never loses its bus options just because live GPS is down. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC is timetable estimate only, no live GPS in this site's feed: Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) frequent (~15–20 min daytime), 50–70 min; GSRTC AC Electric (Krishnanagar ↔ Pathikashram) via Indira Bridge / Koba Circle / Gh-0/1/2 approx hourly 5:00 am–10:00 pm (placard codes like E-03 or E-07, no published online timetable); GIFT City electric buses (Narol / Shantipura / Sarkhej / Paldi / Pathikashram) at the listed departures in GIFT City's Aug 2025 GSRTC timetable PDF, none on Sundays or 2nd/4th Saturdays, intermediate times estimated from stop order; fare ≈ ₹25–50 by distance and bus type. The reclaim.city India_GTFS GSRTC feed is town-level intercity only and has no local Krishnanagar/Gh-road/GIFT City stops.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 6:20 am–11:00 pm both ends; Red APMC → Koteshwar Road 6:20 am–11:10 pm, Koteshwar Road → APMC 6:16 am–11:00 pm; Yellow Koteshwar Road → Mahatma Mandir 6:55 am–9:20 pm, Mahatma Mandir → Koteshwar Road 6:40 am–9:00 pm, last APMC → Mahatma Mandir ~8:45 pm; Violet GNLU → GIFT City 7:36 am–6:57 pm, last GIFT City → APMC ~7:13 pm, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18 am–4:06 pm, every ~12 min via PDEU per Moovit BUS-3, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; waits for Mahatma Mandir / GIFT City through trains use GMRC's listed departures (42 trains each way: 34 Mahatma Mandir + 8 GIFT City, all through Koteshwar Road, GIFT trains through GNLU too; other Red trains end at Koteshwar Road every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day as an average-wait estimate), ride times are estimates, and the ≈ fare on each card uses the checked slabs (25 Dec 2026): metro ₹5 to 2.5 km then +₹5 per 5 km to ₹40 on the along-track distance (so Paldi → Kalupur is ≈ ₹15 at ~7.6 km of track, not the 6.8 km straight-line sum), one fare across a metro interchange; BRTS/AMTS/eBus ₹5/10/15/20/25/30 at 3/5/8/14/20 km, a BRTS-to-BRTS change inside the same station is one through ticket on the combined distance (airport BRTS ₹50 flat is always its own ticket), and Details shows the per-ticket breakdown (e.g. BRTS ₹5 + Metro ₹15); GSRTC estimated by distance within its ₹25–50 range by bus type — the ticket window/conductor fare wins if it differs — GMRC lists the through trains at anchor stations (APMC, Old High Court, Motera Stadium, Koteshwar Road, GNLU, Infocity, Sachivalaya, Mahatma Mandir / GIFT City) — intermediate boarding clocks are interpolated between anchors, and there are no live trains. <a href="https://www.gujaratmetrorail.com/ahmedabad/wp-content/uploads/2026/04/Tentative-TT-18.05.26.pdf" target="_blank" rel="noopener">GMRC Ahmedabad–Gandhinagar timetable (18 May 2026) ↗</a>. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS and AMTS stops west of the tracks (Kalupur Railway Station, Kalupur Terminus and Kalupur AMTS stops included) the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; BRTS legs follow the BRTS corridor lanes themselves where OpenStreetMap maps them (the median busway, not the carriageway beside it) and the road where it does not — the SG Highway side and Akhbarnagar–RTO stretch are not mapped as corridor yet — a short hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 10:45 pm from the terminus, short workings earlier; that last bus still reaches late stops afterwards — e.g. the last 101 at Andhjan Mandal is ~11:56 pm, the 10:45 pm RTO Circle bus on its circular trip; airport 15 last 10:45 pm from Terminal 1 / 10:10 pm from ISKCON, 18 last 10:45 pm, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 6:00 am–9:45 pm), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~11:41 pm, Ahmedabad → Gandhinagar last ~9:10 pm), and AMTS timetable legs checked against an approximate 5:15 am–11:59 pm boarding window. If the reclaim.city lookup is unreachable, AMTS options are planned from a built-in copy of its open timetable (feed 23 Nov 2026) and labelled “built-in timetable”, and a BRTS/eBus timetable option is shown even when the metro is faster — a search never loses its bus options just because live GPS is down. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC is timetable estimate only, no live GPS in this site's feed: Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) frequent (~15–20 min daytime), 50–70 min; GSRTC AC Electric (Krishnanagar ↔ Pathikashram) via Indira Bridge / Koba Circle / Gh-0/1/2 approx hourly 5:00 am–10:00 pm (placard codes like E-03 or E-07, no published online timetable); GIFT City electric buses (Narol / Shantipura / Sarkhej / Paldi / Pathikashram) at the listed departures in GIFT City's Aug 2025 GSRTC timetable PDF, none on Sundays or 2nd/4th Saturdays, intermediate times estimated from stop order; fare ≈ ₹25–50 by distance and bus type. The reclaim.city India_GTFS GSRTC feed is town-level intercity only and has no local Krishnanagar/Gh-road/GIFT City stops.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -1720,6 +1720,268 @@ var METRO_TRACK={
   [23.15552,72.65956],[23.15445,72.66269],[23.15233,72.67094],[23.15173,72.67287],[23.15156,72.67363],[23.1502,72.68301],
   [23.15031,72.6837],[23.15063,72.68414],[23.15337,72.68552]]
 };
+/* Janmarg BRTS corridor lanes, from OpenStreetMap (fetched
+   28 Dec 2026; OSM base 28 Dec 2026): every way named "BRTS
+   Route" / "BRTS Station" plus highway=busway/bus_guideway
+   in Ahmedabad, as [oneway, lat,lon, lat,lon, ...]. The
+   median busway is access=no/psv=yes, so road routers cannot
+   use it and drew BRTS legs on the parallel carriageway;
+   corridorHop below routes a BRTS leg along these lanes
+   instead, falling back to the road where OSM has not mapped
+   the corridor (SG Highway side, Akhbarnagar-RTO, airport). */
+var BRTS_CORRIDOR=[
+[0,23.00258,72.59348,23.0025,72.59345,23.00219,72.59336,23.00185,72.59326,23.00114,72.59319,23.00044,72.59319,22.99985,72.59322,22.99952,72.59319],
+[1,23.00221,72.59191,23.00237,72.59247,23.00249,72.59302,23.00253,72.5933],
+[0,23.00221,72.59191,23.00185,72.59036,23.0017,72.58967],
+[1,23.00253,72.5933,23.00244,72.59305,23.00229,72.59241,23.00221,72.59191],
+[1,23.00004,72.58329,22.9999,72.58311,22.99972,72.5828,22.9996,72.58252],
+[1,22.9996,72.58252,22.99978,72.58275,22.99997,72.58307,23.00004,72.58329],
+[0,23.00004,72.58329,23.00011,72.58342,23.00035,72.58382,23.00059,72.58429,23.00076,72.58462,23.0009,72.58493,23.00099,72.58522,23.00107,72.5856,23.00128,72.58655,23.0013,72.58661,23.00131,72.58667,23.00132,72.58671],
+[1,23.00132,72.58671,23.0014,72.58693,23.00153,72.58744,23.00155,72.58787],
+[0,23.00155,72.58787,23.00157,72.58828,23.00156,72.58903],
+[1,22.99704,72.57849,22.99696,72.57843,22.99681,72.57821,22.99656,72.57766,22.99634,72.57707,22.99629,72.5767],
+[1,22.99629,72.5767,22.99641,72.57705,22.99661,72.57758,22.99676,72.578,22.99686,72.57818,22.99704,72.57849],
+[1,23.00155,72.58787,23.00147,72.58745,23.00134,72.58696,23.00132,72.58671],
+[0,22.99629,72.5767,22.9962,72.57604,22.99608,72.57558,22.99603,72.57453,22.99604,72.57287,22.99603,72.57248,22.99599,72.57224,22.99572,72.57104],
+[1,22.9955,72.57941,22.99587,72.57922,22.99637,72.57899,22.99686,72.57882,22.99696,72.57881],
+[1,22.99696,72.57881,22.99689,72.57888,22.99642,72.57904,22.99589,72.57929,22.9955,72.57941],
+[1,22.99091,72.58219,22.99132,72.58182,22.99176,72.58144,22.99208,72.58121],
+[0,22.99208,72.58121,22.99257,72.58079,22.99284,72.58064,22.99293,72.58059,22.99385,72.58016,22.99494,72.57967,22.9955,72.57941],
+[0,22.99091,72.58219,22.99065,72.58237,22.99051,72.58247,22.99004,72.58267,22.98993,72.58271,22.98969,72.58272,22.98957,72.5827,22.98946,72.58268,22.98927,72.58263,22.98858,72.58235,22.98843,72.58231,22.98831,72.5823,22.98818,72.58231,22.98735,72.58244,22.98699,72.58251],
+[1,22.99208,72.58121,22.99182,72.58149,22.99128,72.58194,22.99091,72.58219],
+[1,22.98699,72.58251,22.98666,72.58262,22.98641,72.58268,22.98606,72.58272],
+[1,22.98606,72.58272,22.98638,72.58261,22.98664,72.58254,22.98699,72.58251],
+[1,22.97583,72.6012,22.97595,72.6015,22.976,72.60161,22.97602,72.60167,22.97607,72.60185,22.97612,72.60198,22.97624,72.60234,22.97636,72.60269,22.97646,72.60305],
+[1,22.97423,72.59598,22.97405,72.59558,22.97396,72.5953,22.97388,72.59502,22.97376,72.5945],
+[1,22.97837,72.60935,22.9785,72.60987,22.97856,72.61017,22.97865,72.61062,22.97868,72.61072],
+[1,22.97861,72.61074,22.9786,72.61072],
+[1,22.97628,72.587,22.97655,72.58688,22.97707,72.58667,22.97746,72.58654],
+[1,22.97376,72.5945,22.97396,72.59499,22.97405,72.59525,22.97414,72.59555,22.97423,72.59598],
+[1,22.98351,72.62352,22.98369,72.62373,22.98404,72.62415,22.98433,72.62451],
+[0,22.97305,72.59029,22.97312,72.59107,22.97321,72.59196,22.9733,72.59265,22.97341,72.59322,22.97358,72.5939,22.97376,72.5945],
+[1,22.97305,72.59029,22.97296,72.58987,22.97293,72.58937,22.9729,72.58898],
+[1,22.97646,72.60305,22.97628,72.60267,22.97618,72.60238,22.97602,72.60188,22.97596,72.6017,22.97593,72.60161,22.97591,72.60152,22.97583,72.6012],
+[1,22.9729,72.58898,22.97299,72.58927,22.97304,72.58985,22.97305,72.59029],
+[1,22.9786,72.61072,22.97858,72.61062,22.97849,72.61019,22.97844,72.60987,22.97837,72.60935],
+[0,22.97837,72.60935,22.97824,72.60876,22.97812,72.60823,22.97795,72.60744,22.9778,72.60694,22.97767,72.60656,22.9775,72.60607,22.97696,72.60448,22.97666,72.60365,22.97646,72.60305],
+[0,22.97289,72.58871,22.9729,72.58898],
+[1,22.98269,72.5855,22.98241,72.58566,22.98193,72.58584,22.98159,72.5859],
+[0,22.98606,72.58272,22.98593,72.58276,22.98574,72.58281,22.98556,72.58287,22.9854,72.58294,22.98512,72.5831,22.98422,72.58381,22.98411,72.58392,22.98342,72.58477,22.983,72.58527,22.9828,72.58543,22.98269,72.5855],
+[0,22.98159,72.5859,22.98101,72.58599,22.98079,72.586,22.97942,72.58589,22.97932,72.58589,22.97922,72.5859,22.97904,72.58592,22.97886,72.58595,22.97871,72.586,22.97802,72.58629,22.97746,72.58654],
+[1,22.98159,72.5859,22.98189,72.58577,22.9824,72.58558,22.98269,72.5855],
+[0,22.97583,72.6012,22.9756,72.60042,22.97528,72.59939,22.97497,72.59841,22.97447,72.59678,22.97423,72.59598],
+[0,22.97628,72.587,22.97585,72.58718,22.97375,72.58802,22.97364,72.58806,22.97326,72.5883],
+[1,22.97746,72.58654,22.9771,72.58675,22.97658,72.58694,22.97628,72.587],
+[1,22.98134,72.61919,22.98028,72.61671,22.98,72.61605,22.97989,72.61574,22.97965,72.6151,22.97954,72.61477,22.97945,72.61443,22.97929,72.61376,22.97893,72.61218,22.97877,72.61148],
+[1,22.9815,72.61942,22.98258,72.62192,22.98287,72.62258],
+[1,22.97872,72.61095,22.97873,72.61099],
+[1,22.98287,72.62258,22.98302,72.62282,22.98313,72.623,22.98323,72.62316,22.98351,72.62352],
+[1,22.98433,72.62451,22.984,72.6242,22.98364,72.62379,22.98349,72.62358],
+[1,22.98349,72.62358,22.9832,72.62318,22.98311,72.62304,22.98299,72.62285,22.98283,72.6226],
+[0,22.98433,72.62451,22.98457,72.62476],
+[1,22.98751,72.62785,22.9879,72.62823,22.98815,72.62858],
+[1,22.98856,72.62897,22.98881,72.6292,22.98922,72.62962,22.98952,72.62994],
+[1,22.98746,72.6279,22.98701,72.62741,22.98676,72.6271],
+[1,22.98676,72.6271,22.98705,72.62736,22.98751,72.62785],
+[1,23.00123,72.63587,23.00077,72.63575,23.00028,72.6356,22.99986,72.63542],
+[1,22.98952,72.62994,22.98918,72.62968,22.98876,72.62926,22.98856,72.62897],
+[0,22.98856,72.62897,22.98835,72.62876,22.98824,72.62865,22.98815,72.62858],
+[1,22.98815,72.62858,22.98746,72.6279],
+[1,22.99558,72.63401,22.99592,72.63409,22.99643,72.63425,22.99678,72.6344],
+[1,22.99086,72.63135,22.9911,72.63152,22.99134,72.63173,22.99137,72.63176,22.99157,72.63193,22.99183,72.63215],
+[0,22.99086,72.63135,22.99031,72.63076,22.98952,72.62994],
+[1,22.99678,72.6344,22.99641,72.63432,22.9959,72.63415,22.99558,72.63401],
+[0,22.99986,72.63542,22.99966,72.63534,22.99915,72.63517,22.99863,72.63501,22.99788,72.63477,22.99678,72.6344],
+[0,23.00123,72.63587,23.00274,72.63637,23.00372,72.6367],
+[0,22.99558,72.63401,22.99548,72.63398,22.99505,72.63384,22.99411,72.63349,22.99331,72.63312,22.99291,72.6329,22.99272,72.63279,22.9924,72.63258,22.99183,72.63215],
+[1,22.99986,72.63542,23.0003,72.63553,23.00081,72.63569,23.00123,72.63587],
+[1,22.99183,72.63215,22.99152,72.63197,22.9913,72.63179,22.99106,72.63158,22.99086,72.63135],
+[0,23.00529,72.63721,23.00498,72.63706,23.00494,72.63704,23.00482,72.637],
+[1,23.00479,72.63708,23.0041,72.63686,23.00372,72.6367],
+[1,23.01422,72.63846,23.01391,72.63852,23.01337,72.63852,23.01302,72.63847],
+[0,23.00865,72.63833,23.00893,72.6384,23.00919,72.63845,23.00963,72.63849,23.0122,72.63848,23.01302,72.63847],
+[1,23.00865,72.63833,23.0083,72.63824,23.00784,72.63809,23.0076,72.63798],
+[1,23.0076,72.63798,23.00787,72.63803,23.00833,72.63818,23.00865,72.63833],
+[0,23.00479,72.63708,23.00491,72.63713,23.00496,72.63714,23.00529,72.63721],
+[1,23.01302,72.63847,23.01338,72.63842,23.01391,72.63842,23.01422,72.63846],
+[1,23.00372,72.6367,23.00413,72.63678,23.00482,72.637],
+[0,23.00529,72.63721,23.00651,72.63762,23.00735,72.6379,23.00748,72.63794,23.0076,72.63798],
+[1,23.04488,72.6409,23.04539,72.64092,23.04609,72.64101,23.04627,72.64108],
+[1,23.03754,72.64017,23.03712,72.64012,23.03678,72.64005,23.03648,72.63996],
+[0,23.04054,72.64048,23.03951,72.64038,23.03894,72.64033,23.0388,72.64031,23.03793,72.64023,23.03754,72.64017],
+[1,23.02699,72.63875,23.02716,72.63873,23.02785,72.6388,23.02827,72.63886],
+[1,23.06068,72.64302,23.06009,72.64301,23.05954,72.64296,23.05905,72.64288],
+[1,23.04189,72.64062,23.04145,72.64062,23.04093,72.64056,23.04054,72.64048],
+[1,23.02827,72.63886,23.02784,72.63887,23.02715,72.6388,23.02699,72.63875],
+[0,23.04189,72.64062,23.04238,72.64068,23.04288,72.64072,23.04399,72.64081,23.04488,72.6409],
+[1,23.04627,72.64108,23.04608,72.64112,23.04537,72.64101,23.04488,72.6409],
+[1,23.04054,72.64048,23.04093,72.64048,23.04146,72.64054,23.04189,72.64062],
+[1,23.03648,72.63996,23.03679,72.63998,23.03714,72.64005,23.03754,72.64017],
+[1,23.06367,72.64295,23.06408,72.64293,23.06445,72.64294],
+[0,23.05905,72.64288,23.05847,72.64281,23.05704,72.64267,23.05662,72.64263,23.05652,72.64263,23.05641,72.64262,23.0557,72.64254],
+[1,23.06445,72.64301,23.06406,72.64299,23.06367,72.64295],
+[0,23.06068,72.64302,23.06151,72.64312,23.06215,72.64312,23.06263,72.64308,23.06321,72.64299,23.06367,72.64295],
+[1,23.0557,72.64254,23.05522,72.64252,23.05468,72.64247,23.05425,72.64239],
+[1,23.05425,72.64239,23.05468,72.64241,23.05522,72.64246,23.0557,72.64254],
+[1,23.06469,72.64304,23.0646,72.64302,23.06445,72.64301],
+[1,23.05086,72.64176,23.05095,72.64174,23.05172,72.64188,23.05204,72.64198],
+[1,23.05204,72.64198,23.05165,72.64194,23.05096,72.64182,23.05086,72.64176],
+[1,23.06445,72.64294,23.06461,72.64292,23.06468,72.64291],
+[0,23.05086,72.64176,23.05079,72.64174,23.05056,72.64171,23.05001,72.64163,23.04831,72.64135,23.04706,72.64119,23.04627,72.64108],
+[1,23.05905,72.64288,23.05954,72.64288,23.06008,72.64293,23.06068,72.64302],
+[0,23.05425,72.64239,23.05389,72.64235,23.05329,72.64227,23.05274,72.64214,23.05204,72.64198],
+[0,22.99747,72.57918,22.99783,72.57977,22.99835,72.58059,22.99871,72.58117,22.99896,72.58157,22.9993,72.58206,22.99941,72.58223,22.9996,72.58252],
+[1,22.99518,72.56731,22.99522,72.56788,22.99526,72.56839,22.99527,72.56863],
+[1,22.99529,72.56916,22.99549,72.5699,22.99561,72.57043,22.99572,72.57104],
+[1,22.99572,72.57104,22.99554,72.57044,22.99541,72.56991,22.99529,72.56916],
+[1,22.99527,72.56863,22.99523,72.56838,22.99518,72.56791,22.9951,72.56731],
+[0,22.99529,72.56916,22.99527,72.56863],
+[1,22.99927,72.55907,22.99904,72.55972,22.9989,72.56007,22.99877,72.56045],
+[0,23.00026,72.55738,23.00076,72.55682,23.00194,72.55569,23.00284,72.55479,23.00297,72.55467,23.00317,72.55445],
+[1,23.00026,72.55738,23.00013,72.55758,23.00006,72.55769,22.99991,72.55793,22.99963,72.55837,22.99927,72.55907],
+[1,22.99927,72.55907,22.99959,72.55833,22.99986,72.55786,23.00002,72.55764,23.0001,72.55755,23.00026,72.55738],
+[1,22.9987,72.56042,22.99886,72.56005,22.99899,72.55971,22.99927,72.55907],
+[1,23.00481,72.55262,23.00498,72.5525,23.00549,72.55201,23.00574,72.55181],
+[1,23.00415,72.55355,23.00394,72.55369,23.00355,72.55411,23.00317,72.55445],
+[1,23.02136,72.54322,23.02152,72.54314,23.02181,72.54301],
+[1,23.01767,72.54421,23.01772,72.54416,23.01806,72.54406,23.01859,72.54394,23.0189,72.54391],
+[1,23.01635,72.5445,23.01614,72.54457,23.01599,72.5446,23.01579,72.54465,23.0156,72.5447],
+[0,23.02136,72.54322,23.02079,72.54338,23.02004,72.54361,23.01968,72.54371,23.01917,72.54383,23.0189,72.54391],
+[1,23.01558,72.54464,23.01581,72.54459,23.01614,72.54452,23.01635,72.5445],
+[1,23.00783,72.54972,23.0079,72.54959,23.00801,72.54947,23.00881,72.54869],
+[0,23.00574,72.55181,23.00633,72.55126,23.00664,72.55094,23.00703,72.55051,23.00744,72.55011,23.00774,72.54982,23.00783,72.54972],
+[1,23.0189,72.54391,23.0186,72.54401,23.0181,72.54414,23.01793,72.54418,23.01775,72.54422,23.01767,72.54421],
+[1,23.00908,72.5485,23.00902,72.54853,23.00898,72.54856,23.00895,72.54859,23.00886,72.54869],
+[1,23.00574,72.55181,23.00552,72.55206,23.00505,72.55255,23.00491,72.55275],
+[1,23.00317,72.55445,23.0035,72.55406,23.0039,72.55363,23.00407,72.55339],
+[1,23.00886,72.54869,23.00853,72.54903,23.00844,72.54913,23.00805,72.54952,23.00795,72.54963,23.00783,72.54972],
+[0,23.01767,72.54421,23.01749,72.54425,23.01741,72.54427,23.01727,72.5443,23.01705,72.54434,23.01653,72.54446,23.01635,72.5445],
+[1,23.02183,72.54308,23.0216,72.54316,23.02136,72.54322],
+[1,23.00881,72.54869,23.00893,72.54856,23.009,72.54845,23.00904,72.54836],
+[1,23.02237,72.54235,23.02245,72.5422,23.02248,72.54204,23.0225,72.54145,23.02254,72.54083],
+[0,23.02325,72.53539,23.02344,72.53458,23.02352,72.53418,23.02361,72.53384,23.02371,72.53356,23.02387,72.53322,23.02404,72.53288,23.02415,72.53267,23.02423,72.53245,23.02429,72.53211],
+[1,23.02254,72.54083,23.02257,72.54145,23.02255,72.54202,23.02256,72.54246],
+[1,23.02429,72.53211,23.02427,72.53159,23.02427,72.53156,23.02428,72.531,23.02428,72.53098],
+[0,23.02254,72.54083,23.02253,72.54038,23.02254,72.54018,23.02254,72.53985,23.0226,72.53923,23.02264,72.53879,23.02274,72.53791,23.02284,72.53733],
+[1,23.02434,72.53098,23.02433,72.53155,23.02429,72.53211],
+[0,23.05329,72.54687,23.05319,72.54689,23.0529,72.54686,23.05253,72.54681,23.05225,72.54676,23.05205,72.54669],
+[1,23.02325,72.53539,23.02312,72.53605,23.023,72.53664,23.02284,72.53733],
+[1,23.02284,72.53733,23.02293,72.53661,23.02305,72.53603,23.02325,72.53539],
+[1,23.02428,72.53098,23.0243,72.53042,23.02432,72.53032,23.02438,72.53027,23.02441,72.53027,23.02447,72.53027],
+[0,23.02918,72.53207,23.02953,72.53224,23.03002,72.53254,23.03047,72.53286],
+[0,23.02918,72.53207,23.02879,72.53188,23.02826,72.53164,23.02817,72.5316,23.02782,72.53146,23.02667,72.53103,23.02549,72.53053,23.02505,72.53036,23.02479,72.53029,23.02461,72.53026,23.02447,72.53027],
+[1,23.02447,72.53027,23.02441,72.53033,23.02437,72.53038,23.02435,72.53043,23.02434,72.53098],
+[1,23.03897,72.53822,23.03946,72.53842,23.03975,72.53855,23.03997,72.53865,23.04049,72.53896],
+[0,23.05329,72.54687,23.05353,72.54692,23.05362,72.54694,23.05392,72.54706,23.05437,72.54733,23.05501,72.5477,23.0557,72.54812,23.05649,72.54862,23.05697,72.54892],
+[0,23.04859,72.54457,23.04813,72.5442,23.04721,72.5435,23.04679,72.54323,23.04615,72.54283],
+[0,23.04518,72.54222,23.04538,72.54231,23.04555,72.54242,23.04584,72.5426,23.04615,72.54283],
+[0,23.03047,72.53286,23.03,72.5326,23.02952,72.53231,23.02918,72.53207],
+[0,23.0498,72.54554,23.04938,72.54523,23.04894,72.54488,23.04859,72.54457],
+[1,23.03536,72.53641,23.03486,72.53617,23.03426,72.53586,23.03412,72.53573],
+[1,23.03412,72.53573,23.03431,72.53581,23.03489,72.53611,23.03536,72.53641],
+[0,23.05205,72.54669,23.05182,72.54661,23.0511,72.54631,23.05045,72.54597,23.0498,72.54554],
+[0,23.03412,72.53573,23.03409,72.53571,23.03399,72.53563,23.03373,72.5354,23.03244,72.53429,23.03183,72.53374,23.0316,72.53356,23.03126,72.53335,23.03047,72.53286],
+[1,23.04049,72.53896,23.03993,72.53873,23.03971,72.53863,23.03943,72.5385,23.03897,72.53822],
+[0,23.04615,72.54283,23.04582,72.54264,23.04555,72.54247,23.04535,72.54234,23.04518,72.54222],
+[0,23.03897,72.53822,23.03853,72.538,23.03751,72.53751,23.03686,72.53717,23.03607,72.53678,23.03568,72.53659,23.03536,72.53641],
+[0,23.05205,72.54669,23.05227,72.54669,23.0526,72.54675,23.0532,72.54683,23.05329,72.54687],
+[0,23.04859,72.54457,23.04898,72.54484,23.04941,72.54518,23.0498,72.54554],
+[0,23.04518,72.54222,23.04512,72.54218,23.0435,72.5411,23.04263,72.54045,23.04168,72.53971,23.04115,72.53933,23.04079,72.53911,23.04049,72.53896],
+[0,23.06431,72.55553,23.06452,72.55582,23.06487,72.5564,23.06505,72.55676],
+[1,23.06566,72.55796,23.06542,72.55742],
+[0,23.06505,72.55676,23.06528,72.55715,23.06542,72.55742],
+[1,23.05697,72.54892,23.05741,72.54916,23.05785,72.54945,23.05826,72.54978],
+[0,23.06274,72.55361,23.06328,72.55425,23.06368,72.5547,23.06392,72.55501,23.06413,72.55528,23.06431,72.55553],
+[1,23.06542,72.55742,23.06573,72.5579],
+[0,23.05826,72.54978,23.05966,72.55074,23.05984,72.55088,23.06008,72.5511,23.06029,72.55126,23.06091,72.55173,23.06107,72.55185,23.0614,72.55213,23.06176,72.55247,23.06182,72.55253],
+[1,23.05826,72.54978,23.05781,72.54952,23.05736,72.54923,23.05697,72.54892],
+[0,22.9949,72.61144,22.99489,72.6117,22.99486,72.61204],
+[0,22.99486,72.61204,22.99483,72.61264,22.99484,72.61283,22.99489,72.61286,22.99498,72.61286,22.99508,72.61281,22.99586,72.61246,22.99663,72.6121,22.99691,72.61198,22.99706,72.61189,22.99713,72.61182],
+[0,22.99978,72.60078,22.99992,72.60067,23.00019,72.6005],
+[0,22.99514,72.60536,22.99514,72.60538,22.99516,72.60567,22.99517,72.60625,22.99518,72.60672,22.99517,72.60777,22.99515,72.60831,22.99512,72.61001,22.99511,72.61028,22.99506,72.61052,22.99496,72.61097,22.99492,72.61126,22.9949,72.61144],
+[0,22.9955,72.5988,22.99546,72.59906,22.99541,72.59942],
+[0,22.99541,72.59942,22.99535,72.59995,22.99533,72.60021,22.99519,72.60407,22.99518,72.60416,22.99516,72.60452],
+[0,23.00346,72.5989,23.0036,72.59881,23.00366,72.59874,23.00367,72.59871,23.00372,72.59858,23.00371,72.59839,23.00364,72.59806,23.00362,72.59796,23.00361,72.59789,23.00355,72.59766,23.00349,72.59739,23.00342,72.59708,23.00338,72.59692,23.00337,72.59686,23.00333,72.59668,23.00322,72.59626,23.00315,72.59596,23.00311,72.5958,23.00305,72.59558,23.00301,72.59541,23.003,72.59536,23.00281,72.5945,23.00274,72.59418,23.00259,72.59354,23.00258,72.59348,23.00257,72.59343,23.00253,72.5933],
+[0,22.99724,72.60617,22.99724,72.60583,22.99725,72.60551,22.99727,72.60522,22.9973,72.60484,22.99732,72.60468,22.99735,72.6045,22.99741,72.60417,22.99745,72.60403,22.99748,72.60394,22.9975,72.60386,22.99761,72.60357,22.99777,72.60324,22.99792,72.60292,22.99811,72.60253,22.99826,72.60228,22.99843,72.60201,22.9986,72.60177,22.99879,72.60156,22.99895,72.60139,22.99905,72.60128,22.99909,72.60126,22.99918,72.60117,22.99949,72.60095,22.99978,72.60078],
+[0,22.99952,72.59319,22.99909,72.59322,22.99888,72.59323],
+[0,22.99516,72.60452,22.99514,72.6051,22.99514,72.60515,22.99514,72.60518,22.99514,72.60536],
+[0,23.00283,72.59915,23.00293,72.59911,23.00303,72.59908,23.00318,72.59902,23.00346,72.5989],
+[0,22.99724,72.60677,22.99724,72.60643,22.99724,72.60617],
+[0,22.99888,72.59323,22.99841,72.59327,22.99837,72.59331,22.99829,72.59346,22.99617,72.59618,22.99609,72.59632,22.99605,72.59641,22.99603,72.59648,22.99582,72.59734,22.99577,72.5976,22.99567,72.59815,22.99562,72.59835,22.9955,72.5988],
+[0,23.00019,72.6005,23.00057,72.60027,23.00091,72.60006,23.00108,72.59995,23.00113,72.59992,23.00152,72.59972,23.00155,72.5997,23.00176,72.59959,23.00198,72.59949,23.0021,72.59944,23.00238,72.59932,23.00248,72.59928,23.00268,72.59919,23.00283,72.59915],
+[0,22.99828,72.61104,22.99829,72.61101,22.99825,72.61093,22.99808,72.61061,22.99799,72.61042,22.99789,72.61023,22.99775,72.60989,22.99757,72.60943,22.99745,72.60905,22.99739,72.60879,22.99733,72.60847,22.99728,72.60816,22.99725,72.60797,22.99722,72.60765,22.99721,72.60735,22.99722,72.60709,22.99724,72.60677],
+[1,22.97865,72.61094,22.97861,72.61074],
+[1,22.97868,72.61074,22.97872,72.61095],
+[1,22.97868,72.61072,22.97868,72.61074],
+[1,22.97877,72.61148,22.97866,72.61098],
+[1,23.06557,72.57172,23.06581,72.57169,23.06606,72.57167,23.06662,72.57166,23.0669,72.57168],
+[0,23.06557,72.57172,23.06527,72.57173,23.06489,72.57172,23.06386,72.57172,23.06364,72.57171,23.06316,72.5717,23.06283,72.5717,23.06275,72.5717,23.06248,72.57171],
+[0,23.06088,72.57171,23.06006,72.57172,23.0597,72.57171,23.05879,72.57169,23.05843,72.57167,23.05754,72.57168],
+[1,23.05754,72.57168,23.05719,72.57172,23.05664,72.57174],
+[1,23.04905,72.58232,23.04886,72.5824,23.04874,72.58243,23.04844,72.58245,23.04818,72.58241],
+[1,23.04446,72.58397,23.04475,72.58379,23.04517,72.58362,23.04545,72.58353],
+[0,23.05143,72.58115,23.05118,72.58125,23.05045,72.58163,23.05002,72.58186,23.04944,72.58221,23.04932,72.58226,23.04915,72.5823,23.04905,72.58232],
+[1,23.04545,72.58353,23.04518,72.58368,23.04477,72.58386,23.04446,72.58397],
+[0,23.04818,72.58241,23.04805,72.58243,23.04789,72.58248,23.04767,72.58256,23.04718,72.58276,23.04629,72.58318,23.04545,72.58353],
+[1,23.0413,72.5854,23.04146,72.58528,23.04199,72.58506,23.04217,72.58503],
+[1,23.04818,72.58241,23.04844,72.58235,23.04873,72.58233,23.04885,72.58233,23.04905,72.58232],
+[1,23.03969,72.58617,23.03951,72.58627],
+[0,23.0413,72.5854,23.04106,72.58549,23.0404,72.58582,23.03969,72.58617],
+[1,23.0395,72.58615,23.03969,72.58617],
+[1,23.04217,72.58503,23.04202,72.58512,23.04148,72.58535,23.0413,72.5854],
+[0,23.04217,72.58503,23.04267,72.5848,23.04371,72.58432,23.04433,72.58402,23.04446,72.58397],
+[1,23.06681,72.57174,23.06663,72.57174,23.06607,72.57175,23.06583,72.57175,23.06557,72.57172],
+[1,23.05664,72.57166,23.05719,72.57165,23.05754,72.57168],
+[0,22.98457,72.62476,22.98482,72.62505],
+[0,22.98482,72.62505,22.98527,72.62554,22.98615,72.62644,22.98676,72.6271],
+[1,22.98146,72.61944,22.98134,72.61919],
+[1,22.98139,72.61916,22.9815,72.61942],
+[1,22.98283,72.6226,22.98254,72.62194,22.98146,72.61944],
+[1,22.97882,72.61146,22.979,72.61227,22.97933,72.61369,22.97956,72.61463,22.97961,72.61484,22.97969,72.61506,22.98004,72.61602,22.98139,72.61916],
+[0,22.99747,72.6115,22.99733,72.61156,22.99713,72.61182,22.99706,72.61189,22.99691,72.61198,22.99663,72.6121,22.99586,72.61246,22.99508,72.61281,22.99498,72.61286,22.99489,72.61286,22.99484,72.61283,22.99483,72.61264,22.99486,72.61204,22.99489,72.6117,22.9949,72.61144,22.99492,72.61126,22.99496,72.61097,22.99506,72.61052,22.99511,72.61028,22.99512,72.61001,22.99517,72.60777,22.99518,72.60672,22.99516,72.60567,22.99514,72.60538,22.99514,72.60536,22.99514,72.60518,22.99514,72.60515,22.99514,72.6051],
+[0,22.9978,72.61138,22.99829,72.61114,22.99833,72.61103,22.99801,72.61041,22.99791,72.61023,22.99761,72.60947,22.99753,72.60922,22.9973,72.60819,22.99729,72.6081,22.99725,72.60768,22.99723,72.6074,22.99723,72.60721,22.99725,72.60677,22.99725,72.60643,22.99733,72.60512,22.99734,72.60481,22.99734,72.6047,22.99735,72.60464,22.99735,72.6045,22.99742,72.60417,22.99749,72.60391,22.9975,72.6039,22.99751,72.60386,22.99761,72.60362,22.99789,72.603,22.99827,72.60227,22.99856,72.60185],
+[0,22.99727,72.57886,22.99735,72.57897,22.99747,72.57918],
+[0,22.99704,72.57849,22.9971,72.57859,22.99717,72.57868],
+[1,22.97866,72.61098,22.97865,72.61094],
+[1,22.97873,72.61099,22.97882,72.61146],
+[0,22.99799,72.61042,22.99829,72.61101,22.99828,72.61104,22.99826,72.61108,22.99779,72.61131,22.99747,72.6115],
+[1,23.12234,72.58258,23.12245,72.58258,23.12262,72.58263,23.12327,72.5828,23.12347,72.58286,23.12353,72.5829],
+[1,23.1091,72.5849,23.10897,72.58497,23.10795,72.58529,23.10783,72.58532,23.10764,72.58536],
+[0,23.09896,72.58808,23.10068,72.58756,23.10235,72.58702],
+[1,23.08554,72.59205,23.08564,72.59199,23.08575,72.59195,23.08629,72.59177,23.08653,72.59169,23.08663,72.59171],
+[1,23.13014,72.58492,23.13002,72.58481,23.12973,72.58468,23.12953,72.58461,23.12896,72.58441,23.12877,72.58433,23.12863,72.58427],
+[0,23.12353,72.5829,23.1237,72.58295,23.12398,72.58303,23.12459,72.58319,23.12534,72.58339,23.12586,72.58352,23.12641,72.58366,23.12676,72.58375,23.1271,72.58385,23.12795,72.58407,23.12851,72.58423,23.12863,72.58427],
+[1,23.1128,72.58375,23.11269,72.5838,23.11258,72.58385,23.11243,72.5839,23.11199,72.58403,23.11186,72.58408,23.11169,72.58412,23.11153,72.58414],
+[1,23.11763,72.58227,23.11773,72.5822,23.11779,72.58217,23.11796,72.58212,23.11806,72.58209,23.11814,72.58207,23.11822,72.58206,23.11826,72.58206,23.11835,72.58208],
+[0,23.09259,72.58996,23.09278,72.58991,23.095,72.5893,23.09614,72.58895,23.09685,72.58873],
+[0,23.11707,72.58248,23.11723,72.58242,23.11746,72.58234,23.11763,72.58227],
+[0,23.1128,72.58375,23.11429,72.5833,23.11524,72.58303,23.11531,72.58301,23.11592,72.58282],
+[1,23.09136,72.59028,23.09152,72.59021,23.09226,72.59002,23.09259,72.58996],
+[1,23.11707,72.58248,23.11696,72.58254,23.11681,72.5826,23.11664,72.58265,23.11618,72.58278,23.11606,72.58281,23.11592,72.58282],
+[0,23.11835,72.58208,23.11852,72.58207,23.11879,72.58207,23.11945,72.58203,23.11959,72.58205,23.12001,72.58211,23.12076,72.58227,23.12142,72.5824,23.12199,72.58251,23.12216,72.58254,23.12227,72.58257,23.12234,72.58258],
+[1,23.09844,72.58814,23.09854,72.58816,23.09862,72.58816,23.09871,72.58815,23.09896,72.58808],
+[1,23.10764,72.58536,23.1078,72.58528,23.10812,72.58517,23.10854,72.58503,23.10896,72.58492,23.1091,72.5849],
+[1,23.09259,72.58996,23.09238,72.59005,23.09148,72.59028,23.09136,72.59028],
+[0,23.10418,72.58643,23.10462,72.58629,23.10561,72.58599,23.10723,72.5855,23.10764,72.58536],
+[1,23.11153,72.58414,23.11164,72.58408,23.11176,72.58404,23.11191,72.58399,23.11242,72.58383,23.11255,72.58379,23.11268,72.58376,23.1128,72.58375],
+[1,23.11592,72.58282,23.11602,72.58277,23.11616,72.58272,23.1163,72.58268,23.11675,72.58255,23.11688,72.58252,23.11707,72.58248],
+[1,23.12863,72.58427,23.12877,72.58428,23.12882,72.58429,23.12892,72.58432,23.12909,72.58438,23.12951,72.58453,23.13007,72.58474,23.13029,72.58475],
+[0,23.1091,72.5849,23.10918,72.58488,23.11153,72.58414],
+[0,23.08663,72.59171,23.0868,72.59166,23.08752,72.59143,23.08864,72.5911,23.08872,72.59107,23.08905,72.59096,23.09009,72.59066,23.09021,72.59062,23.09092,72.59039,23.09136,72.59028],
+[1,23.11835,72.58208,23.11827,72.58211,23.11817,72.58212,23.1181,72.58214,23.11797,72.58217,23.11783,72.58222,23.11773,72.58225,23.11763,72.58227],
+[1,23.08663,72.59171,23.08654,72.59175,23.08631,72.59184,23.08577,72.59202,23.08566,72.59204,23.08554,72.59205],
+[1,23.09896,72.58808,23.09871,72.58818,23.09863,72.58821,23.09857,72.58825,23.09853,72.58829,23.0985,72.58832],
+[1,23.09685,72.58873,23.09713,72.58861,23.09807,72.58833],
+[1,23.08211,72.59317,23.082,72.59323,23.08177,72.59331,23.08133,72.59344,23.08114,72.5935,23.08098,72.59355,23.08087,72.59356],
+[1,23.09809,72.58839,23.09715,72.58868,23.09685,72.58873],
+[1,23.12353,72.5829,23.12346,72.58291,23.12332,72.58288],
+[1,23.10418,72.58643,23.10399,72.58652,23.10383,72.58658,23.10317,72.5868,23.10246,72.58702,23.10235,72.58702],
+[1,23.10235,72.58702,23.10244,72.58696,23.10381,72.58652,23.10398,72.58647,23.10418,72.58643],
+[0,23.08211,72.59317,23.08288,72.59293,23.08345,72.59274,23.08382,72.59261,23.0844,72.59242,23.08509,72.59221,23.08541,72.5921,23.08554,72.59205],
+[0,23.07907,72.59468,23.07941,72.59446,23.07967,72.59428,23.08001,72.59406,23.08024,72.59391,23.08046,72.59378,23.08062,72.59368,23.08076,72.59361,23.08087,72.59356],
+[1,23.07732,72.59504,23.07749,72.59521,23.07768,72.59527,23.07792,72.59528,23.07811,72.59527,23.07828,72.59517,23.07843,72.59506,23.07887,72.59477,23.07899,72.5947,23.07907,72.59468],
+[1,23.07907,72.59468,23.07901,72.59475,23.07876,72.59493,23.07848,72.59513,23.07829,72.59526,23.07815,72.59533,23.07793,72.59537,23.07779,72.59538,23.07745,72.59534],
+[1,23.08087,72.59356,23.08097,72.59351,23.08112,72.59345,23.08125,72.59341,23.08199,72.59317,23.08211,72.59317]];
 /* ---------- data: BRTS stations (coords from reclaim.city stops data) ---------- */
 var BRTS_STATIONS=[
  ["RTO Circle",23.06835,72.58108],["Ranip Cross Road",23.06766,72.57572],["Bhavsar Hostel",23.06761,72.56877],
@@ -12321,7 +12583,10 @@ function routeWalkSegmentInner(seg){
      highway) accepts the longer road path, because there the
      chord is certainly wrong.
    Metro legs are not road-routed either: they are drawn along the
-   actual track from OpenStreetMap (METRO_TRACK above). Geometry
+   actual track from OpenStreetMap (METRO_TRACK above), and BRTS
+   legs along the mapped BRTS corridor lanes (BRTS_CORRIDOR /
+   corridorHop below) — the busway is access=no in OSM, so a road
+   router can only ever draw beside it. Geometry
    only: ride times/distances stay the timetable's. Cached in
    memory per stop list; nothing is stored. */
 var roadRouteCache={};
@@ -12475,6 +12740,231 @@ function routeRoadStops(stopPts,costing){
   roadRouteCache[key]=promise;
   return promise;
 }
+/* ---------- BRTS legs follow the BRTS corridor itself ----------
+   The median busway is mapped in OpenStreetMap as its own ways
+   ("BRTS Route" / "BRTS Station", access=no, psv=yes), which no
+   road router may use — Valhalla/OSRM therefore drew every BRTS
+   leg on the parallel carriageway beside the corridor (28 Dec
+   2026 screenshot, zoomed in at Ranip). So a BRTS hop is routed
+   on the corridor graph baked in above (BRTS_CORRIDOR), like a
+   metro leg on METRO_TRACK: snap both stops to the nearest
+   corridor edge, shortest path between them. OSM maps the
+   corridor in pieces (station throats, junction gaps, the whole
+   SG Highway / Akhbarnagar-RTO stretch unmapped), so:
+   - wrong-way travel on a oneway corridor edge costs 3x and
+     hopping between corridor pieces within 80 m costs +60 m:
+     the right lane wins where the graph is connected, a gap
+     still bridges where it is not, and the drawn line stays on
+     a corridor lane either way;
+   - a hop with no plausible corridor path (either stop >150 m
+     from a mapped lane, or the path much longer than the
+     stop-to-stop distance) falls back to the road routing
+     below for that stretch — there the bus really is in mixed
+     traffic, or the lane simply is not mapped yet.
+   Geometry only, as with road routing: times stay the
+   timetable's. */
+var brtsCorridorGraph=null;
+function corridorGraph(){
+  if(brtsCorridorGraph)return brtsCorridorGraph;
+  var edges=[],adj={},pts={};
+  function key(p){return p[0].toFixed(5)+","+p[1].toFixed(5)}
+  function addEdge(a,b,cost){
+    var ak=key(a),bk=key(b);
+    pts[ak]=a;pts[bk]=b;
+    (adj[ak]=adj[ak]||[]).push({to:bk,cost:cost});
+  }
+  BRTS_CORRIDOR.forEach(function(w){
+    var ow=w[0]===1,prev=null;
+    for(var i=1;i+1<w.length;i+=2){
+      var p=[w[i],w[i+1]];
+      if(prev){
+        var d=hav(prev[0],prev[1],p[0],p[1]);
+        edges.push({a:prev,b:p,ow:ow});
+        addEdge(prev,p,d);
+        addEdge(p,prev,ow?d*3:d);
+      }
+      prev=p;
+    }
+  });
+  /* bridge the gaps between mapped pieces (junctions, station
+     throats): nodes within 80 m join at +60 m, so a bridge is
+     used only when the corridor itself does not connect */
+  var cell=0.0008,grid={},keys=Object.keys(pts);
+  keys.forEach(function(k){
+    var p=pts[k],g=Math.floor(p[0]/cell)+","+Math.floor(p[1]/cell);
+    (grid[g]=grid[g]||[]).push(k);
+  });
+  keys.forEach(function(k){
+    var p=pts[k],ci=Math.floor(p[0]/cell),cj=Math.floor(p[1]/cell);
+    for(var di=-1;di<=1;di++)for(var dj=-1;dj<=1;dj++){
+      (grid[(ci+di)+","+(cj+dj)]||[]).forEach(function(k2){
+        if(k2<=k)return;
+        var q=pts[k2],d=hav(p[0],p[1],q[0],q[1]);
+        if(d<=80){addEdge(p,q,d+60);addEdge(q,p,d+60)}
+      });
+    }
+  });
+  brtsCorridorGraph={edges:edges,adj:adj,pts:pts,key:key};
+  return brtsCorridorGraph;
+}
+/* Nearest corridor edge to a stop: projection point, position
+   along the edge, and how far the stop sits from the lane. */
+function corridorSnap(g,p){
+  var best=null;
+  for(var i=0;i<g.edges.length;i++){
+    var e=g.edges[i];
+    if(Math.abs(e.a[0]-p[0])>0.004&&Math.abs(e.b[0]-p[0])>0.004)
+      continue;
+    if(Math.abs(e.a[1]-p[1])>0.004&&Math.abs(e.b[1]-p[1])>0.004)
+      continue;
+    var kx=111320*Math.cos(p[0]*Math.PI/180),ky=110540;
+    var ax=(e.a[1]-p[1])*kx,ay=(e.a[0]-p[0])*ky;
+    var dx=(e.b[1]-e.a[1])*kx,dy=(e.b[0]-e.a[0])*ky;
+    var L2=dx*dx+dy*dy;
+    var t=L2?Math.max(0,Math.min(1,-(ax*dx+ay*dy)/L2)):0;
+    var q=[e.a[0]+(e.b[0]-e.a[0])*t,e.a[1]+(e.b[1]-e.a[1])*t];
+    var d=hav(p[0],p[1],q[0],q[1]);
+    if(!best||d<best.d)best={d:d,e:e,t:t,q:q};
+  }
+  return best;
+}
+/* Corridor path for one stop-to-stop hop, stop pins included at
+   both ends, or null when the corridor cannot carry this hop. */
+function corridorHop(a,b){
+  var g=corridorGraph();
+  var sa=corridorSnap(g,a),sb=corridorSnap(g,b);
+  if(!sa||!sb||sa.d>150||sb.d>150)return null;
+  var straight=hav(a[0],a[1],b[0],b[1]);
+  var pts=null;
+  if(sa.e===sb.e&&sb.t>=sa.t){
+    pts=[a,sa.q,sb.q,b];
+  }else{
+    var dist={},par={},heap=[];
+    function push(k,c,from){
+      if(dist[k]!=null&&dist[k]<=c)return;
+      dist[k]=c;par[k]=from;
+      heap.push([c,k]);
+      var i=heap.length-1;
+      while(i>0){var parI=(i-1)>>1;
+        if(heap[parI][0]<=heap[i][0])break;
+        var tmp=heap[parI];heap[parI]=heap[i];heap[i]=tmp;i=parI}
+    }
+    function pop(){
+      var top=heap[0],last=heap.pop();
+      if(heap.length){
+        heap[0]=last;var i=0;
+        for(;;){var l=2*i+1,r=l+1,m=i;
+          if(l<heap.length&&heap[l][0]<heap[m][0])m=l;
+          if(r<heap.length&&heap[r][0]<heap[m][0])m=r;
+          if(m===i)break;
+          var tmp=heap[m];heap[m]=heap[i];heap[i]=tmp;i=m}
+      }
+      return top;
+    }
+    var wa=hav(sa.e.a[0],sa.e.a[1],sa.e.b[0],sa.e.b[1]);
+    push(g.key(sa.e.b),(1-sa.t)*wa,null);
+    push(g.key(sa.e.a),sa.t*wa*(sa.e.ow?3:1),null);
+    while(heap.length){
+      var cur=pop();
+      if(cur[0]>dist[cur[1]])continue;
+      (g.adj[cur[1]]||[]).forEach(function(ed){
+        push(ed.to,cur[0]+ed.cost,cur[1])});
+    }
+    var wb=hav(sb.e.a[0],sb.e.a[1],sb.e.b[0],sb.e.b[1]);
+    var ends=[];
+    var ka=g.key(sb.e.a),kb=g.key(sb.e.b);
+    if(dist[ka]!=null)ends.push([dist[ka]+sb.t*wb,ka]);
+    if(dist[kb]!=null)
+      ends.push([dist[kb]+(1-sb.t)*wb*(sb.e.ow?3:1),kb]);
+    if(!ends.length)return null;
+    ends.sort(function(x,y){return x[0]-y[0]});
+    var rev=[],k=ends[0][1];
+    while(k){rev.push(g.pts[k]);k=par[k]}
+    pts=[a,sa.q].concat(rev.reverse(),[sb.q,b]);
+  }
+  /* dedupe, then judge the drawn length (not the penalised
+     Dijkstra cost): a corridor path much longer than the hop
+     is a detour round a mapping gap, not the bus's path */
+  var out=[];
+  pts.forEach(function(p){
+    var last=out[out.length-1];
+    if(!last||hav(last[0],last[1],p[0],p[1])>=2)out.push(p);
+  });
+  if(out.length<2)return null;
+  if(pathLenM(out)>Math.max(straight*1.35,straight+300))return null;
+  return out;
+}
+/* Route a BRTS stop list: corridor where OSM maps it, road
+   routing for the stretches it does not. Same result shape as
+   routeRoadStops. Cached in memory per stop list. */
+var brtsRouteCache={};
+function routeBrtsStops(stopPts){
+  var stops=[];
+  stopPts.forEach(function(p){
+    if(!p||p[0]==null||p[1]==null||isNaN(p[0])||isNaN(p[1]))return;
+    var prev=stops[stops.length-1];
+    if(prev&&hav(prev[0],prev[1],p[0],p[1])<15)return;
+    stops.push(p);
+  });
+  if(stops.length<2)
+    return Promise.resolve({pts:stopPts,routedHops:0,failedHops:1});
+  var key=roadKey(stops);
+  if(brtsRouteCache[key])return brtsRouteCache[key];
+  var hops=[];
+  for(var i=0;i<stops.length-1;i++)
+    hops.push(corridorHop(stops[i],stops[i+1]));
+  if(!hops.some(function(h){return h})){
+    /* no mapped corridor anywhere on this leg: plain road
+       routing, exactly as before */
+    brtsRouteCache[key]=routeRoadStops(stops,"bus");
+    return brtsRouteCache[key];
+  }
+  /* runs of hops the corridor cannot carry go to the road
+     router as one stretch, so it sees the whole gap */
+  var jobs=[],runStart=null;
+  function flushRun(endIdx){
+    if(runStart==null)return;
+    (function(from,to){
+      jobs.push(routeRoadStops(stops.slice(from,to+1),"bus")
+        .then(function(res){
+          return {from:from,to:to,res:res}}));
+    })(runStart,endIdx);
+    runStart=null;
+  }
+  hops.forEach(function(h,i){
+    if(h)flushRun(i);
+    else if(runStart==null)runStart=i;
+  });
+  flushRun(stops.length-1);
+  var promise=Promise.all(jobs).then(function(runs){
+    var roadByFrom={};
+    runs.forEach(function(r){roadByFrom[r.from]=r});
+    var pts=[stops[0]],routedHops=0,failedHops=0,i=0;
+    while(i<stops.length-1){
+      if(hops[i]){
+        routedHops++;
+        pts=pts.concat(hops[i].slice(1));
+        i++;
+      }else{
+        var r=roadByFrom[i];
+        routedHops+=r.res.routedHops;
+        failedHops+=r.res.failedHops;
+        pts=pts.concat(r.res.pts.slice(1));
+        i=r.to;
+      }
+    }
+    var thin=[pts[0]];
+    pts.forEach(function(p){
+      var last=thin[thin.length-1];
+      if(hav(last[0],last[1],p[0],p[1])>=7)thin.push(p);
+    });
+    var end=stops[stops.length-1];
+    if(thin[thin.length-1]!==end)thin.push(end);
+    return {pts:thin,routedHops:routedHops,failedHops:failedHops};
+  });
+  brtsRouteCache[key]=promise;
+  return promise;
+}
 /* Route one follow segment (bus or auto) along the road. The
    segment's pts start as its stop points; they are replaced by
    the road path. _roadFrom remembers which stop list the geometry
@@ -12485,8 +12975,10 @@ function routeRideSegment(seg){
   if(seg.roadRouted||seg.roadFailed)return Promise.resolve(seg);
   if(seg._roadPromise)return seg._roadPromise;
   var stopPts=seg.pts.slice(),from=roadKey(stopPts);
-  seg._roadPromise=routeRoadStops(stopPts,
-    seg.mode==="auto"?"auto":"bus").then(function(res){
+  seg._roadPromise=(seg.mode==="brts"
+    ?routeBrtsStops(stopPts)
+    :routeRoadStops(stopPts,
+      seg.mode==="auto"?"auto":"bus")).then(function(res){
     seg._roadPromise=null;
     /* superseded: enrichment replaced the stop list mid-routing */
     if(roadKey(seg.pts)!==from&&seg._roadFrom!==from)return seg;
@@ -14520,14 +15012,17 @@ function seqForLiveBrts(b,base){
   return best.seq;
 }
 /* Route the selected bus's full route along the road, stop to
-   stop; until that lands the stop-to-stop line shows faded, as a
-   placeholder rather than the path the bus takes. */
+   stop — a BRTS route along the BRTS corridor where OSM maps
+   it (routeBrtsStops); until that lands the stop-to-stop line
+   shows faded, as a placeholder rather than the path the bus
+   takes. */
 function routeSelBus(sel){
   if(!sel||!sel.stops||sel.stops.length<2||sel.roadPts||
      sel._roadPending)return;
   sel._roadPending=true;
   var stopPts=sel.stops.map(function(s){return [s.lat,s.lon]});
-  routeRoadStops(stopPts,"bus").then(function(res){
+  (sel.kind==="brts"?routeBrtsStops(stopPts)
+    :routeRoadStops(stopPts,"bus")).then(function(res){
     sel._roadPending=false;
     if(res.routedHops>0)sel.roadPts=res.pts;
     if(!followState||followState.selBus!==sel)return;
