@@ -3525,7 +3525,11 @@ function liveUrl(path){
    away, resets it. The result is a minimum ("hasn't moved in ~9 min")
    — it may have stopped before we first saw it. Persisted in
    localStorage so reopening the page keeps the clock, unless the bus
-   was unseen for >15 min (then continuity can't be claimed). */
+   was unseen for >15 min (then continuity can't be claimed — a bus
+   last seen stopped days ago and now moving gets no "moved again"
+   note at all). Durations are capped at 4 h: past that the exact
+   count is noise (a bus parked in a depot for days), so a stopped
+   bus reads "4+ h" and one that sets off reads "Back in service". */
 var stoppedTrack={},movedAgain={};
 try{stoppedTrack=JSON.parse(localStorage.getItem("stoppedTrack")||"{}")||{}}catch(e){stoppedTrack={}}
 function trackStopped(buses,kind){
@@ -3541,8 +3545,15 @@ function trackStopped(buses,kind){
   buses.forEach(function(b){
     var key=kind+":"+b.veh,rec=stoppedTrack[key];
     if(Number(b.spd)>0){
-      if(rec){ /* just set off again: say so briefly (90 s) */
-        movedAgain[key]={mins:Math.floor((now-rec.since)/60000),until:now+90000};
+      if(rec){
+        /* Just set off again: say so briefly (90 s) — but only if we
+           actually watched it stopped. A record last seen >15 min ago
+           (e.g. the page was closed for days) proves nothing about
+           the time in between, so no note rather than an absurd
+           "moved again after ~4354 min stopped". */
+        if(now-rec.seen<=15*60000)
+          movedAgain[key]={mins:Math.max(0,Math.floor((now-rec.since)/60000)),
+            until:now+90000};
         delete stoppedTrack[key];
       }
       return;
@@ -3558,12 +3569,21 @@ function trackStopped(buses,kind){
     if(now-stoppedTrack[k].seen>2*3600000)delete stoppedTrack[k];});
   try{localStorage.setItem("stoppedTrack",JSON.stringify(stoppedTrack))}catch(e){}
 }
+/* Stopped duration for display, capped at 4 h (null past the cap —
+   callers word that case themselves instead of printing minutes). */
+function stoppedDurText(mins){
+  if(mins<1)return "<1 min";
+  if(mins<60)return "~"+mins+" min";
+  if(mins>=240)return null;
+  var h=Math.floor(mins/60),m=mins%60;
+  return "~"+h+" h"+(m?" "+m+" min":"");
+}
 function stoppedText(b,kind){
   var rec=stoppedTrack[kind+":"+b.veh];
   var since=rec?rec.since:(Number(b.t||0)*1000||Date.now());
-  var mins=Math.floor((Date.now()-since)/60000);
-  return mins<1?"Stopped — hasn't moved in <1 min"
-    :"Stopped — hasn't moved in ~"+mins+" min";
+  var mins=Math.max(0,Math.floor((Date.now()-since)/60000));
+  var dur=stoppedDurText(mins);
+  return "Stopped — hasn't moved in "+(dur||"4+ h");
 }
 function busAgeS(b){return Date.now()/1000-Number(b&&b.t||0)}
 function isLastKnown(b){return busAgeS(b)>LIVE_MAX_AGE_S}
@@ -3576,8 +3596,11 @@ function busStatusText(b,kind){
   if(Number(b.spd)<=0)return stoppedText(b,kind);
   var m=movedAgain[kind+":"+b.veh];
   var speed=Math.round(b.spd)+" km/h";
-  if(m&&Date.now()<m.until)
-    return "Moved again after "+(m.mins<1?"<1 min":"~"+m.mins+" min")+" stopped · "+speed;
+  if(m&&Date.now()<m.until){
+    var dur=stoppedDurText(m.mins);
+    return dur?"Moved again after "+dur+" stopped · "+speed
+      :"Back in service · "+speed;
+  }
   return speed;
 }
 var liveOk={brts:false,ebus:false,amts:false};
