@@ -530,6 +530,10 @@ h1 .plus{color:var(--marigold)}
 /* Brief step in the sheet; tapping it (purple selected) drops the
    full detail down in place. */
 .step-brief-title{font-weight:750;color:var(--ink);line-height:1.35}
+/* "GIFT City / Mahatma Mandir" — either through train serves the
+   leg, so the pair is set italic (and full ink) to catch the eye
+   instead of naming only the planned pattern's terminus. */
+.either-train{font-style:italic;font-weight:750;color:var(--ink)}
 .step-brief-sub{display:block;color:var(--mut);font-size:.88rem;
   font-weight:550;line-height:1.45;margin-top:2px}
 .step-chip-row{display:flex;flex-wrap:wrap;margin-top:8px}
@@ -748,7 +752,7 @@ body.sheet-open #followView{visibility:visible}
 /* Next-three buses: one neat line under the step instruction in
    the right column — squeezed into the narrow left clock column
    it wrapped into a tall oval ("Timetable · ~34, ~55, ~76 / min"). */
-.follow-steps .step-chip-row{margin-top:6px;max-width:100%}
+.follow-steps .step-chip-row{margin-top:4px;max-width:100%}
 .follow-steps .live-chip{font-size:min(.71rem,2.55vw);line-height:1.3;
   white-space:normal;padding:3px 7px;gap:4px;max-width:100%}
 .follow-steps .live-chip svg{width:12px;height:12px}
@@ -4404,7 +4408,9 @@ function nextThree(step,fromNow){
       alight:step.alight,routeCode:step.routeCode,
       liveBase:step.liveBase||step.base});
   if(etas.length)
-    return {live:true,mins:etas.slice(0,3).map(function(e){
+    return {live:true,reachMin:step.startClockMin!=null
+        ?step.startClockMin:null,
+      mins:etas.slice(0,3).map(function(e){
       return e.etaMin})};
   var nowM=planNowMin();
   /* Listed departures (GMRC through trains, Blue/Red grids): the
@@ -4414,9 +4420,10 @@ function nextThree(step,fromNow){
      legs also carry destination segments (metroChipSegments) so a
      subset list never reads as the next train overall.
      displayDepartures is the listed bus list (18S/18E, GIFT City
-     electric, sparse eBus/GSRTC) carried for the step display
-     only — it is never fed back into retiming or walk sync, so no
-     calculation moves when the step pill changes anchor. */
+     electric, sparse eBus/GSRTC): the step pill quotes it from
+     now, and walk sync jumps a missed boarding to its next listed
+     departure (or expires past the last) — the pill's anchor
+     itself never moves a calculation. */
   var deps=step.departures&&step.departures.length?step.departures
     :(fromNow&&step.displayDepartures&&
       step.displayDepartures.length?step.displayDepartures:null);
@@ -4431,7 +4438,8 @@ function nextThree(step,fromNow){
          still the honest answer; only the 2nd/3rd are capped */
       .filter(function(d,i){return i===0||d-nowM<=180});
     if(!listed.length)return null;
-    return {live:false,
+    return {live:false,reachMin:step.startClockMin!=null
+        ?step.startClockMin:null,
       mins:listed.map(function(d){return d-nowM}),
       segments:step.departures&&step.departures.length
         ?metroChipSegments(step,listed,nowM,fromNow):null};
@@ -4496,7 +4504,8 @@ function nextThree(step,fromNow){
       t+=every;
     }
     if(!slots.length)return null;
-    return {live:false,mins:slots
+    return {live:false,reachMin:step.startClockMin!=null
+        ?step.startClockMin:null,mins:slots
       .filter(function(x,i){return i===0||x-nowM<=180})
       .map(function(x){return x-nowM})};
   }
@@ -4535,7 +4544,8 @@ function nextThree(step,fromNow){
     if(step.lastClockMin!=null&&at>step.lastClockMin+0.5)break;
     mins.push(first2+k*every);
   }
-  return {live:false,mins:mins};
+  return {live:false,reachMin:step.startClockMin!=null
+    ?step.startClockMin:null,mins:mins};
 }
 /* Returns the pill markup itself (one pill, or stacked gray
    pills for a multi-pattern metro leg — see metroChipSegments);
@@ -4554,29 +4564,50 @@ function nextThreeChipHtml(step,fromNow){
     return '<span class="live-chip '+cls+'">'+ICON.signal+
       "<span>"+text+"</span></span>";
   }
+  /* A step pill quotes the current next ones even when an earlier
+     bus/walk means the rider only reaches this stop later — say so
+     on the pill itself when a shown departure leaves before that
+     reaching time, above all when every shown one does (the last
+     train of that pattern, gone before the bus before it arrives).
+     The plan's own boarding clock beside the pill is unchanged and
+     never rides a too-early departure. */
+  function earlySuffix(mins){
+    if(n.reachMin==null)return "";
+    var nowM=planNowMin(),early=0;
+    mins.forEach(function(m){
+      if(nowM+m<n.reachMin-0.5)early++});
+    if(!early)return "";
+    return early>=mins.length?" (too early to catch)"
+      :early>1?" (first "+early+" too early)"
+      :" (first too early)";
+  }
   if(n.live)
     return {html:pill("live","Live · "+n.mins.map(function(m){
         return m<1?"&lt;1":String(Math.max(1,Math.round(m)))}).join(", ")
-      +" min"),
+      +" min"+earlySuffix(n.mins)),
       title:"Next live buses at "+(step.board||"boarding stop")+
         planSuffix};
   if(n.segments&&n.segments.length){
-    var stayOn=n.segments.filter(function(s){return !s.change})[0];
+    var stayOns=n.segments.filter(function(s){return !s.change});
+    var stayOn=stayOns[0];
+    var stayOnLabel=stayOns.length>1?METRO_EITHER_LABEL
+      :stayOn?stayOn.label:"";
     return {html:n.segments.map(function(s){
         return pill("tt",s.label+" "+s.mins.map(function(m){
           return "~"+Math.max(1,Math.round(m))}).join(", ")
-          +(s.change?" (change)":"")+" min");
+          +(s.change?" (change)":"")+" min"+earlySuffix(s.mins));
       }).join(""),
       title:"Next trains at "+(step.board||"boarding stop")+
         " by destination, timetable estimate"+planSuffix+
         (n.segments.some(function(s){return s.change})
           ?" — the (change) train needs a change and arrives "+
            "about the same time"+
-           (stayOn?"; take the "+stayOn.label+" train to stay on":"")
+           (stayOn?"; take the "+stayOnLabel+" train to stay on":"")
           :"")};
   }
   return {html:pill("tt","Timetable · "+n.mins.map(function(m){
-        return "~"+Math.max(1,Math.round(m))}).join(", ")+" min"),
+        return "~"+Math.max(1,Math.round(m))}).join(", ")+" min"+
+        earlySuffix(n.mins)),
     title:"Next buses/trains, timetable estimate at "+
       (step.board||"boarding stop")+planSuffix};
 }
@@ -5219,8 +5250,9 @@ function busBoarding(edge,arriveMin){
         var listed=result(dep-arriveMin,dep,firstDep+s,lastDep+s,
           i===0&&arriveMin<dep?"first":"normal",false,
           [[firstDep+s,lastDep+s]]);
-        /* display only (step pill's current next ones); not
-           check.departures, so retiming/walk-sync never see it */
+        /* step pill's current next ones, and the list walk sync
+           jumps to when a routed walk misses this departure; not
+           check.departures, so retiming never sees it */
         listed.displayDepartures=deps.map(function(d){
           return d+offset+s});
         return listed;
@@ -7145,6 +7177,50 @@ function directAutoCard(from,to,best){
    we show what we
    actually know: live buses on that route, or the headway, and where
    to board. Never invents a countdown the feed cannot support. */
+/* Northbound to GNLU or before, BOTH through patterns serve the
+   leg stay-on — they only part at GNLU (Ranip -> Tapovan Circle,
+   28 Dec 2026: the step said "towards Mahatma Mandir", board
+   ~4:40 pm, while a GIFT City train left Ranip ~4:29 pm and
+   reached Tapovan just the same). Naming only the planned
+   pattern's terminus reads as "wait for that one", so the
+   instruction names the pair — "GIFT City / Mahatma Mandir",
+   italic to catch the eye — and every clock behind it (planned
+   boarding, first/last, retiming after a live bus / anchored
+   AMTS leg, routed-walk shifts) is the earliest catchable train
+   of EITHER pattern, never a later one of the planned pattern
+   while an earlier other-pattern train was catchable after the
+   bus/walk before it. Past GNLU only one pattern reaches the
+   get-down station, so those legs keep their single terminus. */
+var METRO_PAST_GNLU=["raysan","randesan","dholakuvacircle",
+  "infocity","sector1","sector10a","sachivalaya","akshardham",
+  "junasachivalaya","sector16","sector24","mahatmamandir",
+  "pdeu","giftcity"];
+var METRO_EITHER_LABEL="GIFT City / Mahatma Mandir";
+function metroEitherThrough(x){
+  if(!x||x.mode!=="metro")return false;
+  if(x.pattern!=="mahatma"&&x.pattern!=="gift")return false;
+  var dir=x.dir||(x.towards==="APMC"?"rev":"fwd");
+  if(dir!=="fwd")return false;
+  return METRO_PAST_GNLU.indexOf(norm(x.board||""))<0&&
+    METRO_PAST_GNLU.indexOf(norm(x.alight||""))<0;
+}
+function metroEitherDeps(board){
+  var out=[];
+  ["mahatma","gift"].forEach(function(pat){
+    (metroPatternDepartures(pat,"fwd",board)||[])
+      .forEach(function(t,i){out.push({t:t,pat:pat,idx:i})});
+  });
+  return out.sort(function(a,b){return a.t-b.t});
+}
+function metroEitherHtml(){
+  return '<i class="either-train">'+METRO_EITHER_LABEL+"</i>";
+}
+/* A plain-text note carrying the pair label, with the label set
+   italic in the rendered HTML. */
+function metroEitherNoteHtml(note){
+  return esc(note).split(METRO_EITHER_LABEL)
+    .join(metroEitherHtml());
+}
 /* Small note in the expanded step / Details leg. The card shows
    both gray pills (Mahatma Mandir, Koteshwar Rd below it); this
    note, seen on expanding, says which to take: this (Mahatma
@@ -7165,7 +7241,8 @@ function metroPatternNote(l){
        earlier train only earns its own sentence when it really
        is catchable before this one from the boarding station. */
     bits.push("Take the "+
-      (l.pattern==="gift"?"GIFT City":"Mahatma Mandir")+
+      (metroEitherThrough(l)?METRO_EITHER_LABEL
+        :l.pattern==="gift"?"GIFT City":"Mahatma Mandir")+
       " train instead of the Koteshwar Rd one — stay on at "+
       l.throughAts.join(" and ")+", no change.");
     try{
@@ -7207,13 +7284,15 @@ function localStripHtml(legs){
   if(l.mode==="metro"){
     var chk=l.metroChecks&&l.metroChecks[0]?l.metroChecks[0]:null;
     var head=chk?chk.headway:null;
+    var either=metroEitherThrough(l);
     return '<b>'+esc((l.lines||[l.line]).map(function(L){
         return L.name}).join(" → "))+
-      ' metro towards '+esc(l.towards)+'</b>'+board+
+      ' metro towards '+(either?metroEitherHtml()
+        :esc(l.towards))+'</b>'+board+
       (chk&&chk.departures&&!chk.estimated
         ?' <span class="strip-mut">· '+(l.boardClockMin!=null
            ?fmtMinOfDay(l.boardClockMin)+" \u00b7 ":"")+
-         esc(l.towards)+' train</span>'
+         (either?"train":esc(l.towards)+' train')+'</span>'
         :chk&&chk.endsAtKoteshwar
         ?' <span class="strip-mut">· next train approx ~'+
          (l.boardClockMin!=null?fmtMinOfDay(l.boardClockMin):"")+
@@ -7297,7 +7376,7 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
   var html=legs.map(function(l,li){
     var start=t;
     var guide=li>0?transferGuidance(legs[li-1].mode,legs[li-1].alight,
-      l.mode,l.board,l.towards,
+      l.mode,l.board,metroEitherThrough(l)?METRO_EITHER_LABEL:l.towards,
       l.mode==="metro"?l.line.name+" metro"
       :l.mode==="brts"?"BRTS "+(l.route.airport?l.route.id:l.route.base)
       :l.mode==="ebus"?(l.route.gnluBus?"the GMRC midday bus":"eBus "+(l.route.code||l.route.id))
@@ -7323,8 +7402,14 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
           var c=(x.metroChecks&&x.metroChecks[0])||
             (x.busChecks&&x.busChecks[0])||null;
           return {wait:x.wait,mins:x.mins,check:c,
+            pattern:x.pattern,towards:x.towards,service:x.service,
             boardMin:c?c.boardMin:null,checkWait:c?c.wait:null,
-            depId:c?c.depId:null};});
+            depId:c?c.depId:null,
+            departures:c?c.departures:null,
+            checkPattern:c?c.pattern:null,
+            checkTowards:c?c.towards:null,
+            firstMin:c?c.firstMin:null,lastMin:c?c.lastMin:null,
+            kind:c?c.kind:null};});
         var ready=planNowMin()+start+
           Math.max(0,chosen.etaMin-start)+l.mins,ok=true;
         for(var di=li+1;di<legs.length&&ok;di++){
@@ -7336,10 +7421,22 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
           l.wait=Math.max(0,chosen.etaMin-start);
           l.liveUsed=chosen;
         }else legs.slice(li+1).forEach(function(x,xi){
+          /* restore the whole leg, pattern included: an
+             either-pattern metro leg may have switched GIFT City
+             <-> Mahatma Mandir while re-timing before a later
+             leg failed, and a switched pattern beside the old
+             boarding clock would name the wrong train */
           var s=saved[xi];
           x.wait=s.wait;x.mins=s.mins;
+          x.pattern=s.pattern;x.towards=s.towards;
+          x.service=s.service;
           if(s.check){s.check.boardMin=s.boardMin;
-            s.check.wait=s.checkWait;s.check.depId=s.depId}
+            s.check.wait=s.checkWait;s.check.depId=s.depId;
+            s.check.departures=s.departures;
+            s.check.pattern=s.checkPattern;
+            s.check.towards=s.checkTowards;
+            s.check.firstMin=s.firstMin;
+            s.check.lastMin=s.lastMin;s.check.kind=s.kind}
         });
       }
     }
@@ -7368,12 +7465,21 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
     }
     if(l.mode==="metro"){
       var checks=l.metroChecks||[];
+      var either=metroEitherThrough(l);
+      var eitherDeps=either?metroEitherDeps(l.board):[];
+      var eitherLast=eitherDeps.length
+        ?eitherDeps[eitherDeps.length-1].t:null;
       var tight=null;
       checks.forEach(function(c){
         if(c.lastMin!=null&&(!tight||c.lastMin-c.boardMin<tight.lastMin-tight.boardMin))
           tight=c;});
       var metroWarn="";
       checks.forEach(function(c){
+        /* either-pattern leg: the binding last train is the last
+           of EITHER pattern from here (below), not the planned
+           pattern's own last, and there is no midday gap while
+           the other pattern still runs */
+        if(either&&c.kind!=="first")return;
         if(c.kind==="first")
           metroWarn+='<p class="data-note">First '+esc(c.lineName)+' train from '+
             esc(c.boardName)+' is ~'+fmtMinOfDay(c.boardMin)+' — this plan waits for it.</p>';
@@ -7387,6 +7493,12 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
             esc(c.boardName)+' towards '+esc(c.towards)+' is ~'+fmtMinOfDay(c.lastMin)+
             ' — don\'t miss it; after that this metro leg does not run.</p>';
       });
+      if(either&&eitherLast!=null&&l.boardClockMin!=null&&
+         eitherLast-l.boardClockMin<=45)
+        metroWarn+='<p class="data-note">⚠ Last '+
+          metroEitherHtml()+' train from '+esc(l.board)+
+          ' is ~'+fmtMinOfDay(eitherLast)+
+          ' — don\'t miss it; after that this metro leg does not run.</p>';
       var head=checks.length?checks[0].headway:null;
       var listed=checks.length&&checks[0].departures&&
         !checks[0].estimated;
@@ -7398,20 +7510,26 @@ function itineraryCard(label,plan,fromPoint,toPoint,live,opts){
         '<p>Board <b>'+esc((l.lines||[l.line]).map(function(L){
             return L.name}).join(" → "))+' metro</b> at <b>'+
          esc(l.board)+'</b> towards '+
-         esc(l.towards)+(listed
-           ?' — next '+esc(l.towards)+' train '+boardAt
+         (either?metroEitherHtml():esc(l.towards))+(listed
+           ?' — next '+(either?metroEitherHtml()
+               :esc(l.towards))+' train '+boardAt
            :' — next train approx ~'+boardAt)+'</p>'+
         '<p>Get down at <b>'+esc(l.alight)+'</b> ~'+arriveAt+'</p>'+
         '<p class="small">'+l.stops+' stop'+(l.stops>1?'s':'')+' · ~'+Math.round(l.mins)+' min ride · '+
         'allow ~'+Math.round(l.wait)+' min wait'+
-        (listed?' ('+esc(l.towards)+' train)'
+        (listed?' ('+(either?metroEitherHtml()
+            :esc(l.towards))+' train)'
           :head?' ('+esc(l.towards)+' trains every ~'+head+
            ' min)':'')+
-        (tight&&norm(tight.boardName)===norm(l.board)
+        (either&&eitherLast!=null
+          ?' · last '+metroEitherHtml()+' train from here ~'+
+            fmtMinOfDay(eitherLast)
+          :tight&&norm(tight.boardName)===norm(l.board)
           ?' · last '+esc(l.towards)+' train from here ~'+
             fmtMinOfDay(tight.lastMin):'')+
         '</p>'+
-        (patternNote?'<p class="small">'+esc(patternNote)+'</p>':'')+
+        (patternNote?'<p class="small">'+
+          metroEitherNoteHtml(patternNote)+'</p>':'')+
         guideHtml+metroWarn+'</div></div>';
     }
     if(l.mode==="ebus"){
@@ -7914,6 +8032,7 @@ function apiLegWaits(opt){
     var arrive=apiClockMin(l.arrive_at,board!=null?board:ready);
     if(board==null||arrive==null)return;
     out.push({leg:l,wait:Math.max(0,board-ready),
+      board:board,ready:ready,
       ride:Math.max(0,arrive-board),dist:apiLegRideM(l)});
     ready=arrive;
   });
@@ -7960,8 +8079,14 @@ function apiOptionUsable(opt,from,to){
      no transfer wait over 90 min (a 100 min change dressed as a
      5 min first wait was passing as a normal plan) */
   var waits=apiLegWaits(opt);
-  for(var wi=0;wi<waits.length;wi++)
+  for(var wi=0;wi<waits.length;wi++){
     if(waits[wi].wait>(wi===0?150:90))return false;
+    /* a transfer bus/train that leaves before the earlier leg plus
+       the transfer walk reaches its stop cannot be caught — the
+       clamped zero wait above must not dress it up as a connection
+       (the first leg keeps its leave-earlier access anchoring) */
+    if(wi>0&&waits[wi].board<waits[wi].ready-2)return false;
+  }
   return true;
 }
 /* One headway figure per route/stop, whichever source built the
@@ -9128,11 +9253,58 @@ function retimeRideLeg(l,readyClock){
     :(l.busChecks||[]);
   var check=checks[0];
   if(!check)return true;
+  /* Onward checks on the same leg (the through train's last
+     departure at the junction it must still reach) bind too:
+     boarding later here shifts the junction arrival by the same
+     delta, and past that last onward departure the leg is gone
+     even when a later train still leaves this stop. */
+  function onwardOk(newBoard){
+    if(check.boardMin==null)return true;
+    var delta=newBoard-check.boardMin;
+    return checks.every(function(c){
+      return c===check||c.lastMin==null||c.boardMin==null||
+        c.boardMin+delta<=c.lastMin+0.5});
+  }
+  /* Either-pattern metro leg (alighting at/before GNLU): the
+     re-timed boarding is the earliest catchable GIFT City OR
+     Mahatma Mandir train after the new ready clock — a live bus
+     or anchored AMTS leg that gets the rider there earlier must
+     not leave them waiting for the planned pattern while the
+     other pattern's train leaves first, and one that gets them
+     there later must not kill the leg while the other pattern
+     still runs. The departure list itself proves the train
+     reaches the get-down station, so the planned pattern's
+     onward-junction check does not bind the other pattern. */
+  if(metroEitherThrough(l)){
+    var deps=metroEitherDeps(l.board);
+    for(var ei=0;ei<deps.length;ei++){
+      if(deps[ei].t<readyClock-0.01)continue;
+      var eWait=Math.max(0,deps[ei].t-readyClock);
+      if(eWait>75)return false;
+      l.pattern=deps[ei].pat;
+      l.towards=deps[ei].pat==="gift"?"GIFT City":"Mahatma Mandir";
+      l.service="metro:"+deps[ei].pat;
+      l.wait=eWait;check.wait=eWait;
+      check.boardMin=deps[ei].t;
+      check.pattern=deps[ei].pat;check.towards=l.towards;
+      check.departures=metroPatternDepartures(deps[ei].pat,
+        "fwd",l.board);
+      check.firstMin=deps[0].t;
+      check.lastMin=deps[deps.length-1].t;
+      check.kind=ei===0&&readyClock<deps[ei].t?"first":"normal";
+      check.depId=deps[ei].pat+"#"+deps[ei].idx;
+      var eTo=metroTrainTime("fwd",l.alight,check.depId);
+      if(eTo!=null&&eTo>check.boardMin)l.mins=eTo-check.boardMin;
+      return true;
+    }
+    return false; /* last either-pattern train has passed */
+  }
   if(check.departures&&check.departures.length){
     for(var i=0;i<check.departures.length;i++){
       if(check.departures[i]>=readyClock-0.01){
         var wait=Math.max(0,check.departures[i]-readyClock);
         if(wait>75)return false;
+        if(!onwardOk(check.departures[i]))return false;
         l.wait=wait;check.wait=wait;
         check.boardMin=check.departures[i];
         if(l.mode==="metro"&&(l.pattern==="mahatma"||
@@ -9149,6 +9321,7 @@ function retimeRideLeg(l,readyClock){
   }
   if(check.lastMin!=null&&
      readyClock+(l.wait||0)>check.lastMin+0.5)return false;
+  if(!onwardOk(readyClock+(l.wait||0)))return false;
   return true;
 }
 function reconcileMixedAmtsClocks(cand,anchors){
@@ -11521,8 +11694,16 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
     var vwStep=l.mode==="walk"?verifiedWalkInfo(l.boardLat,l.boardLon,
       l.alightLat,l.alightLon):null;
     var guide=li>0?transferGuidance(legs[li-1].mode,legs[li-1].alight,
-      l.mode,l.board,l.towards,followSvc(l.mode,l)):"";
+      l.mode,l.board,metroEitherThrough(l)?METRO_EITHER_LABEL:l.towards,
+      followSvc(l.mode,l)):"";
     var patternNote=l.mode==="metro"?metroPatternNote(l):"";
+    /* either-pattern step: first/last from here are the first /
+       last train of EITHER pattern that still reaches the
+       get-down station, not the planned pattern's own */
+    var eitherDeps=metroEitherThrough(l)?metroEitherDeps(l.board):null;
+    var eitherFirst=eitherDeps&&eitherDeps.length?eitherDeps[0].t:null;
+    var eitherLast=eitherDeps&&eitherDeps.length
+      ?eitherDeps[eitherDeps.length-1].t:null;
     var dirTexts=[];
     if(vwStep&&verifiedWalkNoteClose(vwStep,l.dist))
       dirTexts.push(verifiedWalkNoteClose(vwStep,l.dist));
@@ -11550,8 +11731,10 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
       alightClockMin:l.alightClockMin!=null?l.alightClockMin:null,
       startClockMin:l.startClockMin!=null?l.startClockMin:null,
       everyMin:every,
-      firstClockMin:check&&check.firstMin!=null?check.firstMin:null,
-      lastClockMin:lastClock,lastNote:lastNote,
+      firstClockMin:eitherFirst!=null?eitherFirst
+        :check&&check.firstMin!=null?check.firstMin:null,
+      lastClockMin:eitherLast!=null?eitherLast:lastClock,
+      lastNote:eitherLast!=null?"":lastNote,
       windows:check&&check.windows?check.windows:null,
       gnluBus:!!(l.route&&l.route.gnluBus),
       liveKind:l.mode==="brts"?"brts":l.mode==="ebus"?"ebus"
@@ -11566,8 +11749,15 @@ function followFromLocal(label,summary,plan,legs,from,to,totalMin){
          wait instead of shifting it off the trip grid. Its own
          flag, not _fixedClock: that also marks timetable steps
          whose dist is straight-line for ride-km purposes, while a
-         local leg's dist is already the stop-to-stop path */
-      _anchoredClock:!!(check&&(check.anchored||check.departures)),
+         local leg's dist is already the stop-to-stop path.
+         Listed-departure bus legs (18S/18E, sparse eBus/GSRTC,
+         whose list rides in displayDepartures) and first-bus
+         waits are anchored too: a routed walk that grows past
+         their boarding jumps to the next listed departure — or
+         expires past the last one — instead of sliding the
+         board/get-down clocks off the timetable. */
+      _anchoredClock:!!(check&&(check.anchored||check.departures||
+        check.displayDepartures||check.kind==="first")),
       routeCode:l.route&&l.route.id?l.route.id:null};
   });
   if(!steps.length){
@@ -11710,6 +11900,18 @@ function followFromApi(opt,from,to,label){
     var win=apiLegWindow(leg);
     var every=canonicalEvery(kind,leg.bus,leg.board,leg.alight,
       leg.towards,leg.every_min);
+    /* Boarding must not sit before the rider reaches this stop
+       (earlier leg + transfer walk, or a verified access walk
+       longer than the timetable's): jump whole headways to the
+       next catchable bus, get-down moving with it, rather than
+       showing a board clock already past when they arrive. */
+    if(boardClock!=null&&boardClock<clock-0.5){
+      var jumpBy=every&&every>0
+        ?Math.ceil((clock-0.5-boardClock)/every)*every
+        :clock-boardClock;
+      boardClock+=jumpBy;
+      if(alightClock!=null)alightClock+=jumpBy;
+    }
     var step={mode:kind,
       pill:kind==="ebus"?"eBus":svc,pillCls:kind,
       text:"Board "+svc+" at "+leg.board+" towards "+leg.towards+
@@ -12420,6 +12622,37 @@ function patchOptHeader(root,meta){
 function shiftStepClocks(opt){
   var cum=0;
   opt._missedLast=false;
+  /* Last-service clock on the boarding clock's service day. The
+     day shift is the one whose [first,last] window the boarding
+     falls in (or nearest): a 6:10 am boarding against a 10:55 pm
+     last is the same service day, not yesterday evening's last
+     bus, while a 00:12 boarding against an unwrapped 22:45 last
+     is yesterday's service and must expire rather than invent
+     00:27/00:42 buses. Without a first clock, a service day runs
+     at most ~18 h, so last-board stays within (-12 h, +18 h]. */
+  function lastClockFor(st,board){
+    if(st.lastClockMin==null||board==null)return null;
+    var best=null,bestDist=null;
+    [-1440,0,1440].forEach(function(sh){
+      var last=st.lastClockMin+sh,dist;
+      if(st.firstClockMin!=null){
+        var first=st.firstClockMin+sh;
+        dist=board<first?first-board:(board>last?board-last:0);
+      }else{
+        var diff=last-board;
+        dist=(diff>-720&&diff<=1080)?0:9999;
+      }
+      if(bestDist==null||dist<bestDist||
+         (dist===bestDist&&sh===0)){bestDist=dist;best=last}
+    });
+    return best;
+  }
+  function inWindows(st,t){
+    if(!st.windows||!st.windows.length)return true;
+    return st.windows.some(function(w){
+      return [-1440,0,1440].some(function(sh){
+        return t>=w[0]+sh-0.5&&t<=w[1]+sh+0.5})});
+  }
   opt.steps.forEach(function(st){
     var cumIn=cum;
     if(st._baseStart===undefined){
@@ -12438,18 +12671,38 @@ function shiftStepClocks(opt){
          never a shifted departure between slots. */
       var board=st._baseBoard,alight=st._baseAlight;
       st._missedLast=false;
-      /* last-service clock on the same day-offset scale as the
-         boarding clock: 00:12 boarding against an unwrapped
-         22:45 last must expire, not invent 00:27/00:42 buses */
-      var lastClock=st.lastClockMin;
-      if(lastClock!=null&&board!=null){
-        while(lastClock<board-720)lastClock+=1440;
-        while(lastClock>board+720)lastClock-=1440;}
-      function inWindows(t){
-        if(!st.windows||!st.windows.length)return true;
-        return st.windows.some(function(w){
-          return [-1440,0,1440].some(function(sh){
-            return t>=w[0]+sh-0.5&&t<=w[1]+sh+0.5})});}
+      var lastClock=lastClockFor(st,board);
+      /* Either-pattern metro step: a routed walk that grows past
+         the planned train jumps to the next GIFT City OR Mahatma
+         Mandir train (whichever leaves first after the rider
+         reaches the station), and one that shrinks pulls the
+         boarding earlier to that same earliest catchable train
+         of either pattern — never a later train of the planned
+         pattern while the other pattern was catchable. Get-down
+         is that train's own time at the alighting station. No
+         either-pattern train left at/after the reaching time
+         falls through to the missed-last handling below. */
+      if(metroEitherThrough(st)&&board!=null&&
+         st.startClockMin!=null){
+        var eDeps=metroEitherDeps(st.board),eCand=null;
+        for(var ei2=0;ei2<eDeps.length;ei2++)
+          if(eDeps[ei2].t>=st.startClockMin-0.5){
+            eCand=eDeps[ei2];break}
+        if(eCand){
+          board=eCand.t;
+          var eAlight=metroTrainTime("fwd",st.alight,
+            eCand.pat+"#"+eCand.idx);
+          alight=eAlight!=null?eAlight
+            :(st._baseAlight!=null
+              ?st._baseAlight+(board-st._baseBoard):alight);
+          if(alight!=null)st.mins=alight-board;
+          st.pattern=eCand.pat;
+          st.towards=eCand.pat==="gift"?"GIFT City"
+            :"Mahatma Mandir";
+          st.departures=metroPatternDepartures(eCand.pat,
+            "fwd",st.board);
+        }
+      }
       /* no iteration cap: a frequent route (every 3 min) whose
          walk grew 42 min needs 14 jumps — the old guard<12 left
          board BEFORE the rider reached the stop, wait clamped
@@ -12458,9 +12711,13 @@ function shiftStepClocks(opt){
       while(board!=null&&st.startClockMin!=null&&
             board<st.startClockMin-0.5){
         var jump=null;
-        if(st.departures&&st.departures.length){
-          for(var di=0;di<st.departures.length;di++)
-            if(st.departures[di]>board+0.5){jump=st.departures[di]-board;break}
+        var depList=(st.departures&&st.departures.length)
+          ?st.departures
+          :(st.displayDepartures&&st.displayDepartures.length)
+            ?st.displayDepartures:null;
+        if(depList){
+          for(var di=0;di<depList.length;di++)
+            if(depList[di]>board+0.5){jump=depList[di]-board;break}
         }else if(st.everyMin)jump=st.everyMin;
         /* no later departure, the jump lands past the last
            bus/train from this stop, or it lands inside a midday
@@ -12470,7 +12727,7 @@ function shiftStepClocks(opt){
         if(jump==null||jump<=0||(lastClock!=null&&
             board+jump>lastClock+0.5&&
             board+jump-lastClock<720)||
-           !inWindows(board+jump)){
+           !inWindows(st,board+jump)){
           st._missedLast=true;opt._missedLast=true;break;
         }
         board+=jump;
@@ -12492,6 +12749,23 @@ function shiftStepClocks(opt){
     }else{
       if(st._baseBoard!=null)st.boardClockMin=st._baseBoard+cum;
       if(st._baseAlight!=null)st.alightClockMin=st._baseAlight+cum+delta;
+      /* A sliding (unanchored) ride step keeps its wait, but the
+         slide must not carry its boarding past the last service
+         from that stop or into a midday gap: expire the option
+         (hidden while a live one remains, labelled when alone)
+         instead of showing a get-down from a bus/train that no
+         longer runs. */
+      st._missedLast=false;
+      if(st.mode!=="walk"&&st.mode!=="auto"&&
+         st.boardClockMin!=null){
+        var slideLast=lastClockFor(st,st._baseBoard);
+        if((slideLast!=null&&
+            st.boardClockMin>slideLast+0.5&&
+            st.boardClockMin-slideLast<720)||
+           !inWindows(st,st.boardClockMin)){
+          st._missedLast=true;opt._missedLast=true;
+        }
+      }
       cum+=delta;
     }
   });
@@ -14087,7 +14361,8 @@ function renderFollowSteps(){
     var state=i<cur?"✓ ":i===cur?"▸ ":"";
     var dirs=(s.directions&&s.directions.length)?
       '<span class="walk-dirs note">'+s.directions.map(function(d){
-        return esc(d.text)+(d.distM>=30?" · "+fmtDist(d.distM):"");
+        return metroEitherNoteHtml(d.text)+
+          (d.distM>=30?" · "+fmtDist(d.distM):"");
       }).join(" → ")+"</span>":"";
     var live="";
     if(i===cur&&s.mode!=="walk"&&st.phase==="ride"&&prog.stopsLeft)
@@ -14096,7 +14371,8 @@ function renderFollowSteps(){
         (prog.stopsLeft===1?" stop":" stops")+" to "+esc(s.alight)+"</span>";
     else if(i===cur&&s.mode!=="walk"&&st.phase==="board")
       live='<span class="walk-dirs note">Board here — towards '+
-        esc(s.towards||s.alight)+"</span>";
+        (metroEitherThrough(s)?metroEitherHtml()
+          :esc(s.towards||s.alight))+"</span>";
     /* Brief when not selected: pill + clocks, board -> get down,
        ride/frequency small, next-three pill on one line under the
        instruction in the right column.
@@ -14114,18 +14390,36 @@ function renderFollowSteps(){
       chip.html+"</span></span>":"";
     var main;
     if(selStep){
-      /* Expanded: the small pattern note ("Take the Mahatma
-         Mandir train instead of the Koteshwar Rd one — stay on
-         at Koteshwar Road, no change.") on its own line. */
+      /* Expanded: the small pattern note ("Take the GIFT City /
+         Mahatma Mandir train instead of the Koteshwar Rd one —
+         stay on at Koteshwar Road, no change.") on its own line,
+         the pair label italic; the full towards text (the BRTS
+         201 "(anticlockwise via Anjali, Geeta Mandir, Kalupur)"
+         included) shows only here, on tap. */
       var note=s.patternNote?'<span class="walk-dirs note">'+
-        esc(s.patternNote)+"</span>":"";
-      main=state+esc(s.text)+stepDetailHtml(s)+note+dirs+live;
+        metroEitherNoteHtml(s.patternNote)+"</span>":"";
+      var textHtml=esc(s.text);
+      if(metroEitherThrough(s))
+        textHtml=textHtml
+          .replace("towards Mahatma Mandir",
+            "towards "+metroEitherHtml())
+          .replace("towards GIFT City",
+            "towards "+metroEitherHtml());
+      main=state+textHtml+stepDetailHtml(s)+note+dirs+live;
     }else if(s.mode==="walk"||s.mode==="auto"){
       /* walk minutes already sit in the left clock column */
       main='<span class="step-brief-title">'+state+esc(s.text)+"</span>";
     }else{
       var sub=[];
-      if(s.towards)sub.push("towards "+esc(s.towards));
+      /* Brief step: either-pattern metro names the italic pair;
+         a circular BRTS direction drops its "(anticlockwise via
+         Anjali, Geeta Mandir, Kalupur)" parenthetical — that
+         instruction is not needed until the step is tapped, and
+         without it three steps fit the sheet (28 Dec 2026). */
+      if(s.towards)sub.push("towards "+
+        (metroEitherThrough(s)?metroEitherHtml()
+          :esc(s.towards.replace(
+              /\s*\((?:anti)?clockwise via[^)]*\)\s*$/i,""))));
       if(s.mins!=null)sub.push("~"+Math.max(1,Math.round(s.mins))+" min ride");
       if(s.everyMin)sub.push("every ~"+Math.round(s.everyMin)+" min");
       if(s.dist)sub.push(fmtDist(s.dist));
@@ -15424,7 +15718,8 @@ function followStopsHtml(opt){
       '" data-sel-step="'+stepIdx+'" tabindex="0" role="button" '+
       'title="Highlight this leg and its stops on the map">'+
       '<span class="pill '+s.pillCls+'">'+esc(s.pill)+
-      '</span> towards '+esc(s.towards||s.alight)+
+      '</span> towards '+(metroEitherThrough(s)?metroEitherHtml()
+        :esc(s.towards||s.alight))+
       stepTimingHtml(s)+'</h3>';
     var stops=legStops(s);
     var sInfo=selStopInfo();
