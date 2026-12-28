@@ -4570,7 +4570,7 @@ function metroChipSegments(step,listed,nowM,fromNow){
     other=null;
   /* Each pattern quotes its own next three in its own pill;
      neither is trimmed to make room for the other in one pill. */
-  var segs=[{label:label(pat),
+  var segs=[{label:label(pat),planned:true,
     mins:listed.slice(0,3).map(function(d){return d-nowM}),
     change:pat==="red"&&!!other}];
   if(other){
@@ -4828,26 +4828,37 @@ function nextThreeChipHtml(step,fromNow){
       "<span>"+text+"</span></span>";
   }
   /* A step pill quotes the current next ones even when an earlier
-     bus/walk means the rider only reaches this stop later — say so
-     on the pill itself when a shown departure leaves before that
-     reaching time, above all when every shown one does (the last
-     train of that pattern, gone before the bus before it arrives).
-     The plan's own boarding clock beside the pill is unchanged and
+     bus/walk means the rider only reaches this stop later. When a
+     shown departure leaves before that reaching time, the pill
+     names the first one the rider can actually take, by clock —
+     "you can take the train at ~5:42 pm" — instead of "(first too
+     early)" / "(first two too early)" (28 Dec 2026). When every
+     listed one leaves too early, the planned list falls back to
+     the plan's own boarding clock (the catchable departure past
+     the listed three); another pattern's pill, whose next
+     catchable train is not listed, says none of these can be
+     caught rather than borrowing the planned pattern's clock.
+     The plan's boarding clock beside the pill is unchanged and
      never rides a too-early departure. */
-  function earlySuffix(mins){
+  function catchSuffix(mins,noun,planned){
     if(n.reachMin==null)return "";
-    var nowM=planNowMin(),early=0;
+    var nowM=planNowMin(),early=0,firstCatch=null;
     mins.forEach(function(m){
-      if(nowM+m<n.reachMin-0.5)early++});
+      if(nowM+m<n.reachMin-0.5)early++;
+      else if(firstCatch==null)firstCatch=nowM+m;});
     if(!early)return "";
-    return early>=mins.length?" (too early to catch)"
-      :early>1?" (first "+early+" too early)"
-      :" (first too early)";
+    if(firstCatch==null&&planned&&step.boardClockMin!=null&&
+       step.boardClockMin>=n.reachMin-0.5)
+      firstCatch=step.boardClockMin;
+    if(firstCatch==null)
+      return " \u00b7 none of these you can catch";
+    return " \u00b7 you can take the "+noun+" at ~"+
+      fmtMinOfDay(firstCatch);
   }
   if(n.live)
     return {html:pill("live","Live · "+n.mins.map(function(m){
         return m<1?"&lt;1":String(Math.max(1,Math.round(m)))}).join(", ")
-      +" min"+earlySuffix(n.mins)),
+      +" min"+catchSuffix(n.mins,"bus",true)),
       title:"Next live buses at "+(step.board||"boarding stop")+
         planSuffix};
   if(n.segments&&n.segments.length){
@@ -4858,7 +4869,8 @@ function nextThreeChipHtml(step,fromNow){
     return {html:n.segments.map(function(s){
         return pill("tt",s.label+" "+s.mins.map(function(m){
           return "~"+Math.max(1,Math.round(m))}).join(", ")
-          +(s.change?" (change)":"")+" min"+earlySuffix(s.mins));
+          +(s.change?" (change)":"")+" min"+
+          catchSuffix(s.mins,"train",!!s.planned));
       }).join(""),
       title:"Next trains at "+(step.board||"boarding stop")+
         " by destination, timetable estimate"+planSuffix+
@@ -4870,7 +4882,8 @@ function nextThreeChipHtml(step,fromNow){
   }
   return {html:pill("tt","Timetable · "+n.mins.map(function(m){
         return "~"+Math.max(1,Math.round(m))}).join(", ")+" min"+
-        earlySuffix(n.mins)),
+        catchSuffix(n.mins,
+          (step.mode||step.kind)==="metro"?"train":"bus",true)),
     title:"Next buses/trains, timetable estimate at "+
       (step.board||"boarding stop")+planSuffix};
 }
@@ -8112,6 +8125,38 @@ function dominatedSameFinal(cand,kept){
   return cand.elapsed>=kept.elapsed+5&&candCh>keptCh&&
     cand.walkM>kept.walkM-300;
 }
+/* A candidate that starts with a simpler kept plan's whole route
+   sequence and then adds another ride is not a distinct option
+   when the extra change wins nothing: no quicker, no materially
+   less walking (100 m tolerance), no cheaper (28 Dec 2026:
+   Vastral -> Kalupur showed Blue alone ~16 min / 0 m walk /
+   Rs10, then Blue + AMTS 89/2 ~26 min / 576 m / Rs15 — alighting
+   early from a train that already reaches the destination to
+   add a bus; the distinct-final protection kept it in the main
+   list purely because 89/2 was a new final number). The kept
+   plan is the same first vehicle on the same clock, so the
+   apples-to-oranges timetable gap that protection exists for
+   does not apply. A quicker, materially less-walking or cheaper
+   extension stays (metro + bus to a pin past the station), as
+   does a through train whose extra route key adds no change.
+   Demotes to More options, never deletes. Both sides are
+   {routeKeys,elapsed,walkM,changes,fare}. */
+function dominatedPrefixExtension(cand,kept){
+  if(!cand||!kept||!cand.routeKeys||!kept.routeKeys||
+     !kept.routeKeys.length||
+     cand.routeKeys.length<=kept.routeKeys.length)return false;
+  for(var i=0;i<kept.routeKeys.length;i++)
+    if(cand.routeKeys[i]!==kept.routeKeys[i])return false;
+  if(cand.elapsed==null||kept.elapsed==null||
+     cand.walkM==null||kept.walkM==null)return false;
+  var candCh=cand.changes!=null?cand.changes:cand.routeKeys.length-1;
+  var keptCh=kept.changes!=null?kept.changes:kept.routeKeys.length-1;
+  if(candCh<=keptCh)return false;
+  if(cand.fare!=null&&kept.fare!=null&&cand.fare<kept.fare)
+    return false; /* cheaper is a real win */
+  return Math.round(cand.elapsed)>=Math.round(kept.elapsed)&&
+    cand.walkM>=kept.walkM-100;
+}
 function apiModeKinds(opt){
   return apiBusLegs(opt).map(legKind).join("+")||"walk";
 }
@@ -10855,6 +10900,7 @@ $("planBtn").addEventListener("click",function(){
            profile adds a mode the main list does not show yet */
         if(localCards.some(function(c){
              return dominatedSameFinal(card,c)||
+               dominatedPrefixExtension(card,c)||
                notWorthExtraChanges(card,c)})){
           offerLocalMore(card);return null}
         localCards.push(card);return card;
@@ -11161,6 +11207,7 @@ $("planBtn").addEventListener("click",function(){
         if(koteshwarChangeDup(c))return false;
         var dominated=localCards.some(function(o){
           return o!==c&&(dominatedSameFinal(c,o)||
+            dominatedPrefixExtension(c,o)||
             notWorthExtraChanges(c,o))});
         if(dominated)offerLocalMore(c);
         return !dominated;
@@ -11245,8 +11292,12 @@ $("planBtn").addEventListener("click",function(){
           if(redundantSameFinalTransfer(cand,k))return true;
           /* quicker than a simpler kept plan only by less than
              the transfer penalty, walking and costing no less:
-             More options, not a main slot above it */
-          if(notWorthExtraChanges(cand,k))return true;
+             More options, not a main slot above it; likewise an
+             extra ride appended to a kept plan's whole route
+             sequence that wins nothing (Blue + bus next to Blue
+             alone to the destination) */
+          if(notWorthExtraChanges(cand,k)||
+             dominatedPrefixExtension(cand,k))return true;
           return nearIdentical(cand,k);
         });
         if(dup){offerApiMore(opt,distinctSupplement
@@ -11510,9 +11561,15 @@ $("planBtn").addEventListener("click",function(){
                a different number (53) is the real alternative.
                Dominated same-final too (AMTS 401 + Red/Yellow
                slower at the same fare as Red/Yellow alone):
-               More options, not main. */
+               More options, not main. A prefix extension too
+               (Blue + AMTS 89/2 next to Blue alone Vastral ->
+               Kalupur, 0 m walk, 28 Dec 2026): the distinct-final
+               gate below must not keep a bus added after alighting
+               early from a train that already reaches the
+               destination, winning nothing. */
             return redundantSameFinalTransfer(candInfo,k)||
               dominatedSameFinal(candInfo,k)||
+              dominatedPrefixExtension(candInfo,k)||
               nearIdentical(candInfo,k);
           });
           if(dup){offerMixedMore(cand);return}
@@ -13769,6 +13826,17 @@ function resortOptionCards(){
           {routeKeys:o.meta.routeKeys,elapsed:total(o),
            walkM:o.meta.walkM,changes:o.meta.changes||0,
            fare:o.meta.fare});
+      /* prefix extension re-judged on routed-walk totals too:
+         an extra ride after a shown plan's whole route sequence
+         that wins nothing leaves the main list (Blue + AMTS
+         89/2 next to Blue alone to Kalupur) */
+      var prefixDominated=o!==e&&!apiVsSupplement&&
+        dominatedPrefixExtension(
+          {routeKeys:e.meta.routeKeys,elapsed:total(e),
+           walkM:e.meta.walkM,changes:ch,fare:e.meta.fare},
+          {routeKeys:o.meta.routeKeys,elapsed:total(o),
+           walkM:o.meta.walkM,changes:o.meta.changes||0,
+           fare:o.meta.fare});
       /* quicker than a simpler card only by less than the
          transfer penalty, walking and costing no less:
          More options. A long-wait card cannot be the simpler
@@ -13779,7 +13847,7 @@ function resortOptionCards(){
            fare:e.meta.fare},
           {elapsed:total(o),walkM:o.meta.walkM,
            changes:o.meta.changes||0,fare:o.meta.fare});
-      return sameFinalDominated||notWorth||
+      return sameFinalDominated||prefixDominated||notWorth||
         (o!==e&&!apiVsSupplement&&
         (((o.meta.changes||0)<=ch&&
         total(o)<total(e)-45&&
