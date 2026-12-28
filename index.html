@@ -29,10 +29,21 @@ h1{font-size:clamp(2.2rem,8vw,2.65rem);line-height:1.05;margin:0;letter-spacing:
   color:inherit;letter-spacing:inherit;cursor:pointer;text-align:left}
 .home-btn:focus-visible{outline:3px solid var(--marigold);outline-offset:4px;border-radius:8px}
 h1 .plus{color:var(--teal)}
-.sub{color:var(--mut);margin:5px 0 0;line-height:1.5;max-width:62ch}
+/* Homepage header: the journey line is bold caps on ONE line (sized
+   to the viewport so it never wraps or overflows on a phone), the
+   modes line below it one size smaller and compact. */
+.sub{margin:7px 0 0;max-width:62ch;
+  font-size:clamp(.68rem,calc(3.45vw - 1px),1.05rem)}
+.sub-head{display:block;color:var(--ink);font-weight:800;
+  text-transform:uppercase;letter-spacing:-.02em;line-height:1.25;
+  white-space:nowrap}
+.sub-detail{display:block;color:var(--mut);font-size:.88em;
+  line-height:1.35;margin-top:3px}
+/* Live buses board: sits below the journey planner on the homepage
+   (inside the Plan panel), not above the tabs. */
 .live-pill{display:inline-flex;align-items:center;gap:7px;background:var(--teal-soft);color:var(--teal);
-  font-weight:600;font-size:.85rem;line-height:1.4;padding:6px 12px;border-radius:999px;margin-top:10px;max-width:100%}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+  font-weight:600;font-size:.82rem;line-height:1.35;padding:7px 12px;border-radius:999px;margin:0 0 14px;max-width:100%}
+.dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--teal)}
 .live-pill.ended{background:var(--bg);color:var(--mut);border:1px solid var(--line)}
 .live-pill.ended .dot{background:var(--mut)}
 .live-updated{color:var(--mut);font-size:.85rem;line-height:1.5;margin:0 0 10px}
@@ -976,8 +987,7 @@ details.fold .fold-title .ls-main{flex:1}
 <body>
 <div class="wrap">
   <h1><button type="button" class="home-btn" id="homeBtn" title="AmdavadGo home — double-tap to reset" aria-label="AmdavadGo — go to homepage">Amdavad<span class="plus">Go</span></button></h1>
-  <p class="sub">Plan a journey across Ahmedabad &amp; Gandhinagar — Metro, Janmarg BRTS, AMTS, Gandhinagar eBus and GSRTC, with live buses where GPS is available.</p>
-  <span class="live-pill" id="livePillWrap"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
+  <p class="sub"><span class="sub-head">Plan a journey across Ahmedabad &amp; Gandhinagar</span><span class="sub-detail">Metro, Janmarg BRTS, AMTS, Gandhinagar eBus and GSRTC, with live buses where GPS is available.</span></p>
 
   <nav class="tabs" role="tablist">
     <button role="tab" id="tab-plan" aria-selected="true"
@@ -1024,6 +1034,7 @@ details.fold .fold-title .ls-main{flex:1}
       AMTS is off unless you switch it on or pick an AMTS stop as From/To; with it on, metro + AMTS combinations are planned too (AMTS leg from the built-in timetable). First/last service is enforced for every mode, stop by stop — metro (Yellow line last Mahatma Mandir → Koteshwar Road 9:00 pm), BRTS (last buses ~10:45 pm from the termini, some routes earlier), Gandhinagar eBus (ends by ~9:45 pm), GSRTC (Pathikashram corridor last ~11:41 pm to Ahmedabad / ~9:10 pm back; GSRTC AC Electric (Krishnanagar ↔ Pathikashram) approx hourly 5:00 am–10:00 pm (buses display Krishnanagar / Pathikashram with placard codes like E-03 or E-07); GIFT City electric buses only at their listed morning/evening departures, none on Sundays or 2nd/4th Saturdays) and AMTS — so a plan never boards a bus or train that has stopped running, and warns within 45 min of the last one. Metro clocks: Mahatma Mandir and GIFT City through trains are boarded at GMRC's listed times (34 + 8 a day each way, through Koteshwar Road and GNLU — board a train marked for your destination; Koteshwar Road trains end at Koteshwar Road, and changing there catches the same onward train). Blue line trains and Koteshwar Road workings have no published departure list, so they are placed on the published gap between trains from the first train of the day — “next train approx” there is that estimate, and changing onto a through train still catches the same onward train. No live trains either way — the station board wins. That GMRC timetable (effective 18 May 2026) was manually rechecked 24 Dec 2026 and is still current; this page does not update itself when GMRC revises it, so the station board wins if they ever differ. BRTS plan clocks use the actual next live bus when one can be matched to your stop (the card says “Next bus in ~X min · live GPS”); otherwise buses are placed on their timetable gap from the first bus of the day, so a shortcut to a later stop never beats staying on the same bus. For the airport, search “Terminal 1” or “Hansol” — BRTS 15/18 run there (₹50, timetable estimate, last bus 10:45 pm from Terminal 1). For Terminal 2 (international), ride to Terminal 1 and take the free inter-terminal shuttle; Airport Circle is not a shortcut to T2.</p>
       </details>
     </div>
+    <span class="live-pill" id="livePillWrap"><span class="dot"></span><span id="livePill">checking live buses…</span></span>
     <section id="followView" class="hidden" aria-label="Selected route: map and instructions">
       <div class="follow-mapwrap">
         <div class="map follow-map" id="followMap"></div>
