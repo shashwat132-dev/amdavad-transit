@@ -117,15 +117,29 @@ h1 .plus{color:var(--teal)}
   box-shadow:0 1px 4px rgba(0,0,0,.3);background:#15803d}
 .legend-swatch.faded{background:rgba(21,128,61,.35)}
 .legend-swatch.dashed{background:#fff;border:2px dashed #0b7a5c;box-shadow:none}
-/* Route pill with small corners, not a full-round capsule: the
-   number plus (when moving) one small direction arrow inside it,
-   so a corridor of buses stays one tidy row of labels. */
+/* Route pill with small corners, not a full-round capsule. A moving
+   bus (zoomed-in Live map, and the search/follow map) is drawn as a
+   small top-down bus instead: the body itself is turned to the
+   direction of travel, with a paler front cap and chevron at the
+   leading end, so which way it is going reads at a glance — like
+   the reclaim.city bus, but flat and tidy, no 3D clutter. The route
+   number stays the right way up (the body flips end-for-end rather
+   than turning the text upside down). Stopped / delayed-GPS buses
+   keep the plain pill: no direction is guessed for them. */
 .bus-marker{display:flex;align-items:center;justify-content:center;gap:5px;
   min-width:26px;height:26px;
   padding:0 8px;border-radius:7px;border:2px solid #fff;color:#fff;white-space:nowrap;
   font:700 11px/1 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
   box-shadow:0 1px 4px rgba(0,0,0,.35);transform:translate(-50%,-50%)}
-.bus-arrow{flex:none;display:block}
+.bus-marker.bus-moving{min-width:46px;height:24px;padding:0;gap:0;
+  overflow:hidden;border-radius:6px;
+  box-shadow:0 1px 4px rgba(0,0,0,.35),
+    inset 0 3px 0 rgba(255,255,255,.20),inset 0 -3px 0 rgba(0,0,0,.16)}
+.bus-label{flex:1;text-align:center;padding:0 2px}
+.bus-front{flex:none;align-self:stretch;width:15px;display:flex;
+  align-items:center;justify-content:center;
+  background:rgba(255,255,255,.30)}
+.bus-front svg{display:block}
 /* Zoomed-out Live map: compact dots instead of route pills, so the
    city stays readable under 400+ buses. The 28px wrap is the tap
    target; the visible dot is 11-13px. */
@@ -1457,7 +1471,7 @@ details.fold .fold-title .ls-main{flex:1}
     </div>
     <p class="loc-note hidden" id="liveLocNote" role="status" aria-live="polite"></p>
     <div class="map" id="liveMap"></div>
-    <p class="legend"><span class="legend-swatch solid" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 10 10" style="transform:rotate(90deg)"><path d="M5 0.8 L9.2 9.2 L5 6.9 L0.8 9.2 Z" fill="currentColor"/></svg></span><b>Solid = moving</b> (arrow points the way it's going)<span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)<span class="legend-swatch dashed" aria-hidden="true"></span><b>Hollow/dashed = delayed GPS</b> (10–45 min old, not live — hidden unless Delayed GPS is on)</p>
+    <p class="legend"><span class="legend-swatch solid" aria-hidden="true"><svg width="8" height="11" viewBox="0 0 8 12"><path d="M1 1 L7 6 L1 11 Z" fill="currentColor"/></svg></span><b>Solid bus = moving</b> (its front points the way it's going, once you zoom in)<span class="legend-swatch faded" aria-hidden="true"></span><b>Faded = stopped</b> (speed 0)<span class="legend-swatch dashed" aria-hidden="true"></span><b>Hollow/dashed = delayed GPS</b> (10–45 min old, not live — hidden unless Delayed GPS is on)</p>
     <p class="note" style="margin-top:2px">Teal = BRTS · Green = eBus · Brown = AMTS. Numbered circles are groups of nearby buses — tap one to zoom in; route numbers appear as you zoom closer. GSRTC buses aren't in the live feed.</p>
     <p class="note" id="liveMapNote"></p>
     <p class="note hidden" id="liveFeedNote"></p>
@@ -16789,7 +16803,8 @@ function initLiveMap(){
   destroyLiveMap();liveBackend=want;
   if(want==="google"){
     liveMap=makeGoogleMap("liveMap",23.05,72.60,11);
-    liveInfo=new google.maps.InfoWindow({zIndex:10000});
+    liveInfo=new google.maps.InfoWindow({zIndex:10000,
+      pixelOffset:new google.maps.Size(0,-16)});
     liveMap.addListener("zoom_changed",liveZoomChanged);
   }else{
     liveMap=L.map("liveMap").setView([23.05,72.60],11);
@@ -16816,7 +16831,12 @@ function liveOpenMarker(key){
   liveSelected=key;
   liveSetView(m.lat,m.lon,16);
   if(lastLiveItems)renderLiveMarkers(lastLiveItems,lastLiveFocused);
-  if(liveBackend==="google"){liveInfo.setContent(m.popup);liveInfo.open(liveMap,m.obj);}
+  m=markers[key]||m; /* zooming in may have swapped dot -> bus overlay */
+  if(liveBackend==="google"){
+    liveInfo.setContent(m.popup);
+    liveInfo.setPosition({lat:m.lat,lng:m.lon});
+    liveInfo.open(liveMap);
+  }
   else m.obj.openPopup();
 }
 /* Stopped buses (speed 0) are deliberately faded — the legend under
@@ -16834,7 +16854,10 @@ function busHeading(b){
   var h=Number(b.brg);
   return isFinite(h)?((h%360)+360)%360:null;
 }
-function busPillIcon(label,color,stopped,dy,selected,dimmed,stale,heading){
+/* Shared marker HTML for both map backends (Leaflet divIcon on the
+   OSM Live map and the search/follow map, a custom overlay on the
+   Google Live map), so a bus looks the same everywhere. */
+function busMarkerHtml(label,color,stopped,dy,selected,dimmed,stale,heading){
   /* last-known (GPS 10–45 min old): white pill, dashed route-colour
      outline — visibly not a live position, label still readable */
   var fill=stale
@@ -16843,20 +16866,72 @@ function busPillIcon(label,color,stopped,dy,selected,dimmed,stale,heading){
                    :"background:"+color+";color:#fff;";
   var ring=selected?"box-shadow:0 0 0 2px #fff,0 0 0 4px #14201c;":"";
   var dim=dimmed?"opacity:.32;":"";
-  /* One small nav arrow inside the pill, rotated to the bearing
-     (the path points north; CSS rotation is clockwise, like a
-     bearing). Inside, not orbiting the pill, so neighbouring
-     labels gain no extra clutter to overlap. */
-  var arrow=!stopped&&!stale&&heading!=null&&isFinite(heading)
-    ?'<svg class="bus-arrow" width="9" height="9" viewBox="0 0 10 10" '+
-      'aria-hidden="true" style="transform:rotate('+
-      Math.round(heading)+'deg)"><path d="M5 0.8 L9.2 9.2 L5 6.9 '+
-      'L0.8 9.2 Z" fill="currentColor"/></svg>'
-    :"";
-  return L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
-    html:'<div class="bus-marker" style="'+fill+ring+dim+
+  var moving=!stopped&&!stale&&heading!=null&&isFinite(heading);
+  if(!moving)
+    return '<div class="bus-marker" style="'+fill+ring+dim+
       'transform:translate(-50%,-50%) translateY('+(dy||0)+'px)">'+
-      esc(label)+arrow+"</div>"});
+      esc(label)+"</div>";
+  /* Moving: a small top-down bus turned to its bearing. The body's
+     long axis lies along the direction of travel and the paler
+     front cap + chevron sit at the leading end. Rotation is kept
+     within ±90° — past that the body flips end-for-end (front cap
+     on the other side) instead of turning the route number upside
+     down, so the number always reads and the front still points
+     exactly where the bus is heading. */
+  var rot=heading-90,frontLeft=false;
+  if(rot>90){rot-=180;frontLeft=true}
+  var front='<span class="bus-front" aria-hidden="true">'+
+    '<svg width="8" height="11" viewBox="0 0 8 12"><path d="'+
+    (frontLeft?"M7 1 L1 6 L7 11 Z":"M1 1 L7 6 L1 11 Z")+
+    '" fill="currentColor"/></svg></span>';
+  var body='<span class="bus-label">'+esc(label)+"</span>";
+  return '<div class="bus-marker bus-moving" style="'+fill+ring+dim+
+    'transform:translate(-50%,-50%) translateY('+(dy||0)+'px) rotate('+
+    Math.round(rot)+'deg)">'+
+    (frontLeft?front+body:body+front)+"</div>";
+}
+function busPillIcon(label,color,stopped,dy,selected,dimmed,stale,heading){
+  return L.divIcon({className:"",iconSize:null,iconAnchor:[0,0],
+    html:busMarkerHtml(label,color,stopped,dy,selected,dimmed,stale,
+      heading)});
+}
+/* Google-map twin of the Leaflet divIcon: a plain overlay div
+   carrying the same bus HTML, so zoomed-in buses on the Google
+   Live map are oriented buses too, not plain circles. Dots and
+   clusters (zoomed out) stay native Google markers. */
+function makeGoogleBusMarker(lat,lon,html,onClick){
+  var o=new google.maps.OverlayView();
+  o._lat=lat;o._lon=lon;o._html=html;o._div=null;o._z=10;
+  o._busHtml=true;
+  o.onAdd=function(){
+    var d=document.createElement("div");
+    d.style.cssText="position:absolute;cursor:pointer";
+    d.innerHTML=o._html;
+    google.maps.event.addDomListener(d,"click",function(e){
+      if(e&&e.stopPropagation)e.stopPropagation();onClick()});
+    o._div=d;
+    o.getPanes().overlayMouseTarget.appendChild(d);
+  };
+  o.draw=function(){
+    if(!o._div)return;
+    var p=o.getProjection().fromLatLngToDivPixel(
+      new google.maps.LatLng(o._lat,o._lon));
+    if(!p)return;
+    o._div.style.left=p.x+"px";o._div.style.top=p.y+"px";
+    o._div.style.zIndex=o._z;
+  };
+  o.onRemove=function(){
+    if(o._div&&o._div.parentNode)o._div.parentNode.removeChild(o._div);
+    o._div=null;
+  };
+  o.setPosition=function(pos){
+    o._lat=pos.lat;o._lon=pos.lng;if(o._div)o.draw()};
+  o.setBusHtml=function(h){
+    o._html=h;if(o._div)o._div.innerHTML=h};
+  o.setZIndex=function(z){o._z=z;if(o._div)o._div.style.zIndex=z};
+  o.getPosition=function(){
+    return new google.maps.LatLng(o._lat,o._lon)};
+  return o;
 }
 /* Compact dot for the zoomed-out map and for last-known buses at
    any zoom below street level: hollow + faded when last-known, so
@@ -16934,6 +17009,17 @@ function liveMarkerTapped(key){
   liveSelected=key;
   if(lastLiveItems)renderLiveMarkers(lastLiveItems,lastLiveFocused);
 }
+/* Google popup anchored by position, not by marker object: the
+   zoomed-in bus is a custom overlay, which InfoWindow cannot use
+   as an anchor the way it uses a native marker. */
+function googleBusTapped(key){
+  var mm=markers[key];if(!mm)return;
+  liveMarkerTapped(key);
+  mm=markers[key]||mm; /* re-render may have swapped the object */
+  liveInfo.setContent(mm.popup);
+  liveInfo.setPosition({lat:mm.lat,lng:mm.lon});
+  liveInfo.open(liveMap);
+}
 function labelOffsets(places,zoom,selectedKey){
   var offsets=places.map(function(){return 0});
   var pxPerDegLng=(256*Math.pow(2,zoom))/360;
@@ -16945,16 +17031,26 @@ function labelOffsets(places,zoom,selectedKey){
     var pl=places[i];
     var x=pl.lon*pxPerDegLng;
     var y=(-pl.lat*pxPerDegLng)/Math.cos(pl.lat*Math.PI/180);
-    var w=20+pl.label.length*6.8+(pl.arrow?14:0);
+    /* A moving bus is an oriented body ~46+px long: clash-test its
+       turned bounding box, not a flat pill, so north–south buses
+       in a corridor get nudged apart instead of stacking. */
+    var w=20+pl.label.length*6.8,h=28;
+    if(pl.heading!=null){
+      var len=Math.max(50,34+pl.label.length*6.8),
+          a=Math.abs(Math.sin(pl.heading*Math.PI/180)),
+          c=Math.abs(Math.cos(pl.heading*Math.PI/180));
+      w=len*a+28*c;h=len*c+28*a;
+    }
     var candidates=[0,-30,30,-60,60,-90,90,-120,120];
     var best=0,bestClashes=Infinity;
     candidates.forEach(function(dy){
       var clashes=placed.filter(function(r){
-        return Math.abs(r.x-x)<(r.w+w)/2&&Math.abs(r.y-(y+dy))<28}).length;
+        return Math.abs(r.x-x)<(r.w+w)/2&&
+          Math.abs(r.y-(y+dy))<(r.h+h)/2}).length;
       if(clashes<bestClashes){best=dy;bestClashes=clashes;}
     });
     offsets[i]=best;
-    placed.push({x:x,y:y+best,w:w});
+    placed.push({x:x,y:y+best,w:w,h:h});
   });
   return offsets;
 }
@@ -16962,33 +17058,39 @@ function liveUpsertMarker(key,lat,lon,color,opacity,popup,label,stopped,dy,highl
   var m=markers[key];
   label=label||key;
   if(liveBackend==="google"){
-    var icon=dot
-      ?{path:google.maps.SymbolPath.CIRCLE,
+    /* Zoomed out: a native dot. Zoomed in (or highlighted/tapped):
+       the same oriented-bus HTML as Leaflet, via a custom overlay —
+       a Google circle+label cannot show which way a bus is going.
+       Crossing the zoom threshold swaps the marker object. */
+    if(m&&!!m.obj._busHtml===!!dot){m.obj.setMap(null);m=null;
+      delete markers[key];}
+    if(dot){
+      var icon={path:google.maps.SymbolPath.CIRCLE,
         scale:stale?4.5:6,
         fillColor:stale?"#ffffff":color,
         fillOpacity:stale?(dimmed?0.25:0.55):opacity,
         strokeColor:stale?color:"#ffffff",
-        strokeWeight:stale?2:1.5}
-      :{path:google.maps.SymbolPath.CIRCLE,
-        scale:highlighted?11:8,
-        fillColor:stale?"#ffffff":color,
-        fillOpacity:stale?0.95:opacity,
-        strokeColor:stale?color:highlighted?"#14201c":"#ffffff",
-        strokeWeight:stale?2.5:highlighted?3:2,
-        labelOrigin:new google.maps.Point(0,-2.2)};
-    var glabel=dot?null:{text:label,color:stale?color:stopped?"#10201a":"#ffffff",
-      fontSize:"11px",fontWeight:"700"};
-    if(m){m.obj.setPosition({lat:lat,lng:lon});m.obj.setIcon(icon);
-      m.obj.setLabel(glabel);m.lat=lat;m.lon=lon;m.popup=popup;}
-    else{
-      var opts={position:{lat:lat,lng:lon},map:liveMap,icon:icon};
-      if(glabel)opts.label=glabel;
-      var marker=new google.maps.Marker(opts);
-      markers[key]={obj:marker,lat:lat,lon:lon,popup:popup};
-      (function(k){marker.addListener("click",function(){
-        var mm=markers[k];if(!mm)return;
-        liveMarkerTapped(k);
-        liveInfo.setContent(mm.popup);liveInfo.open(liveMap,mm.obj);});})(key);
+        strokeWeight:stale?2:1.5};
+      if(m){m.obj.setPosition({lat:lat,lng:lon});m.obj.setIcon(icon);
+        m.lat=lat;m.lon=lon;m.popup=popup;}
+      else{
+        var marker=new google.maps.Marker(
+          {position:{lat:lat,lng:lon},map:liveMap,icon:icon});
+        markers[key]={obj:marker,lat:lat,lon:lon,popup:popup};
+        (function(k){marker.addListener("click",function(){
+          googleBusTapped(k)})})(key);
+      }
+    }else{
+      var html=busMarkerHtml(label,color,stopped,dy,
+        highlighted||key===liveSelected,dimmed,stale,heading);
+      if(m){m.obj.setPosition({lat:lat,lng:lon});
+        m.obj.setBusHtml(html);m.lat=lat;m.lon=lon;m.popup=popup;}
+      else{
+        var overlay=makeGoogleBusMarker(lat,lon,html,
+          (function(k){return function(){googleBusTapped(k)}})(key));
+        overlay.setMap(liveMap);
+        markers[key]={obj:overlay,lat:lat,lon:lon,popup:popup};
+      }
     }
     if(markers[key].obj.setZIndex)
       markers[key].obj.setZIndex(highlighted||key===liveSelected?1000
@@ -17041,9 +17143,11 @@ function busKindColor(kind){
    eBus alone is ~30 buses, which as full route pills at city zoom
    is already a wall of overlapping labels, so zoomed-out pills
    stay only when a handful of buses are showing (night). Route
-   pills return at zoom 14+, at street level (15+) last-known buses
-   get dashed pills too, and a highlighted route's buses and the
-   tapped bus are always pills, never clustered. */
+   labels return at zoom 14+ — moving buses as oriented bus bodies
+   (front = direction of travel), stopped ones as faded pills — at
+   street level (15+) last-known buses get dashed pills too, and a
+   highlighted route's buses and the tapped bus are always labelled,
+   never clustered. The search/follow map uses the same markers. */
 var lastLiveItems=null,lastLiveFocused=null;
 function renderLiveMarkers(items,focused){
   if(!liveMap)return;
@@ -17061,7 +17165,7 @@ function renderLiveMarkers(items,focused){
     if(isPill(it)){placeIdx.push(idx);
       places.push({key:it.kind+":"+it.b.veh,
         label:busMapLabel(it.b,it.kind),lat:it.b.lat,lon:it.b.lon,
-        arrow:!it.stale&&busHeading(it.b)!=null});}});
+        heading:it.stale?null:busHeading(it.b)});}});
   var pillOffsets=labelOffsets(places,zoom,
     focused.length&&items.length&&isFocusBus(items[0])
       ?items[0].kind+":"+items[0].b.veh:liveSelected);
