@@ -1530,7 +1530,7 @@ details.fold .fold-title .ls-main{flex:1}
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors. Metro station locations and track paths: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 6:20 am–11:00 pm both ends; Red APMC → Koteshwar Road 6:20 am–11:10 pm, Koteshwar Road → APMC 6:16 am–11:00 pm; Yellow Koteshwar Road → Mahatma Mandir 6:55 am–9:20 pm, Mahatma Mandir → Koteshwar Road 6:40 am–9:00 pm, last APMC → Mahatma Mandir ~8:45 pm; Violet GNLU → GIFT City 7:36 am–6:57 pm, last GIFT City → APMC ~7:13 pm, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18 am–4:06 pm, every ~12 min via PDEU per Moovit BUS-3, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; waits for Mahatma Mandir / GIFT City through trains use GMRC's listed departures (42 trains each way: 34 Mahatma Mandir + 8 GIFT City, all through Koteshwar Road, GIFT trains through GNLU too; other Red trains end at Koteshwar Road every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day as an average-wait estimate), ride times are estimates, and the ≈ fare on each card uses the checked slabs (25 Dec 2026): metro ₹5 to 2.5 km then +₹5 per 5 km to ₹40 on the along-track distance (so Paldi → Kalupur is ≈ ₹15 at ~7.6 km of track, not the 6.8 km straight-line sum), one fare across a metro interchange; BRTS/AMTS/eBus ₹5/10/15/20/25/30 at 3/5/8/14/20 km, a BRTS-to-BRTS change inside the same station is one through ticket on the combined distance (airport BRTS ₹50 flat is always its own ticket), and Details shows the per-ticket breakdown (e.g. BRTS ₹5 + Metro ₹15); GSRTC estimated by distance within its ₹25–50 range by bus type — the ticket window/conductor fare wins if it differs — GMRC lists the through trains at anchor stations (APMC, Old High Court, Motera Stadium, Koteshwar Road, GNLU, Infocity, Sachivalaya, Mahatma Mandir / GIFT City) — intermediate boarding clocks are interpolated between anchors, and there are no live trains. <a href="https://www.gujaratmetrorail.com/ahmedabad/wp-content/uploads/2026/04/Tentative-TT-18.05.26.pdf" target="_blank" rel="noopener">GMRC Ahmedabad–Gandhinagar timetable (18 May 2026) ↗</a>. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS and AMTS stops west of the tracks (Kalupur Railway Station, Kalupur Terminus and Kalupur AMTS stops included) the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; BRTS legs follow the BRTS corridor lanes themselves where OpenStreetMap maps them (the median busway, not the carriageway beside it) and the road where it does not — the SG Highway side and Akhbarnagar–RTO stretch are not mapped as corridor yet — a short hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 10:45 pm from the terminus, short workings earlier; that last bus still reaches late stops afterwards — e.g. the last 101 at Andhjan Mandal is ~11:56 pm, the 10:45 pm RTO Circle bus on its circular trip; airport 15 last 10:45 pm from Terminal 1 / 10:10 pm from ISKCON, 18 last 10:45 pm, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 6:00 am–9:45 pm), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~11:41 pm, Ahmedabad → Gandhinagar last ~9:10 pm), and AMTS timetable legs checked against an approximate 5:15 am–11:59 pm boarding window. If the reclaim.city lookup is unreachable, AMTS options are planned from a built-in copy of its open timetable (feed 23 Nov 2026) and labelled “built-in timetable”, and a BRTS/eBus timetable option is shown even when the metro is faster — a search never loses its bus options just because live GPS is down. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC is timetable estimate only, no live GPS in this site's feed: Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) frequent (~15–20 min daytime), 50–70 min; GSRTC AC Electric (Krishnanagar ↔ Pathikashram) via Indira Bridge / Koba Circle / Gh-0/1/2 approx hourly 5:00 am–10:00 pm (placard codes like E-03 or E-07, no published online timetable); GIFT City electric buses (Narol / Shantipura / Sarkhej / Paldi / Pathikashram) at the listed departures in GIFT City's Aug 2025 GSRTC timetable PDF, none on Sundays or 2nd/4th Saturdays, intermediate times estimated from stop order; fare ≈ ₹25–50 by distance and bus type. The reclaim.city India_GTFS GSRTC feed is town-level intercity only and has no local Krishnanagar/Gh-road/GIFT City stops.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 6:20 am–11:00 pm both ends; Red APMC → Koteshwar Road 6:20 am–11:10 pm, Koteshwar Road → APMC 6:16 am–11:00 pm; Yellow Koteshwar Road → Mahatma Mandir 6:55 am–9:20 pm, Mahatma Mandir → Koteshwar Road 6:40 am–9:00 pm, last APMC → Mahatma Mandir ~8:45 pm; Violet GNLU → GIFT City 7:36 am–6:57 pm, last GIFT City → APMC ~7:13 pm, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18 am–4:06 pm, every ~12 min via PDEU per Moovit BUS-3, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; waits for Mahatma Mandir / GIFT City through trains use GMRC's listed departures (42 trains each way: 34 Mahatma Mandir + 8 GIFT City, all through Koteshwar Road, GIFT trains through GNLU too; other Red trains end at Koteshwar Road every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day as an average-wait estimate), ride times are estimates, and the ≈ fare on each card uses the checked slabs (25 Dec 2026): metro ₹5 to 2.5 km then +₹5 per 5 km to ₹40 on the along-track distance (so Paldi → Kalupur is ≈ ₹15 at ~7.6 km of track, not the 6.8 km straight-line sum), one fare across a metro interchange; BRTS/AMTS/eBus ₹5/10/15/20/25/30 at 3/5/8/14/20 km, a BRTS-to-BRTS change inside the same station is one through ticket on the combined distance (airport BRTS ₹50 flat is always its own ticket), and Details shows the per-ticket breakdown (e.g. BRTS ₹5 + Metro ₹15); GSRTC estimated by distance within its ₹25–50 range by bus type — the ticket window/conductor fare wins if it differs — GMRC lists the through trains at anchor stations (APMC, Old High Court, Motera Stadium, Koteshwar Road, GNLU, Infocity, Sachivalaya, Mahatma Mandir / GIFT City) — intermediate boarding clocks are interpolated between anchors, and there are no live trains. <a href="https://www.gujaratmetrorail.com/ahmedabad/wp-content/uploads/2026/04/Tentative-TT-18.05.26.pdf" target="_blank" rel="noopener">GMRC Ahmedabad–Gandhinagar timetable (18 May 2026) ↗</a>. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards — the whole card (next-bus/train pills, total minutes and arrival clock) is recomputed from that same moment on every refresh, a boarding time that has passed advances to the next bus/train instead of counting down to a missed departure, and a card timed to a live bus moves its arrival when that bus slows down or speeds up; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step also shows its full route with its stops as points on the map (the whole route thick in its mode colour, your board-to-get-down stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro/GSRTC timetable only), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS and AMTS stops west of the tracks (Kalupur Railway Station, Kalupur Terminus and Kalupur AMTS stops included) the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, and a selected bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; BRTS legs follow the BRTS corridor lanes themselves where OpenStreetMap maps them (the median busway, not the carriageway beside it) and the road where it does not — the SG Highway side and Akhbarnagar–RTO stretch are not mapped as corridor yet — a short hop that cannot be routed sensibly joins its stops directly, and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS per route variant from the open GTFS timetable (most last buses 10:45 pm from the terminus, short workings earlier; that last bus still reaches late stops afterwards — e.g. the last 101 at Andhjan Mandal is ~11:56 pm, the 10:45 pm RTO Circle bus on its circular trip; airport 15 last 10:45 pm from Terminal 1 / 10:10 pm from ISKCON, 18 last 10:45 pm, limited 18S/18E to their listed departures), Gandhinagar eBus to its published GTS hours (uncoded corridors approx 6:00 am–9:45 pm), GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~11:41 pm, Ahmedabad → Gandhinagar last ~9:10 pm), and AMTS timetable legs checked against an approximate 5:15 am–11:59 pm boarding window. If the reclaim.city lookup is unreachable, AMTS options are planned from a built-in copy of its open timetable (feed 23 Nov 2026) and labelled “built-in timetable”, and a BRTS/eBus timetable option is shown even when the metro is faster — a search never loses its bus options just because live GPS is down. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop. Airport BRTS 15/18 (Terminal 1, Hansol, ₹50) is added from published Janmarg timings as the open feed omits it — timetable estimate, check the bus board. GTS-coded eBus routes use published via points only, so their stops and times are approximate. GSRTC is timetable estimate only, no live GPS in this site's feed: Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) frequent (~15–20 min daytime), 50–70 min; GSRTC AC Electric (Krishnanagar ↔ Pathikashram) via Indira Bridge / Koba Circle / Gh-0/1/2 approx hourly 5:00 am–10:00 pm (placard codes like E-03 or E-07, no published online timetable); GIFT City electric buses (Narol / Shantipura / Sarkhej / Paldi / Pathikashram) at the listed departures in GIFT City's Aug 2025 GSRTC timetable PDF, none on Sundays or 2nd/4th Saturdays, intermediate times estimated from stop order; fare ≈ ₹25–50 by distance and bus type. The reclaim.city India_GTFS GSRTC feed is town-level intercity only and has no local Krishnanagar/Gh-road/GIFT City stops.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -4284,13 +4284,21 @@ function fetchLive(){
 }
 fetchLive();
 /* Pause polling while the tab is hidden (reclaim.city terms + battery);
-   refresh immediately when the user comes back. */
+   refresh immediately when the user comes back. The card clocks
+   tick on the same 15 s schedule before the feed is even asked,
+   so pills/duration/arrival advance on time even when the feed
+   is slow or down (live ETAs age-adjust from the last fixes);
+   the fetch completion then repaints again with fresh GPS. */
 setInterval(function(){
   if(document.hidden)return;
+  if(typeof updateLiveStrips==="function"&&
+     typeof ICON!=="undefined")updateLiveStrips();
   if(!$("panel-live").classList.contains("hidden"))refreshLive();else fetchLive();
 },15000);
 document.addEventListener("visibilitychange",function(){
   if(document.hidden)return;
+  if(typeof updateLiveStrips==="function"&&
+     typeof ICON!=="undefined")updateLiveStrips();
   if(!$("panel-live").classList.contains("hidden"))refreshLive();else fetchLive();
 });
 /* Which live buses are on a plan leg's route? AMTS feed routes look like
@@ -4789,10 +4797,13 @@ function nextThree(step,fromNow){
     :(step.wait!=null?step.wait:(every?every/2:null));
   if(first2==null)return null;
   if(first2<-720)first2+=1440; /* boarding clock just past midnight */
-  if(first2<0){
+  if(first2<-0.5){
     if(!every)return null;
     first2=((first2%every)+every)%every; /* next headway slot */
   }
+  /* a just-due boarding (within the half-minute grace the
+     refresh advance keeps) quotes ~1 min, the bus this card
+     boards — not the next headway slot a full gap away */
   /* boarding past the last bus from this stop is not a next bus:
      quote nothing rather than a headway slot after service ends
      (a >12 h gap means the clocks are on different day scales) */
@@ -5039,10 +5050,435 @@ function amtsLiveLine(base,board,alight,routeCode,fullStops,opts){
     '" aria-label="See AMTS '+esc(base)+' live buses on the Live tab">'+
     esc(text)+' <span class="live-tap">See on Live map \u203A</span></button>';
 }
+/* One clock for every card (30 Dec 2026, Koba Circle -> Randesan
+   at 8:42 am: the pills said Mahatma Mandir ~19 min and the card
+   arrive ~9:12 am, yet its duration still said ~35 min from
+   search time ~8:37 — pills refreshed every 15 s, the card total
+   never did). Every refresh now replans each option's step
+   clocks from a single now: leave now, walk, board the next
+   departure at/after reaching the stop, ride, change, arrive.
+   A boarding time already past advances to the next train/bus
+   instead of counting down to a missed departure; past the last
+   service the card expires rather than inventing one. Card
+   duration is then arrival - now and the arrive clock is that
+   same arrival, so pills, ~X min and arrive ~HH:MM always agree
+   (all rounded the same way). A matched live BRTS/AMTS bus
+   boards at its live ETA, so the arrival moves when the bus
+   slows down or speeds up, and every leg after it re-times to
+   its next real departure. Metro, BRTS, AMTS, eBus, GSRTC and
+   the Direct Auto strip all ride this same refresh. */
+function refreshNowFor(opt,nowM){
+  /* now on the option's own day scale: a plan searched at
+     11:55 pm boarding a 12:10 am bus keeps counting past
+     midnight instead of wrapping to minute-of-day 10 */
+  var ref=opt._refreshNow;
+  if(ref==null){
+    var first=opt.steps&&opt.steps[0];
+    ref=first&&first.startClockMin!=null?first.startClockMin
+      :(opt.cardMeta&&opt.cardMeta.arriveMin!=null&&
+        opt.cardMeta.totalMin!=null
+        ?opt.cardMeta.arriveMin-opt.cardMeta.totalMin:nowM);
+  }
+  var best=null;
+  [-1440,0,1440].forEach(function(sh){
+    var c=nowM+sh;
+    if(best==null||Math.abs(c-ref)<Math.abs(best-ref))best=c;
+  });
+  opt._refreshNow=best;
+  return best;
+}
+/* First/last service pair shifted onto the boarding clock's
+   service day (the shift whose [first,last] window the boarding
+   falls in, or nearest), as in shiftStepClocks. */
+function refreshServiceWindow(step,board){
+  if(step.firstClockMin==null&&step.lastClockMin==null)
+    return {first:null,last:null};
+  var best=null,bestDist=null;
+  [-1440,0,1440].forEach(function(sh){
+    var first=step.firstClockMin!=null?step.firstClockMin+sh:null;
+    var last=step.lastClockMin!=null?step.lastClockMin+sh:null;
+    if(first!=null&&last!=null&&last<first)last+=1440;
+    var lo=first!=null?first:last,hi=last!=null?last:first;
+    var dist=board<lo?lo-board:(board>hi?board-hi:0);
+    if(bestDist==null||dist<bestDist||
+       (dist===bestDist&&sh===0)){
+      bestDist=dist;best={first:first,last:last};}
+  });
+  return best;
+}
+/* The boarding clock for one ride leg reached at reach (minute
+   scale of nowM), or null when no service is left to board.
+   Live first where a fresh bus honestly matches the leg, then
+   the leg's own listed departures, then its headway grid phase,
+   then a sliding average wait — the same clocks the planner
+   chose from, re-asked at the new reaching time. */
+function refreshStepBoarding(step,reach,nowM){
+  if((step.mode==="brts"||step.mode==="amts")&&step.liveBase&&
+     reach-nowM<=30&&
+     /* limited listed trips (18S/18E) keep their listed clock:
+        a live regular-route bus is not that trip */
+     !(step.mode==="brts"&&step.displayDepartures&&
+       step.displayDepartures.length)){
+    var etas=step.mode==="brts"
+      ?liveBusEtas(step.liveBase,step.board,step.alight)
+      :amtsLiveEtas(step);
+    for(var i=0;i<etas.length;i++){
+      var e=etas[i];
+      /* first catchable live bus, the planner's own window:
+         not before the rider reaches the stop, not so far off
+         that the timetable is the honester clock */
+      if(e.ageS<=360&&e.etaMin>=reach-nowM-1&&
+         e.etaMin<=reach-nowM+45){
+        /* remember the timetable grid phase before the live
+           clock overwrites it: if the bus later leaves the
+           feed, the fallback grid is the route's shared phase,
+           not this card's drifted live phase */
+        if(step._gridBoardMin==null&&step.boardClockMin!=null)
+          step._gridBoardMin=step.boardClockMin;
+        step._liveBoardMin=nowM+e.etaMin;
+        return step._liveBoardMin;
+      }
+    }
+    /* feed unreachable: keep the live boarding already shown
+       while it is still ahead, rather than falling back to a
+       timetable slot the real bus may not keep */
+    if(!liveOk.brts&&step._liveBoardMin!=null&&
+       step._liveBoardMin>=reach-0.5&&
+       step._liveBoardMin>=nowM-0.5)
+      return step._liveBoardMin;
+    step._liveBoardMin=null;
+  }
+  /* Either-pattern metro: the earliest catchable GIFT City OR
+     Mahatma Mandir train, pattern and ride minutes following
+     the train actually boarded */
+  if(metroEitherThrough(step)){
+    var eDeps=metroEitherDeps(step.board);
+    for(var ei=0;ei<eDeps.length;ei++){
+      if(eDeps[ei].t<reach-0.5)continue;
+      step.pattern=eDeps[ei].pat;
+      step.towards=eDeps[ei].pat==="gift"?"GIFT City"
+        :"Mahatma Mandir";
+      step.departures=metroPatternDepartures(eDeps[ei].pat,
+        "fwd",step.board);
+      var eTo=metroTrainTime("fwd",step.alight,
+        eDeps[ei].pat+"#"+eDeps[ei].idx);
+      if(eTo!=null&&eTo>eDeps[ei].t)
+        step.mins=eTo-eDeps[ei].t;
+      return eDeps[ei].t;
+    }
+    return null; /* last either-pattern train has passed */
+  }
+  var deps=(step.departures&&step.departures.length)
+      ?step.departures
+    :(step.displayDepartures&&step.displayDepartures.length)
+      ?step.displayDepartures:null;
+  if(deps){
+    for(var di=0;di<deps.length;di++){
+      if(deps[di]<reach-0.5)continue;
+      if(step.mode==="metro"&&step.departures===deps&&
+         (step.pattern==="mahatma"||step.pattern==="gift")){
+        var dir=step.towards==="APMC"?"rev":"fwd";
+        var to=metroTrainTime(dir,step.alight,
+          step.pattern+"#"+di);
+        if(to!=null&&to>deps[di])step.mins=to-deps[di];
+      }
+      return deps[di];
+    }
+    return null; /* last listed departure has passed */
+  }
+  var every=step.everyMin||null;
+  if((step._fixedClock||step._anchoredClock)&&
+     step.boardClockMin!=null){
+    if(!every)
+      return step.boardClockMin>=reach-0.5
+        ?step.boardClockMin:null;
+    /* next slot on the service's own phase grid at/after the
+       reaching time — a missed bus advances a whole headway,
+       never slides to a departure between slots; an earlier
+       reach (a faster live feeder) can pull it a slot earlier */
+    var anchor=step._gridBoardMin!=null?step._gridBoardMin
+      :step.boardClockMin;
+    var board=anchor+
+      Math.ceil((reach-0.5-anchor)/every)*every;
+    var win=refreshServiceWindow(step,board);
+    if(win.first!=null&&board<win.first)board=win.first;
+    if(step.windows&&step.windows.length){
+      var inside=false,nextStart=null;
+      step.windows.forEach(function(w){
+        [-1440,0,1440].forEach(function(sh){
+          if(board>=w[0]+sh-0.5&&board<=w[1]+sh+0.5)
+            inside=true;
+          else if(w[0]+sh>board+0.5&&
+            (nextStart==null||w[0]+sh<nextStart))
+            nextStart=w[0]+sh;
+        });
+      });
+      /* a slot inside a midday gap is not a bus: the next
+         window's first bus boards instead, unless that restart
+         is so far off the service is effectively over */
+      if(!inside){
+        if(nextStart==null||nextStart-board>90)return null;
+        board=nextStart;
+      }
+    }
+    if(win.last!=null&&board>win.last+0.5)return null;
+    return board;
+  }
+  /* sliding average-wait leg: the wait rides with the reaching
+     time, but never past the last service from this stop */
+  var slide=reach+(step.wait||0);
+  var slideWin=refreshServiceWindow(step,slide);
+  if(slideWin.last!=null&&slide>slideWin.last+0.5)return null;
+  return slide;
+}
+/* Details live lines carry their leg's reach/board clocks in
+   data attributes for the repaint below; keep them on the
+   refreshed clocks so the catchable-bus wording names the
+   boarding this plan actually takes. */
+function patchLiveLineAttrs(root,opt){
+  if(!root||!opt||!opt.steps)return;
+  root.querySelectorAll("[data-live-line]").forEach(function(el){
+    var kind=el.getAttribute("data-live-line"),
+        base=el.getAttribute("data-route"),
+        board=el.getAttribute("data-board"),
+        alight=el.getAttribute("data-alight"),step=null;
+    opt.steps.forEach(function(x){
+      if(!step&&x.mode===kind&&x.liveBase===base&&
+         x.board===board&&x.alight===alight)step=x;});
+    if(!step)return;
+    el.setAttribute("data-reach",
+      step.startClockMin!=null?step.startClockMin:"");
+    el.setAttribute("data-board-clock",
+      step.boardClockMin!=null?step.boardClockMin:"");
+    if(kind==="brts")
+      el.setAttribute("data-used",
+        step._liveBoardMin!=null?"1":"");
+  });
+}
+function patchAutoStrip(el,meta){
+  var b=el.querySelector("b");
+  if(b)b.textContent="Direct auto ~"+
+    Math.max(1,Math.round(meta.totalMin))+" min";
+  var span=b?b.parentNode:null;
+  if(span)for(var i=0;i<span.childNodes.length;i++){
+    var n=span.childNodes[i];
+    if(n.nodeType===3&&/arrive ~/.test(n.textContent))
+      n.textContent=n.textContent.replace(
+        /arrive ~\d{1,2}:\d{2} [ap]m/,"arrive ~"+meta.arrive);
+  }
+}
+/* The opened sheet's summary strip, rebuilt from the first
+   ride step's refreshed clocks — the search-time strip froze
+   its boarding clock (metro/AMTS/GSRTC) and its live minutes
+   (AMTS) while everything beside it moved. Wording mirrors
+   localStripHtml / the API card strip. */
+function summaryStripHtml(step){
+  if(!step)return "";
+  var board=' <span class="strip-mut">at '+esc(step.board)+'</span>';
+  var boardClock=step.boardClockMin!=null
+    ?fmtMinOfDay(step.boardClockMin):"";
+  if(step.mode==="brts")
+    return liveEtaStripHtml(step.liveBase,step.board,step.alight,
+      step.everyMin||10,step.startClockMin,step.boardClockMin);
+  if(step.mode==="amts"){
+    var etas=amtsLiveEtas(step);
+    if(etas.length)
+      return '<b>\u25CF Live \u00B7 '+etaMinsText(etas)+' min'+
+        esc(catchableSuffix(etas.slice(0,3).map(function(e){
+          return e.etaMin}),step.startClockMin,
+          step.boardClockMin,"bus"))+'</b>'+board+
+        ' <span class="strip-mut">'+
+        (step.everyMin?'· every ~'+step.everyMin+' min ':'')+
+        '· '+timetableDayText()+'</span>';
+    var n=liveOk.brts?routeBuses("amts",step.liveBase).length:0;
+    var last=liveOk.brts?lastRouteBuses("amts",step.liveBase):[];
+    if(n&&step.fullStops)
+      return '<span class="strip-mut">'+
+        esc(liveNoneReachingText(n,"AMTS "+step.liveBase,
+          step.board))+'</span>'+board;
+    if(n)
+      return '<span class="strip-mut">'+n+' bus'+(n>1?"es":"")+
+        ' live on AMTS '+esc(step.liveBase)+
+        ' now \u2014 timetable estimate (beta / partial GPS)</span>'+
+        board;
+    if(last.length)
+      return '<span class="delayed-note">'+
+        esc(delayedFeedText(last))+
+        ' (beta / partial GPS)</span>'+board;
+    return '<b>AMTS '+esc(step.liveBase)+
+      (boardClock?' at ~'+boardClock:'')+'</b>'+board+
+      ' <span class="strip-mut">'+
+      (step.everyMin?'· every ~'+step.everyMin+' min ':'')+
+      '· built-in timetable, beta / partial GPS</span>';
+  }
+  if(step.mode==="metro"){
+    var either=metroEitherThrough(step);
+    return '<b>'+esc(step.svc||"Metro")+' towards '+
+      (either?metroEitherHtml():esc(step.towards))+'</b>'+board+
+      (step.departures&&!step.departuresEstimated
+        ?' <span class="strip-mut">· '+boardClock+' · '+
+          (either?"train":esc(step.towards)+' train')+'</span>'
+        :step.endsAtKoteshwar
+        ?' <span class="strip-mut">· next train approx ~'+
+          boardClock+' · change at Koteshwar Road</span>'
+        :step.everyMin
+        ?' <span class="strip-mut">· '+esc(step.towards)+
+          ' trains every ~'+Math.round(step.everyMin)+' min</span>'
+        :"");
+  }
+  if(step.mode==="ebus"){
+    if(step.gnluBus)
+      return '<b>GMRC midday bus GNLU \u2194 GIFT City</b>'+board+
+        ' <span class="strip-mut">· every ~'+step.everyMin+
+        ' min in the Violet gap · timetable estimate, no live GPS</span>';
+    var near=step.boardLat!=null
+      ?nearestLiveEbus(step.boardLat,step.boardLon):null;
+    if(liveOk.ebus&&liveEbus.length&&near)
+      return '<b>'+liveEbus.length+
+        ' e-buses live in Gandhinagar</b>'+board+
+        ' <span class="strip-mut">· nearest '+fmtDist(near.dist)+
+        ' from your stop · every ~'+step.everyMin+' min</span>';
+    return '<b>eBus every ~'+step.everyMin+' min</b>'+board+
+      ' <span class="strip-mut">· timetable estimate</span>';
+  }
+  if(step.mode==="gsrtc")
+    return '<b>'+esc(step.svc||"GSRTC")+'</b>'+board+
+      ' <span class="strip-mut">· '+
+      ((step.displayDepartures&&step.displayDepartures.length)||
+       (step.departures&&step.departures.length)
+        ?'listed departure ~'+boardClock+
+          ' · timetable, no live GPS'
+        :'every ~'+step.everyMin+
+          ' min · timetable estimate, no live GPS')+'</span>';
+  return "";
+}
+/* Replan every option's clocks from the single nowM. Returns
+   true when a rounded arrival moved or a card expired/revived,
+   so the caller re-sorts/relabels once — a pure countdown
+   (same arrival, duration shrinking alike on every card)
+   never shuffles the list under the reader's thumb. */
+function refreshPlanClocks(nowM){
+  if(typeof followOptions==="undefined"||
+     !followOptions.length)return false;
+  var resortNeeded=false;
+  followOptions.forEach(function(opt,idx){
+    var meta=opt&&opt.cardMeta;
+    if(!meta||!opt.steps||!opt.steps.length)return;
+    var now=refreshNowFor(opt,nowM);
+    var open=typeof followState!=="undefined"&&followState&&
+      followState.opt===opt;
+    /* a trip already being followed (boarded, or progress
+       made) is not replanned from the origin under the rider:
+       its arrival stands and only the remaining duration
+       counts down to it */
+    if(open&&(followState.legIndex>0||
+       followState.phase==="ride"||followState._hasProgressed||
+       followState.arrived)){
+      if(meta.arriveMin!=null&&!meta.expired){
+        meta.totalMin=Math.max(1,meta.arriveMin-now);
+        opt.totalMin=meta.totalMin;
+        patchOptHeader(document.querySelector(
+          '[data-follow="'+idx+'"]'),meta);
+        patchOptHeader($("followSummary"),meta);
+      }
+      return;
+    }
+    var oldArrive=meta.arriveMin,oldExpired=!!meta.expired;
+    var cursor=now,expired=false;
+    for(var i=0;i<opt.steps.length;i++){
+      var st=opt.steps[i];
+      if(st.mode==="walk"||st.mode==="auto"){
+        st.startClockMin=cursor;
+        st.boardClockMin=cursor;
+        st.alightClockMin=cursor+(st.mins||0);
+        cursor=st.alightClockMin;
+        continue;
+      }
+      st.startClockMin=cursor;
+      var board=refreshStepBoarding(st,cursor,now);
+      if(board==null){
+        expired=true;st._missedLast=true;break;
+      }
+      st._missedLast=false;
+      st.boardClockMin=board;
+      st.wait=Math.max(0,board-cursor);
+      st.alightClockMin=board+(st.mins||0);
+      cursor=st.alightClockMin;
+    }
+    opt._missedLast=expired;
+    meta.expired=expired;
+    if(expired){
+      /* no next service to advance to: keep the last honest
+         arrival/duration frozen; the re-sort hides the card
+         while a live option remains, or labels it alone */
+      if(!oldExpired)resortNeeded=true;
+      return;
+    }
+    meta.arriveMin=cursor;
+    meta.arrive=fmtMinOfDay(cursor);
+    meta.totalMin=Math.max(1,cursor-now);
+    opt.totalMin=meta.totalMin;
+    var first=firstRideStep(opt);
+    if(meta.liveInfo&&first){
+      meta.liveInfo.reachMin=first.startClockMin;
+      meta.liveInfo.boardClockMin=first.boardClockMin;
+    }
+    if(first&&meta.strip)meta.strip=summaryStripHtml(first);
+    if(oldExpired||oldArrive==null||
+       Math.round(oldArrive)!==Math.round(cursor))
+      resortNeeded=true;
+    var cardEl=document.querySelector(
+      '[data-follow="'+idx+'"]');
+    patchOptHeader(cardEl,meta);
+    if(meta.directAuto&&cardEl)patchAutoStrip(cardEl,meta);
+    if(open){
+      patchOptHeader($("followSummary"),meta);
+      var stripEl=document.querySelector(
+        "#followSummary .live-strip");
+      if(stripEl&&first){
+        stripEl.setAttribute("data-reach",
+          first.startClockMin!=null?first.startClockMin:"");
+        stripEl.setAttribute("data-board-clock",
+          first.boardClockMin!=null?first.boardClockMin:"");
+        stripEl.innerHTML=ICON.signal+"<span>"+
+          summaryStripHtml(first)+"</span>";
+      }
+      patchDetailHtml($("followDetail"),opt);
+      patchLiveLineAttrs($("followDetail"),opt);
+      opt.detailHtml=$("followDetail").innerHTML;
+      if(!$("followView").classList.contains("hidden"))
+        $("followStops").innerHTML=followStopsHtml(opt);
+    }else if(opt.detailHtml){
+      var holder=document.createElement("div");
+      holder.innerHTML=opt.detailHtml;
+      patchDetailHtml(holder,opt);
+      patchLiveLineAttrs(holder,opt);
+      opt.detailHtml=holder.innerHTML;
+    }
+  });
+  return resortNeeded;
+}
 /* Refresh every visible BRTS card/sheet strip from the newest feed,
    so the "next bus" line keeps matching the live buses instead of
-   freezing at search time. Strips carry their leg in data attributes. */
+   freezing at search time. Strips carry their leg in data attributes.
+   The whole repaint — plan clocks, pills, strips, steps, Details
+   live lines — runs on ONE now timestamp (held in
+   PLAN_NOW_OVERRIDE for the repaint), so a minute flipping
+   mid-refresh can never put the pill and the duration on
+   different clocks. */
 function updateLiveStrips(){
+  var prevOverride=(typeof PLAN_NOW_OVERRIDE!=="undefined")
+    ?PLAN_NOW_OVERRIDE:null;
+  var nowM=prevOverride!=null?prevOverride:istNowMin();
+  PLAN_NOW_OVERRIDE=nowM;
+  try{
+    if(refreshPlanClocks(nowM)&&
+       typeof resortOptionCards==="function")
+      resortOptionCards();
+    updateLiveStripsInner();
+  }finally{PLAN_NOW_OVERRIDE=prevOverride}
+}
+function updateLiveStripsInner(){
   document.querySelectorAll("[data-live-strip]").forEach(function(el){
     var base=el.getAttribute("data-live-strip"),
       board=el.getAttribute("data-board"),
@@ -11880,7 +12316,10 @@ $("planBtn").addEventListener("click",function(){
          all.join("")+walkBanner+moreHtml+
          '<p class="results-note">Times are estimates — ride and walking time plus the wait '+
          'for the next bus/train at boarding and at every change (about half the gap '+
-         'between services, the listed departure, or a matched live bus). Options are '+
+         'between services, the listed departure, or a matched live bus). Cards refresh '+
+         'every 15 seconds from now: the duration counts down to the arrival shown, a '+
+         'boarding you have missed moves to the next bus/train, and a live bus card '+
+         'follows its GPS. Options are '+
          'ordered with a few minutes added per change — and for a long walk or a '+
          'much higher fare — so a slightly quicker trip with extra changes can sit '+
          'below a simpler one, and a no-change trip with a very long walk can sit '+
@@ -13496,15 +13935,20 @@ function patchDetailHtml(rootEl,opt){
           par.textContent=par.textContent.replace(
             /arrive ~\d{1,2}:\d{2} [ap]m/,
             "arrive ~"+fmtMinOfDay(st.alightClockMin));
-        /* a fixed-clock boarding absorbed the routed-walk delta
-           into its wait (or jumped a headway): quote that wait,
-           not the pre-routing one */
-        if((st._fixedClock||st._anchoredClock)&&st.wait!=null)
+        /* a boarding that absorbed a routed-walk delta, jumped
+           a headway on refresh, or re-timed to a live bus quotes
+           that wait (and that train's/bus's own ride minutes),
+           not the search-time ones */
+        if(st.mode!=="walk"&&st.mode!=="auto"&&st.wait!=null)
           par.textContent=par.textContent
             .replace(/allow ~\d+ min wait/,
               "allow ~"+Math.round(st.wait)+" min wait")
             .replace(/wait ~\d+ min/,
               "wait ~"+Math.round(st.wait)+" min");
+        if(st.mode!=="walk"&&st.mode!=="auto"&&st.mins!=null)
+          par.textContent=par.textContent
+            .replace(/~\d+ min ride/,
+              "~"+Math.max(1,Math.round(st.mins))+" min ride");
         return;
       }
       if(st.boardClockMin!=null)
@@ -13615,6 +14059,13 @@ function syncRoutedWalkTotals(opt){
     patchDetailHtml(holder,opt);
     opt.detailHtml=holder.innerHTML;
   }
+  /* The routed walk changed reaching times, and the totals
+     above are still anchored to search time: replan from now
+     so duration/arrival/boardings land back on the single
+     refresh clock instead of resurrecting the stale base.
+     No re-sort here — refinement deliberately batches that. */
+  if(typeof refreshPlanClocks==="function")
+    refreshPlanClocks(planNowMin());
 }
 /* After road routing, cards must re-sort and labels must stay true:
    the option that was Fastest on straight-line walks can be slower
