@@ -1350,11 +1350,16 @@ details.fold .fold-title .ls-main{flex:1}
         Pathikashram, Secretariat, Gandhinagar Railway Station, Mahatma Mandir,
         GIFT City, Chiloda, Dahegam, Kadi, Kalol, Chandkheda, IIT Gandhinagar,
         Indira Circle, Vaishnodevi Circle and nearby towns. The
-        <span id="ebusIntroCount">19 routes below (15 city + 4 shuttles)</span>
-        are GMC's official list — full directional stop lists from its
+        <span id="ebusIntroCount">26 GMC codes below — 19 routed here
+        (15 city + 4 shuttles), 7 named but not routed</span>.
+        The routed routes have full directional stop lists from GMC's
         route-stops page (26 Dec 2026), plus the 05 Nov 2026 timetable
-        additions GTS-19A / 6B / 22A / 27; every route works in the planner. That page carries
-        no timetable, so times here are timetable estimates — most routes
+        additions GTS-19A / 6B / 22A / 27, and work in the planner.
+        The 7 not routed (07C, 09A, 22–26) have departures listed in
+        GMC's timetable but no stop list this app can verify, so they
+        are named below with their listed times and no plan invents
+        their stops. Origin departures are GMC's listed times;
+        intermediate stop minutes are estimates — most routes
         pause around midday for charging, and the planner enforces that
         gap and the peak-only shuttle times, so it never boards you in the
         gap.</p>
@@ -1381,21 +1386,24 @@ details.fold .fold-title .ls-main{flex:1}
           <p style="margin:12px 0 0;line-height:1.6">Routes and stops updated
             26 Dec 2026 from GMC's official GTS route-stops page (read in the
             browser that day; timetable aligned to GMC's 05 Nov 2026
-            official timetable): <span id="ebusNotesCount">19 routes</span> —
+            official timetable): <span id="ebusNotesCount">19 routed routes</span> —
             <span id="ebusNotesList">GTS-1B, GTS-05A, GTS-05B, GTS-06, GTS-07B,
             GTS-08A, GTS-11, GTS-12, GTS-14B, GTS-20A, GTS-21, GTS-19A, GTS-6B,
             GTS-22A, GTS-27 and shuttles 01S, 1BS, 14S, GTS-16</span>
             (GTS-18 dropped from GMC's Oct &amp; Nov 2026 schedules; GTS-22A
             replaces it via Nardipur and GTS-27 extends GTS-12 past Dahegam
             to RRU, Lavad) —
-            each with its full up/down stop list above. Older routes not on
-            that list have been removed. The page has no timetable, so hours,
-            headways, midday charging gaps (about 11:35 am–2:15 pm, route by
-            route) and peak-only GTS-14B / 14S departures remain timetable
-            estimates, enforced in the planner; intermediate stop minutes
-            are estimated from the stop order. GTS-06 / GTS-11 use their
-            published windows above; their “every ~” figure is an average,
-            not a promise at every hour.</p>
+            each with its full up/down stop list above; plus
+            <span id="ebusNotRoutedList">7 codes named below the list but
+            not routed — 07C, 09A, 22, 23, 24, 25, 26</span>, whose GMC
+            departures are listed there but whose stop lists could not be
+            verified, so the planner does not invent them (26 GMC codes
+            accounted for in all). Older routes not on
+            that list have been removed. The route-stops page has no
+            timetable, so origin departures come from GMC's 05 Nov 2026
+            timetable (checked 30 Dec 2026) and the planner boards on
+            those listed times, midday charging gaps included;
+            intermediate stop minutes are estimated from the stop order.</p>
           <p style="margin:10px 0 0;line-height:1.6">Infocity (Gh-0) is a
             long walk west of Infocity metro (~1.7 km by road); GTS-21 also
             stops at the Infocity Campus gates, closer to the metro. From
@@ -2152,16 +2160,17 @@ BRTS_SEQ.push(
 /* Embedding the eBus sequences in the graph is what lets walk/metro/
    BRTS plans chain onto an eBus — the plan API alone only walks
    ~400 m to a stop. */
-/* Gandhinagar eBus (PM eBus Sewa / GGTSL): the 15 official routes
-   (11 city + 4 shuttles; GTS-18 dropped from GMC's Oct & Nov 2026
+/* Gandhinagar eBus (PM eBus Sewa / GGTSL): 19 routed routes
+   (15 city + 4 shuttles; GTS-18 dropped from GMC's Oct & Nov 2026
    schedules, trips/windows below aligned to GMC's 05 Nov 2026
    official timetable) with full directional stop lists from GMC's
-   GTS_Route_Stops.html, read in the browser 26 Dec 2026. That page
-   has no timetable, so hours/headways/midday charging gaps/peak
-   departures below are the timetable estimates already in the app
-   (Greenline timetable as reported 26 Dec; GTS-06/11 frequency from
-   the open feed) and intermediate minutes are scaled to each
-   route's existing end-to-end estimate. Stop coordinates: known
+   GTS_Route_Stops.html, read in the browser 26 Dec 2026. A further
+   7 GMC codes (07C/09A/22/23/24/25/26) have listed departures but
+   no verifiable stop list, so they are named in the eBus section
+   as not routed (GREENLINE_NOT_ROUTED below) — 26 codes accounted
+   for in all, none invented. Origin departures are GMC's listed
+   times (GREENLINE_DEPS, checked 30 Dec 2026); intermediate
+   minutes are scaled to each route's end-to-end estimate. Stop coordinates: known
    eBus/metro stops where the name matches, otherwise interpolated
    along the sequence between known stops. Routes not on the
    official list (old GTS-01/04/10/15/17 and the unnumbered Kalol
@@ -17792,22 +17801,35 @@ $("brtsRoutes").innerHTML=BRTS_ROUTES.map(function(r){
       'Pathikashram.</p></div></div>');
   });
   $("ebusRoutes").innerHTML=rows.join("");
-  var ec=$("ebusCount");if(ec)ec.textContent=rows.length+" routes listed";
-  /* Intro/Notes counts and lists derived from EBUS_SEQ, so adding a
-     route cannot leave stale copy behind (the 16/15-route text did
-     exactly that when GTS-19 / 6B / 22A / 27 were added). */
+  /* Intro/Notes counts and lists derived from EBUS_SEQ +
+     GREENLINE_NOT_ROUTED, so adding a route cannot leave stale
+     copy behind (the 16/15-route text did exactly that when
+     GTS-19 / 6B / 22A / 27 were added, and rows.length alone
+     read "26 routes (15 city + 4 shuttles)" once the 7
+     not-routed codes were named in the list). codes = routed
+     only; rows = routed + not routed = every GMC code. */
   var shuttleCodes=["01S","1BS","14S","GTS-16"].filter(function(c){
     return codes.indexOf(c)>-1});
   var cityCodes=codes.filter(function(c){
     return shuttleCodes.indexOf(c)<0});
+  var ec=$("ebusCount");
+  if(ec)ec.textContent=rows.length+" codes listed · "+
+    codes.length+" routed";
   var intro=$("ebusIntroCount");
-  if(intro)intro.textContent=rows.length+" routes below ("+
-    cityCodes.length+" city + "+shuttleCodes.length+" shuttles)";
+  if(intro)intro.textContent=rows.length+" GMC codes below — "+
+    codes.length+" routed here ("+cityCodes.length+" city + "+
+    shuttleCodes.length+" shuttles), "+GREENLINE_NOT_ROUTED.length+
+    " named but not routed";
   var notesCount=$("ebusNotesCount");
-  if(notesCount)notesCount.textContent=rows.length+" routes";
+  if(notesCount)notesCount.textContent=codes.length+" routed routes";
   var notesList=$("ebusNotesList");
   if(notesList)notesList.textContent=cityCodes.join(", ")+
     " and shuttles "+shuttleCodes.join(", ");
+  var notRoutedList=$("ebusNotRoutedList");
+  if(notRoutedList)notRoutedList.textContent=
+    GREENLINE_NOT_ROUTED.length+" codes named below the list but "+
+    "not routed — "+GREENLINE_NOT_ROUTED.map(function(nr){
+      return nr[0]}).join(", ");
   var gapList=$("ebusGapList");
   if(gapList)gapList.textContent=gapCodes.map(function(c,i){
     return i?c.replace(/^GTS-/,""):c}).join(" / ");
