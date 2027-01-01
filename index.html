@@ -876,6 +876,15 @@ li.line-stop-row .line-stop{flex:1;min-width:0;width:auto}
 .tt-pin-link.small{font-size:.8rem}
 .tt-pin-link.board{white-space:normal;padding:4px 2px;font-size:.8rem}
 .tt-stop-location{margin:2px 0 0}
+/* Exact boarding platform pin(s) on a ride step / stop board:
+   direction-specific, so the opposite platform is never suggested. */
+.step-platforms{display:flex;flex-wrap:wrap;gap:0 12px;margin-top:3px}
+.tt-pin-link.platform-pin{white-space:normal;text-align:left;padding:4px 0}
+.tt-platforms{margin:8px 0 0}
+.tt-platforms ul{list-style:none;margin:4px 0 0;padding:0}
+.tt-platforms li{display:flex;flex-wrap:wrap;align-items:baseline;
+  gap:0 10px;padding:5px 0;border-bottom:1px solid var(--line)}
+.tt-platforms li:last-child{border-bottom:0}
 /* Route lists (BRTS + eBus): a small fixed-width route badge in its
    own column, endpoints beside it, via/frequency muted underneath.
    The badge must not grow — the generic .route-row span{flex:1}
@@ -2032,11 +2041,12 @@ body.bus-active .tabs,body.bus-active footer{display:none}
   <footer>
     <p>Live bus data: Janmarg BRTS (AJL), AMTS &amp; GGTSL, via <a href="https://reclaim.city" target="_blank" rel="noopener">reclaim.city</a>.
     AMTS/BRTS timetable and departures: <a href="https://maps.reclaim.city/amts/" target="_blank" rel="noopener">reclaim.city open transit data</a>.
+    BRTS station-pair fares: GTFS data from <a href="https://github.com/croyla/amd-gtfs" target="_blank" rel="noopener">croyla/amd-gtfs</a> (BLRTransit), sourced from AMTS/AJL/GTSL websites, MIT licence © 2026 Aayush Rai.
     Independent prototype, not affiliated with AMC/AJL/GMRC/GGTSL.
     Place search: Google Places when available, © OpenStreetMap contributors (Nominatim) as fallback. Maps: © OpenStreetMap contributors (Bus Map / Metro Map 3D tiles: Versatiles, fallback OpenFreeMap). Metro station locations and track paths: OpenStreetMap.</p>
     <details>
       <summary>How timings, live buses &amp; estimates work</summary>
-      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 6:20 am–11:00 pm both ends; Red APMC → Koteshwar Road 6:20 am–11:10 pm, Koteshwar Road → APMC 6:16 am–11:00 pm; Yellow Koteshwar Road → Mahatma Mandir 6:55 am–9:20 pm, Mahatma Mandir → Koteshwar Road 6:40 am–9:00 pm, last APMC → Mahatma Mandir ~8:45 pm; Violet GNLU → GIFT City 7:36 am–6:57 pm, last GIFT City → APMC ~7:13 pm, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18 am–4:06 pm, every ~12 min via PDEU the GMRC midday replacement bus, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; waits for Mahatma Mandir / GIFT City through trains use GMRC's listed departures (42 trains each way: 34 Mahatma Mandir + 8 GIFT City, all through Koteshwar Road, GIFT trains through GNLU too; other Red trains end at Koteshwar Road every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day as an average-wait estimate), ride times are estimates, and the ≈ fare on each card uses the checked slabs (25 Dec 2026): metro ₹5 to 2.5 km then +₹5 per 5 km (₹30 to 30 km, ₹35 to 37.5 km, ₹40 beyond) on the along-track distance (so Paldi → Kalupur is ≈ ₹15 at ~7.6 km of track, not the 6.8 km straight-line sum), one fare across a metro interchange (Ahmedabad ↔ Gandhinagar/GIFT City needs a QR ticket or NCMC card — Phase 1 tokens and GMRC smart cards don't work across phases); BRTS/AMTS/eBus ₹5/10/15/20/25/30 at 3/5/8/14/20 km, a BRTS-to-BRTS change inside the same station is one through ticket on the combined distance (airport BRTS ₹50 flat is always its own ticket), and Details shows the per-ticket breakdown (e.g. BRTS ₹5 + Metro ₹15); GSRTC estimated by distance within its ₹25–50 range by bus type — the ticket window/conductor fare wins if it differs — GMRC lists the through trains at anchor stations (APMC, Old High Court, Motera Stadium, Koteshwar Road, GNLU, Infocity, Sachivalaya, Mahatma Mandir / GIFT City) — intermediate boarding clocks are interpolated between anchors, and there are no live trains. <a href="https://www.gujaratmetrorail.com/ahmedabad/wp-content/uploads/2026/04/Tentative-TT-18.05.26.pdf" target="_blank" rel="noopener">GMRC Ahmedabad–Gandhinagar timetable (18 May 2026) ↗</a>. BRTS and AMTS boarding clocks use the exact listed origin departures from the AJL/AMC timetable portal (imported 30 Dec 2026) plus the ride minutes to your stop, and Gandhinagar eBus boarding clocks use GMC's listed departures the same way — a bus that has left is never offered, and the last listed bus is the last one shown. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards — the whole card (next-bus/train pills, total minutes and arrival clock) is recomputed from that same moment on every refresh, a boarding time that has passed advances to the next bus/train instead of counting down to a missed departure, and a card timed to a live bus moves its arrival when that bus slows down or speeds up; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step shows only your board-to-get-down stretch, thick in its mode colour with its stops as points on the map (tapping a live bus pill shows that bus's full route, your stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro timetable only; GSRTC planner times timetable, live buses on Bus Map), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS and AMTS stops west of the tracks (Kalupur Railway Station, Kalupur Terminus and Kalupur AMTS stops included) the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, a selected leg's stretch and a live bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; BRTS legs follow the BRTS corridor lanes themselves where OpenStreetMap maps them (the median busway, not the carriageway beside it) and the road where it does not — the SG Highway side and Akhbarnagar–RTO stretch are not mapped as corridor yet — a short hop that cannot be routed sensibly joins its stops directly (approximate), and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS and AMTS per route variant from the AJL/AMC portal listed departures (189 BRTS and 834 AMTS variants; most last BRTS buses 10:45 pm from the terminus, short workings earlier; that last bus still reaches late stops afterwards; airport 15 last 10:10 pm from Terminal 1 / 10:10 pm from ISKCON, 15S-PA one listed 6:00 am bus from Pragatinagar, 15E-AS one listed 10:25 pm bus from Terminal 1; 18/201 unconfirmed), Gandhinagar eBus to GMC listed departures, GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~11:41 pm, Ahmedabad → Gandhinagar last ~9:10 pm). If the reclaim.city lookup is unreachable, AMTS options are planned from the built-in portal timetable and labelled “built-in timetable”, and a BRTS/eBus timetable option is shown even when the metro is faster — a search never loses its bus options just because live GPS is down. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop, and a change of bus/train allows a minimum change time on top of the walk (3 min where the metro is involved, 2 min bus-to-bus, 4 min in AMTS timetable plans) — a connection tighter than that is not offered. Sundays and Gujarat public holidays are planned at Sunday service level and labelled as such. Airport BRTS 15 (Terminal 1, Hansol, ₹50) runs to its listed portal departures; 18 and the 201 circular do not appear under those codes in the AJL portal route list (checked 30 Dec 2026), so they are routed from published listings and labelled unconfirmed — check the bus board, and allow for the free Terminal 1 ↔ Terminal 2 shuttle (no verified connection time) if your flight uses T2. GTS-coded eBus routes use GMC's published stop lists and listed departures (19A/20A now run to Nirma University; 14S/01S/22A follow the GMC list). GMC codes 07C, 09A, 22, 23, 24, 25 and 26 have listed departures but no stop list this app can verify, so they are named in the eBus list as not routed rather than invented. GSRTC planner times are timetable estimates (live GSRTC buses in the Ahmedabad–Gandhinagar area, when the feed carries them, show on Bus Map): Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) frequent (~15–20 min daytime), 50–70 min; GSRTC AC Electric (Krishnanagar ↔ Pathikashram) via Indira Bridge / Koba Circle / Gh-0/1/2 approx hourly 5:00 am–10:00 pm (placard codes like E-03 or E-07, no published online timetable); GIFT City GSRTC Routes 1–9 (Shantipura / Sarkhej / Paldi-Vasna / Maninagar / Narol / Vastral / Pathikashram via Ch-0 and Gh-0 / Sector 24) at the proposed origin departures in GIFT City's 31 Dec 2026 9-route timetable PDF (may adjust; some after midnight), intermediate times estimated from stop order; fare ≈ ₹25–50 by distance and bus type. The reclaim.city India_GTFS GSRTC feed is town-level intercity only and has no local Krishnanagar/Gh-road/GIFT City stops. Local MEMU/DEMU trains (18 services) are timetable only — never live — with January 2027 timings and running days verified 1 Jan 2027 (Western Railway 1 Jan 2027 revision reporting cross-checked against timetable listings; Asarwa corridor per the 23 Nov 2026 revision); trains whose revised local times could not be verified (69185, 69128, 69131, 79433) are omitted rather than guessed, fares are approximate, and the live running status on Indian Railways enquiry (NTES) wins.
+      <p>Metro first/last trains follow GMRC's 18 May 2026 timetable (rechecked 24 Dec 2026, still current; Blue 6:20 am–11:00 pm both ends; Red APMC → Koteshwar Road 6:20 am–11:10 pm, Koteshwar Road → APMC 6:16 am–11:00 pm; Yellow Koteshwar Road → Mahatma Mandir 6:55 am–9:20 pm, Mahatma Mandir → Koteshwar Road 6:40 am–9:00 pm, last APMC → Mahatma Mandir ~8:45 pm; Violet GNLU → GIFT City 7:36 am–6:57 pm, last GIFT City → APMC ~7:13 pm, no midday trains — the GMRC midday bus GNLU ↔ GIFT City 10:18 am–4:06 pm, every ~12 min via PDEU the GMRC midday replacement bus, is routed in the gap as a timetable estimate) and are enforced station by station in the planner; waits for Mahatma Mandir / GIFT City through trains use GMRC's listed departures (42 trains each way: 34 Mahatma Mandir + 8 GIFT City, all through Koteshwar Road, GIFT trains through GNLU too; other Red trains end at Koteshwar Road every ~12 min, 20 after 10 pm; Blue 7–20 min by time and day as an average-wait estimate), ride times are estimates, and the ≈ fare on each card uses the checked slabs (25 Dec 2026): metro ₹5 to 2.5 km then +₹5 per 5 km (₹30 to 30 km, ₹35 to 37.5 km, ₹40 beyond) on the along-track distance (so Paldi → Kalupur is ≈ ₹15 at ~7.6 km of track, not the 6.8 km straight-line sum), one fare across a metro interchange (Ahmedabad ↔ Gandhinagar/GIFT City needs a QR ticket or NCMC card — Phase 1 tokens and GMRC smart cards don't work across phases); BRTS fares are the exact AJL station-pair matrix (₹5–30, airport pairs ₹50, child and luggage fares in Details; a BRTS-to-BRTS change inside the same station is one through ticket priced origin → destination, and a stop outside the matrix falls back to the distance slab, labelled ≈), AMTS/eBus use the ₹5/10/15/20/25/30 slab at 3/5/8/14/20 km, and Details shows the per-ticket breakdown (e.g. BRTS ₹5 + Metro ≈₹15); a card fare with no ≈ is exact end to end; GSRTC estimated by distance within its ₹25–50 range by bus type — the ticket window/conductor fare wins if it differs — GMRC lists the through trains at anchor stations (APMC, Old High Court, Motera Stadium, Koteshwar Road, GNLU, Infocity, Sachivalaya, Mahatma Mandir / GIFT City) — intermediate boarding clocks are interpolated between anchors, and there are no live trains. <a href="https://www.gujaratmetrorail.com/ahmedabad/wp-content/uploads/2026/04/Tentative-TT-18.05.26.pdf" target="_blank" rel="noopener">GMRC Ahmedabad–Gandhinagar timetable (18 May 2026) ↗</a>. BRTS and AMTS boarding clocks use the exact listed origin departures from the AJL/AMC timetable portal (imported 30 Dec 2026) plus the ride minutes to your stop, and Gandhinagar eBus boarding clocks use GMC's listed departures the same way — a bus that has left is never offered, and the last listed bus is the last one shown. BRTS next-bus minutes are matched from live GPS (route, direction, stop sequence and terminus) and refreshed every 15 seconds on the cards — the whole card (next-bus/train pills, total minutes and arrival clock) is recomputed from that same moment on every refresh, a boarding time that has passed advances to the next bus/train instead of counting down to a missed departure, and a card timed to a live bus moves its arrival when that bus slows down or speeds up; when no fresh bus can be matched to the boarding stop the plan says timetable estimate instead — GPS fixes can lag several minutes, so live minutes are approximate. In an opened option, every step (walk included) is tappable to highlight that stretch on the map, every stop in the Stops tab is tappable to centre the map on that stop (tap it again to deselect), a bus step shows only your board-to-get-down stretch, thick in its mode colour with its stops as points on the map (tapping a live bus pill shows that bus's full route, your stretch a thinner purple line over it), board/get-down clocks sit under each step's bus number, and the Steps and Stops tabs show frequency, first/last from the boarding stop and live ETA where the feed supports it (BRTS and AMTS matched by route/direction/stop sequence; eBus nearest bus only, as its feed has no route labels; metro timetable only; GSRTC planner times timetable, live buses on Bus Map), refreshed with the live feed; BRTS/eBus ride times and frequencies come from the weekday timetable (ride minutes are the published stop-to-stop timetable minutes, with a small minimum-speed allowance where a hop looks implausibly fast), walking at 5 km/h with a 20% road allowance on the straight-line distance. Walk distances on the result cards start as straight-line estimates, then every option's walks are checked along real road-and-path walking routes and the cards re-sort/relabel if that changes the times; selecting an option draws those routed walks on its follow map (OpenStreetMap pedestrian routing — © OpenStreetMap contributors; both routers are asked and the shorter sensible route is shown, a there-and-back loop a router makes round a divided road with no crossing mapped in OpenStreetMap is cut so that walk reads as the short crossing not the loop, and a long detour both routers agree on is kept as the real walk. Kalupur metro is checked separately: it is underground on the Saraspur / Platform 12 side of Ahmedabad Junction, so from the BRTS and AMTS stops west of the tracks (Kalupur Railway Station, Kalupur Terminus and Kalupur AMTS stops included) the walk people actually use is through the station — main (Platform 1) entrance, across to Platform 12, then down the subway opened 5 Dec 2026 into the metro concourse — ~1.0 km / ~12 min from Sarangpur Darwaja BRTS and ~1.1 km / ~13 min from Kalupur BRTS, not the ~2.0 km / ~1.7 km road walks round Sarangpur Flyover / Kalupur Overbridge the routers return; Sarangpur Darwaja is the shorter walk, Kalupur BRTS is reached ~2 min earlier by bus from the Airport side, so the planner costs both through-station walks and picks by direction, and the step warns that a station entry check / platform ticket may be needed. The same check was run over the other major drop-offs on 25 Dec 2026 — every cross-mode transfer pair the planner can create, straight line vs OpenStreetMap pedestrian routing, plus GMRC's multi-modal integration list — and the walks are costed at the real distance where the straight line misleads: Geeta Mandir GSRTC entrance is on the Geeta Mandir BRTS side (Astodiya Darwaja is a similar walk round to it, not the shortcut its straight line suggests); Kankaria East metro has no short BRTS interchange (Sarangpur Darwaja ~1.6 km is the shortest, railway/depot between); Sabarmati Power House BRTS is for AEC metro / Delhi-side Sabarmati BG, not Sabarmati Railway Station metro (Ranip/SBT side, ~880 m from RTO Circle, ~1.9 km from Sabarmati Power House, no direct walk from Naranghat); airport BRTS is Terminal 1 only, with the free shuttle to Terminal 2 (Airport Circle is not a T2 shortcut); Akshardham metro station is ~2.0 km from the temple, the eBus Akshardham stop ~400 m; and the designed skywalk/footpath interchanges (Gujarat University Gate 1–Memnagar, Vadaj Gate 5–Akhbarnagar, AEC Gate 5–Sabarmati Power House, Ranip Gates 2/3, Sabarmati Gate 3, Mahatma Mandir foot overbridge to Gandhinagar Capital platform, Maninagar BRTS–railway footbridge) are costed as those short paths, not the road loops routers return), and the card header, total minutes and Details legs update to that route's true distance and time — allow the updated figure. Bus and auto legs on that map, a selected leg's stretch and a live bus's full route, are likewise drawn along the road from stop to stop (OpenStreetMap bus routing), not as straight lines between stops; BRTS legs follow the BRTS corridor lanes themselves where OpenStreetMap maps them (the median busway, not the carriageway beside it) and the road where it does not — the SG Highway side and Akhbarnagar–RTO stretch are not mapped as corridor yet — a short hop that cannot be routed sensibly joins its stops directly (approximate), and metro legs are drawn along the actual metro track (OpenStreetMap), not as straight lines between stations. If the journey starts from your current location, selecting the first walk step re-anchors it to where you are now. Junction place pins from Google (circle/chowk/cross road) are cross-checked against OpenStreetMap and bus-stop coordinates, and corrected with a note when Google's pin is far off (e.g. Talavadi circle). Bus first/last times are enforced at the boarding stop for every mode: BRTS and AMTS per route variant from the AJL/AMC portal listed departures (189 BRTS and 834 AMTS variants; most last BRTS buses 10:45 pm from the terminus, short workings earlier; that last bus still reaches late stops afterwards; airport 15 last 10:10 pm from Terminal 1 / 10:10 pm from ISKCON, 15S-PA one listed 6:00 am bus from Pragatinagar, 15E-AS one listed 10:25 pm bus from Terminal 1; 18/201 unconfirmed), Gandhinagar eBus to GMC listed departures, GSRTC to the listed corridor departures (Gandhinagar → Ahmedabad last ~11:41 pm, Ahmedabad → Gandhinagar last ~9:10 pm). If the reclaim.city lookup is unreachable, AMTS options are planned from the built-in portal timetable and labelled “built-in timetable”, and a BRTS/eBus timetable option is shown even when the metro is faster — a search never loses its bus options just because live GPS is down. Waits are capped at the last departure, so boarding is never suggested after the last bus from a stop, and a change of bus/train allows a minimum change time on top of the walk (3 min where the metro is involved, 2 min bus-to-bus, 4 min in AMTS timetable plans) — a connection tighter than that is not offered. Sundays and Gujarat public holidays are planned at Sunday service level and labelled as such. Airport BRTS 15 (Terminal 1, Hansol, ₹50) runs to its listed portal departures; 18 and the 201 circular do not appear under those codes in the AJL portal route list (checked 30 Dec 2026), so they are routed from published listings and labelled unconfirmed — check the bus board, and allow for the free Terminal 1 ↔ Terminal 2 shuttle (no verified connection time) if your flight uses T2. GTS-coded eBus routes use GMC's published stop lists and listed departures (19A/20A now run to Nirma University; 14S/01S/22A follow the GMC list). GMC codes 07C, 09A, 22, 23, 24, 25 and 26 have listed departures but no stop list this app can verify, so they are named in the eBus list as not routed rather than invented. GSRTC planner times are timetable estimates (live GSRTC buses in the Ahmedabad–Gandhinagar area, when the feed carries them, show on Bus Map): Pathikashram ↔ Ahmedabad (Geeta Mandir / Paldi / Income Tax / Kalupur / Ranip / ISKCON) frequent (~15–20 min daytime), 50–70 min; GSRTC AC Electric (Krishnanagar ↔ Pathikashram) via Indira Bridge / Koba Circle / Gh-0/1/2 approx hourly 5:00 am–10:00 pm (placard codes like E-03 or E-07, no published online timetable); GIFT City GSRTC Routes 1–9 (Shantipura / Sarkhej / Paldi-Vasna / Maninagar / Narol / Vastral / Pathikashram via Ch-0 and Gh-0 / Sector 24) at the proposed origin departures in GIFT City's 31 Dec 2026 9-route timetable PDF (may adjust; some after midnight), intermediate times estimated from stop order; fare ≈ ₹25–50 by distance and bus type. The reclaim.city India_GTFS GSRTC feed is town-level intercity only and has no local Krishnanagar/Gh-road/GIFT City stops. Local MEMU/DEMU trains (18 services) are timetable only — never live — with January 2027 timings and running days verified 1 Jan 2027 (Western Railway 1 Jan 2027 revision reporting cross-checked against timetable listings; Asarwa corridor per the 23 Nov 2026 revision); trains whose revised local times could not be verified (69185, 69128, 69131, 79433) are omitted rather than guessed, fares are approximate, and the live running status on Indian Railways enquiry (NTES) wins.
     On Sundays waits are lengthened (~30% fewer buses assumed).</p>
     </details>
   </footer>
@@ -2184,6 +2194,211 @@ function ttStopLocationLinkHtml(name,lat,lon,approx){
     (approx?" (approximate pin)":"")+'">'+esc(name)+
     " location in Google Maps"+(approx?" (approx.)":"")+
     " \u2197</a></p>";
+}
+/* ---------- exact boarding platform (2 Jan 2027) ----------
+   The planner knows the direction of travel, so a boarding /
+   get-down step must never point at the opposite platform.
+   Where the sequence data itself carries direction-specific stop
+   coordinates (most BRTS stops: two pins ~9-15 m apart, one per
+   direction — Sola Bridge towards Jaimangal vs towards Bhadaj
+   Circle), the step's own stop coordinate already IS that
+   direction's platform and is used as stored. Where one shared
+   coordinate serves both directions, the pin is offset to the
+   platform side of the road from the route's direction geometry
+   and labelled approximate: kerbside modes (AMTS/eBus/GSRTC,
+   left-hand traffic, doors on the left) offset left; Janmarg
+   BRTS median stations sit on the bus's right, so BRTS offsets
+   right by less. Metro/MEMU platforms are inside the station —
+   the station pin plus the towards direction, no invented
+   offset. eBus/GSRTC stored pins stay "(approx.)" per the pin
+   honesty rule above. */
+var platformCoordCache={};
+function platformCoordClusters(mode,name){
+  var key=mode+"|"+norm(name);
+  if(platformCoordCache[key])return platformCoordCache[key];
+  var pts=[],seqs=mode==="brts"?BRTS_SEQ:mode==="ebus"?EBUS_SEQ
+    :mode==="gsrtc"?GSRTC_SEQ:null;
+  if(seqs)seqs.forEach(function(r){r.stops.forEach(function(s){
+    if(norm(s[0])===norm(name)&&isFinite(s[1])&&isFinite(s[2]))
+      pts.push([s[1],s[2]]);});});
+  else if(mode==="amts")amtsTimetable().stops.forEach(function(s){
+    if(norm(s.name)===norm(name)&&isFinite(s.lat)&&isFinite(s.lon))
+      pts.push([s.lat,s.lon]);});
+  var clusters=[];
+  pts.forEach(function(p){
+    var hit=null;
+    clusters.forEach(function(c){
+      if(!hit&&hav(c[0],c[1],p[0],p[1])<=8)hit=c;});
+    if(!hit)clusters.push([p[0],p[1]]);
+  });
+  platformCoordCache[key]=clusters;
+  return clusters;
+}
+function platformOffsetPin(mode,lat,lon,fromLat,fromLon,toLat,toLon){
+  var kx=Math.cos(lat*Math.PI/180)*111320,ky=110540;
+  var dx=(toLon-fromLon)*kx,dy=(toLat-fromLat)*ky;
+  var len=Math.sqrt(dx*dx+dy*dy);
+  if(!(len>=20))return null;
+  dx/=len;dy/=len;
+  /* left of travel is (-dy,dx) in (east,north); BRTS median
+     platform is on the right, kerbside platform on the left */
+  var side=mode==="brts"?-1:1,dist=mode==="brts"?7:13;
+  return {lat:lat+(dx*side*dist)/ky,lon:lon+(-dy*side*dist)/kx};
+}
+function stepPlatformPin(s,which){
+  if(!s||s.mode==="walk"||s.mode==="auto")return null;
+  var board=which!=="alight",name=board?s.board:s.alight;
+  if(!name)return null;
+  var stops=(s.stops&&s.stops.length>1)?s.stops:null;
+  var lat=board?s.boardLat:s.alightLat,
+      lon=board?s.boardLon:s.alightLon;
+  var endStop=stops?(board?stops[0]:stops[stops.length-1]):null;
+  if(endStop&&endStop.lat!=null&&norm(endStop.name)===norm(name)){
+    lat=endStop.lat;lon=endStop.lon;}
+  if(!isFinite(lat)||!isFinite(lon))return null;
+  var towards=String(s.towards||s.alight||"")
+    .replace(/\s*\((?:anti)?clockwise via[^)]*\)\s*$/i,"");
+  var verb=board?"Board":"Get down";
+  if(s.mode==="metro"||s.mode==="memu")
+    return {lat:lat,lon:lon,approx:false,stored:true,
+      label:verb+" at "+name+" \u2014 towards "+towards+
+        " platform inside the station"};
+  /* direction geometry: this stop towards the next stop (board)
+     or from the previous stop into this one (get down), extended
+     to ~80 m so a close-spaced neighbour cannot skew the side */
+  var hFrom=null,hTo=null,i;
+  if(stops){
+    if(board){hFrom=stops[0];
+      for(i=1;i<stops.length;i++){hTo=stops[i];
+        if(hFrom.lat!=null&&hTo.lat!=null&&
+           hav(hFrom.lat,hFrom.lon,hTo.lat,hTo.lon)>=80)break;}}
+    else{hTo=stops[stops.length-1];
+      for(i=stops.length-2;i>=0;i--){hFrom=stops[i];
+        if(hFrom.lat!=null&&hTo.lat!=null&&
+           hav(hFrom.lat,hFrom.lon,hTo.lat,hTo.lon)>=80)break;}}
+  }
+  if(!hFrom||!hTo||hFrom.lat==null||hTo.lat==null){
+    if(s.boardLat==null||s.alightLat==null)hFrom=hTo=null;
+    else{hFrom={lat:s.boardLat,lon:s.boardLon};
+      hTo={lat:s.alightLat,lon:s.alightLon};}
+  }
+  var approxMode=(s.mode==="ebus"||s.mode==="gsrtc");
+  var near=platformCoordClusters(s.mode,name).filter(function(c){
+    return hav(lat,lon,c[0],c[1])<=180});
+  var storedDir=near.length>1&&near.some(function(c){
+    return hav(lat,lon,c[0],c[1])<=30});
+  if(storedDir)
+    return {lat:lat,lon:lon,approx:approxMode,stored:true,
+      label:verb+" at "+name+" \u2014 platform towards "+towards};
+  if(hFrom&&hTo){
+    var off=platformOffsetPin(s.mode,lat,lon,
+      hFrom.lat,hFrom.lon,hTo.lat,hTo.lon);
+    if(off)return {lat:off.lat,lon:off.lon,approx:true,
+      stored:false,label:verb+" at "+name+
+        " \u2014 approximate platform side towards "+towards};
+  }
+  return {lat:lat,lon:lon,approx:true,stored:false,
+    label:verb+" at "+name+" \u2014 towards "+towards+
+      " (platform side unconfirmed)"};
+}
+function platformPinLinkHtml(pin,text){
+  if(!pin)return "";
+  return '<a class="tt-pin-link small platform-pin" '+
+    'target="_blank" rel="noopener" href="'+gmaps(pin.lat,pin.lon)+
+    '" aria-label="'+esc(pin.label)+
+    ' \u2014 open in Google Maps">'+esc(text)+
+    (pin.approx?" (approx.)":"")+" \u2197</a>";
+}
+function stepPlatformHtml(s){
+  var b=stepPlatformPin(s,"board"),a=stepPlatformPin(s,"alight");
+  if(!b&&!a)return "";
+  var towards=String(s.towards||s.alight||"")
+    .replace(/\s*\((?:anti)?clockwise via[^)]*\)\s*$/i,"");
+  return '<span class="step-platforms">'+
+    platformPinLinkHtml(b,"Boarding platform towards "+towards+
+      " pin")+
+    platformPinLinkHtml(a,"Get-down platform pin")+"</span>";
+}
+/* Stop-sheet platform grouping: same-name stops within 180 m of
+   the selected stop, grouped into direction platforms (stored
+   direction coordinates where the data has them, otherwise the
+   approximate platform side from each route's direction
+   geometry), each with its own Google Maps pin — one stop entry,
+   its platforms inside, instead of duplicate same-name rows or
+   one centre pin that can sit on the wrong side. Terminus
+   platforms keep their stored pin (depot/stand, no road side to
+   derive). Metro/MEMU return "" — platform inside the station,
+   already direction-grouped on the board. */
+function stationPlatformsHtml(name,lat,lon,mode){
+  if(!isFinite(lat)||!isFinite(lon)||
+     mode==="metro"||mode==="memu")return "";
+  var hits=[],seqs=mode==="brts"?BRTS_SEQ:mode==="ebus"?EBUS_SEQ
+    :mode==="gsrtc"?GSRTC_SEQ:null;
+  if(seqs)seqs.forEach(function(r){
+    r.stops.forEach(function(s,i){
+      if(norm(s[0])!==norm(name))return;
+      if(hav(lat,lon,s[1],s[2])>180)return;
+      var prv=r.stops[i-1],nxt=r.stops[i+1];
+      hits.push({lat:s[1],lon:s[2],towards:r.towards,
+        terminus:i===0||i===r.stops.length-1,
+        from:prv?{lat:prv[1],lon:prv[2]}:{lat:s[1],lon:s[2]},
+        to:nxt?{lat:nxt[1],lon:nxt[2]}:{lat:s[1],lon:s[2]}});
+    });});
+  else if(mode==="amts"){
+    var idx=ttAmtsIndex();
+    (idx.byName[norm(name)]||[]).forEach(function(e){
+      var st=idx.tt.stops[e.stopIdx];
+      if(hav(lat,lon,st.lat,st.lon)>180)return;
+      var r=e.route,
+        prv=e.pos>0?idx.tt.stops[r.stops[e.pos-1]]:null,
+        nxt=e.pos<r.stops.length-1
+          ?idx.tt.stops[r.stops[e.pos+1]]:null;
+      hits.push({lat:st.lat,lon:st.lon,towards:r.towards,
+        terminus:e.pos===0||e.pos===r.stops.length-1,
+        from:prv||st,to:nxt||st});
+    });
+  }
+  if(!hits.length)return "";
+  var storedDir=platformCoordClusters(mode,name).filter(
+    function(c){return hav(lat,lon,c[0],c[1])<=180}).length>1;
+  var groups=[];
+  hits.forEach(function(h){
+    var pin={lat:h.lat,lon:h.lon},
+        approx=(mode==="ebus"||mode==="gsrtc");
+    if(!storedDir&&!h.terminus){
+      var off=platformOffsetPin(mode,h.lat,h.lon,
+        h.from.lat,h.from.lon,h.to.lat,h.to.lon);
+      if(off){pin=off;approx=true;}
+    }
+    var g=null;
+    groups.forEach(function(x){
+      if(!g&&hav(x.lat,x.lon,pin.lat,pin.lon)<=6)g=x;});
+    if(!g){g={lat:pin.lat,lon:pin.lon,approx:approx,
+      towards:[],count:0};groups.push(g);}
+    g.count++;
+    var dest=h.towards&&norm(h.towards)===norm(name)
+      ?"terminus (arrivals)":h.towards;
+    if(dest&&g.towards.indexOf(dest)<0)g.towards.push(dest);
+  });
+  if(groups.length<2)return "";
+  groups.sort(function(a,b){return b.count-a.count});
+  var shown=groups.slice(0,6);
+  return '<div class="tt-platforms"><p class="note" '+
+    'style="margin:0"><b>Platforms here</b> \u2014 same-name '+
+    'stops within 180 m, grouped by direction. Board from the '+
+    'platform for your direction:</p><ul>'+
+    shown.map(function(g){
+      var dests=g.towards.slice(0,3).join(" / ")+
+        (g.towards.length>3?" +"+(g.towards.length-3)+" more":"");
+      return "<li><span>Towards "+esc(dests||name)+"</span>"+
+        platformPinLinkHtml({lat:g.lat,lon:g.lon,
+          approx:g.approx,label:name+" platform towards "+
+            (dests||name)},"platform pin")+"</li>";
+    }).join("")+"</ul>"+
+    (groups.length>shown.length?'<p class="note" '+
+      'style="margin:4px 0 0">+'+(groups.length-shown.length)+
+      ' more platform sides here \u2014 check the destination '+
+      'board.</p>':"")+"</div>";
 }
 
 /* ---------- data: metro — GMRC lines (54 operating stations); station
@@ -9039,6 +9254,53 @@ function fmtClock(minsFromNow){
   return fmtMinOfDay(planNowMin()+minsFromNow);
 }
 function ebusFare(km){return cityBusFare(km)}
+/* BRTS exact station-pair fare matrix (192x191 adult + luggage;
+   child is a fixed function of adult: 5->3, 10->5, 15->8, 20->10,
+   25->13, 30->15, 50->25). Source: croyla/amd-gtfs GTFS
+   (BLRTransit, feed built 29 Dec 2026, valid to 27 Jun 2027),
+   sourced from AMTS/AJL/GTSL websites; MIT licence, (c) 2026
+   Aayush Rai. Matrices are run-length encoded (value index +
+   run-length char, runs capped at 62) rows of value indexes (adult values [5, 10, 15, 20, 25, 30, 50], luggage values [5, 7, 8, 10, 12, 13, 16, 20]);
+   diagonal is a dummy 0. Airport pairs are the Rs50s. */
+var BRTS_FARE_STOPS="R.T.O Circle|Ranip Cross Road|Bhavsar Hostel|Akhbarnagar|Pragatinagar|Shastrinagar|Jaimangal|Sola Cross Road|Shree Valinath Chowk|Memnagar|University|Andhjan Mandal|Himmatlal Park|Shivranjani|Jhansi Ki Rani|Nehrunagar|Manekbaug|Dharnidhar Derasar|Anjali|Chandranagar|Khodiyarnagar|Danilimda Char Rasta|Vaikunth Dham Mandir|Swaminarayan College|Kankariya Telephone Exchange|Kankariya Lake Shukla Dada Chowk|Rambaug|Maninagar Char Rasta|Maninagar|Swaminarayan Mandir|Jawahar Chowk|Bhairavnath Road|Mira Cinema Char Rasta|Danilimda Road|Chhipa Society|Chandola Lake|BRTS Workshop|Kashiram Textiles|Narol|Mukesh Industries|Isanpur|Ghodasar|Jashodanagar Char Rasta|Express Highway Junction|CTM Cross Road|Purvdeep Society|Jogeshwari Society|Rabari Colony|Ram Rajya Nagar|Rameshwar Park|Geeta Gauri Cinema|Soni ni Chali|Viratnagar|Bapu Nagar Approach|Lilanagar|Thakkar Nagar Approach|Hirawadi|Vijay Park|Krishna nagar|Dhanush Dhari Mandir|Naroda S. T. Workshop|N R Patel Park|Ramapir No Tekaro|Juna Vadaj|Gurudwara|Hanumanpura|Sarkari Litho Press|Jodhpur Char Rasta|Star Bazaar|ISRO|Ramdevnagar|ISKCON Cross Road|Grid Station|Odhav Fire Station|Vallabh Nagar|Chhotalal ni Chali|Morlidhar Society|Odhav Talav|SP Ring Road Approach|Ajit Mill Char Rasta|Parasnagar|Parshwanath Jain Mandir|Bhuyangdev|Sattadhar Char Rasta|Sola Bridge|Science City Approach|Sabarmati Power House|Rathi Apartment|Sabarmati Municipal Swimming pool|Sabarmati Police Station|Motera Cross Road|Visat -Gandhinagar Junction|R.T.O Extension|Lokamanya Tilak Bag|Raikhad Char Rasta|Municipal Corporation Office|Astodiya Chakala|Astodiya Darwaja|Raipur Darwaja|Karnamukteshwar Mahadev|Sarangpur Darwaja|Kalupur|ISKCON Mandir|Antariksh Colony|Jayantilal Park|Swagat Bungalow|Ambli Gam|Bopal Approach|ONGC Avani Bhavan|Jantanagar|Shiv Shaktinagar|Chandkheda Gam|Soma Textiles|L Colony|Panjrapole Char Rasta|Gulbai Tekra Approach|LD Engg. College|Municipal North Zone Office|Memco Cross Road|Naroda Fruit Market|Ashok Mill|Jeening Press|Arvind Mill|G.C.S. Hospital|Sarthi Bungalows|DCIS Circle|Geeta Mandir|Bhulabhai Park|Mangal Park|Saijpur Towers|Vishvakarma Engineering College|Bhavya Park|Ghuma Gam|Bethak|Naroda Gam|Vasna|Sola Bhagwat|Sarkari Litho Press Cabin|Prem Darwaja|Kalupur Ghee Bazar|M J Library|Law Garden|Samarpan Bungalows|Narayana Hospital|Vasundhara Society|Sterling City|Bopal Gam|Little Wings|Delhi Darwaja|Ashok Vatika|Gujarat High Court|Gota Cross Road|Shukan Mall|Galaxy Signature|Science City|Bhadaj Circle|Gota Vasant Nagar Township|Karnavati Club|Prahalad Nagar Cross Road|Makarba Road|Sanand Circle|Ujala Circle|SOBO Center|Sukhasan Char Rasta|South Bopal BRTS Terminus|Muktidham Naroda|Haridarshan Char Rasta|Swaminarayan Park|Sthapatya Eligance|Hanspura Ring Road|Chittavan|Basant Bahar|Pravinnagar|Maktampura Ward Office|Juhapura Road|Khurshid Park|Ambar Tower|Sarkhej Circle|Hanuman Camp|Naroda Bazaar|G.E.B (Naroda)|Hanspura Gam|Kalpataru Park|Adalaj Circle|Adalaj S.T. Stand|Trimandir|Gayatri Mandir|Amba Township|Swagat City|Ahmedabad Domestic Airport|Prabha Hanuman|RK Royal";
+var BRTS_FARE_ADULT_RLE="0413243m493742320212384230102403110036213510223b21332041304031102131403142203a4b3143104232400040306040300513233n4739403302122038413011230212003423352339223420304033102134421030203020364b3242104231411040306040300613243l463f021221384030132100132000342335233921352030403220102135411030203021364a3242204231411040306040200812243j4839403302122235423000132013210035223522312137203520304030403020102136402030203021364a3341204230421040306040200912233b40364a354431021125314430011523003721342033223f42302337203024364650403540204230422041604020100912233941364b33463001112630453003122410382138233e42302337203025354650364020415030422041604020110912233743364b31480011221122463004102510382138233f413022342032211020102230203345513720415030422050406040130912233741384l1222112246300410243010382237233b40324122352032211020102533445138405130422050406040130913223j4k1123122147041023311038233610223b40324122322031203320102010223021354152384051304220504060401020120912223k4j112300134703112232203824344012204139403241213320312033221022302135415231203540513042305040605022120912223k4i233101124701132034203810243340134238403241213221312033213022312234405331213440514250305040605023120911233j4i223202114700132035203811233400124333403240302030412132223010331020302132102134405331223340514151305040605024120911233920374i223204463013213522361222340210423341324030203041103322301020321020302033112133405331223340514151305040605025130811233822364631482133044630112336233400122132403003413441324030203041103320102030102131102030203311213340533110223240514052305040605032231307112437233644334720340430453010243625321222304230034035413120403020304110331120300020321036112133415231112231405140523050406050322413071124352536423546350211314430243726311123433003364122412030411033112030003310361021344251311122314051405230516050332413071124332637423446350112314430243725321123433003403541224131410033112030003320362234415231122230405140523051605035241207122812233e453513203342302137413027302331433002103641224131410033201031103320354021312032425131011121425040523051605036251206122713233e44351122344130203643302b324330011136412110304031410033213110332034412131203045503102112030415430516050372512061324100013233e423610233e44302a334330133640501230403141003222312035403142203220465031011121304253305160503a241107170312223n233e45302115203543301121342140501100304030403100402430213220314030433448301222304253305160503b241108130612223k243820364430183543243322410230403040311040243021304120304634423045112232415330516050403b2411081107122236203b2439203440324230130112354324322341023040304031104021102130214220304634423045102233425230516050403c2312081006122236213b23332035203440334130110411354324312441023042311040211120302142203046344230452333425230516050403d23110f122237213b22342035203341334130110411354324312441023042312040211120402142203046344230452234425230516050403e23110d12233l223b203143324230130013344421352341023042312040211021402142203045503140314230452135415330516050403f22110c12243m213b20314331433018334520372241023042312040244021422030455031403142304521354153305160504035403922110a12243C4b3021152031473921405011003042312040244020304220304050425130423040514620354253305160504034423822120911243D4b3022122231473a20511230423040204030223040314220415041523042305246364253305160504033433822130811243D4b3023112231473b51123041503040204030223040314230415041524452435041364253305160504035403922110a12243C4b302115203147392140501100304231204024402030422030405042513042304051462035425330516050403f23100c12233n213d44304430183246203722410230423120402440203042203045503140314150462135415330516050403e23110c13233l223b20314331433013001333452135234102304231204024402142203045503140314230452135415330516050403b241107130711233j233920374330183543243322410230403040311040243021304120304634423045102332415330516050403c231205160611233j213g403044302115203543243421405010013042311040243020304220304634492333415330516050403c2312041221120611243B463022132135433022362051123042304010403022304020304220304634492233425330516050403d2311031223110711243y483028344350302138511230423040204030223040314231463140314650412233425330516050413142382311011225100811243w4a28334351302039511230442040312031403142314550314031465041213441543051605047392214270812253t4b283243523b5121103050432040344031423144513141304051435041203542533051605048382213281007132538403h4c30263243533b51223050413040204034403142304150415230423052463543533051605049382211243122120712253741382035204a50403321334453203a51223050405032403440314230415041524452445040354353405160504a382734211207132535423640223320485240384553203a5122305040503250344020304150304150405344523043513441304153405160514c362338221307132532423343274450445040384553203a5133523250344020405230405644523142513342304153405160514d3621392312081325314133441025104351445040384553203240365133523250345020305230405644523241513243314053405160514e3h241208132530403444112410445046352130445410314136513352325034502030523040564150415232415132423240533051605141304c3h24120912253544132210445046342343514052104237513352325034501030523040564150415233405131433240533051605140324c3h24110913243544001321004c3324425241511040395132204051325031203150103052304056415140523340513044335330516051334c3i24100a13233544001420004b322642524250003a512130204051203150302131501030523040514053415140523340513044335330516051344930403j23110a132235440114004b3127435143003320355123405120315030213150103052204150405341514052345130443353305160504035473n23110a132135440312004b3028490033213221405023405121304022315000305220415041524151405234513143302031533051605040364539213c23120a1320342044041100453044302511204900332230224050234051213040223150003052204150415244522033513143302031533051605040364538223d22120b13332130430510004531433024134900332230224123405121304023304000305220415041524452203351314330203153305160504035473p22130a1235440312004b30284900332640502210405121304022315000305220415041524452203351314330203153305160504034493p22130a1135440114004b312744504300332530512210405110203050302131500030522041504053415140522132513044302031533051605040334c3n23130a103544001420004b3226425242500033102551213010405110203050302131501030523040514053415522315145302031533051605140324d3n23130a3544001321004c332442524151104131112451321040511140503120315010305230405641552231514530102030533051605141304f3m2413093544132210445046342341534052104230122351320052114050345010305230574056102230514530102030533051605140324f3l25130835441124104c36203040544151104300122251320040510010405031203150203052305f1022305144503010215330516051334f3m25130735441025104b38205542501043001321513200405100104050302131502030523052405b1121305144503010215330516051344e3n25130635441025104b3721405443204301132051320040510140503021315020305220504050405b1122514450300021533051605040354c3p25130535442530204b3523415343204302134050320040510141223150203052205040504152405600112151453000215330516050400612243n453f0311213840301222001320003324352338223520304033112034421030203020364b324220304131411040306040200513233p433g05203b11231321003126352238233121312041331120344210322036443045314320304131411040306040300412243r413h053c102412220027103521382431223020413300113140203042103a4430453143203041304220403060403015243a2335203r053b243125102413324233203324113122314133022030402030420039435132433242203140304220504060403014243a2533223g203810043b2332243010231300314333203323123123304133022030402030420038445132433242203140304220504060403013253a2533233e21381004342035223323311022140031433320332213311121304133022030402030420040354030435233423242203140304220504060403124120712233821374730482133044630112336223501122031413002104233413240302030411033201020301022301031203311223240533024324051405230504060503223130611233920374i203404463010243621360113304230021042334132412030411033223010223000360011213240533023334051405230504060503324120411233j4i350447243g021243300012443141324121412033211030102230003601102132542431203040514052305160503424120212223k4i3504472435403903114413453041324110204050203321103023300036011022315423322030524052305160503424120211223k4j35044723364039041044122048324110204050203321104020102130003601112131542332204052405230516050364738213e221209132034204407453044302610204900332231214050234051213040223150003052204150415244523451314330203153305160504034493p22130513223544074b3127445043003320342051234051203150302131500030522041504053415140523451304433533051605040334c3n23130313233544074b3226435143003a5121302040512031503021315010305230415040534155345145335330516051334c3o22130313233544074b332542524250104039512031204051203040503120315010305230405641553340514533533051605140314e3n2313011324354406104c332441534151104138513340513140503120315010305230405640563340514533533051605141304f3m24130012253544061044504634234153405210423751335231405034501030523057405633405145324053305160514i3m25152530403444061044504635213040581043365133523140503450203052305f324151445040314053305160513743382534213522120913203222314203120030443242302314490033264123415021304021102030400030405120455144523451324230203140523051605040120812233743374l12221122463005233110382138233b4032413010203520322110201123334452384051304220504060401020120612233844354m1123102347052232203821374023403a4032413010203b1020001022344452384051304220504060501021120412233747334n102330244705213320382038402230413940314230103c00100011213443534035403040514330504060500021120412233747324o23312447052034203i4022304237413142301035403500100012203443534035403040514250305040605000221202122436483246504g2232233047052034203i40213142344030423142300035403500100111203443534133413040514151305040605000231623364a3047534950432232213244514005352031423d40334431453142300035403141310010021133435441324230524151305040605003122438403543334e31480011223545302430063b4212203b2133104331213240314220394950472041502032104030603101122438423444314g304812223446302232063a4300123b213240104430213141314220384451425147204150203210403060310111253743334y12223446302133063a4300123b1020324010443020324131422036403043524251472040512032203160310012243844314f504i112334472034063a430210344035113240004050423020314230433040354552415246502040512032203160311224384n504i102335473505103845034032423411324000405042334230433040304032465241534550204051203220302060311124394m534g233449350510413645034030453300103141004050423346503040304031465340554351304051103220302060310413233n493742320212384230102403110036213510223b21332041304031102131403142203a4b31431042324000403060403c281523122439233925322035203a40300710354321123025410230403040324020110130201030411030463343314437425230516050403b281523122537253825322134203a403008354322112510410230403040312040201101301130411030463244314437425230516050403c261201122114243627362533223320344036083543231024114102304231204011011030114210304632403042324338415220516050403c26120113201523362736231034233220344036083543102811410230423120401101103011421030463240304232432037415220516050403d2511031500122434293423113424311034403608364210261341022042312040110110401142103046324030423243203420314152205160504030213a2511021a2433251024322312342530103c083440314110261341022030413120401001114010204210304631413042334220342031415220504060504030223a203022120112211523332511243223123426103c083341314110261200410220304131204010011140002042003046314130423342203420324052205040605040233c221721142433251125302412341025103b200832423240102513004102203041312040100111400020420030413043314533423520324052205040605040243c22152312243525102430241101342530103b201007314333103122120241022030412031400210204010204200314030433044513441352032415120504060503425120012223k4g504135044722364139054412204832411020512034201040201120300036011123542233204052405230516050352515223j4g52403504455040213741390544112148324110205120314031201040201240003540011024542134204052405230516050372412233743374g5433411102435240364438400544234832504000205131423100402000114000304032410011245411354056405160503824102338443547514556324212014253403545374105442347503250400010513142310040300110400030403142112554113540564051605039273846334753445632421300415440354536420544223050455130403050400010513142310040300240003040314211213010215411354056405160503a263747324754435732422013405540354535430544223051445142504000105130433100403002400030403043112130112054100035405640516050301023394n554f2234485040351004104334450348320143004050433245513040304030475a4252304051102031203020603123394n57495043223348514035120220443345034a30014300514050413244523040304030465b425230521020332060304023394m59475242213348524035120220463145034b01430051405041324452304a5b415330520021322060304022394m5b45544120344753403520120120473045034b01431051405041324150415230495c415330520022311060304038413925332334231207132132223241021300304433413022154900332641112141502130402110203040003040512046504452345132423340523051605040322412071124352536413745350211324330243727301123433003364122413141103310002030003320361021344251311122314150405230516050332512061123372337403845350112334230243540301026301123433003364122413141103310002030003320362234425131112231415040523051605034241205112437223741394435011234413023364030112610244330033641223040314110331000310033203622344350311023314150405230516050352412031224372137413b4335132035403021374130122931433003364122304031411032201000310033203540213543503123324150405230516050394530403u25120332224421342030443242312743514320330510412200405100103040211031503152204650415140521022305130443010214052305160504038443y2513013222442035203143334130271044504320330641220040510010304020113150203052204650415140521022305130443010203040523051605040394239213o2513003123442035203242344030261149203306412200405111304020113150203052104c52223151314330102030405230516050403a40392335203i2413302310314236203440362314492033064122004150102030401100203040203052104c522231513242302031405220516050403k2533223f271223113142362034403623130045304220330641102110415010203040110020304020304051104c52213251324221314052205160504030213g2731243d2911221232412035203c211500453042203306411120103040502130401001214020304150104c5221325133412131405220504060504030223f2830253c23302510221233402134203c20140245314120331005411330405021304010012140203042004c5220335133412131405220504060504021394f51445d435640354555403440211200204c51034b0143105341324150415230495i305200223110602040203947514553425g40583544564033412212204b52034b0143105440314151415230495i305200102131106020403e2311051302132334273623103423322034403608344410271241023042312040110011401020421030463140314232432136415220516050403e2311051303122334273623103422332033413608334510281141023042312040110011401020421030463140314232432136415220516050403d23110711041322352538233421342032423440300834442a104102304231204020122040102042103046314031423144223442523051605040364a3r25130433214423322045304434244153432041310312413200405101412231502030522041504152405611225145300021533051605040233a4m57495043223348514035120220443345021049311143004050433244523040304030465b4252305220356030413924364930475i30442211564035463146110340524033524351425040015130433100403002400046223112540135405640516050463d4850495k45312257314652492212543358425101513041504130105030025020455020331254014430574051605040334f3g413725130335442332204b38205543204301122151320040510140503021315020305230504050405b01112051445030001020533051605140314g37413444382513013542512035204c3855405220431223513200405101405031203150304052305f011120514351300011533051605136241304122812233e453511223243374431263021334330133640502241314100332131203320304031422031214551310211204254305160503229374k574356403a405540130136483445334f5130003240304130423102112000314554413044305240523051605014243a2731243d23362011033420352233233110211500314333203322133111213041330221402030420040354552334233412031403042205040604030263c2g392732221202342233203521332014033044332033201301311220304050203202214010204200403040314752334050403440203243105040605030253c22132b372930251002342431103b2011063143331032201203304001102030412131021020401020420040304031423043523441352032415120504060503a231225112b3d203b2736203842300413354320133223411230403040312040211001302000322031403043344230443020364153305160503824142931243v10233e443001152233433003342140501120304033203022013020003220314031422033473121344253305160503040392536483147574058314321125640354633441103425040213152435142504000105130433100403002400041304310213112540135405640516050403j2731253423130412233123334001132000324234403020140110490034254112204150203140201121400030421046504452345133413340523051605040352412021127342137403n1221372037423014263243300336412230403240203121013100332035402133455031223342533051605030413922364a30475i452310564035463146110340524033534251425101513043310040300240104622310011540135405640516050433920364k5i452457344g120254335441514251015130433100403002401046213201105401314032405640516050443g4j5j45245734455049201201543355405142510151304331004030024010462132001154013141315740516050402011243b2830253b25342112023421342134223220150230443320332113003112203040503302214010304200403446523340504033412033422050406050362414223841384g5434401003445140203742390544234832410020512030423100402012400035400110245420103540564051605031241224364k554554412039425340110336473842334c304250300034413042310312324454413143305240523050406050003325384753475l3a56402113334130483148334b504251400030453042310110220030445648524052305160501030241323364k5447524221332033425340100436463942334c3042503000354030423100100320324454413143305240523050406050003129374k574356403a405540130136483445334f51301032403041304231002003203145544130443052405230516050003326374851485l3a5640211200344030483247334b50425140103045304231102003203143564852405230516050003424374853465m3a572212334130483148334b50425140203045304330102003203043574852405230516050003620384757435n34403457241031433048304850324051495041524000455045100023004458455040564051605020352414233840394g5240351003455040203742390212441022483241215120304131201040234000354002113254213222405640516050372412233743374g543341110243524036443840011344234832504020305131423120402340003040324103103254302032224056405160503a26374732475542573242201340554035453543122242504022305144514250402030513043312040302031401030403043043254322211405640516050304139223b433647534257452310405540354630471024405240335144513251315120433240334020461003325431221100405640516050443c223840394d5645244154403445504234412331534033465132513151204332403340204611023254312111015740516050473b4851485l4450322157475349231154335842511151415241105030025020445134025401455a605048394853465m425234574654485024105433584251115141524110504010001050204050415234025401455a605048394854455m425234574654485025543358425111514152411050401250204050415234025401455a60504l3544314638251300403441523744504638593043112451321052014050334050304052305f0211514252400110533051605149534r3a241242325437415344504038593043253051321052014050324150304052305f031051415340025340516051475640504p3a251042325437554252423659304323325131402052114050324150304052305f045740025340516051455b4q3a244430543540305540544533593051412134514220521151324150304052305f1003574010015340516051435f48504552483a2145543243305b483059305336514220522151413041503053405f1102574020015340516051443e4j5k45312257314751492113543358425101513041504130005030025020455020330254013043305740516050443g4j5j4524573346504921120054335842510151304331005030024010462132025401314131574051605040382313021224312210243e46352431443645332331203443301220365122413042003321312035403142322144523103114155405160503a23120211243326374233473524304536453f433011214134512241304200403320312035403043312244524030041041554051605030403924110011233723374f30413222314636463e41513023423351312041304200403620304131463121104353410541554051605043392312233821374n20334734473e534023443151324050304210403940314622114254410540564051605044392310223a20374o3447334650403e53402230465132405030415010413440334030462111004254403010044056405160504639243j4f524631224550403146524038213353403346513240503151204233403340304550211001425431110340564051605040112439403k443g2533403540362430103324453c223640503140302231403141502040304031465344514500304130420050406040304k3543334537251301354251203520445046385540523043122351320052014050334050304052305f021020514252300110533051605146594p3b2542325437554153423659304322335131402052114050324150304052305f045740025340516051445d4h50473a2345543441305b463259305320355142205220105140314150304052305f1003574010015340516051394753425z3544564031432410304a5311014b01425020544030415240533050455l305200102130200060204032495L31435c4536574055235b20105330554257405s4052100240100060005030495N455c4351365e31215b215330554158405s405220024001600050495O455c425235405e32205b215330554158405s4052200240016000500012243u433g11233c213311230031263143203a233121324133201020314031422040354552304b00304130420041604030455S425l4133405e335b3153305O201001400010600050334a5J32445a453321305443552210594111533055425740504050405o4052034010006010406Z6Z6Z620061485P455c405435405e335b21533055405D4052200240001060005031231223374j564554412039415440110336473743334f51301034413042310010032032445441314330524052305040605000";
+var BRTS_FARE_LUGGAGE_RLE="03192m39273222011328322015001400261125132b112310312030211221302132102a3b21331032223010302070302003192n3729302302132831201500140024132513291224102030231224321020102010263b22321032213110302070302005192l362f02142830201b0024132513291125102030221325311020102011263a22321032213110302070301006192j3829302301172432201b002512251221112710251020302030201326301020102011263a23311032203210302070301205182b30263a2534210019213420001b2711241023122f3220132710201426364030253010322032103170301206182931263b2336201a203520001b281128132e3220132710201525364026301031402032103170301306182733263b21381a36200219281128132f31201224102217201023354127103140203210403070301406182731283l1a362003162010281227132b302231122510221a233441283140203210403070301506172j3k1a3701172110281326132b302231122210211023162011253142283041203210403070301605172k3j1a3701162210281424301331293022311123102110231620112531422110253041203220403070401705172k3i132114371624102815233013322830223111221121102311201221122430432111243041324020403070401806162j3i12220112371525102815241333233022302010203111221220102311201122122430432112233041314120403070401a05162910273i1222011236201525122615241332233122302010203110231220112211201023132330432112233041314120403070401b051628122636213811230310362015261324152230200111312431223020102031102312201221112010231323304321132230413042204030704022180517271326342337102401122035201526152215203220021030253121103020102031102312201122102613233142211421304130422040307040221905172515263225362501122134201427162115332003263112311020311023122010231026122432412114213041304220417040231905172316273224362514213420142715221533200210302531123121311023122010231026122431422115203041304220504070402519041j2e3525142332201127312017201321332000122631123121310023112110231025301121102232412100143240304220504070402619031k2e342514243120102633201b223320132631122030213100231121102310243111211020354021011320314420504070502719031k2e3226142e34201a23332013263040122030213100221221102530213210221036402100142032425020504070502a18041801172n132e35201825332013241130401220302030211030142011221021302033243820152032415120504070502b18041702172k14281026342018253314231231110020302030211030142011203110203624322035142231432050407050302b170515031726102b1429102430223220182533142213311001203020302110301420113210203624322035132332422050407050302c160613031726112b13231025102430233120182533142114310220322110301420113210203624322035132332422050407040302d160611031727112b12241025102331233120182533142114310220322110301430113210203624322035122432422050407040302e16061101182l122b10213322322018243411251331100120322110301430113210203540213021322035112531432050407050302f16061100182m112b10213321332018233510271231110020322110301430113210203540213021322035112531432050407050302530291606192C3b2018213729113040122032211030143010203210203040324120322030413610253241512050407050302432281706172D3b201821372a10411220322030103020122030213210314031422032204236263241512050407050302333281806162D3b201821372b411220314020301030201220302132203140314234423340312632415120504070503025302916001105172C3b2018213729113040122032211030143010203210203040324120322030413610253241512050407050302f16021104172n112d342034201822361027123112203221103014301020321020354021302131403611253142502050407050302e16041103182l122b10213322322018233511251331110020322110301430113210203540213021322035112531432050407050302b17041703172j13291027332018253314231231110020302030211030142011203110203624322035142231432050407050302c16031804172j112g3020342018253314241130401220322110301420102032102036243913233141512050407050302c17011905172B362018253320122610411220322030103020122030102032102036243912233241512050407050302d1i06172y3820182433402011284112203220301030201220302132213621302136403112233241512050407050312132281i06172w3a182333412010294112203410302110213021322135402130213640311124314152205040705037291h05192t3b182233422b4112204033103024302132213441213120304133403110253240522051705038281i051928302h3c20162233432b411220403120301030243021322031403142203220423625334052205170503928192116041a2731281025103a40302311233443102a411220403040223024302132203140314234423440302533405230605070503a28172416031b25322630122310384230283543102a4112204030402240243010203140203140304334422033412431203140523060507050403c26132817041b22322333173440344030283543102a4123422240243010304220304634422132412332203140523060507050403d26112918041b21312334173341344030283543102230264123422240244010204220304634422231412233213040523060507050403e2h18061a20302434173440362511203444102131264123422240244010204220304631403142223141223222304052205170504031203c2h17061b253417344036241333413042103227412342224024401020422030463140314223304121332230405220504070504030223c2h1707192534173c231432423141103029412210304122402110214010204220304631413040512330412034234052205040705040233c2i1707182534173b221632423240102a41112010304110214020112140102042203041304331413041502330412034234151205040705040243920302j16071825340015003b21173341331023102541133041102140201121401020421031403043314130422441203423415120504070503025372n17061725340015003b20183900231122113040133041112030122140102042103140314231403142244121332010214151205040705030263529112c170716241034011400352034201839002312201230401330411120301221400020421031403142344210234121332010214250205040705030263528122d170715231120330213003521332018390023122012311330411120301320300020421031403142344210234121332010214320504070503025372p18061425340015003b2018390023163040133041112030122140102042103140314234421023412133201021415120504070503024392p18061325340015003b211734403310231520411330411120402011214010204210314030433141304211224120342010214151205040705030233c2n1906122534173b22163242324010231641112010304111204020112140102042203041304331445012214135201021415120504070504030223d2n1906112534173c2314324231411031211641221030411130402110214010204220304631435112214135201120405220504070504031203f2m1a061025341734403624133143304210322016412210421130402440102042204730435213204135201120405220504070504030223f2l1b062534173c2610203044314110331641221030405011304021102140102042204c52132041344020124052205040705040233f2m1b052534173b281045324010331641220030405011304020112140102042204230485213205040344020124052205040705040243e2n1b042534173b27113044331033164122003040500010304020112140102042104030403048521441344020124151205040705030253c2p1b0325341520103b2513314333103220011430402200304101311221401020421040304031423043521441352012415120504070503004192n352f02142830201b0023142513281225102030231224321020102010263b2232102031213110302070301003192p332g02132b1b0021162512281321112110312312243210221026342035213310203121311030207030201001192r312h04102c1l25112814211220103123122130102032102a342035213310203120321030207030201a2a1325102r11032b14211f22322310231621122131230012203010203200293341223322321021302032104030703020192a1523122g102811032b132214201921332310231621132031230111203010203200283441223322321021302032104030703020192a1523132e112812022410251223132119213323102316211320312301112030102032003025302033422332223210213020321040307030211904172811273720381123043620152612251521312000123223312230201020311023122013201021102314223043201422304130422040307040221804162910273i10240436201526112615203220133223312231102031102312201320102614223043201323304130422040307040231900172j3i250437142g0113332013342131223111311023122013201026142244142110203041304220417040231900162k3i25043714253029011334133520312231113040102312201320002600142144132210204230422050407040241f2k3j250437132630290212341338223111304010231230132000260113214350132210304230422050407040263728112e170516241034041100352034201839002312211130401330411120301221401020421031403142344224412133201021415120504070503024392p18011825340510003b21173440331023102410411330411021402011214010204210314030433141304224412034234151205040705030233c2n190018253406103b2216334133102a4111201030411021402011214010204220314030433145244135234151205040705040233c2o1i253406103b23153242324010302941102110304110203040211021401020422030463143512330413523405220504070504030213e2n1i253406103c2314314331411031284122103041213040211021401020422030463044512330413523405220504070504031203f2m1i2534100510344036241331433042103227412342213040244010204220304630435223304135223040522050407050403i2m1h203024341104103440362511203048103326412341502130402440102042204c52223141344030213040522051705040273328152411251705162212213201140020342232201839002316311331401120301320300020304110354134422441223220102130422050407050301305182733273l1a362004142110281128132b302231201125102219233442283041203210403070301603172834253m1a370413221028112813302a30223120112b16243442283041203210403070401601182737233n1420143705112310281028301220312930213220102c162433433025302030413320403070401700182737223o13211437051024102i3012203227312132201025302516243343302530203041324020403070401h26382236403g1222132037051024102i30112132243020322132201025302500100013243343312331203041314120403070401f263a203743394033122211223441301103251021322d302334213521322000253021312100100112233344312232204231412040307040021828302533233e21381525352014200311002b32132b112310332111223021321029394037103140102210302070211928322434213g203815243620122204112a33132b112230103420112131213210283441324137103140102210302070211927332335203r15243620112305102a33132b1122301034201022312132102630203342324137103041102210217021182834213f403i152437102405102a3300122430251122301030403220102132203320302535423142364010304110221021702117283n403i142537251004102835011130223224112230003040322332203320302030223642314335401030411022102010702116293m433g132439251103103126350210302134231121310030403223364020302030213643304533412030411022102010702103182n39273222011328322015001400261125132b112310312030211221302132102a3b213310322310302070302c1q29132915221025102a302005122533142015311220302030223012001020112031102036233321342732422050407040302b1r27152815221124102a3020061125331b3100112030203021103012001020112031102036223421342732422050407040302c1q2617261523122310243026071025331b310110203221103012001020113210203622302032223328314210417040302c1q2617261424132210243026071025331b31022032211030142011321020362230203222331027314210417040302d1q24192415241421102430260826321b3102103221103014301132102036223020322233102410213142104170403020112a1q231b2216241520102c08243021311b310210203121103011001130113210203621312032233210241021314210403070403020122a10201m231c221624172c1007233121311b3102102031211030110011301132102036213120322332102410223042104030704030132c1m231d201724172b1206233122301b31011120312110301001113011321020312033213523322510223042104030704030142c1k251b2018241520102b140421332310211700311320311021301001113011320021302033203441243125102231411040307040241f2k3g40312511023712263129031134133822311141102411301320002601154350122310304230422050407040251e2j3g423025110235403011273129041034133822311141102130211130133000253000164350112410304230422050407040271b2733273g442331130033423026342830053413382240301141213221003013300020302231174251112530415042503050407050281928342537413546223214324330253528300534133740224030001041213221003020123000203021321742511125304051415130504070502917283623374334462232143144302535263210043412204035412030204030001041213221003020001130002030213213201241521125304051415130504070502a1627372237443347223214304530253525331103341220413441324030001041203321003020011030002030203313201241521125304051415130504070502014293n453f1224384030251202103324350338221133003040332235412030203020374a32422030411121102010702113293n47394033122338413025130110342335033a20001033103040332234422030203020364b3242204211231070203013293m49374232112338423025140010362135033a2001331041304031223442203a4b3143204212221070203012293m4b35443110243743302516372035033b013310413040312231403142203949504131432042132110702030283129152313241803172212223100150021332331201839002316311331401120301320300020304110364034422441223223304220504070403022190417251526312735250013223320142717201533200326311231213110231220102310261224324121142131403042204170402319031727132730283525142332201427172015332003263112312131102312200023102612243241211421314030422050407040241902172712273129342514243120132630201e3320032631122030213110231121002310261224334021142131403042205040704025190018271127312b322614253020112731201c21332003263112203021311022110021002310253011253340211322314030422050407040293520302u1b0022123411241020342232211733413310230312311200304111203012214021421036403141304213204120342012304220504070503028342y1a002212341025102133233120183440331023041131120030411120301221401020421036403141304213204120342011203042205040704030293229112o1a21133410251022322430201839102305103112003041112030122140102042103c42122141213320112030422050407040302a30291325102i18201421322610243026183910230631133140112030132030102042103c421221412232201021304210417040302k1523122f1g2132261024302618352032102310053113314011203013203010203041103c42112241223211213042104170403020112g1721142d1h22311025102c183520321023110431132030401120301100113010203140103c4211224123311121304210403070403020122f1820152c13201c23301124102c170035223010231203311320304011203011001130102032103c4210234123311121304210403070403011293f41344d334630253545302430163c4110023b01331043312231403142203949504720415000122110701030102937413543324g3048253446302331163b4211013b0133104430213141314220394351425147204150001221107010302e17011g241726142413221024302610061024341b310220322110301430113210203621302132223311231021314210417040302e16031f241726142412231023312611051023351b31022032211030143011321020362130213222331126314210417040302d16051401172515281324112410223224302012031124341b310220322110301430113210203621302132213412243242205040704030263a2r1b02231134142110352034241431433310312102133122003041001031122140102042103140314230445114413520124250205040705030132a3m47394033122338413025130110342335001239211133003040332234422030203020364b3242204210257020312914263920374i20341446302536213612023141302342334132403000104120332100302002301036122112405310002530405140523050407050362d3840394g524035211245504021364239154423483241100051203140312010402010014010354010231253601134204051604052306050706030233f2g31271b0125341322103b281045331033164122003040500130402011214010204220403040304852001350403440200011415120504070504030213g27312434281a002532411025103c284531411033164122103040500130402110214020304150204c52001351334120001140522050407050402619021j2e352514223327342116201123332013263040123121310023112110231020302132102111354121011332435020504070502219273k473346302a304530140026382435233f41200022302031203221011421354350312034204150304220417040192a1721142d13261302241025122313211921332310231621132031230211301020320030253542233223311021302032104030703020162c1g291722160124122310251123170120342310231621132030401022021130113200302030213742233040302430102233104030704020152c1i27192019241421102b1503213323102215012030132031112102113011320030203021322033422431251022314110403070402a1q2d102b17261028322002152533142213311220302030211030120120112210213020332432203420102631432050407050281j21142v142e34201a23332012002411304012203023102012012010002210213021321023372111243241512050407050203029152638213747304821331446302536233411033240301121423341324030001041203321003020023010203020331221124053112530405140523050407050302j1721152418011821132330160022322430201839002415311331401021301430002032103c4224412331233042205040704030251k241127302n1427102732201b22332010022631122030223010211200210023102530112335402112233243205040705020312912263a20374i3514463025362136130130423023433241324100104120332100302002301036122112540125304051405230517050332910263k4i351447243g14004423443141324101412033210030200230103611221254012130223052405230517050342g3j4j35144724354039154423453041324101405020332100302002301036112212540121312140524052306050705030172b1820152b1524140224112411241222180020342310231621132030402302113010203200302436422330403023311023321040307040261c2831283g442430120135403010273229053413382231114110203221103013300025301743501125304150433050407050211c263k453544311029324330130126372832233c203240200025302032210010001322344350312133204230422040307040102315283743374l2a463015233120382138233b4032413000203520322110001300203444513840513042205040704010201c263k4437423211231023324330130126362932233c203240201025302032210010011222344350312133204230422040307040002119273k473346302a304530140026382435233f4120102230203120322111031021354350312034204150304220417040002316273841384l2a463015243020382237233b403241301020352032211202102133445138415030422050407040002414273843364m2a4715233120382138233b403241301020352033201202102033445238405130422050407040102610283747334n2430244715213320382038402230413940314230103c1000130034435340354030405143305040705010251d2830293g4230251201354030102732290113341338223111411020312111301330102530011222435011221230415030423050407050271b2733273g4423311300334230263428300014341338224030102041213221103013301020302231021122425120102212304150425030504070502a1627372237453247223214304530253525331532403012204134413240301020412033211030201021301020302033100210224152221430405141513050407050203129122b332637423347351430453025362037153042302341344122412141103322302330103611022241522115304051405230517050342c122830293d463514314430243540322431132143302336412241214110332230233010361201224251211400415140523060507050372b3841384g543440221144514037433915442348324111513142311040201240103441240252610135405160534060507060382938433647504755324224425340364438401544234750325040115131423110403012401030403142240252610010354051605161406050706038293844354751455632422442534036443840154423475032504011513142311040301240103040314224025261001035405061516140605070603l25342136281a302431422734403628492033164122104150013040233040203052204c5201125132423000114052205170504039433r2a173222442731433440302849203315204122104051113040223150203052204650445203105131433001104052306050705040374630403p2a163222442745324232264351432033132241213010405111304022315020305220455141514052100210514530100153306050706040354b3q2a143420442530204530443523415343204131112440503210405111412231502030522041504152405362100351453010015161306050706040334f38403542382a113543502233204b382055425020432651321040506011405031203150204052305c621201605043513011005062306050706050342e3j4h50413521124721374139154423483241115120314031201040200240103540102302536001203320405240523060507050342g3j4j351447233640391544234832410010405020332110402002301036112200115401213121405240523060507050302817021721182e3625142134263523132110243320132641123120320023112110253021322211344221021231435130504070502a1700172316273223372514203526352f3320133124411231203200302310211025302033211234423020031131435130504070502030291d2713273f20312212213626362e314120133223412110312032103026102031213621123343310410314252305040705033291a2811273n10233724372e4330133421412230402032103029302136143244311004304352305170503429172a10273o2437233640302e4330122036412230402031401031243023302036143243503020110330435230605070503629142j3f423621123540302136423028112343302336412230402141103223302330203540130032435021120230415040523060507060301629302k342g1523302530261420102314352c1221102330402130201221302131401030203021364334413500203120320040307030203k25332335271b25324110251034403628453042203316412210415001304023304020304051204c5201125132422000114052205170504037483p2b15322244274531433226425243203312234121301040511130402231502030522041504251415460100210514530100153306050706040344d3h40372a1335442431204b362241534320431025513210405060114050302131502030522050405040586211025144503010015161306050706040293743324z25344630213315203a43133b0132401044302031423043204035403043524152472040510012201170103022394n5947534121334753403526473045134b114320514050413241504152304a586051415330521002301000701040203948504553425f4158354456403341264b5221114b1143205341314151415230495361526157305160100230117000403948514554415g4058354456403242264a5322104b11425020544031415141523048546152615730516010023011700040182u332g152c11231621162133102a13211122312312213021321030253542203b0020312032003170302035495n635g32455945312330514655235040554321415120506052435660405040504156635065536140506113300010700040233a4m564f2234485040352311204433451349311143204050433244523040304030465b425230521000113010007010307Z7Z7Z720071384854415z354457304425304a5323445045114250205060524030415240534050455562516256603050611101300010700040211a273j463544311029314430140026372733233f41201024312032211102112234435031213320423042204030704000";
+var _brtsFareCache=null;
+function brtsFareMatrix(){
+  if(_brtsFareCache)return _brtsFareCache;
+  function dec(rle){var out="",
+      AL="0123456789abcdefghijklmnopqrstuvwxyz"+
+         "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    for(var i=0;i<rle.length;i+=2)
+      out+=rle[i].repeat(AL.indexOf(rle[i+1])+1);
+    return out}
+  var idx={};
+  BRTS_FARE_STOPS.split("|").forEach(function(n,i){idx[norm(n)]=i});
+  /* our names for the same paid-area stations */
+  idx[norm("Lokamanya Tilak Baug")]=idx[norm("Lokamanya Tilak Bag")];
+  idx[norm("Camp Hanuman")]=idx[norm("Hanuman Camp")];
+  idx[norm("Soni ni Chali B")]=idx[norm("Soni ni Chali")];
+  _brtsFareCache={idx:idx,adult:dec(BRTS_FARE_ADULT_RLE),
+    luggage:dec(BRTS_FARE_LUGGAGE_RLE)};
+  return _brtsFareCache;
+}
+/* Exact BRTS fare for a station pair, or null when either name is
+   not a matrix station (Civil Hospital Corner, Airport Circle,
+   Naranghat...) — caller falls back to the distance slab, approx. */
+function brtsExactFare(from,to){
+  var F=brtsFareMatrix(),a=F.idx[norm(from||"")],b=F.idx[norm(to||"")];
+  if(a==null||b==null||a===b)return null;
+  var adult=[5,10,15,20,25,30,50][Number(F.adult[a*192+b])];
+  var child={5:3,10:5,15:8,20:10,25:13,30:15,50:25}[adult];
+  var luggage=[5,7,8,10,12,13,16,20][Number(F.luggage[a*192+b])];
+  return {amount:adult,exact:true,child:child,luggage:luggage};
+}
+function brtsFarePart(label,from,to,km){
+  var ex=brtsExactFare(from,to);
+  if(ex)return {label:label,amount:ex.amount,exact:true,
+    child:ex.child,luggage:ex.luggage};
+  return {label:label,amount:cityBusFare(km),exact:false};
+}
 /* Fare parts for a whole plan, one entry per ticket. A paid-area
    BRTS-to-BRTS change inside the same station is ONE through ticket
    on the combined distance (Janmarg), exactly like a metro
@@ -9086,10 +9348,11 @@ function localFareParts(legs){
     }
     if(l.mode==="brts"){
       if(isAirportBrtsLocal(l)){
-        parts.push({label:"Airport BRTS "+l.route.id,amount:50});
+        parts.push({label:"Airport BRTS "+l.route.id,amount:50,
+          exact:true,child:25,luggage:20});
         i++;continue;
       }
-      var bkm=0,routes=[],prevAlight=null;
+      var bkm=0,routes=[],prevAlight=null,firstBoard=l.board;
       while(i<legs.length){
         /* a short walk inside the same hub (R.T.O. Circle ->
            Extension, ~77 m) does not break the through ticket */
@@ -9105,9 +9368,11 @@ function localFareParts(legs){
         routes.push(legs[i].route.base);
         prevAlight=legs[i].alight;i++;
       }
-      parts.push({label:"BRTS "+routes.join("+")+
+      /* through ticket prices the origin->destination station
+         pair directly in the exact matrix */
+      parts.push(brtsFarePart("BRTS "+routes.join("+")+
         (routes.length>1?" through ticket":""),
-        amount:cityBusFare(bkm)});
+        firstBoard,prevAlight,bkm));
       continue;
     }
     if(l.mode==="ebus"){
@@ -9140,13 +9405,27 @@ function localFareParts(legs){
 function farePartsTotal(parts){
   return parts.reduce(function(s,x){return s+x.amount},0);
 }
+function farePartsExact(parts){
+  return !!parts&&parts.length>0&&
+    parts.every(function(x){return x.exact});
+}
+function farePillText(o){
+  if(o.fareText)return o.fareText;
+  return (farePartsExact(o.fareParts)?"":"\u2248 ")+"\u20B9"+o.fare;
+}
 function farePartsHtml(parts){
   if(!parts||!parts.length)return "";
-  return '<p class="small fare-break">Fare ≈ ₹'+
-    farePartsTotal(parts)+
-    (parts.length>1||/through ticket/.test(parts[0].label)
+  var exact=farePartsExact(parts);
+  var extra=parts.filter(function(x){return x.child!=null})
+    .map(function(x){return "child \u20B9"+x.child+
+      " \u00B7 luggage \u20B9"+x.luggage}).join(" + ");
+  return '<p class="small fare-break">Fare '+(exact?"":"\u2248 ")+
+    "\u20B9"+farePartsTotal(parts)+
+    (parts.length>1||/through ticket/.test(parts[0].label)||extra
       ?" · "+parts.map(function(x){
-          return esc(x.label)+" ₹"+x.amount}).join(" + ")
+          return esc(x.label)+" "+(x.exact?"":"\u2248")+
+            "\u20B9"+x.amount}).join(" + ")+
+        (extra?" ("+extra+")":"")
       :"")+'</p>';
 }
 function nearestLiveEbus(lat,lon){
@@ -9386,7 +9665,7 @@ function optionCardHtml(o){
         ' title="'+esc(chip?chip.title:"")+'">'+
         (chip?chip.html:"")+'</span>':"")+
       ((o.fare!=null||o.fareText)?'<span class="fare-pill">'+
-        esc(o.fareText||("\u2248 \u20B9"+o.fare))+'</span>':"")+
+        esc(farePillText(o))+'</span>':"")+
       '</div>':"")+
     '</div>';
 }
@@ -10596,15 +10875,21 @@ function apiFareParts(opt){
       run._km+=apiLegRideM(leg)/1000;
       run._routes.push(busRouteBase(leg.bus,kind));
       run.label="BRTS "+run._routes.join("+")+" through ticket";
-      run.amount=cityBusFare(run._km);
+      run._to=leg.alight;
+      var ex=brtsExactFare(run._from,run._to);
+      run.amount=ex?ex.amount:cityBusFare(run._km);
+      run.exact=!!ex;run.child=ex?ex.child:null;
+      run.luggage=ex?ex.luggage:null;
     }else if(kind==="brts"&&isAirportApiLeg(leg)){
       parts.push({label:"Airport BRTS "+busRouteBase(leg.bus,kind),
-        amount:50});
+        amount:50,exact:true,child:25,luggage:20});
     }else if(kind==="brts"){
-      parts.push({label:"BRTS "+busRouteBase(leg.bus,kind),
-        amount:cityBusFare(apiLegRideM(leg)/1000),
-        _brtsRun:true,_km:apiLegRideM(leg)/1000,
-        _routes:[busRouteBase(leg.bus,kind)]});
+      var bp=brtsFarePart("BRTS "+busRouteBase(leg.bus,kind),
+        leg.board,leg.alight,apiLegRideM(leg)/1000);
+      bp._brtsRun=true;bp._km=apiLegRideM(leg)/1000;
+      bp._from=leg.board;bp._to=leg.alight;
+      bp._routes=[busRouteBase(leg.bus,kind)];
+      parts.push(bp);
     }else{
       parts.push({label:(kind==="ebus"?"eBus ":"AMTS ")+
         busRouteBase(leg.bus,kind),amount:apiLegFare(leg)});
@@ -16419,7 +16704,7 @@ function patchOptHeader(root,meta){
       (r.closest&&r.closest(".opt-right")?"":" ride");
   var fp=root.querySelector(".fare-pill");
   if(fp&&(meta.fare!=null||meta.fareText))
-    fp.textContent=meta.fareText||("\u2248 \u20B9"+meta.fare);
+    fp.textContent=farePillText(meta);
   var lab=root.querySelector(".opt-label");
   if(lab&&meta.label){lab.textContent=meta.label;
     lab.classList.toggle("warn-label",!!meta.warnLabel)}
@@ -17863,17 +18148,20 @@ function stepFareLabels(steps){
   while(i<steps.length){
     var s=steps[i];
     if(s.mode==="auto"){labels[i]="check meter";i++;continue}
-    if(isAirportStep(s)){labels[i]="\u2248 \u20B950";i++;continue}
+    if(isAirportStep(s)){labels[i]="\u20B950";i++;continue}
     if(s.mode==="metro"||s.mode==="brts"){
       var km=0,j=i;
       while(j<steps.length&&steps[j].mode===s.mode&&
           !isAirportStep(steps[j])&&
           (j===i||s.mode==="metro"||
-           stopKey(steps[j-1].alight)===stopKey(steps[j].board))){
+           sameBrtsHub(steps[j-1].alight,steps[j].board))){
         km+=stepRideKm(steps[j]);j++;
       }
-      labels[i]="\u2248 \u20B9"+
-        (s.mode==="metro"?metroFare(km):cityBusFare(km));
+      if(s.mode==="brts"){
+        var ex=brtsExactFare(s.board,steps[j-1].alight);
+        labels[i]=ex?"\u20B9"+ex.amount
+          :"\u2248 \u20B9"+cityBusFare(km);
+      }else labels[i]="\u2248 \u20B9"+metroFare(km);
       for(var k=i+1;k<j;k++)labels[k]="incl. above";
       i=j;continue;
     }
@@ -18310,7 +18598,8 @@ function renderFollowSteps(){
             "towards "+metroEitherHtml())
           .replace("towards GIFT City",
             "towards "+metroEitherHtml());
-      main=state+textHtml+stepDetailHtml(s)+note+dirs+live;
+      main=state+textHtml+stepDetailHtml(s)+stepPlatformHtml(s)+
+        note+dirs+live;
     }else if(s.mode==="walk"||s.mode==="auto"){
       /* walk minutes already sit in the left clock column */
       main='<span class="step-brief-title">'+state+esc(s.text)+"</span>";
@@ -18331,7 +18620,7 @@ function renderFollowSteps(){
       main='<span class="step-brief-title">'+state+esc(s.board)+
         " \u2192 "+esc(s.alight)+"</span>"+
         (sub.length?'<span class="step-brief-sub">'+
-          sub.join(" \u00B7 ")+"</span>":"");
+          sub.join(" \u00B7 ")+"</span>":"")+stepPlatformHtml(s);
     }
     return '<li class="'+cls+'" data-sel-step="'+i+'" tabindex="0" '+
       'role="button" aria-pressed="'+(selStep?"true":"false")+'" '+
@@ -19888,8 +20177,14 @@ function followStopsHtml(opt){
         ?' data-sel-stop="'+stepIdx+":"+i+'" tabindex="0" role="button"'+
          ' aria-pressed="'+(sel?"true":"false")+'"'+
          ' title="Show this stop on the map"':"";
+      /* board / get-down rows carry this direction's exact
+         platform pin, never the opposite platform's */
+      var platPin=kind?platformPinLinkHtml(
+        stepPlatformPin(s,kind),
+        (kind==="board"?"Boarding":"Get-down")+" platform pin"):"";
       return '<li class="'+cls+'"'+attrs+'><span class="stop-dot"></span><span>'+
         esc(stop.name)+(tag?' <span class="stop-kind">· '+tag+'</span>':"")+
+        (platPin?"<br>"+platPin:"")+
         '</span>'+clock+'</li>';
     }).join("")+'</ol>';
   });
@@ -19925,7 +20220,7 @@ function openFollow(idx){
     '<div class="route-pills">'+routePillsHtml(m.pills)+'</div></div>'+
     '<div class="opt-side">'+
     ((m.fare!=null||m.fareText)?'<span class="fare-pill">'+
-      esc(m.fareText||("≈ ₹"+m.fare))+'</span>':"")+
+      esc(farePillText(m))+'</span>':"")+
     (m.totalMin!=null?'<div class="opt-duration">'+
       Math.max(1,Math.round(m.totalMin))+' <small>min</small></div>':"")+
     (m.arrive?'<div class="opt-arrive">arrive ~'+esc(m.arrive)+'</div>':"")+
@@ -20054,16 +20349,21 @@ $("followFullBtn").addEventListener("click",function(){
   setFollowMapFull(!$("followView").classList.contains("map-full"));
 });
 $("followSteps").addEventListener("click",function(e){
+  /* platform pin links open Google Maps; they must not also
+     toggle the step they sit in */
+  if(e.target.closest&&e.target.closest("a"))return;
   var li=e.target.closest?e.target.closest("[data-sel-step]"):null;
   if(li)selectStep(Number(li.getAttribute("data-sel-step")));
 });
 $("followSteps").addEventListener("keydown",function(e){
+  if(e.target.closest&&e.target.closest("a"))return;
   if(e.key!=="Enter"&&e.key!==" ")return;
   var li=e.target.closest?e.target.closest("[data-sel-step]"):null;
   if(li){e.preventDefault();
     selectStep(Number(li.getAttribute("data-sel-step")))}
 });
 $("followStops").addEventListener("click",function(e){
+  if(e.target.closest&&e.target.closest("a"))return;
   var li=e.target.closest?e.target.closest("[data-sel-stop]"):null;
   if(li){var p=li.getAttribute("data-sel-stop").split(":");
     selectStop(Number(p[0]),Number(p[1]));return}
@@ -20071,6 +20371,7 @@ $("followStops").addEventListener("click",function(e){
   if(h)selectStep(Number(h.getAttribute("data-sel-step")));
 });
 $("followStops").addEventListener("keydown",function(e){
+  if(e.target.closest&&e.target.closest("a"))return;
   if(e.key!=="Enter"&&e.key!==" ")return;
   var li=e.target.closest?e.target.closest("[data-sel-stop]"):null;
   if(li){e.preventDefault();
@@ -23231,6 +23532,7 @@ function ttShowAmtsStop(name){
     '<button type="button" class="amts-close" data-tt-close-stop="1" '+
     'aria-label="Close stop time table">✕ Close</button></div>'+
     (first?ttStopLocationLinkHtml(name,first.lat,first.lon,false):"")+
+    (first?stationPlatformsHtml(name,first.lat,first.lon,"amts"):"")+
     (spread>1200?'<p class="note" style="margin:8px 0 0">Same-named '+
       "AMTS stops in different areas share this name — departures "+
       "below combine them; check the destination board.</p>":"")+
@@ -23389,6 +23691,8 @@ function showStation(name,opts){
     'aria-label="Close stop time table">✕ Close</button></div>'+
     (boardPin?ttStopLocationLinkHtml(s.name,boardPin.lat,
       boardPin.lon,boardPin.approx):"")+
+    (boardPin?stationPlatformsHtml(s.name,boardPin.lat,
+      boardPin.lon,boardScope):"")+
     (bothFar?'<p class="note" style="margin:8px 0 0">The stops here are up to '+
       fmtDist(gap)+' apart — allow for the walk between them.</p>':"")+
     '<div id="stationDeps"></div>'+
