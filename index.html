@@ -1297,6 +1297,7 @@ body.metro-active .tabs,body.metro-active footer,
 body.bus-active h1,body.bus-active .sub,
 body.bus-active .tabs,body.bus-active footer{display:none}
 #panel-metro,#panel-live{position:fixed;inset:0;z-index:60;background:#eef2e9}
+@media (max-width:480px){.tabs button{font-size:.78rem;padding:10px 1px}}
 .metro-mapwrap{position:relative;overflow:hidden;background:#eef2e9;
   height:100dvh;min-height:0}
 .metro-back{position:absolute;z-index:7;top:10px;left:10px;width:44px;
@@ -3503,7 +3504,7 @@ tabs.forEach(function(t){$("tab-"+t).addEventListener("click",function(){
     if(t==="plan")resetPlanView();
     else if(t==="stations")resetStationsView();
     else if(t==="live")resetBusView();
-    else resetMetroView();
+    else if(t==="metro")resetMetroView();
   }
 })});
 /* Tapping the AmdavadGo wordmark goes home: the Plan tab from the
@@ -3607,8 +3608,8 @@ function activate(t,opts){
      entry so the browser/device back button returns home
      instead of leaving the site. The on-screen back button
      does the same. */
-  if((t==="metro"||t==="live")&&!opts.fromHistory&&window.history&&
-      history.pushState&&
+  if((t==="metro"||t==="live")&&!opts.fromHistory&&
+      window.history&&history.pushState&&
       !(history.state&&(history.state.metro||history.state.bus))){
     try{history.pushState(t==="metro"?{metro:true}:{bus:true},"")}
     catch(e){}
@@ -4948,13 +4949,186 @@ function busStaleMoving(b){
 }
 function busGhost(it){return !!(it&&(it.stale||busStaleMoving(it.b)))}
 function isLastKnown(b){return busAgeS(b)>LIVE_MAX_AGE_S}
+/* Parked / not in service (2 Jan 2027, 02:24: two eBuses
+   standing inside the Pathikashram depot plot, 0 moving,
+   still sheeted as guessed corridor routes "GTS-22? /
+   GTS-11?" with a next stop, a destination, "approaching
+   its terminus", "snapped to road" and a "live" row). A
+   stopped bus at a depot/terminus with no scheduled trip
+   is parked, in every mode: no route guess, no next
+   stop/destination/ETA, no corridor candidates, no road
+   snap, no heading (parked puck at its GPS point). The
+   decision is a pure function of gathered evidence so it
+   can be logic-tested on the 02:24 case; busParkedState
+   below gathers place/cluster/schedule evidence. Service
+   windows are generous (last trips finish late); GSRTC
+   intercity runs at night, so it is never "outside
+   service" and needs cluster/long-stop evidence. */
+function busServiceWindow(kind){
+  return kind==="ebus"?[330,1350] /* 05:30-22:30 */
+    :kind==="amts"?[300,1425] /* 05:00-23:45 */
+    :kind==="brts"?[330,1425] /* 05:30-23:45 */
+    :null; /* gsrtc: night intercity, always in service */
+}
+function busFixMinOfDay(b){
+  if(typeof PLAN_NOW_OVERRIDE!=="undefined"&&
+     PLAN_NOW_OVERRIDE!=null)return PLAN_NOW_OVERRIDE;
+  var t=Number(b&&b.t||0);
+  if(t>0)return (((t/60+330)%1440)+1440)%1440;
+  return metroNowMin();
+}
+function busOutsideService(kind,b){
+  var w=busServiceWindow(kind);
+  if(!w)return false;
+  var m=busFixMinOfDay(b);
+  return m<w[0]||m>w[1];
+}
+/* Cheap parked test for counts/ETA guards (no route match):
+   stopped outside the service window. */
+function busParkedCheap(kind,b){
+  return Number(b&&b.spd)<=0&&busOutsideService(kind,b);
+}
+function busParkedDecide(o){
+  if(!o||Number(o.spd)>0||o.originWait)return null;
+  var place=o.depotPlace||o.terminusPlace||null;
+  var at=!!place;
+  if(!place&&o.nearPlace&&(o.cluster>0||
+      (o.outside&&o.stoppedMins>=3))){
+    place=o.nearPlace;at=false;
+  }
+  if(!place)return null;
+  var inf=o.inferred||null;
+  if(inf==="corridor"||inf==="none"){
+    /* No scheduled trip matched this bus at all. A terminus
+       layover with a departure due soon is waiting, not
+       parked; depot parking is not a departure stand. */
+    if(o.terminusPlace&&!o.depotPlace&&o.nextDepSoon)
+      return null;
+    if(o.kind==="gsrtc"&&!o.feedRoute)
+      return (o.cluster>0&&o.stoppedMins>=3)||
+        o.stoppedMins>=20?{place:place,at:at}:null;
+    if(o.outside)return {place:place,at:at};
+    if(o.depotPlace)
+      return o.stoppedMins>=3||o.cluster>0
+        ?{place:place,at:at}:null;
+    return o.stoppedMins>=5?{place:place,at:at}:null;
+  }
+  if(inf==="possible")
+    return o.outside||o.stoppedMins>=10
+      ?{place:place,at:at}:null;
+  if(inf==="high"||inf==="medium")
+    return o.outside?{place:place,at:at}:null;
+  /* Labelled bus (feed route): outside service, or standing
+     in a depot long past any layover. A daytime terminus
+     layover stays in service. */
+  return o.outside||(o.depotPlace&&o.stoppedMins>=15)
+    ?{place:place,at:at}:null;
+}
+/* Gather evidence and decide. m is the busMatchSeq result
+   (may be null). Returns {place,at,depot} or null. */
+function busParkedState(it,m){
+  var b=it.b;
+  if(Number(b.spd)>0||(m&&m.inferOriginWait))return null;
+  var outside=busOutsideService(it.kind,b);
+  var stoppedMins=busStoppedMins(b,it.kind);
+  var inferred=m?(m.inferred||null)
+    :(it.kind==="ebus"||it.kind==="gsrtc")?"none":null;
+  /* Fast path: an in-service labelled bus only needs the
+     place scan once it has stood in a depot 15+ min. */
+  if(!outside&&!inferred&&stoppedMins<15)return null;
+  var depotPlace=null,nearPlace=null,nearDist=Infinity;
+  if((it.kind==="ebus"||it.kind==="gsrtc")&&
+     hav(b.lat,b.lon,23.21606,72.63977)<=320)
+    depotPlace="Pathikashram depot";
+  else if(it.kind==="ebus"&&
+     hav(b.lat,b.lon,EBUS_DEPOT[0],EBUS_DEPOT[1])<=400)
+    depotPlace="Sargasan depot";
+  var depotDist=Infinity;
+  try{
+    busBuildStops().forEach(function(st){
+      if(st.kind!==it.kind&&
+         !(it.kind==="ebus"&&st.kind==="gsrtc"))return;
+      var d=hav(b.lat,b.lon,st.lat,st.lon);
+      if(st.kind===it.kind&&d<nearDist){
+        nearDist=d;nearPlace=st.name;}
+      if(!depotPlace&&/depot/i.test(st.name)&&d<=400&&
+         d<depotDist){
+        depotDist=d;
+        depotPlace=st.name.replace(/\s*\([^)]*\)\s*$/,"")
+          .replace(/\s+depot$/i,"")+" depot";
+      }
+    });
+  }catch(e){}
+  var terminusPlace=null,termName=null;
+  if(m&&m.stops&&m.stops.length>=2){
+    [m.stops[0],m.stops[m.stops.length-1]].forEach(
+      function(s){
+        if(!terminusPlace&&
+           hav(b.lat,b.lon,s.lat,s.lon)<=300){
+          terminusPlace=s.name+" terminus";
+          termName=s.name;
+        }
+      });
+  }
+  var cluster=0;
+  (lastLiveItems||[]).forEach(function(x){
+    if(x.kind===it.kind&&x.b.veh!==b.veh&&
+       Number(x.b.spd)<=0&&
+       hav(b.lat,b.lon,x.b.lat,x.b.lon)<=120)cluster++;
+  });
+  /* Departure due soon from this terminus = layover wait. */
+  var nextDepSoon=false;
+  if(termName&&!depotPlace&&
+     (inferred==="corridor"||inferred==="none")){
+    var nowM=busFixMinOfDay(b),want=norm(termName);
+    function depSoon(deps){
+      (deps||[]).forEach(function(d){
+        var diff=((d-nowM)%1440+1440)%1440;
+        if(diff<=45||diff>=1425)nextDepSoon=true;
+      });
+    }
+    try{
+      if(it.kind==="ebus"||it.kind==="gsrtc")
+        (it.kind==="ebus"?EBUS_SEQ:GSRTC_SEQ)
+        .forEach(function(seq){
+          if(seq.stops&&seq.stops.length&&
+             norm(seq.stops[0][0])===want){
+            depSoon(seq.departures);
+            (seq.windows||[]).forEach(function(w){
+              depSoon([w[0]])});
+          }
+        });
+      else if(it.kind==="brts")
+        BRTS_SEQ.forEach(function(seq){
+          if(seq.stops&&seq.stops.length&&
+             norm(seq.stops[0][0])===want)
+            depSoon(BRTS_DEPARTURES[seq.id]);
+        });
+    }catch(e){}
+  }
+  var d=busParkedDecide({kind:it.kind,spd:Number(b.spd)||0,
+    outside:outside,inferred:inferred,
+    originWait:!!(m&&m.inferOriginWait),
+    stoppedMins:stoppedMins,cluster:cluster,
+    depotPlace:depotPlace,terminusPlace:terminusPlace,
+    nearPlace:nearDist<=600?nearPlace:null,
+    nextDepSoon:nextDepSoon,
+    feedRoute:!!String(b.oprs||b.route||b.code||"").trim()});
+  if(d)d.depot=!!depotPlace&&d.place===depotPlace;
+  return d;
+}
+function busParkedTitle(p){
+  return "Parked "+(p.at?"at ":"near ")+p.place+
+    " · not in service";
+}
 function busStatusText(b,kind){
   if(isLastKnown(b))
     return "GPS hasn't updated in ~"+
       Math.max(11,Math.round(busAgeS(b)/60))+
       " min — bus may have moved (was "+(Number(b.spd)>0
         ?Math.round(b.spd)+" km/h":"stopped")+")";
-  if(Number(b.spd)<=0)return stoppedText(b,kind);
+  if(Number(b.spd)<=0)return busParkedCheap(kind,b)
+    ?"Parked · not in service":stoppedText(b,kind);
   var m=movedAgain[kind+":"+b.veh];
   var speed=Math.round(b.spd)+" km/h";
   if(m&&Date.now()<m.until){
@@ -5193,7 +5367,7 @@ function livePillText(st,nowMs){
   var ebusMoving=st.ebus.some(function(b){return Number(b.spd)>0});
   var ebusPart=!st.ok.ebus?"eBus feed unreachable — retrying"
     :st.ebus.length?(night&&!ebusMoving
-        ?st.ebus.length+" eBus stopped (not moving)"
+        ?st.ebus.length+" eBus parked (not in service)"
         :st.ebus.length+" eBus in feed now")
     :night?"eBus service ended for tonight":"0 eBus in the feed right now";
   var amtsPart=!st.ok.amts?"AMTS feed unreachable — retrying"
@@ -5503,6 +5677,7 @@ function liveBusEtas(base,board,alight,includeStale){
        the timetable offset says (AMTS 128 stopped ~9 min
        with NEXT STOP ~1 min, 1 Jan 2027). */
     if(busStoppedMins(b,"brts")>=3)return;
+    if(busParkedCheap("brts",b))return; /* parked, no ETA */
     var bdir=dirLetter(b.oprs,base),best=null;
     /* The feed's own variant label (4S) names this bus on
        every surface; a same-corridor variant (4U) must not
@@ -5557,7 +5732,12 @@ function liveBusEtas(base,board,alight,includeStale){
       if(arr.uncertain&&(!includeStale||arr.etaRawMin<-20))
         return;
       var seqLabel=String(seq.id).replace(/-.*$/,"");
-      var score=(seqLabel===feedLabel?0:1000)+snap.off;
+      /* the sequence this bus's feed terminus ENDS names
+         its direction/destination; a same-road variant
+         passing that terminus (8U-BN through Jaimangal)
+         must not win the towards label on snap alone */
+      var score=(seqLabel===feedLabel?0:1000)+snap.off
+        -(ti===seq._names.length-1?500:ti>=0?100:0);
       if(!best||score<best.score)
         best={score:score,arr:arr,towards:seq.towards};
     });
@@ -17523,9 +17703,17 @@ function amtsLiveEtas(step,includeStale){
     var age=Date.now()/1000-Number(b.t||0);
     if(age>(includeStale?2700:600)||age<-120)return;
     if(busStoppedMins(b,"amts")>=3)return;
+    if(busParkedCheap("amts",b))return; /* parked, no ETA */
     var bdir=dirLetter(b.oprs,step.liveBase);
     if((wantDir==="U"||wantDir==="D")&&(bdir==="U"||bdir==="D")&&
        bdir!==wantDir)return;
+    /* b.next is the feed terminus: on this sequence before
+       the alighting stop it has already terminated / is
+       the opposite E/S working (BRTS liveBusEtas guard) */
+    var nn=b.next?norm(b.next):"",ti=-1;
+    if(nn)stops.forEach(function(x,i){
+      if(norm(x.name)===nn)ti=i});
+    if(ti>=0&&ti<ai)return;
     var snap=followSnap({pts:pts,cum:cum},b.lat,b.lon);
     if(snap.off>700||snap.along>cum[bi]+100)return;
     if(!liveProgressionOk(b,"amts:"+step.routeCode,snap.along))return;
@@ -21215,19 +21403,35 @@ function ttAddService(map,list,svc){
 }
 function ttLiveEta(svc){
   if(!liveOk.brts||!svc.liveTries||!svc.liveTries.length)return null;
+  /* includeStale: a stale-fix bus that may already have
+     passed (8D towards Jaimangal at Sola Bridge /
+     Sattadhar / Bhuyangdev, GPS 8 min old, 23:58 1 Jan
+     2027) is an uncertain arrival here too, as on the
+     bus/stop sheets -- dropping it read as "no live bus
+     matched" downstream while the bus sheet showed it.
+     A certain ETA still beats an uncertain one. */
   var best=null;
   svc.liveTries.forEach(function(fn){
     try{
-      var etas=fn()||[];
-      if(etas.length&&(best===null||etas[0].etaMin<best.etaMin))
-        best={etaMin:etas[0].etaMin,fresh:!!etas[0].fresh,
-          ageMin:Math.max(1,Math.round((etas[0].ageS||0)/60)),
-          route:etas[0].route||null};
+      var etas=fn(true)||[];
+      if(!etas.length)return;
+      var e=etas[0];
+      if(best===null||(best.uncertain&&!e.uncertain)||
+         (!!best.uncertain===!!e.uncertain&&
+          e.etaMin<best.etaMin))
+        best={etaMin:e.etaMin,fresh:!!e.fresh,
+          uncertain:!!e.uncertain,mayPassed:!!e.mayPassed,
+          ageMin:Math.max(1,Math.round((e.ageS||0)/60)),
+          route:e.route||null};
     }catch(e){}
   });
   return best;
 }
 function ttLiveEtaText(le){
+  if(le.uncertain)
+    return "GPS "+le.ageMin+" min old · "+
+      (le.mayPassed?"bus may have passed"
+        :"bus ETA uncertain");
   return (le.fresh?"● live GPS: bus approx. "
       :"GPS estimate: bus approx. ")+
     Math.max(0,Math.round(le.etaMin))+" min away ("+
@@ -21383,9 +21587,10 @@ function ttSeqServices(s,seqs,mode,map,list){
           nextStop:r.stops[pos+1]?r.stops[pos+1][0]:"",
           deps:origin.deps.map(function(d){return d+off}),
           exactRank:rank,exactText:exactText,
-          liveTry:mode==="brts"?function(){
+          liveTry:mode==="brts"?function(includeStale){
             return liveBusEtas(seq.base,boardName,
-              seq.stops[seq.stops.length-1][0])}:null});
+              seq.stops[seq.stops.length-1][0],
+              includeStale)}:null});
       })(r,stop[0]);
   }
   seqs.forEach(function(r){
@@ -21478,7 +21683,7 @@ function ttAmtsServices(entries,map,list,stopLabelFor){
           ?tt.stops[route.stops[pos+1]].name:"",
         deps:origin.deps.map(function(d){return d+off}),
         exactRank:rank,exactText:ttExactRankText(rank),
-        liveTry:function(){
+        liveTry:function(includeStale){
           var stops=route.stops.map(function(si,i){
             var st=tt.stops[si];
             return {name:st.name,lat:st.lat,lon:st.lon,
@@ -21486,7 +21691,8 @@ function ttAmtsServices(entries,map,list,stopLabelFor){
           return amtsLiveEtas({fullStops:stops,
             board:stops[pos].name,
             alight:stops[stops.length-1].name,
-            routeCode:route.code,liveBase:base});
+            routeCode:route.code,liveBase:base},
+            includeStale);
         }});
     })(r,e.pos);
   });
@@ -22114,7 +22320,9 @@ function ttBoardHtml(services,stopName,scope,state){
       g.svcs.forEach(function(s2){
         if(selDest&&s2.towards!==selDest)return;
         if(s2.liveEta!=null&&(liveEta===null||
-            s2.liveEta.etaMin<liveEta.etaMin))
+            (liveEta.uncertain&&!s2.liveEta.uncertain)||
+            (!!liveEta.uncertain===!!s2.liveEta.uncertain&&
+             s2.liveEta.etaMin<liveEta.etaMin)))
           liveEta=s2.liveEta;});
       if(!main)liveEta=null;
       return ttGroupSepHtml(g.svcs,!main,filter)+
@@ -23664,6 +23872,14 @@ function busDisplayPos(it,allowMatch){
       try{busPathFillRoad(m.path,m.along)}catch(e){}
     }
   }
+  /* Parked/not in service: draw at the GPS point, never
+     snapped onto a guessed corridor road (Pathikashram
+     depot plot, 02:24). Unmatched in-service buses keep
+     the old snap until their match lands. */
+  if(Number(b.spd)<=0&&(m||busOutsideService(it.kind,b))&&
+     busParkedState(it,m)){
+    it._disp=raw;return raw;
+  }
   if(m&&m.off>4&&m.path&&
      !(Number(b.spd)<=0&&(m.inferred==="corridor"||
        m.inferred==="possible"))){
@@ -23741,6 +23957,7 @@ function busVisibleItems(){
 function busInferredLabel(it){
   try{
     var m=busMatchSeq(it);
+    if(busParkedState(it,m))return ""; /* no guess chip */
     return m&&m.inferred==="high"&&m.inferCode
       ?m.inferCode+"?":"";
   }catch(e){return ""}
@@ -25042,10 +25259,16 @@ function busMatchSeqInner(it){
       .filter(function(x,i,arr){
         /* the feed-label variant (4S) always survives the
            pool cut, so bus sheet and stop sheet price the
-           same working */
+           same working; so does the variant ending at the
+           feed terminus -- on a shared corridor eight
+           variants snap within metres of each other and
+           the pool cut alone dropped 8E-BJ (towards the
+           feed terminus Jaimangal) while every 8D-*
+           opposite working survived on label (23:58) */
         return (i<3&&x.off<=arr[0].off+200)||
           String(x.seq.id).replace(/-.*$/,"")===
-            String(b.oprs||"").replace(/-.*$/,"")});
+            String(b.oprs||"").replace(/-.*$/,"")||
+          (nn&&norm(x.seq.towards)===nn)});
     cand.forEach(function(c){
       var seq=c.seq,names=c.names;
       var m=finish("brts",seq.id,
@@ -25059,9 +25282,28 @@ function busMatchSeqInner(it){
           String(b.oprs||"").replace(/-.*$/,"")?0:250);
       if(nn){
         var ni=names.lastIndexOf(nn);
+        /* b.next is the feed TERMINUS. A candidate on which
+           that terminus is already well behind the bus is
+           the opposite working sharing this road, however
+           well its label/snap fit (BRTS 8D feed label,
+           terminus Jaimangal, between Science City Approach
+           and Sola Bridge 23:58 1 Jan 2027: 8D-SB/8D-NB
+           towards Bhadaj Circle, Jaimangal ~2.5 km behind
+           on those sequences, beat 8E-BJ towards Jaimangal
+           on label + carriageway snap, so the bus sheet
+           flipped direction and the stop sheet grew an
+           opposite-direction row). Graduated: a short
+           overshoot past a terminus is only discouraged,
+           kilometres past it is near-impossible. A terminus
+           that ENDS this sequence is the working itself,
+           ahead of a same-road variant it merely passes. */
         if(ni>=0&&m.path.stopAlong[ni]<m.along-100)
-          score+=120;
-        else if(ni>=0)score-=80;
+          score+=m.along-m.path.stopAlong[ni]>600?900:300;
+        else if(ni>=0)
+          score-=ni===names.length-1?280:80;
+        else if(norm(seq.towards)===nn)
+          score-=280; /* terminus named as the towards
+            label, not as a stop (airport variants) */
       }
       if(score<bestScore){bestScore=score;best=m}
     });
@@ -25090,7 +25332,9 @@ function busMatchSeqInner(it){
       }).filter(function(x){return x.off<1000})
         .sort(function(x,y){return x.off-y.off})
         .filter(function(x,i,arr){
-          return i<3&&x.off<=arr[0].off+200});
+          /* feed-terminus variant always survives (BRTS) */
+          return (i<3&&x.off<=arr[0].off+200)||
+            (nn2&&norm(x.r.towards)===nn2)});
       cand.forEach(function(c){
         var r=c.r,stops=c.stops;
         var rbase=amtsRouteBase(r.code);
@@ -25106,10 +25350,13 @@ function busMatchSeqInner(it){
           var names=stops.map(function(s){
             return norm(s.name)});
           var ni=names.lastIndexOf(nn2);
-          if(ni<0)score+=300;
+          /* same feed-terminus rule as BRTS above: terminus
+             well behind on this candidate = opposite
+             working, whatever the label/snap say */
+          if(ni<0)score+=norm(r.towards)===nn2?-350:300;
           else if(m.path.stopAlong[ni]<m.along-100)
-            score+=300;
-          else score-=150;
+            score+=m.along-m.path.stopAlong[ni]>600?900:300;
+          else score-=ni===names.length-1?350:150;
         }
         if(score<bestScore){bestScore=score;best=m}
       });
@@ -25428,6 +25675,11 @@ function busTargetHeading(it,halfM,noMatch){
   }
   var m=noMatch?null:busMatchSeq(it);
   var stopped=Number(b.spd)<=0;
+  /* Parked/not in service: parked puck, no heading — the
+     feed bearing and any corridor tangent are both
+     meaningless in a depot plot (Pathikashram, 02:24). */
+  if(stopped&&(m||busOutsideService(it.kind,b))&&
+     busParkedState(it,m))return null;
   /* Stopped and well off its route path (parked in a lot /
      depot): the route tangent is not its orientation. Keep
      only a recent arrival movement vector, else no trusted
@@ -25796,12 +26048,18 @@ function busSheetData(it){
   var sheetNext=nextUncertain?null:(m?m.next:null);
   var tripEnded=null;
   try{tripEnded=busTripEnded(it,m,nearDepot)}catch(e){}
+  /* Parked/not in service supersedes every guess below:
+     no next stop, destination, ETA or corridor candidates
+     (Pathikashram depot eBuses, 02:24). */
+  var parked=null;
+  try{parked=busParkedState(it,m)}catch(e){}
+  if(parked)tripEnded=null;
   /* Shared arrival, recomputed now from the cached match's
      raw travel minutes + the fix's current age. */
-  var arrival=!tripEnded&&!nextUncertain&&m
+  var arrival=!parked&&!tripEnded&&!nextUncertain&&m
     ?busArrival(m.nextRawMin,busAgeS(b)):null;
   var proj=null;
-  if(!tripEnded&&!nextUncertain)
+  if(!parked&&!tripEnded&&!nextUncertain)
     try{proj=busStaleProjection(it,m,arrival)}catch(e){}
   return {route:busMapLabel(b,it.kind),kind:it.kind,
     service:busKindName(it.kind),
@@ -25812,11 +26070,13 @@ function busSheetData(it){
     fixAgeMin:Math.max(0,busAgeS(b)/60),
     stoppedMins:busStoppedMins(b,it.kind),
     spd:Number(b.spd)||0,proj:proj,
-    origin:nextUncertain?null:(m?m.origin:null),
-    prev:m?m.prev:null,
-    next:tripEnded?null:sheetNext,
-    nextUncertain:tripEnded?false:nextUncertain,
-    tripEnded:tripEnded,
+    origin:parked||nextUncertain?null:(m?m.origin:null),
+    prev:parked?null:(m?m.prev:null),
+    next:parked||tripEnded?null:sheetNext,
+    nextUncertain:parked||tripEnded?false:nextUncertain,
+    tripEnded:tripEnded,parked:parked,
+    feedRoute:!!String(b.oprs||b.route||b.code||"").trim(),
+    snapped:!!busDisplayPos(it,false).snapped,
     nextEtaMin:arrival?arrival.etaMin:null,
     nextArrival:arrival,
     routeCode:m?m.code:null,
@@ -25824,36 +26084,38 @@ function busSheetData(it){
        override the feed's own destination (401 matched a
        Vasna variant 748 m away while the feed said
        Maninagar). */
-    dest:nextUncertain&&b.next?b.next
+    dest:parked?null:nextUncertain&&b.next?b.next
       :(m?m.dest:(b.next||null)),
     nearestStop:near?near.stop.name:null,
     nearestDist:near?near.dist:null,
-    routeUnknown:!m&&(it.kind==="ebus"||it.kind==="gsrtc"),
-    inferred:m?m.inferred||null:null,
-    inferCode:m?m.inferCode||null:null,
+    routeUnknown:!parked&&!m&&
+      (it.kind==="ebus"||it.kind==="gsrtc"),
+    inferred:parked?null:(m?m.inferred||null:null),
+    inferCode:parked?null:(m?m.inferCode||null:null),
     inferDirCode:m?m.inferDirCode||null:null,
     inferDep:m&&m.inferDep!=null?m.inferDep:null,
     inferDelta:m&&m.inferDelta!=null?m.inferDelta:null,
     inferOriginWait:!!(m&&m.inferOriginWait),
     inferHeadwayOnly:!!(m&&m.inferHeadwayOnly),
-    inferCands:m?m.inferCands||null:null,
+    inferCands:parked?null:(m?m.inferCands||null:null),
     inferTrailMatch:!!(m&&m.inferTrailMatch),
     inferTerminus:m?m.inferTerminus||null:null,
-    upcoming:m?m.upcoming||[]:[],
+    upcoming:parked?[]:(m?m.upcoming||[]:[]),
     depotInfo:m?m.inferDepot||null
       :side?side.depot||null:null,
     inferChosenKey:m?m.inferChosenKey||null:null,
-    headingWords:(it.kind==="ebus"||it.kind==="gsrtc")
+    headingWords:parked?null:
+      (it.kind==="ebus"||it.kind==="gsrtc")
       ?busHeadingWords(it,m?m.inferHead
         :side?side.head:null,
         m?m.inferHeadStrong:side?side.headStrong:false)
       :null,
     nearMiss:side?side.nearMiss||[]:[],
-    matchOff:m?m.off:null,
+    matchOff:parked?null:(m?m.off:null),
     offRouteM:!m&&busOffRoute[busMatchKey(it)]
       ?busOffRoute[busMatchKey(it)].off:null,
-    chordHops:m?m.path.chordHops:0,
-    circular:!!(m&&m.circular),
+    chordHops:parked?0:(m?m.path.chordHops:0),
+    circular:!parked&&!!(m&&m.circular),
     doubleDecker:busIsDoubleDecker(it)};
 }
 /* Next arrivals at a tapped stop: live-matched buses first
@@ -25988,6 +26250,7 @@ function busNextArrivals(stop){
          busAgeS(b)>2700)return;
       var m=null;
       try{m=busMatchSeq({kind:stop.kind,b:b})}catch(e){}
+      if(busParkedState({kind:stop.kind,b:b},m))return;
       if(m&&(m.inferred==="high"||m.inferred==="medium")&&
          m.next&&
          norm(m.next)===norm(stop.name)&&
@@ -26050,6 +26313,7 @@ function busNextArrivals(stop){
       var m=null;
       try{m=busMatchSeq({kind:kind,b:b})}catch(e){}
       if(!m||!m.stops||!m.offs||!m.path||m.off>250)return;
+      if(busParkedState({kind:kind,b:b},m))return;
       if(m.inferred==="corridor"||m.inferred==="possible")
         return;
       if((kind==="ebus"||kind==="gsrtc")&&
@@ -26109,7 +26373,7 @@ function busNextArrivals(stop){
 function busPaintStatus(){
   var el=$("busStatus");if(!el||typeof BUS_KINDS==="undefined")return;
   var parts=[];
-  var total=0,moving=0;
+  var total=0,moving=0,parkedN=0;
   BUS_KINDS.forEach(function(k){
     if(!liveShow[k])return;
     var list=k==="brts"?liveBrts:k==="amts"?liveAmts
@@ -26117,6 +26381,8 @@ function busPaintStatus(){
     total+=list.length;
     moving+=list.filter(function(b){
       return Number(b.spd)>0}).length;
+    parkedN+=list.filter(function(b){
+      return busParkedCheap(k,b)}).length;
   });
   var anySel=BUS_KINDS.some(function(k){return liveShow[k]});
   if(!anySel)parts.push("No service selected");
@@ -26126,8 +26392,13 @@ function busPaintStatus(){
     parts.push("Feed unreachable");
   }else{
     /* fixes here can be up to 10 min old: "in feed", not
-       "live" (live is a <=2-min fix, busArrival) */
-    parts.push(total+" in feed · "+moving+" moving");
+       "live" (live is a <=2-min fix, busArrival). Parked
+       (stopped outside service) counted apart, so 02:24
+       reads "2 parked · not in service", not "in feed". */
+    if(total&&parkedN===total)
+      parts.push(total+" parked · not in service");
+    else parts.push(total+" in feed · "+moving+" moving"+
+      (parkedN?" · "+parkedN+" parked":""));
     if((liveShow.brts||liveShow.amts)&&!liveOk.brts)
       parts.push("BRTS/AMTS unreachable");
     else if((liveShow.ebus||liveShow.gsrtc)&&!liveOk.ebus)
@@ -26248,7 +26519,8 @@ function sheetDragInit(box){
   },true);
 }
 function busSheetSet(html,key){
-  var box=$("busDetail"),wrap=$("busWrap");
+  /* wrap = the sheet's home (busWrap), for the sheet-open state. */
+  var box=$("busDetail"),wrap=box?box.parentNode:null;
   if(!box)return;
   sheetDragInit(box);
   if(!html){
@@ -26306,13 +26578,10 @@ function busCandsHtml(d){
       d.inferred!=="corridor"))
     return "";
   busSheetCands=d.inferCands;
-  var hw=(d.headingWords||"").match(/heading ([a-z-]+)/);
-  var headTxt=hw?" heading "+hw[1]:" through here";
   var intro=d.inferred==="corridor"
-    ?"Routes through here"+headTxt+" — no scheduled trip "+
-      "passes here around now, so these are corridor "+
-      "matches (geography, not a confirmed route). Tap one "+
-      "to see its dashed line and next stops:"
+    ?"No scheduled trip passes here around now — corridor "+
+      "matches only (geography, not a confirmed route). "+
+      "Tap one for its dashed line and next stops:"
     :"Where is it going? Possible routes, inferred from "+
       "timetable + GPS + recent path — tap one to see its "+
       "dashed line:";
@@ -26379,11 +26648,12 @@ function busPaintSheet(){
       return;
     }
     var d=busSheetData(it),color=busKindColor(it.kind);
-    if(d.tripEnded)busFollow=false; /* nothing to follow */
+    if(d.tripEnded||d.parked)busFollow=false; /* nothing to follow */
     /* Inferred route (eBus/GSRTC feed has none): say so in
        the title itself, never as if the feed named it. */
     var hw2=(d.headingWords||"").match(/heading ([a-z-]+)/);
-    var title=d.tripEnded
+    var title=d.parked?esc(busParkedTitle(d.parked))
+      :d.tripEnded
       ?"Trip likely ended · parked near "+
         esc(d.tripEnded.place)
       :d.inferred==="corridor"
@@ -26398,16 +26668,17 @@ function busPaintSheet(){
     var subBits=[];
     if(d.type&&(it.kind==="amts"||it.kind==="gsrtc"))
       subBits.push(esc(d.type)+" bus");
-    if(d.depot&&(it.kind==="gsrtc"||it.kind==="ebus"))
+    if(d.depot&&!d.parked&&
+       (it.kind==="gsrtc"||it.kind==="ebus"))
       subBits.push(esc(d.depot)+" depot");
     /* Essentials only, each fact once (parked 66/3 sheet,
        1 Jan 2027, repeated stopped/GPS-age/off-route three
        ways): "Parked/off-route · stopped ~5 min · GPS 5 min
        old · 389 m from route". Rows/peek carry ETA honesty. */
-    var stoppedSheet=/^Stopped/.test(d.status);
+    var stoppedSheet=/^Stopped/.test(d.status)||!!d.parked;
     var offSheet=(d.offRouteM!=null&&d.offRouteM>250)||
       (d.matchOff!=null&&d.matchOff>160);
-    if(stoppedSheet&&offSheet&&!d.tripEnded)
+    if(stoppedSheet&&offSheet&&!d.tripEnded&&!d.parked)
       subBits.push("Parked/off-route");
     subBits.push(esc(d.stale?"Last known — may have moved"
       :stoppedSheet
@@ -26431,21 +26702,15 @@ function busPaintSheet(){
        same bus, not a different route from the 4U/4D
        through workings. */
     if(it.kind==="brts"&&d.routeCode&&d.origin&&
-       !d.tripEnded&&
+       !d.tripEnded&&!d.parked&&
        /[A-Z]$/.test(String(d.routeCode).replace(/-.*$/,"")))
       subBits.push(esc(String(d.routeCode)
         .replace(/-.*$/,""))+" working from "+
         esc(d.origin));
     if(d.inferred&&!d.tripEnded){
       var inferBits=[d.inferred==="corridor"
-        ?"corridor match — feed has no route for this bus; "+
-          "routes through here, not a confirmed route"
+        ?"corridor match only — feed has no route for this bus"
         :"route inferred from timetable + GPS"];
-      if(d.inferred==="corridor"&&d.inferTerminus==="past")
-        inferBits.push("at/past its terminus");
-      else if(d.inferred==="corridor"&&
-              d.inferTerminus==="approach")
-        inferBits.push("approaching its terminus");
       if(d.inferTrailMatch)
         inferBits.push("its recent path follows this route");
       if(d.inferDirCode&&d.inferDirCode!==d.inferCode)
@@ -26467,8 +26732,6 @@ function busPaintSheet(){
         inferBits.push("not confident — dashed route");
       if(d.inferred==="possible")
         inferBits.push("best guess only — dashed line");
-      if(d.inferred==="corridor")
-        inferBits.push("dashed line = corridor route");
       subBits.push(inferBits.join(" · "));
     }
     if(d.headingWords&&d.headingWords!=="stopped")
@@ -26515,14 +26778,15 @@ function busPaintSheet(){
         " (the feed carries no route for this bus)"+
         (nmBits.length?" · "+nmBits.join(" · "):""));
     }
-    if(d.offRouteM!=null&&d.offRouteM>250)
+    if(d.offRouteM!=null&&d.offRouteM>250&&!d.parked)
       subBits.push("~"+
         (d.offRouteM>=1000
           ?(d.offRouteM/1000).toFixed(1)+" km"
           :Math.round(d.offRouteM)+" m")+" off route");
     else if(d.matchOff!=null&&d.matchOff>160)
       subBits.push(Math.round(d.matchOff)+" m from route");
-    else if(d.matchOff!=null&&d.matchOff>25&&!d.tripEnded)
+    else if(d.matchOff!=null&&d.matchOff>25&&d.snapped&&
+            !d.tripEnded)
       subBits.push("snapped to road (GPS "+
         Math.round(d.matchOff)+" m off)");
     if(d.tripEnded&&d.dest)
@@ -26531,7 +26795,7 @@ function busPaintSheet(){
     if(d.circular&&!d.tripEnded)
       subBits.push("circular route — starts and ends at "+
         "the same terminus");
-    else if(d.chordHops&&!d.tripEnded)
+    else if(d.chordHops&&!d.tripEnded&&!d.inferred)
       subBits.push("route line dashed where the road path "+
         "is unverified");
     if(d.veh&&d.veh!==d.route)subBits.push(esc(d.veh));
@@ -26548,7 +26812,8 @@ function busPaintSheet(){
       row("Origin",d.origin,"","past");
     if(!d.tripEnded&&d.prev&&!d.nextUncertain)
       row("Previous stop",d.prev,"","past");
-    row(d.proj||(d.nextArrival&&d.nextArrival.uncertain)
+    if(!d.parked)row(
+      d.proj||(d.nextArrival&&d.nextArrival.uncertain)
         ?"Last known":"Bus here now",
       d.prev&&d.next&&!(d.offRouteM>250)
         ?"Between "+d.prev+" and "+d.next
@@ -26591,11 +26856,13 @@ function busPaintSheet(){
       row("Feed destination",d.dest,"");
     busSheetSet(busSheetHead(
       '<span class="metro-chip" style="background:'+color+'">'+
-        esc(busKindShort(it.kind))+" "+
-        esc(d.inferred?(d.inferCode||d.route)+"?"
-          :d.route)+"</span>",
+        esc(busKindShort(it.kind))+
+        (d.parked&&!d.feedRoute?""
+          :" "+esc(d.inferred?(d.inferCode||d.route)+"?"
+            :d.route))+"</span>",
       title,subBits.join(" · "),
-      d.tripEnded?"Trip likely ended · parked near "+
+      d.parked?esc(busParkedTitle(d.parked))
+      :d.tripEnded?"Trip likely ended · parked near "+
         esc(d.tripEnded.place)
       :d.proj&&!(d.offRouteM>250)
         ?"GPS "+Math.round(d.fixAgeMin)+" min old · "+
@@ -26619,9 +26886,9 @@ function busPaintSheet(){
         :esc(d.status))+
       (rows.length?'<ul class="metro-route" style="--rc:'+color+
         '">'+rows.join("")+"</ul>":"")+
-      (d.tripEnded?"":busCandsHtml(d))+
+      (d.tripEnded||d.parked?"":busCandsHtml(d))+
       '<div class="metro-actions">'+
-      (d.tripEnded?""
+      (d.tripEnded||d.parked?""
         :'<button type="button" data-bus-follow '+
           'aria-pressed="'+(busFollow?"true":"false")+'">'+
           (busFollow?"Following bus":"Follow bus")+
@@ -27132,6 +27399,9 @@ function busSyncMap(){
         var selIt=items.filter(function(it){
           return it.kind+":"+it.b.veh===busSel.key})[0];
         var selMatch=selIt?busMatchSeq(selIt):null;
+        /* Parked bus: no guessed route line on the map. */
+        if(selIt&&busParkedState(selIt,selMatch))
+          selMatch=null;
         if(selMatch&&selMatch.path)
           selRouteSig=busSel.key+"|"+selMatch.code+"|"+
             Math.round(selMatch.along/5)+"|"+
@@ -27589,7 +27859,7 @@ function refreshLive(){
     lastLiveItems=items;lastLiveFocused=focused;
     busPaintStatus();
     busSyncMap();
-    busPaintSheet();
+      busPaintSheet();
     busApplyPendingZoom();
     if(busFollow&&busSel&&busSel.kind==="bus"&&
         busMapObj&&busMapReady){
@@ -29166,6 +29436,7 @@ if($("metroTiltBtn")){
       });
     });
 }
+
 </script>
 </body>
 </html>
