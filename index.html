@@ -4477,17 +4477,21 @@ var lastBrts=[],lastAmts=[];
    cached for your users. LIVE_PROXY is the Cloudflare Worker deployed
    26 Dec 2026 (amdavadgo-live-cache): it caches the three live-feed
    paths for ~20 s, so all visitors share one upstream poll instead of
-   each browser polling reclaim.city every 15 s. The Worker only sends
-   CORS headers for https://shashwat132-dev.github.io, so it is used
-   only on that origin; anywhere else (this Space preview, a local
-   copy) the feed is fetched direct, as before. If the Worker itself
+   each browser polling reclaim.city every 15 s. The Worker sends
+   CORS headers for https://amdavadgo-live.pages.dev (canonical,
+   added 1 Jan 2027 — before that pages.dev fetched direct and the
+   browser blocked the feed, showing 0 AMTS) and
+   https://shashwat132-dev.github.io, so it is used only on those
+   origins; anywhere else (this Space preview, a local copy) the
+   feed is fetched direct, as before. If the Worker itself
    fails on the public site, fetchLiveJson falls back to a direct
    fetch, and if reclaim.city is down too the non-blocking timetable
    fallback (items 22–23 below) still renders — the cache protects
    against load, the fallback against outages. */
 var LIVE_PROXY="https://amdavadgo-live-cache.shashwat132.workers.dev";
 var LIVE_VIA_PROXY=!!LIVE_PROXY&&
-  location.hostname==="shashwat132-dev.github.io";
+  (location.hostname==="amdavadgo-live.pages.dev"||
+   location.hostname==="shashwat132-dev.github.io");
 /* Which route the last completed live poll actually took, so the
    Live-tab status line names the 20 s edge cache only when the
    Worker really served the feed (26 Dec 2026: it still printed
@@ -4715,19 +4719,34 @@ function liveFeedState(pos,info,ebus,prevEbus,prevEbusAt,nowMs){
       var t=Number(b.t);
       return b.lat!=null&&b.lon!=null&&isFinite(b.lat)&&isFinite(b.lon)&&
         isFinite(t)&&t>0&&nowSec-t<=LAST_KNOWN_MAX_AGE_S&&t-nowSec<=120});
-    out.brts=usable.filter(function(b){
-      return b.type==="Janmarg BRTS"&&freshBusAt(b,nowSec)});
-    /* Unclassified rows (no service type, or a type that is
-       neither Janmarg BRTS nor AMTS) are dropped, not silently
-       counted as AMTS (audit 30 Dec 2026: 13 such rows). */
+    /* vehicles_info service values are "Janmarg BRTS", "AC" and
+       "Non AC" — the latter two ARE the AMTS fleet (verified
+       1 Jan 2027: 459 entities = Non AC 268 + AC 95 + Janmarg
+       BRTS 95 + 1 missing; fresh AMTS 202). Testing the type for
+       /amts/i never matches "AC"/"Non AC", so that test dropped
+       every AMTS bus and the Live tab showed 0 AMTS while BRTS
+       counted normally. Classify by the actual service values,
+       exact after trim/case-fold. Truly unclassified rows (an
+       unknown service string) are still dropped, not silently
+       counted as AMTS (audit 30 Dec 2026: 13 such rows); the
+       empty-type fallback below keeps only rows whose route code
+       is numeric and not a BRTS code. paintLiveStats, planner
+       live matching, lastAmts and stopped-tracking all consume
+       these lists, so this is the one classification site. */
+    function svcType(b){
+      return String(b.type||"").trim().toLowerCase();}
+    function isBrtsBus(b){return svcType(b)==="janmarg brts";}
     function isAmts(b){
-      return /amts/i.test(b.type||"")||
-        (!b.type&&/^[0-9]/.test(b.oprs||"")&&
+      var t=svcType(b);
+      return t==="ac"||t==="non ac"||/amts/i.test(t)||
+        (!t&&/^[0-9]/.test(b.oprs||"")&&
          !isBRTS(b.oprs));}
+    out.brts=usable.filter(function(b){
+      return isBrtsBus(b)&&freshBusAt(b,nowSec)});
     out.amts=usable.filter(function(b){
       return isAmts(b)&&freshBusAt(b,nowSec)});
     out.lastBrts=usable.filter(function(b){
-      return b.type==="Janmarg BRTS"&&!freshBusAt(b,nowSec)});
+      return isBrtsBus(b)&&!freshBusAt(b,nowSec)});
     out.lastAmts=usable.filter(function(b){
       return isAmts(b)&&!freshBusAt(b,nowSec)});
     out.ok.brts=true;out.ok.amts=true; /* same feed carries both */
